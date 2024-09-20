@@ -796,6 +796,7 @@ SELECT member_id
      , refunds
      , member_status
      , ip
+     --- aaaa
      , wx_rel_status
      , wx_add_time
      , special_id
