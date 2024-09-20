@@ -1,0 +1,201 @@
+CREATE EXTERNAL TABLE IF NOT EXISTS dw.tdlive_place_member_history_parse
+(
+    id                  int COMMENT 'ID自增',
+    platform            string COMMENT '平台',
+    platform_id         string COMMENT '平台用户id',
+    p_source            string COMMENT '渠道编号',
+    unionid             string COMMENT '微信unionid',
+    mobile              string COMMENT '手机号',
+    sales_id            int COMMENT '绑定销售id',
+    h5_id               int COMMENT 'h5素材id',
+    report_link         string COMMENT '转化回传',
+    report_link_json    string comment '转化回传json',
+    special_id          string COMMENT '专栏ID',
+    created_at          string COMMENT '创建时间',
+    d_created_dt        string COMMENT '扩展-创建日期',
+    d_adid              string COMMENT '解析-投放id(广告计划id)',
+    d_cat               string COMMENT '扩展-品类(古典舞、形体、太极、其他)',
+    d_price             string COMMENT '扩展-h5id价格',
+    d_pricetype         int COMMENT '扩展-h5id价格类型(0、1)，=0为0元链接，<>0为1元链接',
+    d_platform_big      string comment '扩展-聚合渠道(头条、腾讯、百度、快手)',
+    d_pos               string COMMENT '扩展-版位(头条直播、头条信息流、百度搜索、百度信息流、腾讯视频号、腾讯朋友圈等（腾讯从20230801开始区分）)',
+    d_goods_name        string comment '专栏',
+    d_goods_name_period string comment '期次',
+    d_toufang_source    string comment '扩展-例子来源,20230918开始'
+)
+    COMMENT '直播舞蹈大单课训练营用户表解析扩展(全量表)-老用户(默认已支付加v)'
+    PARTITIONED BY (dt STRING)
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY '\001'
+    STORED AS TEXTFILE
+    LOCATION '/olap/db/tdlive_place_member_history_parse/';
+
+set hive.exec.compress.output=true;
+set mapred.output.compress=true;
+set mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+set io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+set mapreduce.map.memory.mb=2048;
+set mapreduce.reduce.memory.mb=2048;
+set hive.execution.engine = tez;
+
+with base as (select member_id           id
+                   , platform
+                   , platform_id
+                   , p_source
+                   , unionid
+                   , mobile
+                   , sales_id
+                   , h5_id
+                   , report_link
+                   , report_link_json
+                   , special_id
+                   , created_at
+                   , to_date(created_at) d_created_dt
+                   ,
+                   -- 头条优先link中取promotionid、值不合规时取adid；
+                   -- 腾讯取weixinadinfo和wx_aid
+                  case
+                      when platform = 'douyin' and report_link like '%promotionid%'
+                          then
+                          case
+                              when substr(report_link, instr(report_link, 'promotionid') + 12, 19) rlike '^\\d+$'--数字
+                                  and length(substr(report_link, instr(report_link, 'promotionid') + 12, 19)) = 19 --19位
+                                  then substr(report_link, instr(report_link, 'promotionid') + 12, 19)
+                              else
+                                  case
+                                      when report_link like '%adid%'
+                                          and substr(report_link, instr(report_link, 'adid') + 5, 16) rlike '^\\d+$'--数字
+                                          and length(substr(report_link, instr(report_link, 'adid') + 5, 16)) = 16
+                                          then substr(report_link, instr(report_link, 'adid') + 5, 16) end
+                              end
+                      when platform = 'douyin' and report_link like '%adid%'
+                          and substr(report_link, instr(report_link, 'adid') + 5, 16) rlike '^\\d+$'--数字
+                          and length(substr(report_link, instr(report_link, 'adid') + 5, 16)) = 16
+                          then substr(report_link, instr(report_link, 'adid') + 5, 16)
+                      when platform = 'wx'
+                          and substr(report_link, instr(report_link, 'wx_aid') + 7, 11) rlike '^\\d+$'--数字
+                          and length(substr(report_link, instr(report_link, 'wx_aid') + 7, 11)) = 11
+                          then substr(report_link, instr(report_link, 'wx_aid') + 7, 11)
+                      when platform = 'wx' --20230908兼容10位
+                          and substr(report_link, instr(report_link, 'wx_aid') + 7, 10) rlike '^\\d+$'--数字
+                          and length(substr(report_link, instr(report_link, 'wx_aid') + 7, 10)) = 10
+                          then substr(report_link, instr(report_link, 'wx_aid') + 7, 10)
+                      when platform = 'wxmini'
+                          and substr(report_link, instr(report_link, 'weixinadinfo') + 13, 11) rlike '^\\d+$'--数字
+                          and length(substr(report_link, instr(report_link, 'weixinadinfo') + 13, 11)) = 11
+                          then substr(report_link, instr(report_link, 'weixinadinfo') + 13, 11)
+                      when platform = 'wxmini' --20230908兼容10位
+                          and substr(report_link, instr(report_link, 'weixinadinfo') + 13, 10) rlike '^\\d+$'--数字
+                          and length(substr(report_link, instr(report_link, 'weixinadinfo') + 13, 10)) = 10
+                          then substr(report_link, instr(report_link, 'weixinadinfo') + 13, 10)
+                      else 'other' end   d_adid
+
+                   , case
+                         when platform = 'douyin' then '头条'
+                         when platform in ('wx', 'wxmini', 'wxpcad') then
+                             case
+                                 when get_json_object(report_link_json, '$.p_channel') like '%tmk%' then '短信'
+                                 when get_json_object(report_link_json, '$.p_channel') like '%piaoquan%' then '票券'
+                                 else '腾讯'
+                                 end
+                         when platform = 'baidu' then '百度'
+                         when platform = 'kuaishou' then '快手'
+                         else platform
+        end                              d_platform_big
+                   , case
+                         when platform = 'douyin' then
+                             case
+                                 when report_link like '%anchor_id%' or report_link like '%live%' then '头条直播'
+                                 else '头条信息流'
+                                 end
+                         when platform in ('wx', 'wxmini', 'wxpcad') then --'腾讯'--20230918wx非常规投放渠道和版位兼容
+                             case
+                                 when get_json_object(report_link_json, '$.p_channel') like '%tmk%' or
+                                      get_json_object(report_link_json, '$.p_channel') like '%piaoquan%' then p_source
+                                 else
+                                     case
+                                         when to_date(created_at) >= '2023-08-01' and platform = 'wx' and h5_id = 9
+                                             and report_link not like '%form_type=2&%' then '腾讯朋友圈'
+                                         when to_date(created_at) >= '2023-08-01' and platform = 'wx' and h5_id = 9
+                                             and report_link like '%form_type=2&%' then '腾讯视频号'
+                                         when to_date(created_at) >= '2023-08-01' and platform = 'wxpcad' and h5_id = 9
+                                             then '腾讯pcad'
+                                         else '腾讯'
+                                         end
+                                 end
+                         when platform = 'baidu' and report_link like '%a_id%' then
+                             case
+                                 when substr(report_link, instr(report_link, 'a_id') + 5, 5) like '%ss%' then '百度搜索'
+                                 when substr(report_link, instr(report_link, 'a_id') + 5, 5) like '%xxl%' then '百度信息流'
+                                 end
+                         when platform = 'kuaishou' then '快手'
+        end                              d_pos
+                   , case
+                         when to_date(created_at) >= '2023-09-18' then --20230920增加例子来源
+                             case
+                                 when platform = 'staff_share' then '海报裂变'
+                                 when platform = 'share' then '前端裂变（转介绍）'
+                                 else '投放' end
+        end                              d_toufang_source
+              from dw.tdlive_place_member_history --课程用户表-老用户
+              where to_date(created_at) <= '${datebuf}')
+
+
+insert
+OVERWRITE
+table
+dw.tdlive_place_member_history_parse
+PARTITION
+(
+dt = '${datebuf}'
+)
+
+
+select t1.id
+     , platform
+     , platform_id
+     , p_source
+     , unionid
+     , mobile
+     , sales_id
+     , h5_id
+     , report_link
+     , report_link_json
+     , special_id
+     , created_at
+     , t1.d_created_dt
+     , t1.d_adid
+     , nvl(t2.cat, '其他')
+     , t2.price
+     , if(t2.price = 0, 0, 1)
+     , t1.d_platform_big
+     , t1.d_pos
+     , t3.goods_name
+     , split(split(t3.goods_name, '】')[0], '【')[1] goods_name_period
+     , t1.d_toufang_source
+from base t1
+         left join
+     (
+         -- 品类
+         select id
+              , case
+                    when bussiness_line = 'appkphtrc9e6132' then '古典舞'--原 舞蹈
+                    when bussiness_line = 'appgxppmvex5184' then '形体'
+                    when bussiness_line = 'appcafhwq5q8671' then '太极'
+                    else '其他'
+             end cat
+              , price -- =0为0元链接，<>0为1元链接
+         from dw.tdlive_place_h5 --落地页表
+         group by id,
+                  case
+                      when bussiness_line = 'appkphtrc9e6132' then '古典舞'--原 舞蹈
+                      when bussiness_line = 'appgxppmvex5184' then '形体'
+                      when bussiness_line = 'appcafhwq5q8671' then '太极'
+                      else '其他'
+                      end, price) t2
+     on t1.h5_id = t2.id
+         left join
+     (select xe_id, goods_name
+      from dw.tdlive_xiaoe_special
+      group by xe_id, goods_name) t3
+     on t1.special_id = t3.xe_id;

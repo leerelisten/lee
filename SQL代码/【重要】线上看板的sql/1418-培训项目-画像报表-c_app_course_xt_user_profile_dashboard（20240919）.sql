@@ -1,0 +1,538 @@
+SET mapred.job.name="c_app_course_xt_user_profile_dashboard#${datebuf}";
+USE app;
+CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile_dashboard
+(
+    d_date        string COMMENT '时间',
+    grouptype     string COMMENT '分组类型',
+    grouptype2    string COMMENT '画像类型',
+    goods_name    string COMMENT '期次',
+    platform_name string COMMENT '渠道',
+    pos           string COMMENT '版位',
+    price         string COMMENT '价格',
+    mobile        string COMMENT '手机号',
+    link_type_v2  string COMMENT '链路',
+    portrait      string COMMENT '属性',
+    user_nem      int COMMENT '例子数',
+    pay_num       float COMMENT '订单数',
+    pay_sum       float COMMENT 'GMV(元)',
+    conv_rate     float COMMENT '转化率(%)',
+    permission    string COMMENT '权限用户'
+)
+    COMMENT '培训项目-画像报表_新(期次分区)'
+    PARTITIONED BY (dt STRING)
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY '\t'
+    STORED AS TEXTFILE
+    LOCATION '/dw/app/c_app_course_xt_user_profile_dashboard';
+
+
+SET hive.exec.compress.output=true;
+SET mapred.output.compress=true;
+SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+SET mapreduce.map.memory.mb=2048;
+SET mapreduce.reduce.memory.mb=2048;
+-- set hive.execution.engine = tez;   -- 潘孟姣240910：表里用了tez引擎和unionall操作，导致数据写入dt下的不同分区了，impala加载不出来
+
+
+-- SELECT  '${datebuf}'
+--        ,case GROUPING__ID when 254 then '太极-学习原因'
+--                           when 253 then '太极-核心问题'
+--                           when 251 then '太极-学习基础'
+--                           when 247 then '太极-学习历史'
+--                           when 239 then '职业'
+--                           when 223 then '城市等级'
+--                           when 191 then '年龄层'
+--                           when 127 then '性别'
+--             end as grouptype
+--        ,goods_name
+--        ,sex
+--        ,age_level
+--        ,city_level
+--        ,work
+--        ,taiji_exp
+--        ,taiji_basic
+--        ,taiji_hope
+--        ,taiji_cause
+--        ,COUNT(member_id) as user_num
+--        ,sum(pay_num) as pay_num
+--        ,sum(pay_sum) as pay_sum
+--        ,sum(pay_num) / COUNT(member_id) * 100 as conv_rate
+-- FROM app.c_app_course_xt_user_profile
+-- WHERE dt = '${datebuf}'
+-- and goods_name <> ''
+--
+-- GROUP BY  goods_name
+--          ,sex
+--          ,age_level
+--          ,city_level
+--          ,work
+--          ,taiji_exp
+--          ,taiji_basic
+--          ,taiji_hope
+--          ,taiji_cause
+-- GROUPING SETS (  (goods_name,sex )
+--                 ,(goods_name,age_level )
+--                 ,(goods_name,city_level)
+--                 ,(goods_name,work)
+--                 ,(goods_name,taiji_exp)
+--                 ,(goods_name,taiji_basic)
+--                 ,(goods_name,taiji_hope)
+--                 ,(goods_name,taiji_cause)
+--                 )
+-- ;
+CREATE TEMPORARY TABLE c_app_course_xt_user_profile_dashboard_tmp AS
+--1.性别
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '性别'                                AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , sex                                   AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , sex
+    GROUPING SETS (
+       (goods_name, sex)
+       , (goods_name, platform_name, sex)
+       , (goods_name, platform_name, pos, sex)
+       , (goods_name, platform_name, pos, price, sex)
+       , (goods_name, platform_name, pos, price, mobile, sex)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, sex)
+    )
+UNION ALL
+--2.年龄层
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '年龄层'                              AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , age_level                             AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , age_level
+    GROUPING SETS (
+       (goods_name, age_level)
+       , (goods_name, platform_name, age_level)
+       , (goods_name, platform_name, pos, age_level)
+       , (goods_name, platform_name, pos, price, age_level)
+       , (goods_name, platform_name, pos, price, mobile, age_level)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, age_level)
+    )
+UNION ALL
+--3.城市等级
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '城市等级'                            AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , city_level                            AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , city_level
+    GROUPING SETS (
+       (goods_name, city_level)
+       , (goods_name, platform_name, city_level)
+       , (goods_name, platform_name, pos, city_level)
+       , (goods_name, platform_name, pos, price, city_level)
+       , (goods_name, platform_name, pos, price, mobile, city_level)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, city_level)
+    )
+UNION ALL
+-- 4.职业
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '职业'                                AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , work
+     , COUNT(member_id)                      AS user_num
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , work
+    GROUPING SETS (
+       (goods_name, work)
+       , (goods_name, platform_name, work)
+       , (goods_name, platform_name, pos, work)
+       , (goods_name, platform_name, pos, price, work)
+       , (goods_name, platform_name, pos, price, mobile, work)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, work)
+    )
+UNION ALL
+-- 5.太极报名历史
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '报名历史'                            AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , taiji_exp                             AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , taiji_exp
+    GROUPING SETS (
+       (goods_name, taiji_exp)
+       , (goods_name, platform_name, taiji_exp)
+       , (goods_name, platform_name, pos, taiji_exp)
+       , (goods_name, platform_name, pos, price, taiji_exp)
+       , (goods_name, platform_name, pos, price, mobile, taiji_exp)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_exp)
+    )
+UNION ALL
+-- 6.太极基础
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '太极基础'                            AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , taiji_basic                           AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , taiji_basic
+    GROUPING SETS (
+       (goods_name, taiji_basic)
+       , (goods_name, platform_name, taiji_basic)
+       , (goods_name, platform_name, pos, taiji_basic)
+       , (goods_name, platform_name, pos, price, taiji_basic)
+       , (goods_name, platform_name, pos, price, mobile, taiji_basic)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_basic)
+    )
+UNION ALL
+-- 7.太极核心问题
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '核心问题'                            AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , taiji_hope                            AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , taiji_hope
+    GROUPING SETS (
+       (goods_name, taiji_hope)
+       , (goods_name, platform_name, taiji_hope)
+       , (goods_name, platform_name, pos, taiji_hope)
+       , (goods_name, platform_name, pos, price, taiji_hope)
+       , (goods_name, platform_name, pos, price, mobile, taiji_hope)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_hope)
+    )
+UNION ALL
+-- 8.太极学习原因
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '学习原因'                            AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , taiji_cause                           AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , taiji_cause
+    GROUPING SETS (
+       (goods_name, taiji_cause)
+       , (goods_name, platform_name, taiji_cause)
+       , (goods_name, platform_name, pos, taiji_cause)
+       , (goods_name, platform_name, pos, price, taiji_cause)
+       , (goods_name, platform_name, pos, price, mobile, taiji_cause)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_cause)
+    )
+UNION ALL
+-- 9.太极的了解和兴趣
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '了解和兴趣'                          AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , taiji_interest                        AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , taiji_interest
+    GROUPING SETS (
+       (goods_name, taiji_interest)
+       , (goods_name, platform_name, taiji_interest)
+       , (goods_name, platform_name, pos, taiji_interest)
+       , (goods_name, platform_name, pos, price, taiji_interest)
+       , (goods_name, platform_name, pos, price, mobile, taiji_interest)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_interest)
+    )
+UNION ALL
+-- 10.太极健康问题的影响
+SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_期次'
+           WHEN 30 THEN '2_期次x渠道'
+           WHEN 14 THEN '3_期次x渠道x版位'
+           WHEN 6 THEN '4_期次x渠道x版位x价格'
+           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+    END                                      AS grouptype
+     , '健康问题影响'                        AS grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , taiji_influence                       AS portrait
+     , COUNT(member_id)                      AS user_nem
+     , SUM(pay_num)                          AS pay_num
+     , SUM(pay_sum)                          AS pay_sum
+     , SUM(pay_num) / COUNT(member_id) * 100 AS conv_rate
+FROM app.c_app_course_xt_user_profile
+WHERE dt = '${datebuf}'
+  AND goods_name <> ''
+GROUP BY goods_name
+       , platform_name
+       , pos
+       , price
+       , mobile
+       , link_type_v2
+       , taiji_influence
+    GROUPING SETS (
+       (goods_name, taiji_influence)
+       , (goods_name, platform_name, taiji_influence)
+       , (goods_name, platform_name, pos, taiji_influence)
+       , (goods_name, platform_name, pos, price, taiji_influence)
+       , (goods_name, platform_name, pos, price, mobile, taiji_influence)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_influence)
+    )
+;
+
+INSERT OVERWRITE TABLE app.c_app_course_xt_user_profile_dashboard PARTITION (dt = '${datebuf}')
+SELECT d_date
+     , grouptype
+     , grouptype2
+     , goods_name
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , portrait
+     , user_nem
+     , pay_num
+     , pay_sum
+     , conv_rate
+     , CONCAT(
+        'zhangy@tangdou.com,fuyuyan@tangdou.com,wangjiao@tangdou.com,huangr@tangdou.com,zhangd@tangdou.com,xieliang@tangdou.com,zhout@tangdou.com,yinky@tangdou.com,wangdonglei@tangdou.com ,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,wangying1@tangdou.com,lihuaqi@tangdou.com,zhangxl@tangdou.com,qinlj@tangdou.com,',
+        CASE
+            WHEN platform_name = '抖音' AND pos = '头条直播付费流'
+                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,wangyutian@tangdou.com,xiaoao@tangdou.com,zhangwenwen@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,mayuanfei@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '抖音' AND pos = '头条直播免费流'
+                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,wangyutian@tangdou.com,xiaoao@tangdou.com,zhangwenwen@tangdou.com,mayuanfei@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '抖音' AND pos = '头条信息流'
+                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,xiaoao@tangdou.com,zhangyonggui@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '抖音' AND pos = '千川直播' THEN 'mawenfei@tangdou.com'
+            WHEN platform_name = '腾讯' AND pos = '腾讯视频号付费流'
+                THEN 'zhanghuijing@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '腾讯' AND pos = '腾讯视频号免费流'
+                THEN 'zhanghuijing@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name IN ('腾讯', '腾讯pcad') AND
+                 pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流', '腾讯pcad', '腾讯视频号')
+                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,zhangyonggui@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,xiaoao@tangdou.com,wangyutian@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '腾讯公众号关注' AND pos IS NOT NULL
+                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,zhangyonggui@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '百度' AND pos IN ('百度搜索', '百度信息流')
+                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,zhangyonggui@tangdou.com,huqinglan@tangdou.com,xiaoao@tangdou.com,yuanjunjun@tangdou.com,wangyutian@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '快手' AND pos IS NOT NULL
+                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,zhangyonggui@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name IN ('非标', 'SDK聚合') THEN 'panyijie@tangdou.com'
+            ELSE ''
+            END
+       ) AS permission
+FROM c_app_course_xt_user_profile_dashboard_tmp

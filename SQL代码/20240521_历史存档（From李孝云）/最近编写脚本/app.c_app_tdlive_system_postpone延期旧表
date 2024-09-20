@@ -1,0 +1,406 @@
+--- 用每月的20号来代表该月(上个月21号至本月20号),datebuf传入当月20号
+set mapred.job.name="c_app_tdlive_system_postpone#${datebuf}"
+use app;
+CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_tdlive_system_postpone
+(
+d_date                  string COMMENT '时间'
+grouptype               string COMMENT '分组类型'
+goods_names             string COMMENT '期次'
+name                    string COMMENT '班主任'
+paid_uv                 int    COMMENT '付费学员数'
+valid_uv                int    COMMENT '有效学员数'
+--refund_uv               int    COMMENT '退款学员数'
+postpone_uv             int    COMMENT '已延期学员数'       
+postpone_open_uv        int    COMMENT '已开课延期学员数'
+postpone_unopened_uv    int    COMMENT '未开课延期学员数=已延期学员数-已开课延期学员数'
+postpone_return         int    COMMENT '退费且已延期学员数'  
+postpone_rate           float  COMMENT '延期率=已延期学员数/有效学员数(%)'
+       
+)
+COMMENT '古典舞-系统课各班主任延期数据报表'
+    PARTITIONED BY (dt STRING)
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY '\t'
+    STORED AS TEXTFILE
+    LOCATION '/dw/app/c_app_tdlive_system_postpone';
+
+set hive.exec.compress.output=true;
+set mapred.output.compress=true;
+set mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+set io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+set mapreduce.map.memory.mb=2048;
+set mapreduce.reduce.memory.mb=2048;
+set hive.execution.engine = tez;
+
+insert
+OVERWRITE
+table
+app.c_app_tdlive_system_postpone
+PARTITION
+(
+dt = '${datebuf}'
+)
+
+--付费学员数
+with tab_1 as (
+select
+case
+    when to_date(t1.created_at)>=date_add(trunc(date_add(trunc(to_date(t1.created_at),'MM'),-1),'MM'),20)
+	and to_date(t1.created_at)<=date_add(trunc(to_date(t1.created_at),'MM'),19)
+	then date_format(to_date(t1.created_at),'yyyy-MM-20')
+	when to_date(t1.created_at)>date_add(trunc(to_date(t1.created_at),'MM'),19)
+	then date_format(date_add(to_date(t1.created_at),30),'yyyy-MM-20')
+	end  dt
+,t5.goods_name
+,t3.name
+,count(distinct if(t1.order_state IN(1,10,11),t1.user_id,null)) user_1 ---付费学员数
+from dw.tdlive_xiaoe_order t1
+left join 
+dw.tdlive_xiaoe_vip_member t2
+on t1.xe_id=t2.xiaoe_order_id
+
+left join  dw.tdlive_place_sales t3
+on t2.class_sales_id=t3.id
+
+left join dw.tdlive_xiaoe_relation t4
+on t1.resource_id=t4.goods_id
+
+left join dw.tdlive_xiaoe_special t5
+on t1.resource_id=t5.xe_id
+
+where 
+to_date(t1.created_at)<='${datebuf}'
+and t1.xiaoe_order_type <> '开放API导入订单'
+and t1.price > 0
+and t1.resource_type = 8
+and t1.xe_app_id = 'appkphtrc9e6132' 
+and t4.goods_type=8
+and t3.level=7
+and t5.goods_name is not null 
+and t5.goods_name <>''
+and t5.goods_name not like '%测试%'
+group by 
+case
+    when to_date(t1.created_at)>=date_add(trunc(date_add(trunc(to_date(t1.created_at),'MM'),-1),'MM'),20)
+	and to_date(t1.created_at)<=date_add(trunc(to_date(t1.created_at),'MM'),19)
+	then date_format(to_date(t1.created_at),'yyyy-MM-20')
+	when to_date(t1.created_at)>date_add(trunc(to_date(t1.created_at),'MM'),19)
+	then date_format(date_add(to_date(t1.created_at),30),'yyyy-MM-20')
+	end 
+,t5.goods_name
+,t3.name
+)
+
+--退费学员数
+, tab_2 as (
+select
+case
+    when to_date(t1.refund_created_at)>=date_add(trunc(date_add(trunc(to_date(t1.refund_created_at),'MM'),-1),'MM'),20)
+	and to_date(t1.refund_created_at)<=date_add(trunc(to_date(t1.refund_created_at),'MM'),19)
+	then date_format(to_date(t1.refund_created_at),'yyyy-MM-20')
+	when to_date(t1.refund_created_at)>date_add(trunc(to_date(t1.refund_created_at),'MM'),19)
+	then date_format(date_add(to_date(t1.refund_created_at),30),'yyyy-MM-20')
+	end  dt
+,t5.goods_name
+,t3.name
+,count(distinct if(t1.order_state IN(10,11) AND t1.refund_money<>4000,t1.user_id,null)) user_2 ---退费学员数
+from dw.tdlive_xiaoe_order t1
+left join 
+dw.tdlive_xiaoe_vip_member t2
+on t1.xe_id=t2.xiaoe_order_id
+
+left join  dw.tdlive_place_sales t3
+on t2.class_sales_id=t3.id
+
+left join dw.tdlive_xiaoe_relation t4
+on t1.resource_id=t4.goods_id
+
+left join dw.tdlive_xiaoe_special t5
+on t1.resource_id=t5.xe_id
+
+where 
+to_date(t1.refund_created_at)<='${datebuf}'
+and t1.xiaoe_order_type <> '开放API导入订单'
+and t1.price > 0
+and t1.resource_type = 8
+and t1.xe_app_id = 'appkphtrc9e6132' 
+and t4.goods_type=8
+and t3.level=7
+and t5.goods_name is not null 
+and t5.goods_name <>''
+and t5.goods_name not like '%测试%'
+group by 
+case
+    when to_date(t1.refund_created_at)>=date_add(trunc(date_add(trunc(to_date(t1.refund_created_at),'MM'),-1),'MM'),20)
+	and to_date(t1.refund_created_at)<=date_add(trunc(to_date(t1.refund_created_at),'MM'),19)
+	then date_format(to_date(t1.refund_created_at),'yyyy-MM-20')
+	when to_date(t1.refund_created_at)>date_add(trunc(to_date(t1.refund_created_at),'MM'),19)
+	then date_format(date_add(to_date(t1.refund_created_at),30),'yyyy-MM-20')
+	end 
+,t5.goods_name
+,t3.name
+)
+
+
+--已延期学员数
+,tab_3 as
+(
+select
+case
+    when to_date(t3.created_at)>=date_add(trunc(date_add(trunc(to_date(t3.created_at),'MM'),-1),'MM'),20)
+	and to_date(t3.created_at)<=date_add(trunc(to_date(t3.created_at),'MM'),19)
+	then date_format(to_date(t3.created_at),'yyyy-MM-20')
+	when to_date(t3.created_at)>date_add(trunc(to_date(t3.created_at),'MM'),19)
+	then date_format(date_add(to_date(t3.created_at),30),'yyyy-MM-20')
+	end  dt
+,t5.goods_name
+,t4.name
+,count(distinct if(t3.member_id is not null and t1.order_state in (1,10,11),t3.member_id,null)) user_3 ---已延期学员
+,count(distinct if(t1.order_state IN(10,11) AND t1.refund_money<>4000 and t3.member_id is not null,t3.member_id,null)) user_4--延期且退费学员
+
+from dw.tdlive_xiaoe_order t1                   
+
+left join 
+dw.tdlive_xiaoe_vip_member t2
+on t1.xe_id=t2.xiaoe_order_id
+
+left join dw.tdlive_crm_vip_apply_delay t3
+on t2.xiaoe_member_id=t3.member_id
+
+left join  dw.tdlive_place_sales t4
+on t2.class_sales_id=t4.id
+
+left join dw.tdlive_xiaoe_relation t6
+on t1.resource_id=t6.goods_id
+
+left join dw.tdlive_xiaoe_special t5
+on t1.resource_id=t5.xe_id
+where 
+to_date(t3.created_at)<='${datebuf}'
+and t1.xiaoe_order_type <> '开放API导入订单'
+and t1.price > 0
+and t1.resource_type = 8
+and t1.xe_app_id = 'appkphtrc9e6132' 
+and t6.goods_type=8
+and t4.level=7
+and t5.goods_name is not null 
+and t5.goods_name <>''
+and t5.goods_name not like '%测试%'
+group by 
+case
+    when to_date(t3.created_at)>=date_add(trunc(date_add(trunc(to_date(t3.created_at),'MM'),-1),'MM'),20)
+	and to_date(t3.created_at)<=date_add(trunc(to_date(t3.created_at),'MM'),19)
+	then date_format(to_date(t3.created_at),'yyyy-MM-20')
+	when to_date(t3.created_at)>date_add(trunc(to_date(t3.created_at),'MM'),19)
+	then date_format(date_add(to_date(t3.created_at),30),'yyyy-MM-20')
+	end 
+,t5.goods_name
+,t4.name
+)
+
+--已开课延期学员
+, tab_4 as 
+(
+select
+case
+    when to_date(t3.apply_begin_class_at)>=date_add(trunc(date_add(trunc(to_date(t3.apply_begin_class_at),'MM'),-1),'MM'),20)
+	and to_date(t3.apply_begin_class_at)<=date_add(trunc(to_date(t3.apply_begin_class_at),'MM'),19)
+	then date_format(to_date(t3.apply_begin_class_at),'yyyy-MM-20')
+	when to_date(t3.apply_begin_class_at)>date_add(trunc(to_date(t3.apply_begin_class_at),'MM'),19)
+	then date_format(date_add(to_date(t3.apply_begin_class_at),30),'yyyy-MM-20')
+	end  dt
+,t5.goods_name
+,t4.name
+,count(distinct if(t3.member_id is not null and t3.new_class is not null and  t3.new_class<>'',t3.member_id,null)) user_5 ---已开课延期学员
+,count(distinct if(t1.resource_id=t3.curr_class and t3.new_class<>'' and t3.curr_class <> t3.new_class,t3.member_id,null)) user_6---延期到其他期次且已开课
+,count(distinct if(t1.resource_id=t3.new_class and t3.new_class<>'' and t3.curr_class <> t3.new_class,t3.member_id,null))user_7 ---延期到本期次且已开课
+from dw.tdlive_xiaoe_order t1                   
+
+left join 
+dw.tdlive_xiaoe_vip_member t2
+on t1.xe_id=t2.xiaoe_order_id
+
+left join dw.tdlive_crm_vip_apply_delay t3
+on t2.xiaoe_member_id=t3.member_id
+
+left join  dw.tdlive_place_sales t4
+on t2.class_sales_id=t4.id
+
+left join dw.tdlive_xiaoe_relation t6
+on t1.resource_id=t6.goods_id
+
+left join dw.tdlive_xiaoe_special t5
+on t1.resource_id=t5.xe_id
+where 
+to_date(t3.apply_begin_class_at)<='${datebuf}'
+and t1.order_state in (1,10,11)
+and t1.xiaoe_order_type <> '开放API导入订单'
+and t1.price > 0
+and t1.resource_type = 8
+and t1.xe_app_id = 'appkphtrc9e6132' 
+and t6.goods_type=8
+and t4.level=7
+and t5.goods_name is not null 
+and t5.goods_name <>''
+and t5.goods_name not like '%测试%'
+group by 
+case
+    when to_date(t3.apply_begin_class_at)>=date_add(trunc(date_add(trunc(to_date(t3.apply_begin_class_at),'MM'),-1),'MM'),20)
+	and to_date(t3.apply_begin_class_at)<=date_add(trunc(to_date(t3.apply_begin_class_at),'MM'),19)
+	then date_format(to_date(t3.apply_begin_class_at),'yyyy-MM-20')
+	when to_date(t3.apply_begin_class_at)>date_add(trunc(to_date(t3.apply_begin_class_at),'MM'),19)
+	then date_format(date_add(to_date(t3.apply_begin_class_at),30),'yyyy-MM-20')
+	end 
+,t5.goods_name
+,t4.name
+)
+
+ 
+	
+----阶段二
+,tab_5 as (
+select
+dt
+,goods_name
+,name
+,sum(user_1) user_1
+,sum(user_2) user_2
+,sum(user_3) user_3
+,sum(user_4) user_4
+,sum(user_5) user_5
+,sum(user_6) user_6
+,sum(user_7) user_7
+from 
+(
+select
+dt
+,goods_name
+,name
+,user_1
+,0 user_2
+,0 user_3
+,0 user_4
+,0 user_5
+,0 user_6
+,0 user_7
+from tab_1
+ 
+union all
+
+select
+dt
+,goods_name
+,name
+,0 user_1
+,user_2
+,0 user_3
+,0 user_4
+,0 user_5
+,0 user_6
+,0 user_7
+from tab_2
+
+union all
+
+select
+dt
+,goods_name
+,name
+,0 user_1
+,0 user_2
+,user_3
+,user_4
+,0 user_5
+,0 user_6
+,0 user_7
+from tab_3
+
+union all
+
+select
+dt
+,goods_name
+,name
+,0 user_1
+,0 user_2
+,0 user_3
+,0 user_4
+,user_5
+,user_6
+,user_7
+from tab_4
+) A
+group by 
+dt
+,goods_name
+,name
+)
+
+insert
+OVERWRITE
+table
+app.c_app_tdlive_system_postpone
+PARTITION
+(
+dt = '${datebuf}'
+)
+
+
+select
+'${datebuf}'
+,case
+           when GROUPING__ID =0 then '分班主任'
+           when GROUPING__ID =1 then '不分班主任汇总'
+		   
+		   end grouptype
+,a.goods_name
+,a.name
+,sum(user_8) user_8 --总付费学员数
+,sum(user_1)-sum(user_2)-sum(user_6)+sum(user_7) user_9 --有效学员数
+--,sum(user_1) user_1
+--,sum(user_2) user_2
+,sum(user_3) user_3 --已延期学员数
+,sum(user_5) user_5 --已开课延期学员数
+,sum(user_3)-sum(user_5) user_10--未开课延期学员数
+,sum(user_4) user_4 --延期且退款学员数
+,sum(user_3)*100/(sum(user_1)-sum(user_2)-sum(user_6)+sum(user_7)) user_11 --延期率
+--,sum(user_6) user_6 
+--,sum(user_7) user_7
+
+from tab_5 a
+
+left join
+
+(select
+t11.goods_name
+,t9.name
+,count(distinct if(t7.order_state IN(1,10,11),t7.user_id,null)) user_8 --系统课付费学员数
+from dw.tdlive_xiaoe_order t7
+left join dw.tdlive_xiaoe_vip_member t8
+on t7.xe_id=t8.xiaoe_order_id
+left join dw.tdlive_place_sales t9
+on t8.class_sales_id=t9.id
+left join  dw.tdlive_xiaoe_relation t10
+on t7.resource_id=t10.goods_id
+left join dw.tdlive_xiaoe_special t11
+on t7.resource_id=t11.xe_id
+where  t7.created_at <= '${datebuf}'
+and t7.xiaoe_order_type <> '开放API导入订单'
+and t7.price > 0
+and t7.resource_type = 8
+and t7.xe_app_id = 'appkphtrc9e6132'
+and t10.goods_type=8
+and t9.level=7
+and t11.goods_name is not null 
+and t11.goods_name <>''
+and t11.goods_name not like '%测试%'
+group by 
+t11.goods_name
+,t9.name) b
+on a.goods_name=b.goods_name and a.name=b.name
+where a.dt is not null 
+and a.dt<>''
+group by a.dt,a.goods_name,a.name
+grouping sets((a.dt,a.goods_name,a.name),(a.dt,a.goods_name));
+
+dfs -touchz /dw/app/c_app_tdlive_system_postpone/dt=${datebuf}/_SUCCESS;							 
