@@ -126,7 +126,7 @@ SELECT d_date
      , ifcome5
      , ifok5
      ,CONCAT(
-        'zhangd@tangdou.com,qinlj@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,mayuanfei@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,zhanghuijing@tangdou.com,mawenfei@tangdou.com,tangwenqi@tangdou.com,xiaoao@tangdou.com,wangyutian@tangdou.com,zhangy@tangdou.com,caizhenglin@tangdou.com,zhangyonggui@tangdou.com,fuyuyan@tangdou.com,wangying1@tangdou.com'
+        'zhangd@tangdou.com,qinlj@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,mayuanfei@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,zhanghuijing@tangdou.com,mawenfei@tangdou.com,tangwenqi@tangdou.com,xiaoao@tangdou.com,wangyutian@tangdou.com,zhangy@tangdou.com,caizhenglin@tangdou.com,zhangyonggui@tangdou.com,fuyuyan@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com'
     , CASE
           WHEN platform_name = '抖音' AND pos = '头条直播付费流'
               THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
