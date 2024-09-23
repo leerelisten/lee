@@ -70,7 +70,7 @@ SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
 
-INSERT overwrite TABLE app.c_app_course_daily_ad_dashboard_repartition PARTITION (dt)
+INSERT OVERWRITE TABLE app.c_app_course_daily_ad_dashboard_repartition PARTITION (dt)
 SELECT d_date
      , grouptype
      , cat
@@ -129,16 +129,16 @@ SELECT d_date
         'zhangy@tangdou.com,fuyuyan@tangdou.com,wangjiao@tangdou.com,huangr@tangdou.com,zhangd@tangdou.com,xieliang@tangdou.com,zhout@tangdou.com,yinky@tangdou.com,wangdonglei@tangdou.com ,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,wangying1@tangdou.com,lihuaqi@tangdou.com,zhangxl@tangdou.com,qinlj@tangdou.com,',
         CASE
             WHEN platform_name = '抖音' AND pos = '头条直播付费流'
-                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,wangyutian@tangdou.com,xiaoao@tangdou.com,zhangwenwen@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,mayuanfei@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com'
+                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,wangyutian@tangdou.com,huqinglan@tangdou.com,xiaoao@tangdou.com,zhangwenwen@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,mayuanfei@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com'
             WHEN platform_name = '抖音' AND pos = '头条直播免费流'
-                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,wangyutian@tangdou.com,xiaoao@tangdou.com,zhangwenwen@tangdou.com,mayuanfei@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com'
+                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,wangyutian@tangdou.com,huqinglan@tangdou.com,xiaoao@tangdou.com,zhangwenwen@tangdou.com,mayuanfei@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com'
             WHEN platform_name = '抖音' AND pos = '头条信息流'
-                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,xiaoao@tangdou.com,zhangyonggui@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com'
-            WHEN platform_name = '抖音' AND pos = '千川直播' THEN 'mawenfei@tangdou.com'
+                THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,huqinglan@tangdou.com,xiaoao@tangdou.com,zhangyonggui@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com'
+            WHEN platform_name = '抖音' AND pos = '千川直播' THEN 'mawenfei@tangdou.com,huqinglan@tangdou.com'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号付费流'
-                THEN 'zhanghuijing@tangdou.com,caizhenglin@tangdou.com'
+                THEN 'zhanghuijing@tangdou.com,caizhenglin@tangdou.co,huqinglan@tangdou.com'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号免费流'
-                THEN 'zhanghuijing@tangdou.com,caizhenglin@tangdou.com'
+                THEN 'zhanghuijing@tangdou.com,caizhenglin@tangdou.com,huqinglan@tangdou.com'
             WHEN platform_name IN ('腾讯', '腾讯pcad') AND
                  pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流', '腾讯pcad', '腾讯视频号')
                 THEN 'wangzy@tangdou.com,tongjingxi@tangdou.com,zhangyonggui@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,xiaoao@tangdou.com,wangyutian@tangdou.com,caizhenglin@tangdou.com'
