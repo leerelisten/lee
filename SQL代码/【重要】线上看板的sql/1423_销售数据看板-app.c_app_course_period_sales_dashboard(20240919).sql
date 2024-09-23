@@ -391,73 +391,75 @@ WITH cost AS
 )
 
 , r1 as 
-(select   '${datebuf}' as d_date
-        ,goods_name
-        ,case GROUPING__ID
-            when 7 then '1_期次'
-            when 3 then '2_期次x部门'
-            when 1 then '3_期次x部门x组'
-            when 0 then '4_期次x部门x组x销售'
-        end as grouptype
-        -- ,GROUPING__ID
-        ,nvl(department,'ALL-汇总')
-        ,nvl(user_group,'ALL-汇总')
-        ,nvl(sales_name,'ALL-汇总')
-        ,sum(cost) as cost
-        ,sum(cost_real) as cost_real
-        ,sum(user_num) as user_num
-        ,sum(wx_num) as wx_num
-        ,sum(collect_num) as collect_num
-        ,sum(pay_num_D4) as pay_num_D4
-        ,sum(pay_sum_D4) as pay_sum_D4
-        ,nvl(sum(pay_sum_D4) / sum(cost_real),0) as roi_D4
-        ,sum(pay_user_num) as pay_user_num
-        ,sum(pay_num) as pay_num
-        ,sum(pay_sum) as pay_sum
-        ,nvl(sum(pay_sum) / sum(cost_real),0) as roi
-        ,nvl(sum(pay_num) / sum(user_num) * 100,0) as conv_rate 
-        ,nvl(sum(cost_real) / sum(user_num),0) as cac
-        ,nvl(sum(wx_num) / sum(user_num) * 100,0) as wx_rate
-        ,nvl(sum(wx_active_num) / sum(user_num) * 100,0) as wx_active_rate
-        ,nvl(sum(collect_num) / sum(user_num) * 100,0) as collect_rate
-        ,nvl(sum(collect_active_num) / sum(user_num) * 100,0) as collect_active_rate 
-        ,nvl(sum(ifcome0) / sum(user_num) * 100,0) ifcome0_rate
-        ,nvl(sum(ifok0) / sum(user_num) * 100,0) ifok0_rate
-        ,nvl(sum(ifcome1) / sum(user_num) * 100,0) ifcome1_rate
-        ,nvl(sum(ifok1) / sum(user_num) * 100,0) ifok1_rate
-        ,nvl(sum(ifcome2) / sum(user_num) * 100,0) ifcome2_rate
-        ,nvl(sum(ifok2) / sum(user_num) * 100,0) ifok2_rate
-        ,nvl(sum(ifcome3) / sum(user_num) * 100,0) ifcome3_rate
-        ,nvl(sum(ifok3) / sum(user_num) * 100,0) ifok3_rate
-        ,nvl(sum(ifcome4) / sum(user_num) * 100,0) ifcome4_rate
-        ,nvl(sum(ifok4) / sum(user_num) * 100,0) ifok4_rate
-        ,nvl(sum(ifcome5) / sum(user_num) * 100,0) ifcome5_rate
-        ,nvl(sum(ifok5) / sum(user_num) * 100,0) ifok5_rate
-        ,sum(wx_active_num) as wx_active_num
-        ,sum(collect_active_num) as collect_active_num
-        ,sum(ifcome0) as ifcome0
-        ,sum(ifok0) as ifok0
-        ,sum(ifcome1) as ifcome1
-        ,sum(ifok1) as ifok1
-        ,sum(ifcome2) as ifcome2
-        ,sum(ifok2) as ifok2
-        ,sum(ifcome3) as ifcome3
-        ,sum(ifok3) as ifok3
-        ,sum(ifcome4) as ifcome4
-        ,sum(ifok4) as ifok4
-        ,sum(ifcome5) as ifcome5
-        ,sum(ifok5) as ifok5
-from mid
-group by goods_name
-        ,department
-        ,user_group
-        ,sales_name
-grouping sets (
-             (goods_name)
-            ,(goods_name,department)
-            ,(goods_name,department,user_group)
-            ,(goods_name,department,user_group,sales_name)            
-            ))
+(
+        select   '${datebuf}' as d_date
+                ,goods_name
+                ,case GROUPING__ID
+                when 7 then '1_期次'
+                when 3 then '2_期次x部门'
+                when 1 then '3_期次x部门x组'
+                when 0 then '4_期次x部门x组x销售'
+                end as grouptype
+                -- ,GROUPING__ID
+                ,nvl(department,'ALL-汇总') as department
+                ,nvl(user_group,'ALL-汇总') as user_group
+                ,nvl(sales_name,'ALL-汇总') as sales_name
+                ,sum(cost) as cost
+                ,sum(cost_real) as cost_real
+                ,sum(user_num) as user_num
+                ,sum(wx_num) as wx_num
+                ,sum(collect_num) as collect_num
+                ,sum(pay_num_D4) as pay_num_D4
+                ,sum(pay_sum_D4) as pay_sum_D4
+                ,nvl(sum(pay_sum_D4) / sum(cost_real),0) as roi_D4
+                ,sum(pay_user_num) as pay_user_num
+                ,sum(pay_num) as pay_num
+                ,sum(pay_sum) as pay_sum
+                ,nvl(sum(pay_sum) / sum(cost_real),0) as roi
+                ,nvl(sum(pay_num) / sum(user_num) * 100,0) as conv_rate 
+                ,nvl(sum(cost_real) / sum(user_num),0) as cac
+                ,nvl(sum(wx_num) / sum(user_num) * 100,0) as wx_rate
+                ,nvl(sum(wx_active_num) / sum(user_num) * 100,0) as wx_active_rate
+                ,nvl(sum(collect_num) / sum(user_num) * 100,0) as collect_rate
+                ,nvl(sum(collect_active_num) / sum(user_num) * 100,0) as collect_active_rate 
+                ,nvl(sum(ifcome0) / sum(user_num) * 100,0) ifcome0_rate
+                ,nvl(sum(ifok0) / sum(user_num) * 100,0) ifok0_rate
+                ,nvl(sum(ifcome1) / sum(user_num) * 100,0) ifcome1_rate
+                ,nvl(sum(ifok1) / sum(user_num) * 100,0) ifok1_rate
+                ,nvl(sum(ifcome2) / sum(user_num) * 100,0) ifcome2_rate
+                ,nvl(sum(ifok2) / sum(user_num) * 100,0) ifok2_rate
+                ,nvl(sum(ifcome3) / sum(user_num) * 100,0) ifcome3_rate
+                ,nvl(sum(ifok3) / sum(user_num) * 100,0) ifok3_rate
+                ,nvl(sum(ifcome4) / sum(user_num) * 100,0) ifcome4_rate
+                ,nvl(sum(ifok4) / sum(user_num) * 100,0) ifok4_rate
+                ,nvl(sum(ifcome5) / sum(user_num) * 100,0) ifcome5_rate
+                ,nvl(sum(ifok5) / sum(user_num) * 100,0) ifok5_rate
+                ,sum(wx_active_num) as wx_active_num
+                ,sum(collect_active_num) as collect_active_num
+                ,sum(ifcome0) as ifcome0
+                ,sum(ifok0) as ifok0
+                ,sum(ifcome1) as ifcome1
+                ,sum(ifok1) as ifok1
+                ,sum(ifcome2) as ifcome2
+                ,sum(ifok2) as ifok2
+                ,sum(ifcome3) as ifcome3
+                ,sum(ifok3) as ifok3
+                ,sum(ifcome4) as ifcome4
+                ,sum(ifok4) as ifok4
+                ,sum(ifcome5) as ifcome5
+                ,sum(ifok5) as ifok5
+        from mid
+        group by goods_name
+                ,department
+                ,user_group
+                ,sales_name
+        grouping sets (
+                (goods_name)
+                ,(goods_name,department)
+                ,(goods_name,department,user_group)
+                ,(goods_name,department,user_group,sales_name)            
+                )
+)
 
 
 insert OVERWRITE table app.c_app_course_period_sales_dashboard partition(dt = '${datebuf}')
@@ -470,3 +472,4 @@ select  r1.*
                  else '' end 
         ) as permission
 from r1
+;
