@@ -509,30 +509,30 @@ SELECT d_date
      , pay_sum
      , conv_rate
      , CONCAT(
-        'zhangd@tangdou.com,qinlj@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,mayuanfei@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,zhanghuijing@tangdou.com,mawenfei@tangdou.com,tangwenqi@tangdou.com,xiaoao@tangdou.com,wangyutian@tangdou.com,zhangy@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com',
+        'zhangd@tangdou.com,qinlj@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,zhanghuijing@tangdou.com,mawenfei@tangdou.com,tangwenqi@tangdou.com,xiaoao@tangdou.com,wangyutian@tangdou.com,zhangy@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com',
         CASE
             WHEN platform_name = '抖音' AND pos = '头条直播付费流'
-                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,wangzy@tangdou.com,'
             WHEN platform_name = '抖音' AND pos = '头条直播免费流'
-                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,wangzy@tangdou.com,'
             WHEN platform_name = '抖音' AND pos = '头条信息流'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
             WHEN platform_name = '抖音' AND pos = '千川直播'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号付费流'
-                THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号免费流'
-                THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯公众号'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯朋友圈'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号信息流'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯pcad'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯pcad' AND pos = '腾讯公众号'
                 THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯pcad' AND pos = '腾讯朋友圈'
@@ -544,17 +544,17 @@ SELECT d_date
             WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号'
                 THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯公众号关注' AND pos IS NOT NULL
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '百度' AND pos = '百度搜索'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
             WHEN platform_name = '百度' AND pos = '百度信息流'
-                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-            WHEN platform_name = '快手' AND pos IS NOT NULL
-                THEN 'huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
+            WHEN platform_name = '快手' AND pos IS NOT NULL THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '非标' AND pos IS NOT NULL
                 THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
             WHEN platform_name = 'SDK聚合' AND pos IS NOT NULL
                 THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
-            END)
+            ELSE '' END
+       )
     AS permission
 FROM c_app_course_xt_user_profile_dashboard_tmp
