@@ -465,7 +465,7 @@ WITH cost AS
 insert OVERWRITE table app.c_app_course_period_sales_dashboard partition(dt = '${datebuf}')
 select  r1.*
         ,concat(
-                'yinky@tangdou.com,wangjiao@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,'
+                'yinky@tangdou.com,wangjiao@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,'
                 ,case when department = '销售一部' then 'chenghr@tangdou.com'
                       when department = '销售二部' then 'wangzy@tangdou.com'
                       when department = '销售三部' then 'zhangyonggui@tangdou.com'
