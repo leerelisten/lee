@@ -129,6 +129,7 @@ WITH base_user AS
 	             WHEN t1.department = '500' THEN '销售二部'
 	             WHEN t1.department = '600' THEN '武汉内容'  
 				 when t1.department = '800' then '销售三部' 	-- 20240919 补充销售三部
+				 when t1.department = '850' then '销售四部'		-- 20240920 补充销售四部
 				 ELSE '其他' END AS department
 	       ,CASE when t1.user_group = '401' then '杨烨A组'
 				 when t1.user_group = '402' then '叶建民B组'
@@ -213,8 +214,10 @@ WITH base_user AS
 				 when t1.user_group = '538' then '何梦玲组'
 				 when t1.user_group = '539' then '王梦源组'
 				 when t1.user_group = '540' then '张建组'
-				 when t1.user_group = '801' then '邓俊杰组'
-				 when t1.user_group = '802' then '田玉阳组'
+				 when t1.user_group = '801' then '北京销售一组'
+				 when t1.user_group = '802' then '北京销售二组'
+				 when t1.user_group = '803' then '北京销售三组'
+				 when t1.user_group = '804' then '北京销售四组'
 				 when t1.user_group = '211' then '教学一部_T1-A组'
 				 when t1.user_group = '212' then '教学一部_T1-C组'
 				 when t1.user_group = '221' then '教学二部_杨鑫组'
@@ -225,6 +228,8 @@ WITH base_user AS
 				 when t1.user_group = '231' then '教学三部_马艳君组'
 				 when t1.user_group = '232' then '教学三部_田敏组'
 				 when t1.user_group = '233' then '教学三部_刘娟组' 
+				 when t1.user_group = '851' then 'A组'
+				 when t1.user_group = '852' then 'B组' 
 				 ELSE '其他' END AS user_group
 	       ,t1.created_at
 	       ,t1.pay_time
@@ -1099,10 +1104,3 @@ FROM mid_v4
 -- and to_date(created_at) <= '2024-07-31'
 --and to_date(created_at) >= '2024-08-20'
 ;
-
-
-
-
-
-
-
