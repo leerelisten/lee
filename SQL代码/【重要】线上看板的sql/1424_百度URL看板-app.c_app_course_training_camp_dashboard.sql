@@ -6,11 +6,12 @@ SET mapred.job.name="c_app_course_training_camp_dashboard#${datebuf}";
 USE app;
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_training_camp_dashboard
 (
+    d_date              string COMMENT '领课日期',
     member_id           string COMMENT '用户ID',
     contact_ex_nickname string COMMENT '用户名',
     mobile              string COMMENT '联系电话',
     intention_level     string COMMENT '意向等级 1无 2甲、3已、4丙',
-    goods_name          string COMMENT '商品名称',
+    goods_name          string COMMENT '期次',
     created_at          string COMMENT '当前领课时间',
     pay_num             float COMMENT '正价课订单数',
     pay_sum             float COMMENT '正价课GMV',
@@ -41,6 +42,15 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
+-- 开启动态分区
+SET hive.exec.dynamic.partition=true;
+-- 设置非严格模式
+SET hive.exec.dynamic.partition.mode=nonstrict;
+SET hive.support.concurrency=false;
+-- 设置最大分区数，默认为100个
+SET hive.exec.max.dynamic.partitions=100000;
+SET hive.exec.max.dynamic.partitions.pernode=100000;
+
 
 WITH buycourse AS
          ( -- 用户+归属期次对应的订单数和金额，不考虑退费
@@ -84,15 +94,17 @@ WITH buycourse AS
                AND b.xe_id IS NOT NULL
              GROUP BY a.user_id
                     , a.owner_class)
+
 INSERT
 OVERWRITE
 TABLE
 app.c_app_course_training_camp_dashboard
 PARTITION
 (
-dt = '${datebuf}'
+dt
 )
-SELECT ui.member_id                                                         --用户id
+SELECT TO_DATE(ui.created_at)                         AS d_date             --领课日期
+     , ui.member_id                                                         --用户id
      , xm.contact_ex_nickname                                               --用户名
      , xm.mobile                                                            --联系电话
      -- 意向等级 1无 2甲、3已、4丙
@@ -103,7 +115,7 @@ SELECT ui.member_id                                                         --�
            WHEN 4 THEN '丙'
            ELSE xm.intention_level
     END                                               AS intention_level    --意向等级
-     , ui.goods_name                                                        --专栏
+     , ui.goods_name                                                        --期次
      , ui.created_at                                                        --领课时间
      , NVL(bc.pay_num, 0)                             AS pay_num            --正价课订单数
      , NVL(bc.pay_sum, 0)                             AS pay_sum            --正价课GMV
@@ -127,6 +139,7 @@ SELECT ui.member_id                                                         --�
      , ui.pos                                                               --版位
      , ui.cost_id                                                           --账户
      , ui.report_link                                                       --投放URL
+     , TO_DATE(ui.created_at)                         AS dt
 FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'
