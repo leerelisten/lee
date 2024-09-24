@@ -518,7 +518,7 @@ SELECT d_date
             WHEN platform_name = '抖音' AND pos = '头条信息流'
                 THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,chenghr@tangdou.com,'
             WHEN platform_name = '抖音' AND pos = '千川直播'
-                THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,renyiming@tangdou.com,laoleiqian@tangdou.com'
+                THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号付费流'
                 THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
             WHEN platform_name = '腾讯' AND pos = '腾讯视频号免费流'
