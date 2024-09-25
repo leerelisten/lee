@@ -235,7 +235,7 @@ FROM (SELECT click_id
            , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) AS rank
       FROM dw.hd2016_marketing_ad_click
       WHERE click_id IS NOT NULL
-        AND platform IN ('baidu', 'douyin', 'tencent'))
+        AND platform IN ('baidu', 'douyin', 'tencent')) aa
 WHERE rank = 1;
 
 
