@@ -128,8 +128,9 @@ SELECT t1.id
            WHEN t1.department = '500' THEN '销售二部'
            WHEN t1.department = '600' THEN '武汉内容'
            WHEN t1.department = '800' THEN '销售三部' -- 20240919 补充销售三部
+           WHEN t1.department = '850' THEN '销售四部' -- 20240920 补充销售四部
            ELSE '其他' END AS                              department
-     , NVL(dim.enum_uesr_group, '其他')                    user_group
+     , NVL(dim.user_group_name, '其他')                    user_group
      , t1.created_at
      , t1.pay_time
      , t1.price / 100      AS                              pay_price
@@ -219,6 +220,23 @@ FROM base_user t1
                       AND ex_unionid <> ''
                     GROUP BY ex_unionid) t3
                    ON t1.unionid = t3.ex_unionid;
+
+CREATE TEMPORARY TABLE click AS
+SELECT click_id
+     , platform
+     , GET_JSON_OBJECT(report_link_json, '$.pid')                 pid
+     , GET_JSON_OBJECT(report_link_json, '$.promotion_id')        promotion_id
+     , GET_JSON_OBJECT(report_link_json, '$.creative_id')         creative_id
+     , GET_JSON_OBJECT(report_link_json, '$.dynamic_creative_id') dynamic_creative_id
+     , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')          adgroup_id
+FROM (SELECT click_id
+           , report_link_json
+           , platform
+           , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) AS rank
+      FROM dw.hd2016_marketing_ad_click
+      WHERE click_id IS NOT NULL
+        AND platform IN ('baidu', 'douyin', 'tencent'))
+WHERE rank = 1;
 
 
 
@@ -319,43 +337,26 @@ FROM (SELECT *
       FROM base_user_add_wx
       WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin')) t1
          LEFT JOIN
-     (SELECT *
-      FROM (SELECT click_id
-                 , GET_JSON_OBJECT(report_link_json, '$.pid')                         adid
-                 , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-            FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-            WHERE click_id IS NOT NULL
-              AND GET_JSON_OBJECT(report_link_json, '$.pid') IS NOT NULL
-              AND platform = 'baidu') temp
-      WHERE rank = 1) t2
+     (SELECT click_id, pid AS adid
+      FROM click
+      WHERE platform = 'baidu'
+        AND pid IS NOT NULL) t2
      ON t1.bd_vid = t2.click_id
          LEFT JOIN
-     (SELECT *
-      FROM (SELECT click_id
-                 , GET_JSON_OBJECT(report_link_json, '$.dynamic_creative_id')         tx_sucai_id
-                 , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
-                 , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-            FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-            WHERE click_id IS NOT NULL
-              AND GET_JSON_OBJECT(report_link_json, '$.dynamic_creative_id') IS NOT NULL
-              AND platform = 'tencent') temp
-      WHERE rank = 1) t3
+     (SELECT click_id, dynamic_creative_id AS tx_sucai_id, adgroup_id AS tx_adid
+      FROM click
+      WHERE platform = 'tencent'
+        AND dynamic_creative_id IS NOT NULL) t3
      ON t1.qz_gdt = t3.click_id
          LEFT JOIN
-     (SELECT *
-      FROM (SELECT click_id
-                 , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
-                 , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
-                 , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-            FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-            WHERE click_id IS NOT NULL
-              AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
-              AND platform = 'douyin') temp
-      WHERE rank = 1) t4
+     (SELECT click_id, promotion_id AS adid, creative_id AS creative_id
+      FROM click
+      WHERE platform = 'douyin'
+        AND promotion_id IS NOT NULL) t4
      ON t1.clickid = t4.click_id;
 
 
-CREATE TABLE mid_v2 AS
+CREATE TEMPORARY TABLE mid_v2 AS
     -- 关联h5线上维表
 SELECT t1.id
      , t1.member_id
@@ -622,22 +623,18 @@ FROM (SELECT t1.id
            , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
       -- 20240902 全部使用线上维表
       FROM mid_v2 t1
-               LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
-                         ON t1.member_id = t3.member_id AND t3.created_at >= t1.wx_add_time AND
-                            (UNIX_TIMESTAMP(t3.created_at) - UNIX_TIMESTAMP(t1.wx_add_time)) <= 60 AND
-                            t3.event_type = 'EVENT_ADD_WX'
                LEFT JOIN
-           (SELECT *
-            FROM (SELECT click_id
-                       , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
-                       , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
-                       , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                  FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-                  WHERE click_id IS NOT NULL
-                    AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
-                    AND platform = 'douyin') temp
-            WHERE rank = 1) t4
-           ON t4.click_id = REGEXP_EXTRACT(t3.report_link, 'clickid=([a-zA-Z0-9.]+)', 1)) t0
+           (SELECT *, REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) AS extract
+            FROM dw.tdlive_place_report_log
+            WHERE event_type = 'EVENT_ADD_WX') t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
+           ON t1.member_id = t3.member_id AND t3.created_at >= t1.wx_add_time AND
+              (UNIX_TIMESTAMP(t3.created_at) - UNIX_TIMESTAMP(t1.wx_add_time)) <= 60
+               LEFT JOIN
+           (SELECT click_id, promotion_id AS adid, creative_id AS creative_id
+            FROM click
+            WHERE platform = 'douyin'
+              AND promotion_id IS NOT NULL) t4
+           ON t4.click_id = t3.extract) t0
          LEFT JOIN
      (SELECT advertiser_id AS cost_id
            , promotion_id  AS ad_id
@@ -648,6 +645,7 @@ FROM (SELECT t1.id
      ON t0.ad_id = t2.ad_id
 WHERE t0.rn = 1
 ;
+
 
 CREATE TEMPORARY TABLE collect AS
 SELECT t2.user_id
@@ -674,22 +672,23 @@ FROM (SELECT user_id
            , cat
            , collect_time
            , extra
-           , GET_JSON_OBJECT(t1.extra, '$.age')                  age
-           , GET_JSON_OBJECT(t1.extra, '$.sex')                  sex
+           , GET_JSON_OBJECT(t1.extra, '$.age')  age
+           , GET_JSON_OBJECT(t1.extra, '$.sex')  sex
            , CASE
-                 WHEN GET_JSON_OBJECT(t1.extra, '$.address') IS NULL THEN '未填写'
-                 WHEN form_id = 'in_pKWDfqVi97kzsKRG' THEN CASE
-                                                               WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%北京%'
-                                                                   THEN CONCAT('北京市', GET_JSON_OBJECT(t1.extra, '$.address'))
-                                                               WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%上海%'
-                                                                   THEN CONCAT('上海市', GET_JSON_OBJECT(t1.extra, '$.address'))
-                                                               WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%天津%'
-                                                                   THEN CONCAT('天津市', GET_JSON_OBJECT(t1.extra, '$.address'))
-                                                               WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%重庆%'
-                                                                   THEN CONCAT('重庆市', GET_JSON_OBJECT(t1.extra, '$.address'))
-                                                               ELSE GET_JSON_OBJECT(t1.extra, '$.address') END
-                 ELSE GET_JSON_OBJECT(t1.extra, '$.address') END address
-           , GET_JSON_OBJECT(t1.extra, '$.work')                 work
+                 WHEN address IS NULL THEN '未填写'
+                 WHEN form_id = 'in_pKWDfqVi97kzsKRG'
+                     THEN CASE
+                              WHEN address LIKE '%北京%'
+                                  THEN CONCAT('北京市', address)
+                              WHEN address LIKE '%上海%'
+                                  THEN CONCAT('上海市', address)
+                              WHEN address LIKE '%天津%'
+                                  THEN CONCAT('天津市', address)
+                              WHEN address LIKE '%重庆%'
+                                  THEN CONCAT('重庆市', address)
+                              ELSE address END
+                 ELSE address END                address
+           , GET_JSON_OBJECT(t1.extra, '$.work') work
       FROM (SELECT user_id
                  , form_name
                  , collect_time
@@ -708,7 +707,8 @@ FROM (SELECT user_id
                    WHEN form_name RLIKE '太极' THEN '太极'
                    WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
               ORDER BY collect_time DESC
-              ) AS                                                                              rnum
+              )                                        AS                                       rnum
+                 , GET_JSON_OBJECT(extra, '$.address') AS                                       address
             FROM dw.tdlive_xiaoe_info_collect
             WHERE form_id IN (
                               'in_aitPUzd9GWs37HZ5' -- 《古典舞训练营》入学档案
@@ -734,6 +734,7 @@ FROM (SELECT user_id
          LEFT JOIN dw.tdlive_dim_place_city t3
                    ON t2.address = t3.address
 ;
+
 
 CREATE TEMPORARY TABLE mid_v4 AS -- 关联xiaoe_member和问卷表获取问卷信息
 SELECT t1.*
