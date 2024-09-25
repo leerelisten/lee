@@ -82,6 +82,7 @@ SET mapreduce.reduce.memory.mb=16384;
 SET hive.execution.engine=tez;
 
 
+SET mapreduce.job.name='base_user';
 CREATE TEMPORARY TABLE base_user AS
 SELECT t1.id
      , t1.member_id
@@ -161,6 +162,7 @@ FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
          LEFT JOIN dim.user_group dim
                    ON t1.user_group = dim.user_group;
 
+SET mapreduce.job.name='base_user_add_wx';
 CREATE TEMPORARY TABLE base_user_add_wx AS -- 添加加微时间
 SELECT t1.id
      , t1.member_id
@@ -221,7 +223,8 @@ FROM base_user t1
                     GROUP BY ex_unionid) t3
                    ON t1.unionid = t3.ex_unionid;
 
-CREATE TEMPORARY TABLE click AS
+SET mapreduce.job.name='click_table';
+CREATE TEMPORARY TABLE click_table AS
 SELECT click_id
      , platform
      , GET_JSON_OBJECT(report_link_json, '$.pid')                 pid
@@ -239,7 +242,7 @@ FROM (SELECT click_id
 WHERE rank = 1;
 
 
-
+SET mapreduce.job.name='base_user_add_adid';
 CREATE TEMPORARY TABLE base_user_add_adid AS
 -- 补充百度、抖音的计划id，腾讯的计划id和素材id
 SELECT id
@@ -338,24 +341,25 @@ FROM (SELECT *
       WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin')) t1
          LEFT JOIN
      (SELECT click_id, pid AS adid
-      FROM click
+      FROM click_table
       WHERE platform = 'baidu'
         AND pid IS NOT NULL) t2
      ON t1.bd_vid = t2.click_id
          LEFT JOIN
      (SELECT click_id, dynamic_creative_id AS tx_sucai_id, adgroup_id AS tx_adid
-      FROM click
+      FROM click_table
       WHERE platform = 'tencent'
         AND dynamic_creative_id IS NOT NULL) t3
      ON t1.qz_gdt = t3.click_id
          LEFT JOIN
      (SELECT click_id, promotion_id AS adid, creative_id AS creative_id
-      FROM click
+      FROM click_table
       WHERE platform = 'douyin'
         AND promotion_id IS NOT NULL) t4
      ON t1.clickid = t4.click_id;
 
 
+SET mapreduce.job.name='mid_v2';
 CREATE TEMPORARY TABLE mid_v2 AS
     -- 关联h5线上维表
 SELECT t1.id
@@ -444,7 +448,7 @@ FROM base_user_add_adid t1
          LEFT JOIN dim.platform_name plt_nm
                    ON plt_nm.platform = t2.platform;
 
-
+SET mapreduce.job.name='mid_v3';
 CREATE TEMPORARY TABLE mid_v3 AS -- 合并并补充账户id
 SELECT t0.*
      , t2.cost_id
@@ -624,17 +628,17 @@ FROM (SELECT t1.id
       -- 20240902 全部使用线上维表
       FROM mid_v2 t1
                LEFT JOIN
-           (SELECT *, REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) AS extract
+           (SELECT *, REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) AS ext
             FROM dw.tdlive_place_report_log
             WHERE event_type = 'EVENT_ADD_WX') t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
            ON t1.member_id = t3.member_id AND t3.created_at >= t1.wx_add_time AND
               (UNIX_TIMESTAMP(t3.created_at) - UNIX_TIMESTAMP(t1.wx_add_time)) <= 60
                LEFT JOIN
            (SELECT click_id, promotion_id AS adid, creative_id AS creative_id
-            FROM click
+            FROM click_table
             WHERE platform = 'douyin'
               AND promotion_id IS NOT NULL) t4
-           ON t4.click_id = t3.extract) t0
+           ON t4.click_id = t3.ext) t0
          LEFT JOIN
      (SELECT advertiser_id AS cost_id
            , promotion_id  AS ad_id
@@ -646,7 +650,7 @@ FROM (SELECT t1.id
 WHERE t0.rn = 1
 ;
 
-
+SET mapreduce.job.name='collect';
 CREATE TEMPORARY TABLE collect AS
 SELECT t2.user_id
      , t2.form_name
@@ -735,7 +739,7 @@ FROM (SELECT user_id
                    ON t2.address = t3.address
 ;
 
-
+SET mapreduce.job.name='mid_v4';
 CREATE TEMPORARY TABLE mid_v4 AS -- 关联xiaoe_member和问卷表获取问卷信息
 SELECT t1.*
      , REGEXP_REPLACE(t2.contact_ex_nickname, '\n|\t|\r', '')           contact_ex_nickname
@@ -761,7 +765,7 @@ FROM mid_v3 t1
                        AND t1.cat = t3.cat
 ;
 
-
+SET mapreduce.job.name='dwd_xt_user_temp';
 INSERT OVERWRITE TABLE dw.dwd_xt_user_temp PARTITION (dt = '${datebuf}')
 SELECT member_id
      , cat
