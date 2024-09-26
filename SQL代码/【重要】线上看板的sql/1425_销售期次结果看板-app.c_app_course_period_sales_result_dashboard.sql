@@ -1,3 +1,7 @@
+-- 1425:销售期次结果看板
+-- 汪娇需求：销售期次结果看板开发
+--
+
 SET mapred.job.name="c_app_course_period_sales_result_dashboard#${datebuf}";
 USE app;
 
@@ -41,19 +45,19 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
     last_period_goods_name  string COMMENT '上期次',
     last_period_roi         float COMMENT '上期次ROI',
-    last_period_conv_rate   float COMMENT '上期转化率(%)',
+    last_period_conv_rate   float COMMENT '上期次转化率(%)',
 
     last_2period_goods_name string COMMENT '上两期期次',
     last_2period_roi        float COMMENT '上两期次ROI',
-    last_2period_conv_rate  float COMMENT '上两期转化率(%)',
+    last_2period_conv_rate  float COMMENT '上两期次转化率(%)',
 
     last_3period_goods_name string COMMENT '上三期期次',
     last_3period_roi        float COMMENT '上三期次ROI',
-    last_3period_conv_rate  float COMMENT '上三期转化率(%)',
+    last_3period_conv_rate  float COMMENT '上三期次转化率(%)',
 
     last_4period_goods_name string COMMENT '上四期期次',
     last_4period_roi        FLOAT COMMENT '上四期次ROI',
-    last_4period_conv_rate  float COMMENT '上四期转化率(%)'
+    last_4period_conv_rate  float COMMENT '上四期次转化率(%)'
 )
     COMMENT '培训主题数仓-销售期次结果报表'
     PARTITIONED BY (dt STRING)
@@ -63,23 +67,40 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     LOCATION '/dw/app/c_app_course_period_sales_result_dashboard';
 
 
--- 销售部门维度汇总
-CREATE TEMPORARY TABLE department_result AS
+-- 取最新周期完结的期次
+CREATE TEMPORARY TABLE recent_period AS
 SELECT goods_name
-     , department
-     , roi       AS total_roi
-     , cost_real AS total_cost_real
-     , pay_num   AS total_pay_num
-     , pay_sum   AS total_pay_sum
-FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '${datebuf}'
-  AND grouptype = '2_期次x部门'
-  AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -7), 'YYMMdd'), '期】%');
+FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
+      FROM app.c_app_course_period_sales_dashboard
+      WHERE dt = '${datebuf}'
+        AND grouptype = '2_期次x部门'
+        AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
+        AND user_num >= 30
+        AND cost_real > 0) a
+WHERE rn = 1
+GROUP BY goods_name;
+
+
+-- 销售部门维度汇总   根据期次关联出部门指标
+CREATE TEMPORARY TABLE department_result AS
+SELECT b.goods_name
+     , a.department
+     , a.roi       AS total_roi
+     , a.cost_real AS total_cost_real
+     , a.pay_num   AS total_pay_num
+     , a.pay_sum   AS total_pay_sum
+FROM (SELECT *
+      FROM app.c_app_course_period_sales_dashboard
+      WHERE dt = '${datebuf}'
+        AND grouptype = '2_期次x部门') a
+         INNER JOIN
+     recent_period b
+     ON a.goods_name = b.goods_name;
 
 
 -- 销售本周期结果
 CREATE TEMPORARY TABLE this_period_result AS
-SELECT goods_name
+SELECT b.goods_name
      , department
      , sales_name
      , user_num
@@ -99,27 +120,33 @@ SELECT goods_name
      , roi_D5
      , roi_D6
      , conv_rate
-     , NVL(pay_num_D4 / user_num, 0) AS conv_rate_d4
-     , NVL(pay_num_D5 / user_num, 0) AS conv_rate_d5
-     , NVL(pay_num_D6 / user_num, 0) AS conv_rate_d6
-FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '${datebuf}'
-  AND grouptype = '4_期次x部门x组x销售'
-  AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -8), 'YYMMdd'), '期】%');
+     , NVL(pay_num_D4 / user_num, 0) * 100 AS conv_rate_d4
+     , NVL(pay_num_D5 / user_num, 0) * 100 AS conv_rate_d5
+     , NVL(pay_num_D6 / user_num, 0) * 100 AS conv_rate_d6
+FROM (SELECT *
+      FROM app.c_app_course_period_sales_dashboard
+      WHERE dt = '${datebuf}'
+        AND grouptype = '4_期次x部门x组x销售'
+        AND user_num >= 30
+        AND cost_real > 0) a
+         INNER JOIN
+     recent_period b
+     ON a.goods_name = b.goods_name;
 
 
--- CREATE TEMPORARY TABLE sale_result AS
--- SELECT b.*, ROW_NUMBER() OVER (PARTITION BY b.sales_name ORDER BY b.goods_name DESC) AS rank
--- FROM this_period_result a
---          LEFT JOIN
---      (SELECT *
---       FROM app.c_app_course_period_sales_dashboard
---       WHERE dt = '${datebuf}'
---         AND grouptype = '4_期次x部门x组x销售'
---         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -8), 'YYMMdd')
---         AND user_num > 0
---         AND cost_real > 0) b
---      ON a.sales_name = b.sales_name;
+
+CREATE TEMPORARY TABLE sale_result AS
+SELECT b.*, ROW_NUMBER() OVER (PARTITION BY b.sales_name ORDER BY b.goods_name DESC) AS rank
+FROM this_period_result a
+         LEFT JOIN
+     (SELECT *
+      FROM app.c_app_course_period_sales_dashboard
+      WHERE dt = '${datebuf}'
+        AND grouptype = '4_期次x部门x组x销售'
+        AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
+        AND user_num >= 30
+        AND cost_real > 0) b
+     ON a.sales_name = b.sales_name;
 
 
 -- 销售上周期结果
@@ -128,12 +155,8 @@ SELECT goods_name AS last_period_goods_name
      , sales_name
      , roi        AS last_period_roi
      , conv_rate  AS last_period_conv_rate
-FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '${datebuf}'
-  AND grouptype = '4_期次x部门x组x销售'
-  AND user_num > 0
-  AND cost_real > 0
-  AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -18), 'YYMMdd'), '期】%');
+FROM sale_result
+WHERE rank = 2;
 
 -- 销售上2周期结果
 CREATE TEMPORARY TABLE last_2period_result AS
@@ -141,12 +164,8 @@ SELECT goods_name AS last_2period_goods_name
      , sales_name
      , roi        AS last_2period_roi
      , conv_rate  AS last_2period_conv_rate
-FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '${datebuf}'
-  AND grouptype = '4_期次x部门x组x销售'
-  AND user_num > 0
-  AND cost_real > 0
-  AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -28), 'YYMMdd'), '期】%');
+FROM sale_result
+WHERE rank = 3;
 
 
 -- 销售上3周期结果
@@ -155,12 +174,8 @@ SELECT goods_name AS last_3period_goods_name
      , sales_name
      , roi        AS last_3period_roi
      , conv_rate  AS last_3period_conv_rate
-FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '${datebuf}'
-  AND grouptype = '4_期次x部门x组x销售'
-  AND user_num > 0
-  AND cost_real > 0
-  AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -38), 'YYMMdd'), '期】%');
+FROM sale_result
+WHERE rank = 4;
 
 
 -- 销售上4周期结果
@@ -169,12 +184,8 @@ SELECT goods_name AS last_4period_goods_name
      , sales_name
      , roi        AS last_4period_roi
      , conv_rate  AS last_4period_conv_rate
-FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '${datebuf}'
-  AND grouptype = '4_期次x部门x组x销售'
-  AND user_num > 0
-  AND cost_real > 0
-  AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -48), 'YYMMdd'), '期】%');
+FROM sale_result
+WHERE rank = 5;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
@@ -229,5 +240,7 @@ FROM department_result deprt
          LEFT JOIN last_3period_result last3
                    ON last.sales_name = last3.sales_name
          LEFT JOIN last_4period_result last4
-                   ON last.sales_name = last4.sales_name;
-
+                   ON last.sales_name = last4.sales_name
+WHERE deprt.department != '其他'
+  -- 24.09.26 和汪娇沟通这两个人是AI测试，先剔除掉，后面在手动更改
+  AND this.sales_name NOT IN ('曹筱晨', '何永超')
