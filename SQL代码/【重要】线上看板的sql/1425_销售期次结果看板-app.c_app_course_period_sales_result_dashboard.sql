@@ -28,16 +28,16 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     conv_rate_d6            float COMMENT 'D6转化率(%)',
     conv_rate               float COMMENT '转化率(%)',
     cost_real               float COMMENT '实际消耗(元)',
-    pay_num_d4              float COMMENT 'D4正价课订单数',
     pay_sum_d4              float COMMENT 'D4正价课GMV',
-    pay_num_d4_24h          float COMMENT 'D4正价课订单数(24H)',
     pay_sum_d4_24h          float COMMENT 'D4正价课GMV(24H)',
-    pay_num_d5              float COMMENT 'D5正价课订单数',
     pay_sum_d5              float COMMENT 'D5正价课GMV',
-    pay_num_d6              float COMMENT 'D6正价课订单数',
     pay_sum_d6              float COMMENT 'D6正价课GMV',
-    pay_num                 float COMMENT '正价课订单数',
     pay_sum                 float COMMENT '正价课GMV',
+    pay_num_d4              float COMMENT 'D4正价课订单数',
+    pay_num_d4_24h          float COMMENT 'D4正价课订单数(24H)',
+    pay_num_d5              float COMMENT 'D5正价课订单数',
+    pay_num_d6              float COMMENT 'D6正价课订单数',
+    pay_num                 float COMMENT '正价课订单数',
 
     last_period_goods_name  string COMMENT '上期次',
     last_period_roi         float COMMENT '上期次ROI',
@@ -197,8 +197,8 @@ SELECT deprt.goods_name
      , this.cost_real
      , this.pay_sum_D4
      , this.pay_sum_D4_24h
-     , this.pay_num_D5
-     , this.pay_num_D6
+     , this.pay_sum_D5
+     , this.pay_sum_D6
      , this.pay_sum
      , this.pay_num_D4
      , this.pay_num_D4_24h
