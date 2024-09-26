@@ -76,11 +76,10 @@ SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=16384;
-SET mapreduce.reduce.memory.mb=16384;
+SET mapreduce.map.memory.mb=8192;
+SET mapreduce.reduce.memory.mb=8192;
 
-SET hive.execution.engine=tez;
-
+SET hive.execution.engine=mr;
 
 SET mapreduce.job.name='base_user';
 CREATE TEMPORARY TABLE base_user AS
@@ -130,6 +129,7 @@ SELECT t1.id
            WHEN t1.department = '600' THEN '武汉内容'
            WHEN t1.department = '800' THEN '销售三部' -- 20240919 补充销售三部
            WHEN t1.department = '850' THEN '销售四部' -- 20240920 补充销售四部
+           WHEN t1.department = '900' THEN '私域部门' -- 20240926 补充私域组
            ELSE '其他' END AS                              department
      , NVL(dim.user_group_name, '其他')                    user_group
      , t1.created_at
