@@ -24,18 +24,11 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     sales_name              STRING COMMENT '销售',
     user_num                int COMMENT '例子数(个)',
     roi_D4                  float COMMENT 'D4ROI',
-    roi_D5                  float COMMENT 'D5ROI',
-    roi_D6                  float COMMENT 'D6ROI',
     roi                     float COMMENT 'ROI',
     conv_rate_d4            float COMMENT 'D4转化率(%)',
-    conv_rate_d5            float COMMENT 'D5转化率(%)',
-    conv_rate_d6            float COMMENT 'D6转化率(%)',
     conv_rate               float COMMENT '转化率(%)',
     cost_real               float COMMENT '实际消耗(元)',
     pay_sum_d4              float COMMENT 'D4正价课GMV',
-    pay_sum_d4_24h          float COMMENT 'D4正价课GMV(24H)',
-    pay_sum_d5              float COMMENT 'D5正价课GMV',
-    pay_sum_d6              float COMMENT 'D6正价课GMV',
     pay_sum                 float COMMENT '正价课GMV',
     pay_num_d4              float COMMENT 'D4正价课订单数',
     pay_num_d4_24h          float COMMENT 'D4正价课订单数(24H)',
@@ -44,19 +37,15 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     pay_num                 float COMMENT '正价课订单数',
 
     last_period_goods_name  string COMMENT '上期次',
-    last_period_roi         float COMMENT '上期次ROI',
     last_period_conv_rate   float COMMENT '上期次转化率(%)',
 
     last_2period_goods_name string COMMENT '上两期期次',
-    last_2period_roi        float COMMENT '上两期次ROI',
     last_2period_conv_rate  float COMMENT '上两期次转化率(%)',
 
     last_3period_goods_name string COMMENT '上三期期次',
-    last_3period_roi        float COMMENT '上三期次ROI',
     last_3period_conv_rate  float COMMENT '上三期次转化率(%)',
 
     last_4period_goods_name string COMMENT '上四期期次',
-    last_4period_roi        FLOAT COMMENT '上四期次ROI',
     last_4period_conv_rate  float COMMENT '上四期次转化率(%)'
 )
     COMMENT '培训主题数仓-销售期次结果报表'
@@ -87,6 +76,7 @@ SELECT b.goods_name
      , a.department
      , a.roi       AS total_roi
      , a.cost_real AS total_cost_real
+     , a.user_num  AS total_user_num
      , a.pay_num   AS total_pay_num
      , a.pay_sum   AS total_pay_sum
 FROM (SELECT *
@@ -188,28 +178,31 @@ FROM sale_result
 WHERE rank = 5;
 
 
+-- 销售上5周期结果
+CREATE TEMPORARY TABLE last_5period_result AS
+SELECT goods_name AS last_5period_goods_name
+     , sales_name
+     , roi        AS last_5period_roi
+     , conv_rate  AS last_5period_conv_rate
+FROM sale_result
+WHERE rank = 6;
+
+
 INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
 SELECT deprt.goods_name
      , deprt.department
      , deprt.total_roi
+     , deprt.total_user_num
      , deprt.total_cost_real
-     , deprt.total_pay_sum
 
      , this.sales_name
      , this.user_num
      , this.roi_D4
-     , this.roi_d5
-     , this.roi_D6
      , this.roi
      , this.conv_rate_d4
-     , this.conv_rate_d5
-     , this.conv_rate_d6
      , this.conv_rate
      , this.cost_real
      , this.pay_sum_D4
-     , this.pay_sum_D4_24h
-     , this.pay_sum_D5
-     , this.pay_sum_D6
      , this.pay_sum
      , this.pay_num_D4
      , this.pay_num_D4_24h
@@ -218,19 +211,15 @@ SELECT deprt.goods_name
      , this.pay_num
 
      , last.last_period_goods_name
-     , last.last_period_roi
      , last.last_period_conv_rate
 
      , last2.last_2period_goods_name
-     , last2.last_2period_roi
      , last2.last_2period_conv_rate
 
      , last3.last_3period_goods_name
-     , last3.last_3period_roi
      , last3.last_3period_conv_rate
 
      , last4.last_4period_goods_name
-     , last4.last_4period_roi
      , last4.last_4period_conv_rate
 FROM department_result deprt
          LEFT JOIN this_period_result this ON deprt.department = this.department AND deprt.goods_name = this.goods_name
@@ -241,6 +230,8 @@ FROM department_result deprt
                    ON last.sales_name = last3.sales_name
          LEFT JOIN last_4period_result last4
                    ON last.sales_name = last4.sales_name
+         LEFT JOIN last_5period_result last5
+                   ON last.sales_name = last5.sales_name
 WHERE deprt.department != '其他'
   -- 24.09.26 和汪娇沟通这两个人是AI测试，先剔除掉，后面在手动更改
   AND this.sales_name NOT IN ('曹筱晨', '何永超')
