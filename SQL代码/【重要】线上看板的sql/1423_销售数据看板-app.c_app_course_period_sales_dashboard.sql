@@ -520,6 +520,7 @@ select  r1.*
                 ,case when department = '销售一部' then 'chenghr@tangdou.com'
                       when department = '销售二部' then 'wangzy@tangdou.com'
                       when department = '销售三部' then 'zhangyonggui@tangdou.com'
+                      when department = '销售四部' then 'wangzy@tangdou.com'
                  else '' end
         ) as permission
 from r1;
