@@ -1,4 +1,4 @@
-SET mapred.job.name="c_app_course_period_sales_result_dashboard#2024-09-25";
+SET mapred.job.name="c_app_course_period_sales_result_dashboard#${datebuf}";
 USE app;
 
 
@@ -16,8 +16,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     total_roi               float COMMENT 'ROI',
     total_user_num          int COMMENT '例子数(个)',
     total_cost_real         float COMMENT '实际消耗(元)',
-    total_pay_num           float COMMENT '正价课订单数',
-    total_pay_sum           float COMMENT '正价课GMV',
+
     sales_name              STRING COMMENT '销售',
     user_num                int COMMENT '例子数(个)',
     roi_D4                  float COMMENT 'D4ROI',
@@ -73,7 +72,7 @@ SELECT goods_name
      , pay_num   AS total_pay_num
      , pay_sum   AS total_pay_sum
 FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '2024-09-25'
+WHERE dt = '${datebuf}'
   AND grouptype = '2_期次x部门'
   AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -7), 'YYMMdd'), '期】%');
 
@@ -104,7 +103,7 @@ SELECT goods_name
      , NVL(pay_num_D5 / user_num, 0) AS conv_rate_d5
      , NVL(pay_num_D6 / user_num, 0) AS conv_rate_d6
 FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '2024-09-25'
+WHERE dt = '${datebuf}'
   AND grouptype = '4_期次x部门x组x销售'
   AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -8), 'YYMMdd'), '期】%');
 
@@ -115,7 +114,7 @@ WHERE dt = '2024-09-25'
 --          LEFT JOIN
 --      (SELECT *
 --       FROM app.c_app_course_period_sales_dashboard
---       WHERE dt = '2024-09-25'
+--       WHERE dt = '${datebuf}'
 --         AND grouptype = '4_期次x部门x组x销售'
 --         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -8), 'YYMMdd')
 --         AND user_num > 0
@@ -130,7 +129,7 @@ SELECT goods_name AS last_period_goods_name
      , roi        AS last_period_roi
      , conv_rate  AS last_period_conv_rate
 FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '2024-09-25'
+WHERE dt = '${datebuf}'
   AND grouptype = '4_期次x部门x组x销售'
   AND user_num > 0
   AND cost_real > 0
@@ -143,7 +142,7 @@ SELECT goods_name AS last_2period_goods_name
      , roi        AS last_2period_roi
      , conv_rate  AS last_2period_conv_rate
 FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '2024-09-25'
+WHERE dt = '${datebuf}'
   AND grouptype = '4_期次x部门x组x销售'
   AND user_num > 0
   AND cost_real > 0
@@ -157,7 +156,7 @@ SELECT goods_name AS last_3period_goods_name
      , roi        AS last_3period_roi
      , conv_rate  AS last_3period_conv_rate
 FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '2024-09-25'
+WHERE dt = '${datebuf}'
   AND grouptype = '4_期次x部门x组x销售'
   AND user_num > 0
   AND cost_real > 0
@@ -171,14 +170,14 @@ SELECT goods_name AS last_4period_goods_name
      , roi        AS last_4period_roi
      , conv_rate  AS last_4period_conv_rate
 FROM app.c_app_course_period_sales_dashboard
-WHERE dt = '2024-09-25'
+WHERE dt = '${datebuf}'
   AND grouptype = '4_期次x部门x组x销售'
   AND user_num > 0
   AND cost_real > 0
   AND goods_name LIKE CONCAT('【', DATE_FORMAT(DATE_ADD(CURRENT_DATE(), -48), 'YYMMdd'), '期】%');
 
 
-INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '2024-09-25')
+INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
 SELECT deprt.goods_name
      , deprt.department
      , deprt.total_roi
