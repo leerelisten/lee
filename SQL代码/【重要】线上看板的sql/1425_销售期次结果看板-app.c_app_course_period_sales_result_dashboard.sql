@@ -15,6 +15,7 @@ SET mapreduce.reduce.memory.mb=8192;
 
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboard
 (
+    d_date                  STRING COMMENT '日期',
     goods_name              STRING COMMENT '期次',
     department              STRING COMMENT '部门',
     total_roi               float COMMENT 'ROI',
@@ -189,7 +190,8 @@ WHERE rank = 6;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
-SELECT deprt.goods_name
+SELECT '${datebuf}' AS d_date
+     , deprt.goods_name
      , deprt.department
      , deprt.total_roi
      , deprt.total_user_num

@@ -693,47 +693,48 @@ FROM (SELECT user_id
                               ELSE address END
                  ELSE address END                address
            , GET_JSON_OBJECT(t1.extra, '$.work') work
-      FROM (SELECT user_id
-                 , form_name
-                 , collect_time
-                 , REPLACE(REPLACE(REPLACE(REPLACE((REPLACE(unicode2string(extra), '地址', 'address')), '年龄', 'age'),
-                                           '性别', 'sex'), '您的职业', 'work'), '职业', 'work') extra
-                 , form_id
-                 , CASE
-                       WHEN form_name RLIKE '古典舞' THEN '古典舞'
-                       WHEN form_name RLIKE '居家养生|中医' THEN '养生'
-                       WHEN form_name RLIKE '太极' THEN '太极'
-                       WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END                              cat
-                 , ROW_NUMBER() OVER (PARTITION BY user_id
-              ,CASE
-                   WHEN form_name RLIKE '古典舞' THEN '古典舞'
-                   WHEN form_name RLIKE '居家养生|中医' THEN '养生'
-                   WHEN form_name RLIKE '太极' THEN '太极'
-                   WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
-              ORDER BY collect_time DESC
-              )                                        AS                                       rnum
-                 , GET_JSON_OBJECT(extra, '$.address') AS                                       address
-            FROM dw.tdlive_xiaoe_info_collect
-            WHERE form_id IN (
-                              'in_aitPUzd9GWs37HZ5' -- 《古典舞训练营》入学档案
-                , 'in_jsSBKhDAmYgsERFQ' -- 武当秘传太极养生入学登记
-                , 'in_Yj5KZFMUVn66uoqw' -- 武当秘传太极养生课入学登记
-                , 'in_V2MV5uHAnVyDbWPv' -- 【武当秘传】养生太极入学登记
-                , 'in_pKWDfqVi97kzsKRG' -- 古典舞训练营入学档案
-                , 'in_ugmjfklXOMiE6WQv' -- 《气血瑜伽养生训练营》入学登记
-                , 'in_chJFUHyf7Ni0YUig' -- 《居家养生益寿营》入学问卷
-                , 'in_66151f08a42a9' -- 古典舞训练营入学档案
-                , 'in_662b8f0e7afd8' -- 古典舞训练营入学档案
-                , 'in_AnYvAgJYkG1AwzwO' -- 武当太极八段锦养生营入学问卷【新版】
-                , 'in_C5s2oywysOIz2Hhu' -- 武当太极八段锦养生营入学问卷
-                , 'in_5Ti818ZkeidbIi0l' -- 居家养生训练营--入学问卷
-                , 'in_9cQJVHg8UuFqrXlN' -- 28天舒气润腑・养生太极筑基营入学档案
-                , 'in_QLqbx1e4U2vQZBnp' -- 【武当秘传】太极养生课入学登记
-                , 'in_ZzrMO2bd8ROyOLOl' -- 中医脏腑清毒营-入学问卷
-                , 'in_q3YSCatVOufe2WxO' -- 《气血瑜伽养生训练营》入学登记
-                , 'in_tZIEHP4FnLgfcOuh' -- 武当太极养生营入学问卷【新版】 20240827 汤文奇添加
-                , 'in_kn6mrjALSihv2Phc' --【武当秘传】太极养生入学登记 20240827 郑牧添加
-                )) t1
+      FROM (SELECT *, GET_JSON_OBJECT(extra, '$.address') AS address
+            FROM (SELECT user_id
+                       , form_name
+                       , collect_time
+                       , REPLACE(
+                        REPLACE(REPLACE(REPLACE((REPLACE(unicode2string(extra), '地址', 'address')), '年龄', 'age'),
+                                        '性别', 'sex'), '您的职业', 'work'), '职业', 'work') extra
+                       , form_id
+                       , CASE
+                             WHEN form_name RLIKE '古典舞' THEN '古典舞'
+                             WHEN form_name RLIKE '居家养生|中医' THEN '养生'
+                             WHEN form_name RLIKE '太极' THEN '太极'
+                             WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END                     cat
+                       , ROW_NUMBER() OVER (PARTITION BY user_id
+                    ,CASE
+                         WHEN form_name RLIKE '古典舞' THEN '古典舞'
+                         WHEN form_name RLIKE '居家养生|中医' THEN '养生'
+                         WHEN form_name RLIKE '太极' THEN '太极'
+                         WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
+                    ORDER BY collect_time DESC
+                    ) AS                                                                     rnum
+                  FROM dw.tdlive_xiaoe_info_collect
+                  WHERE form_id IN (
+                                    'in_aitPUzd9GWs37HZ5' -- 《古典舞训练营》入学档案
+                      , 'in_jsSBKhDAmYgsERFQ' -- 武当秘传太极养生入学登记
+                      , 'in_Yj5KZFMUVn66uoqw' -- 武当秘传太极养生课入学登记
+                      , 'in_V2MV5uHAnVyDbWPv' -- 【武当秘传】养生太极入学登记
+                      , 'in_pKWDfqVi97kzsKRG' -- 古典舞训练营入学档案
+                      , 'in_ugmjfklXOMiE6WQv' -- 《气血瑜伽养生训练营》入学登记
+                      , 'in_chJFUHyf7Ni0YUig' -- 《居家养生益寿营》入学问卷
+                      , 'in_66151f08a42a9' -- 古典舞训练营入学档案
+                      , 'in_662b8f0e7afd8' -- 古典舞训练营入学档案
+                      , 'in_AnYvAgJYkG1AwzwO' -- 武当太极八段锦养生营入学问卷【新版】
+                      , 'in_C5s2oywysOIz2Hhu' -- 武当太极八段锦养生营入学问卷
+                      , 'in_5Ti818ZkeidbIi0l' -- 居家养生训练营--入学问卷
+                      , 'in_9cQJVHg8UuFqrXlN' -- 28天舒气润腑・养生太极筑基营入学档案
+                      , 'in_QLqbx1e4U2vQZBnp' -- 【武当秘传】太极养生课入学登记
+                      , 'in_ZzrMO2bd8ROyOLOl' -- 中医脏腑清毒营-入学问卷
+                      , 'in_q3YSCatVOufe2WxO' -- 《气血瑜伽养生训练营》入学登记
+                      , 'in_tZIEHP4FnLgfcOuh' -- 武当太极养生营入学问卷【新版】 20240827 汤文奇添加
+                      , 'in_kn6mrjALSihv2Phc' --【武当秘传】太极养生入学登记 20240827 郑牧添加
+                      )) a) t1
       WHERE t1.rnum = 1) t2
          LEFT JOIN dw.tdlive_dim_place_city t3
                    ON t2.address = t3.address
