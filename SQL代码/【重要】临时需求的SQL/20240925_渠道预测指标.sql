@@ -1,3 +1,4 @@
+set hive.execution.engine = tez;
 WITH buycourse AS
 ( -- 用户+归属期次对应的订单数和金额，不考虑退费
 	SELECT  a.user_id
@@ -459,9 +460,10 @@ SELECT  cat
 FROM mid
 WHERE substr(goods_name_period, 1, 6) >= '${start}'
 AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710')
+-- AND substr(goods_name_period, 1, 6) = '240916'
 GROUP BY  cat
          ,goods_name_period
          ,platform_name
          ,pos
-		 ,price
+		     ,price
 ;
