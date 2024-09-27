@@ -1,0 +1,133 @@
+CREATE TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard_repartition
+(
+    d_date                  string  comment '日期',    
+    cat                     string  comment '品类',
+    platform_name           string  comment '渠道',
+    pos                     string  comment '版位',
+    price                   string  comment '价格',
+    link_type_v2            string  comment '链路类型(新)',
+    mobile                  string  comment '收集手机号',
+    agent                   string  comment '代理',
+    cost_id                 string  comment '账户id',
+    ad_id                   string  comment '计划id',
+	sucai_id                string  comment '创意id/单元id',
+	sucai_name              string  comment '素材名称',
+    cost                    float   comment '账面消耗(元)',
+    cost_real               float   comment '实际消耗(元)',
+    submit_num              int     comment '表单填写例子数(个)',
+    payment_num             int     comment '支付成功例子数(个)',
+    user_num                int     comment '例子数(个)',
+    wx_num                  int     comment '加微例子数(个)',
+    collect_num             int     comment '填问卷例子数(个)',
+    pay_user_num            int     comment '购买正价课例子数(个)',
+    pay_num                 float   comment '正价课订单数(个)',
+    pay_sum                 float   comment '正价课GMV(元)',
+    roi                     float   comment 'ROI=正价课GMV/实际支出',
+    conv_rate               float   comment '转化率=正价课订单数/例子数(%)',
+    cac                     float   comment 'CAC=实际支出/例子数(元/个)',
+    wx_rate                 float   comment '加微率=加微例子数/例子数(%)',
+    wx_active_rate          float   comment '主动加微率=主动加微例子数/例子数(%)',
+    collect_rate            float   comment '问卷率=填问卷例子数/例子数(%)',
+    collect_active_rate     float   comment '主动问卷率=主动填问卷例子数/例子数(%)',
+    ifcome0_rate            float   comment '导学课到课率(%)',
+    ifok0_rate              float   comment '导学课完课率(%)',
+    ifcome1_rate            float   comment 'D1到课率(%)',
+    ifok1_rate              float   comment 'D1完课率(%)',
+    ifcome2_rate            float   comment 'D2到课率(%)',
+    ifok2_rate              float   comment 'D2完课率(%)',
+    ifcome3_rate            float   comment 'D3到课率(%)',
+    ifok3_rate              float   comment 'D3完课率(%)',
+    ifcome4_rate            float   comment 'D4到课率(%)',
+    ifok4_rate              float   comment 'D4完课率(%)',
+    ifcome5_rate            float   comment 'D5到课率(%)',
+    ifok5_rate              float   comment 'D5完课率(%)',
+    wx_active_num           int     comment '主动加微例子数(个)',
+    collect_active_num      int     comment '主动填问卷例子数(个)',
+    ifcome0                 int     comment '导学课到课例子数(个)',
+    ifok0                   int     comment '导学课完课例子数(个)',
+    ifcome1                 int     comment 'D1到课例子数(个)',
+    ifok1                   int     comment 'D1完课例子数(个)',
+    ifcome2                 int     comment 'D2到课例子数(个)',
+    ifok2                   int     comment 'D2完课例子数(个)',
+    ifcome3                 int     comment 'D3到课例子数(个)',
+    ifok3                   int     comment 'D3完课例子数(个)',
+    ifcome4                 int     comment 'D4到课例子数(个)',
+    ifok4                   int     comment 'D4完课例子数(个)',
+    ifcome5                 int     comment 'D5到课例子数(个)',
+    ifok5                   int     comment 'D5完课例子数(个)'
+)
+    COMMENT '培训主题数仓-百度素材报表-重新分区'
+    PARTITIONED BY (dt STRING)
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY '\t'
+    STORED AS TEXTFILE
+    LOCATION '/dw/app/c_app_course_daily_baidusucai_dashboard_repartition';
+
+SET hive.exec.dynamic.partition = true;
+SET hive.exec.dynamic.partition.mode = nonstrict;
+SET hive.exec.max.dynamic.partitions=1000;
+SET hive.exec.max.dynamic.partitions.pernode=1000;
+SET hive.exec.max.created.files=1000000;
+
+
+INSERT OVERWRITE TABLE app.c_app_course_daily_baidusucai_dashboard_repartition partition (dt)
+SELECT   d_date
+		,cat
+		,platform_name
+		,pos
+		,price
+		,link_type_v2
+		,mobile
+		,agent
+		,cost_id
+		,ad_id
+		,sucai_id
+		,sucai_name
+		,cost
+		,cost_real
+		,submit_num
+		,payment_num
+		,user_num
+		,wx_num
+		,collect_num
+		,pay_user_num
+		,pay_num
+		,pay_sum
+		,roi
+		,conv_rate
+		,cac
+		,wx_rate
+		,wx_active_rate
+		,collect_rate
+		,collect_active_rate
+		,ifcome0_rate
+		,ifok0_rate
+		,ifcome1_rate
+		,ifok1_rate
+		,ifcome2_rate
+		,ifok2_rate
+		,ifcome3_rate
+		,ifok3_rate
+		,ifcome4_rate
+		,ifok4_rate
+		,ifcome5_rate
+		,ifok5_rate
+		,wx_active_num
+		,collect_active_num
+		,ifcome0
+		,ifok0
+		,ifcome1
+		,ifok1
+		,ifcome2
+		,ifok2
+		,ifcome3
+		,ifok3
+		,ifcome4
+		,ifok4
+		,ifcome5
+		,ifok5
+        ,d_date AS dt
+FROM app.c_app_course_daily_baidusucai_dashboard
+WHERE dt = '${datebuf}'
+and pos in ('百度搜索','百度信息流')
+and d_date >= '2024-08-21'

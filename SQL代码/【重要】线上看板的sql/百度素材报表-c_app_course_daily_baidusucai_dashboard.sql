@@ -1,6 +1,6 @@
-set mapred.job.name="c_app_course_daily_sucai_dashboard#${datebuf}";
+set mapred.job.name="c_app_course_daily_baidusucai_dashboard#${datebuf}";
 use app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard
+CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard
 (
     d_date                  string  comment '日期',    
     cat                     string  comment '品类',
@@ -58,12 +58,12 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard
     ifcome5                 int     comment 'D5到课例子数(个)',
     ifok5                   int     comment 'D5完课例子数(个)'
 )
-    COMMENT '培训主题数仓-投放素材日报表'
+    COMMENT '培训主题数仓-百度素材日报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_daily_sucai_dashboard';
+    LOCATION '/dw/app/c_app_course_daily_baidusucai_dashboard';
 
 set hive.exec.compress.output=true;
 set mapred.output.compress=true;
@@ -547,7 +547,7 @@ select   d_date
         ,nvl(sum(ifcome1) / sum(user_num) * 100,0) ifcome1_rate
         ,nvl(sum(ifok1) / sum(user_num) * 100,0) ifok1_rate
         ,nvl(sum(ifcome2) / sum(user_num) * 100,0) ifcome2_rate
-        ,nvl(sum(ifok2) / sum(user_num * 100),0) ifok2_rate
+        ,nvl(sum(ifok2) / sum(user_num) * 100,0) ifok2_rate
         ,nvl(sum(ifcome3) / sum(user_num) * 100,0) ifcome3_rate
         ,nvl(sum(ifok3) / sum(user_num) * 100,0) ifok3_rate
         ,nvl(sum(ifcome4) / sum(user_num) * 100,0) ifcome4_rate
@@ -586,6 +586,7 @@ group by d_date
 		,sucai_name
 ) 
 
-insert OVERWRITE table app.c_app_course_daily_sucai_dashboard partition(dt = '${datebuf}')
+insert OVERWRITE table app.c_app_course_daily_baidusucai_dashboard partition(dt = '${datebuf}')
 select * from result 
-where pos='头条信息流'
+where pos in ('百度搜索','百度信息流')
+
