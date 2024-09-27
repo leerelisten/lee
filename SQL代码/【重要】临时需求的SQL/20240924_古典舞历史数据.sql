@@ -26,7 +26,6 @@ and a.d_goods_name_period rlike '知否知否'
 and a.d_goods_name_period not rlike '老学员'
 ;
 
-
 select *
 from app.c_app_course_roi_behavior_by_period_add_olduser
 where dt = '2023-12-31'

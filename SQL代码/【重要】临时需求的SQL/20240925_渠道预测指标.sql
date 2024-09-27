@@ -3,7 +3,6 @@ WITH buycourse AS
 ( -- 用户+归属期次对应的订单数和金额，不考虑退费
 	SELECT  a.user_id
 	       ,a.owner_class
-	    --    ,b.cat -- 不使用自定义的品类，只使用用户小鹅通id+专栏id
 	       ,min(a.pay_time) pay_time -- 如果同一期支付多次 只取首次支付成功时间
 	       ,sum(b.pay_num) pay_num
 	       ,sum(b.pay_sum) pay_sum
@@ -32,7 +31,6 @@ WITH buycourse AS
 	ON a.resource_id = b.xe_id
 	WHERE a.dt = '${datebuf}'
 	AND to_date(a.pay_time) <= '${datebuf}'
-	-- AND to_date(a.pay_time) >= '2024-07-01'
 	AND a.resource_type IN (8, 100008)
 	AND a.order_state IN (1, 10, 11)
 	AND a.price > 0
@@ -92,7 +90,6 @@ WITH buycourse AS
 	WHERE member_status = 1
 	AND trade_state IN ('SUCCESS', 'PREPARE')
 	AND sales_id > 0
-	-- AND to_date(created_at) >= '2024-05-28'
 	GROUP BY  cost_id2
 	         ,d_date
 )
@@ -104,7 +101,8 @@ WITH buycourse AS
 	       ,nvl(a.cost_real/b.num,0) AS cac_real
 	FROM cost a
 	LEFT JOIN user_num b
-	ON a.cost_id = b.cost_id2 AND a.d_date = b.d_date
+	ON a.cost_id = b.cost_id2 
+	AND a.d_date = b.d_date
 )
 , mid AS
 (
@@ -250,7 +248,6 @@ WITH buycourse AS
 	and e.special_id = a.special_id
 	left join (
 		select  a.ex_unionid
-		        -- ,b.id
 		        ,min(a.created_at) as created_at -- 取用户微信的首次加微时间(旧逻辑)
 		from dw.tdlive_place_contact a
 		left join dw.tdlive_place_sales b
@@ -258,7 +255,6 @@ WITH buycourse AS
 		where a.ex_unionid is not null
 		and a.ex_unionid <> ''
 		group by a.ex_unionid
-		        -- ,b.id
 	) f
 	on a.unionid = f.ex_unionid
 	left join (
@@ -280,190 +276,100 @@ WITH buycourse AS
 	AND substr(a.goods_name, 2, 6) >= '${start}'
 	AND substr(a.goods_name, 2, 6) <= '${end}'
 	and a.goods_name rlike '太极'
-	-- and case when a.pos = '头条直播付费流' and a.price = '1元' then to_date(a.created_at) >= '2024-07-05'
-	-- 		else 1 = 1 end
-	-- union all
-	-- SELECT  a.goods_name
-	--        ,a.member_id
-	--        ,a.xe_id
-	-- 	   ,a.platform_name
-	-- 	   ,a.pos
-	-- 	   ,a.price
-	-- 	   ,a.mobile
-	-- 	   ,a.link_type_v2
-	--        ,a.h5_id
-	-- 	   ,a.cost_id
-	-- 	   ,a.sucai_id
-	--        ,split(regexp_replace(trim(a.sales_name),'[0-9]',''),'（')[0] as sales_name
-	--        ,a.department
-	--        ,a.user_group
-	--        ,a.created_at
-	--        ,a.is_get_ticket
-	--        ,nvl(b.pay_time,'') pay_time
-	--        ,nvl(b.pay_num,0) pay_num
-	--        ,nvl(b.pay_sum,0) pay_sum
-	--        ,nvl(c.cac,0) cac
-	--        ,nvl(c.cac_real,0) cac_real
-	-- 	   ,1 as user_num
-	-- 	   ,nvl(case when a.goods_name rlike '八段锦|5天训练营' and b.pay_time is not null
-	-- 			then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 22,pay_num,0) -- 改为直播结束后30分钟
-
-	-- 			when a.goods_name rlike '晨课' and b.pay_time is not null
-	-- 		    then if(b.pay_time > to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 8.5,pay_num,0) -- 0910起有晨课班,时间节点为早上8.30
-
-	-- 			when a.goods_name not rlike '八段锦|5天训练营|晨课' and b.pay_time is not null
-	-- 		  	then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < if(substr(a.goods_name,2,6)>='240903',21.5,(20.5+5/6)),pay_num,0) -- 0903期之后改为21:30
-	-- 		ELSE 0 end,0) as pay_num_D4
-
-	-- 	   ,nvl(case when a.goods_name rlike '八段锦|5天训练营' and b.pay_time is not null
-	-- 			then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 22,pay_sum,0)
-
-	-- 			when a.goods_name rlike '晨课' and b.pay_time is not null
-	-- 		    then if(b.pay_time > to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 8.5,pay_num,0) -- 0910起有晨课班,时间节点为早上8.30
-
-	-- 			when a.goods_name not rlike '八段锦|5天训练营|晨课' and b.pay_time is not null
-	-- 		  	then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < if(substr(a.goods_name,2,6)>='240903',21.5,(20.5+5/6)),pay_sum,0)
-	-- 		ELSE 0 end,0) as pay_sum_D4
-
-	-- 	   ,case when a.goods_name rlike '八段锦' then '八段锦'
-	-- 	   		 when a.goods_name rlike '晨课' then '晨课'
-	-- 			 when a.goods_name rlike '5天训练营' then '5天体验课'
-	-- 	   		else '老体验课' end  as cat
-	-- 	   ,substr(a.goods_name,2,7) as goods_name_period
-	-- 	   ,if(a.wx_rel_status in (2,3),1,0) wx_rel_status
-	-- 	   ,if(a.wx_rel_status in (2,3) and unix_timestamp(a.wx_add_time)-unix_timestamp(a.created_at)<=300,1,0) wx_active
-	-- 	   ,a.ifcollect
-	-- 	   ,if(a.ifcollect = 1 and unix_timestamp(a.collect_time)-unix_timestamp(a.wx_add_time)<=3600,1,0) collect_active
-	-- 	   ,nvl(d.ifcome0,0) ifcome0
-	-- 	   ,nvl(d.ifok0,0) ifok0
-	-- 	   ,nvl(d.ifcome1,0) ifcome1
-	-- 	   ,nvl(d.ifok1,0) ifok1
-	-- 	   ,nvl(d.ifcome2,0) ifcome2
-	-- 	   ,nvl(d.ifok2,0) ifok2
-	-- 	   ,nvl(d.ifcome3,0) ifcome3
-	-- 	   ,nvl(d.ifok3,0) ifok3
-	-- 	   ,nvl(d.ifcome4,0) ifcome4
-	-- 	   ,nvl(d.ifok4,0) ifok4
-	-- 	   ,nvl(d.ifcome5,0) ifcome5
-	-- 	   ,nvl(d.ifok5,0) ifok5
-	-- 	   ,if(e.member_id is null,'新用户','老用户') old_user
-	-- 	   ,if(f.ex_unionid is not null,1,0) wx_rel_status_fix
-	-- 	   ,if(f.ex_unionid is not null and unix_timestamp(f.created_at)-unix_timestamp(a.created_at)<=300,1,0) wx_active_fix
-	-- FROM users_1 a
-	-- LEFT JOIN buycourse b -- 付费数据
-	-- ON a.xe_id = b.user_id AND a.special_id = b.owner_class -- AND a.cat = b.cat
-	-- LEFT JOIN cac2 c -- 消耗数据
-	-- ON c.pos = a.pos AND c.d_date = a.d_date
-	-- left join (
-	-- 	select   id
-    --             ,goods_id
-    --             ,ifcome0
-    --             ,ifok0
-    --             ,ifcome1
-    --             ,ifok1
-    --             ,ifcome2
-    --             ,ifok2
-    --             ,ifcome3
-    --             ,ifok3
-    --             ,ifcome4
-    --             ,ifok4
-    --             ,ifcome5
-    --             ,ifok5
-    --     from da.da_course_user_class_records
-    --     where dt = '${datebuf}'
-    --     group by id
-    --             ,goods_id
-    --             ,ifcome0
-    --             ,ifok0
-    --             ,ifcome1
-    --             ,ifok1
-    --             ,ifcome2
-    --             ,ifok2
-    --             ,ifcome3
-    --             ,ifok3
-    --             ,ifcome4
-    --             ,ifok4
-    --             ,ifcome5
-    --             ,ifok5
-	-- )d -- 上课数据
-	-- on d.id = a.member_id
-	-- and d.goods_id = a.special_id
-	-- left join (
-	-- 	select	 member_id
-	-- 			,special_id
-	-- 	from (
-	-- 		SELECT  m.special_xe_id as special_id
-    --    				,m.member_id
-    --    				,ROW_NUMBER() over(PARTITION BY m.member_id ORDER BY  m.addtime asc) AS rnum
-	-- 		FROM dw.tdlive_xiaoe_special_member_relation m -- 学员和专栏关系
-	-- 		LEFT JOIN dw.tdlive_xiaoe_special xs
-	-- 		ON m.special_xe_id = xs.xe_id
-	-- 		WHERE xs.goods_name LIKE '%训练营%'
-	-- 		AND xs.goods_name NOT LIKE '%老学员%'
-	-- 		AND xs.goods_name LIKE '%太极%'
-	-- 		AND xs.goods_name NOT LIKE '%测试%'
-	-- 		AND m.member_sales_id NOT IN (0, 303)
-	-- 		AND m.member_id IN (select * from tmp1)
-	-- 	) t
-	-- 	where rnum > 1
-	-- ) e -- 判断是否重复
-	-- on e.member_id = a.member_id
-	-- and e.special_id = a.special_id
-	-- left join (
-	-- 	select  a.ex_unionid
-	-- 	        -- ,b.id
-	-- 	        ,min(a.created_at) as created_at -- 取用户微信的首次加微时间(旧逻辑)
-	-- 	from dw.tdlive_place_contact a
-	-- 	left join dw.tdlive_place_sales b
-	-- 	on a.userid = b.corp_userid
-	-- 	where a.ex_unionid is not null
-	-- 	and a.ex_unionid <> ''
-	-- 	group by a.ex_unionid
-	-- 	        -- ,b.id
-	-- ) f
-	-- on a.unionid = f.ex_unionid
-	-- WHERE a.dt = '${datebuf}'
-	-- AND a.member_status = 1
-	-- AND a.trade_state IN ('SUCCESS', 'PREPARE')
-	-- AND a.sales_id > 0
-	-- AND substr(a.goods_name, 2, 6) >= '${start}'
-	-- AND substr(a.goods_name, 2, 6) <= '${end}'
-	-- and a.goods_name rlike '太极'
-	-- and case when a.pos = '头条直播付费流' and a.price = '1元' then to_date(a.created_at) < '2024-07-05'
-	-- 		else 1 <> 1 end
 )
+
+-- 按渠道版位价格全部统计
+
+
+-- SELECT  cat
+--        ,goods_name_period
+--        ,platform_name
+--        ,pos
+--        ,price
+--        ,SUM(cac)                                                  AS cost
+--        ,SUM(cac_real)                                             AS cost_real
+--        ,nvl(SUM(cac_real)/SUM(user_num),0)                        AS cac_real
+--        ,SUM(user_num)                                             AS user_num
+--        ,SUM(pay_num_D4)                                           AS pay_num_D4
+--        ,nvl(SUM(pay_num_D4)/SUM(user_num),0)                      AS conv_D4
+--        ,SUM(pay_sum_D4)                                           AS pay_sum_D4
+--        ,nvl(SUM(pay_sum_D4) / SUM(cac_real),0)                    AS roi_D4
+--        ,SUM(pay_num)                                              AS pay_num
+--        ,nvl(SUM(pay_num)/SUM(user_num),0)                         AS conv
+--        ,SUM(pay_sum)                                              AS pay_sum
+--        ,nvl(SUM(pay_sum) / SUM(cac_real),0)                       AS roi
+--        ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
+--        ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
+--        ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
+--        ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
+--        ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
+--        ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
+--        ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
+--        ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
+--        ,SUM(wx_rel_status)                                        AS wx_num
+--        ,SUM(wx_active)                                            AS wx_active
+--        ,SUM(ifcollect)                                            AS ifcollect
+--        ,SUM(collect_active)                                       AS collect_active
+--        ,SUM(interest)                                             AS interest
+--        ,SUM(influence)                                            AS influence
+--        ,SUM(sex)                                                  AS sex
+--        ,SUM(age)                                                  AS age
+-- FROM mid
+-- WHERE substr(goods_name_period, 1, 6) >= '${start}'
+-- AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710')
+-- GROUP BY  cat
+--          ,goods_name_period
+--          ,platform_name
+--          ,pos
+--          ,price
+
+
+-- 按h5/cost_id统计头条直播付费流1元
 SELECT  cat
        ,goods_name_period
        ,platform_name
        ,pos
-	   ,price
-       ,SUM(cac)                               AS cost
-       ,SUM(cac_real)                          AS cost_real
-       ,nvl(SUM(cac_real)/SUM(user_num),0)     AS cac_real
-       ,SUM(user_num)                          AS user_num
-    --    ,SUM(pay_num_D4)                        AS pay_num_D4
-    --    ,nvl(SUM(pay_num_D4)/SUM(user_num),0)   AS conv_D4
-    --    ,SUM(pay_sum_D4)                        AS pay_sum_D4
-       ,nvl(SUM(pay_sum_D4) / SUM(cac_real),0) AS roi_D4
-    --    ,SUM(pay_num)                           AS pay_num
-    --    ,nvl(SUM(pay_num)/SUM(user_num),0)      AS conv
-    --    ,SUM(pay_sum)                           AS pay_sum
-       ,nvl(SUM(pay_sum) / SUM(cac_real),0)    AS roi
-	   ,nvl(sum(wx_rel_status) / sum(user_num),0)   as wx_rate
-	   ,nvl(sum(wx_active) / sum(user_num),0)    	as wx_active_rate
-	   ,nvl(sum(ifcollect) / sum(user_num),0)		as collect_rate
-	   ,nvl(sum(collect_active) / sum(user_num),0)	as collect_active_rate
-	   ,nvl(sum(interest) / sum(if(ifcollect > 0,user_num,0)),0)	as interest_rate
-	   ,nvl(sum(influence) / sum(if(ifcollect > 0,user_num,0)),0)	as influence_rate
-       ,nvl(sum(sex) / sum(if(ifcollect > 0,user_num,0)),0)	as sex_rate
-	   ,nvl(sum(age) / sum(if(ifcollect > 0,user_num,0)),0)	as age_rate
+       ,price
+	   ,h5_id
+	--    ,cost_id2
+       ,SUM(cac)                                                  AS cost
+       ,SUM(cac_real)                                             AS cost_real
+       ,nvl(SUM(cac_real)/SUM(user_num),0)                        AS cac_real
+       ,SUM(user_num)                                             AS user_num
+       ,SUM(pay_num_D4)                                           AS pay_num_D4
+       ,nvl(SUM(pay_num_D4)/SUM(user_num),0)                      AS conv_D4
+       ,SUM(pay_sum_D4)                                           AS pay_sum_D4
+       ,nvl(SUM(pay_sum_D4) / SUM(cac_real),0)                    AS roi_D4
+       ,SUM(pay_num)                                              AS pay_num
+       ,nvl(SUM(pay_num)/SUM(user_num),0)                         AS conv
+       ,SUM(pay_sum)                                              AS pay_sum
+       ,nvl(SUM(pay_sum) / SUM(cac_real),0)                       AS roi
+       ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
+       ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
+       ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
+       ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
+       ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
+       ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
+       ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
+       ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
+       ,SUM(wx_rel_status)                                        AS wx_num
+       ,SUM(wx_active)                                            AS wx_active
+       ,SUM(ifcollect)                                            AS ifcollect
+       ,SUM(collect_active)                                       AS collect_active
+       ,SUM(interest)                                             AS interest
+       ,SUM(influence)                                            AS influence
+       ,SUM(sex)                                                  AS sex
+       ,SUM(age)                                                  AS age
 FROM mid
 WHERE substr(goods_name_period, 1, 6) >= '${start}'
 AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710')
--- AND substr(goods_name_period, 1, 6) = '240916'
+and pos = '头条直播付费流'
+and price = '1元'
 GROUP BY  cat
          ,goods_name_period
          ,platform_name
          ,pos
-		     ,price
+         ,price
+		 ,h5_id
+		--  ,cost_id2		 
 ;
