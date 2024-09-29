@@ -62,7 +62,8 @@ CREATE TEMPORARY TABLE recent_period AS
 SELECT goods_name
 FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
       FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = '${datebuf}'
+      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+        AND goods_name LIKE '%太极%'
         AND grouptype = '2_期次x部门'
         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
         AND user_num >= 30
@@ -82,7 +83,7 @@ SELECT b.goods_name
      , a.pay_sum   AS total_pay_sum
 FROM (SELECT *
       FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = '${datebuf}'
+      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
         AND grouptype = '2_期次x部门') a
          INNER JOIN
      recent_period b
@@ -116,8 +117,9 @@ SELECT b.goods_name
      , NVL(pay_num_D6 / user_num, 0) * 100 AS conv_rate_d6
 FROM (SELECT *
       FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = '${datebuf}'
+      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
         AND grouptype = '4_期次x部门x组x销售'
+        AND goods_name LIKE '%太极%'
         AND user_num >= 30
         AND cost_real > 0) a
          INNER JOIN
@@ -132,7 +134,8 @@ FROM this_period_result a
          LEFT JOIN
      (SELECT *
       FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = '${datebuf}'
+      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+        AND goods_name LIKE '%太极%'
         AND grouptype = '4_期次x部门x组x销售'
         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
         AND user_num >= 30
