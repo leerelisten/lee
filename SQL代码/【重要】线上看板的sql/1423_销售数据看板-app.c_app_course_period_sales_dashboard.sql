@@ -1,5 +1,5 @@
 -- tittle
--- 期次 分组类型 
+-- 期次 分组类型
 -- 部门 组 销售
 -- 账面支出 实际支出
 -- 例子数 加微例子数 填问卷例子数 D4订单数 D4GMV D4ROI 正价课例子数 正价课订单数 正价课金额 ROI=正价课金额/实际支出 转化率=正价课订单数/例子数 实际CAC=实际支出/例子数
@@ -248,7 +248,7 @@ WITH cost AS
                 ,a.department
                 ,a.user_group
                 ,split(regexp_replace(trim(a.sales_name),'[0-9]号|[0-9]',''),'（')[0] AS sales_name
-                ,a.cost_id
+                ,a.cost_id2
                 ,if(b.user_id is not null,1,0) ifbuy
                 ,nvl(b.pay_num,0) pay_num
                 ,nvl(b.pay_sum,0) pay_sum
@@ -367,8 +367,8 @@ WITH cost AS
         on c.id = a.member_id
         and c.goods_id = a.special_id
         left join cac d -- 消耗数据
-        on d.cost_id = a.cost_id
-        and d.d_date = to_date(a.created_at)
+        on d.cost_id = a.cost_id2
+        and d.d_date = a.d_date
         left join (
                 select *
                 from buycourse_d4
