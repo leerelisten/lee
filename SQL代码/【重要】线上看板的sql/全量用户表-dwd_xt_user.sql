@@ -435,6 +435,7 @@ WITH base_user AS
                    , split(split(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
                    , regexp_extract(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt -- 20240816需要调整为qz_gdt|gdt_vid,先和click表中的clickid关联,然后再和click表中report_link中的request_id|impression_id关联
                    , regexp_extract(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
+                   , regexp_extract(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid -- 20240929 腾讯渠道需要gdt_vid去和click表的report_link关联
               FROM base_user_add_wx
               WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin')) t1
                  LEFT JOIN
@@ -449,7 +450,7 @@ WITH base_user AS
                       AND platform = 'baidu') temp
               WHERE rank = 1) t2
              ON t1.bd_vid = t2.click_id
-                 LEFT JOIN
+                 /*LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
                          , get_json_object(report_link_json, '$.dynamic_creative_id')         tx_sucai_id
@@ -460,7 +461,20 @@ WITH base_user AS
                       AND get_json_object(report_link_json, '$.dynamic_creative_id') is not null
                       AND platform = 'tencent') temp
               WHERE rank = 1) t3
-             ON t1.qz_gdt = t3.click_id
+             ON t1.qz_gdt = t3.click_id*/
+               LEFT JOIN
+             (SELECT *
+              FROM (SELECT
+                          regexp_replace(get_json_object(report_link_json, '$.element_info'),'[^0-9,]','')    tx_sucai_id
+                         , get_json_object(report_link_json, '$.impression_id') impression_id
+                         , get_json_object(report_link_json, '$.adgroup_id')                  tx_adid
+                         , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
+                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    WHERE click_id is not null
+                      AND get_json_object(report_link_json, '$.adgroup_id') is not null
+                      AND platform = 'tencent') temp
+              WHERE rank = 1) t3
+             ON  t3.impression_id =t1.gdt_vid
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
@@ -822,7 +836,7 @@ WITH base_user AS
                                   then substr(t1.report_link, instr(t1.report_link, 'material_id') + 12, 19)
                               end
                       when t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual')
-                          and t1.report_link like '%qz_gdt%'
+                          and t1.report_link like '%gdt_vid%'
                           and t1.tx_sucai_id is not null
                           then t1.tx_sucai_id
 
