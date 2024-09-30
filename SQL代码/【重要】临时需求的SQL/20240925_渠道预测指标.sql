@@ -75,6 +75,7 @@ WITH buycourse AS
                  else a.cost_id end as cost_id2
                ,case   when a.pos in ('千川直播','腾讯视频号直播付费流','本地推直播') then concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))
                  else to_date(a.created_at) end as d_date
+			--    ,to_date(a.created_at) as d_date -- 如果消耗为空用这个
        from dw.dwd_xt_user a
        where a.dt = '${datebuf}'
        and to_date(concat('20', substr(a.goods_name, 2, 2), '-', substr(a.goods_name, 4, 2), '-', substr(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -138,29 +139,115 @@ WITH buycourse AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(c.cac_real, 0) END                                               AS cac_real
 		   ,1 as user_num
-		   ,nvl(case when a.goods_name rlike '八段锦|5天训练营' and b.pay_time is not null
-				then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 22,pay_num,0) -- 改为直播结束后30分钟
 
-				when a.goods_name rlike '晨课' and b.pay_time is not null
-			    then if(b.pay_time > to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 8.5,pay_num,0) -- 0910起有晨课班,时间节点为早上8.30
-
-				when a.goods_name not rlike '八段锦|5天训练营|晨课' and b.pay_time is not null
-			  	then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < if(substr(a.goods_name,2,6)>='240903',21.5,(20.5+5/6)),pay_num,0) -- 0903期之后改为21:30
-			ELSE 0 end,0) as pay_num_D4
-
-		   ,nvl(case when a.goods_name rlike '八段锦|5天训练营' and b.pay_time is not null
-				then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 22,pay_sum,0)
-
-				when a.goods_name rlike '晨课' and b.pay_time is not null
-			    then if(b.pay_time > to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < 8.5,pay_num,0) -- 0910起有晨课班,时间节点为早上8.30
-
-				when a.goods_name not rlike '八段锦|5天训练营|晨课' and b.pay_time is not null
-			  	then if(b.pay_time > to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2))) and ((to_unix_timestamp(b.pay_time)-to_unix_timestamp(to_date(concat_ws('-','2024',substr(a.goods_name,4,2),substr(a.goods_name,6,2)))))/3600-3*24) < if(substr(a.goods_name,2,6)>='240903',21.5,(20.5+5/6)),pay_sum,0)
-			ELSE 0 end,0) as pay_sum_D4
+		   , NVL(CASE
+                       -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
+                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
+                            b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) -
+                                            3 * 24 * 3600) < 80820
+                           , b.pay_num, 0) -- 9点57后30分钟
+                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
+                                            3 * 24) < 22
+                           , b.pay_num, 0) -- 改为直播结束后30分钟
+                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
+                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21.5, 21 + 1 / 3)
+                           , b.pay_num, 0)
+                       WHEN a.goods_name RLIKE '晨课' AND b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
+                                            3 * 24) < 8.5
+                           , b.pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
+                       ELSE 0 END, 0)                                                        AS pay_num_D4
+             , NVL(CASE
+                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
+                            b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) -
+                                            3 * 24 * 3600) < 80820
+                           , b.pay_sum, 0) -- 9点57后30分钟
+                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
+                                            3 * 24) < 22
+                           , b.pay_sum, 0)
+                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
+                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21.5, 21 + 1 / 3)
+                           , b.pay_sum, 0)
+                       WHEN a.goods_name RLIKE '晨课' AND b.pay_time IS NOT NULL
+                           THEN IF(b.pay_time >
+                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                     SUBSTR(a.goods_name, 4, 2),
+                                                     SUBSTR(a.goods_name, 6, 2)))
+                                       AND ((TO_UNIX_TIMESTAMP(b.pay_time) -
+                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
+                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                 SUBSTR(a.goods_name, 4, 2),
+                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
+                                            3 * 24) < 8.5
+                           , b.pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
+                       ELSE 0 END, 0)                                                        AS pay_sum_D4
 
 		   ,case when a.goods_name rlike '八段锦' then '八段锦'
 		   		 when a.goods_name rlike '晨课' then '晨课'
 				 when a.goods_name rlike '5天训练营' then '5天体验课'
+				 when a.goods_name rlike '线上训练营' then '线上训练营'
 		   		else '老体验课' end  as cat
 		   ,substr(a.goods_name,2,7) as goods_name_period
 		   ,if(a.wx_rel_status in (2,3),1,0) wx_rel_status
@@ -329,7 +416,10 @@ group by d_date -- 按日统计时
          ,price
 
 
+
 -- 按h5/cost_id统计头条直播付费流1元
+
+
 -- SELECT  cat
 --        ,goods_name_period
 --        ,platform_name

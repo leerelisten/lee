@@ -299,6 +299,7 @@ WITH buycourse AS
 		   ,case when a.goods_name rlike '八段锦' then '八段锦'
 		   		 when a.goods_name rlike '晨课' then '晨课'
 				 when a.goods_name rlike '5天训练营' then '5天体验课'
+				 when a.goods_name rlike '线上训练营' then '线上训练营'
 		   		else '老体验课' end  as cat
 		   ,substr(a.goods_name,2,7) as goods_name_period
 		   ,if(a.wx_rel_status in (2,3),1,0) wx_rel_status
