@@ -186,6 +186,7 @@ WITH buycourse AS
 		   ,nvl(g.influence,0) influence
 	       ,nvl(g.sex,0) sex
 	       ,nvl(g.age,0) age
+	       ,a.d_date
 	FROM users_1 a
 	LEFT JOIN buycourse b -- 付费数据
 	ON a.xe_id = b.user_id AND a.special_id = b.owner_class -- AND a.cat = b.cat
@@ -283,9 +284,59 @@ WITH buycourse AS
 
 -- SELECT  cat
 --        ,goods_name_period
+select d_date
+       ,platform_name
+       ,pos
+       ,price
+       ,SUM(cac)                                                  AS cost
+       ,SUM(cac_real)                                             AS cost_real
+       ,nvl(SUM(cac_real)/SUM(user_num),0)                        AS cac_real
+       ,SUM(user_num)                                             AS user_num
+       ,SUM(pay_num_D4)                                           AS pay_num_D4
+       ,nvl(SUM(pay_num_D4)/SUM(user_num),0)                      AS conv_D4
+       ,SUM(pay_sum_D4)                                           AS pay_sum_D4
+       ,nvl(SUM(pay_sum_D4) / SUM(cac_real),0)                    AS roi_D4
+       ,SUM(pay_num)                                              AS pay_num
+       ,nvl(SUM(pay_num)/SUM(user_num),0)                         AS conv
+       ,SUM(pay_sum)                                              AS pay_sum
+       ,nvl(SUM(pay_sum) / SUM(cac_real),0)                       AS roi
+       ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
+       ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
+       ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
+       ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
+       ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
+       ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
+       ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
+       ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
+       ,SUM(wx_rel_status)                                        AS wx_num
+       ,SUM(wx_active)                                            AS wx_active
+       ,SUM(ifcollect)                                            AS ifcollect
+       ,SUM(collect_active)                                       AS collect_active
+       ,SUM(interest)                                             AS interest
+       ,SUM(influence)                                            AS influence
+       ,SUM(sex)                                                  AS sex
+       ,SUM(age)                                                  AS age
+FROM mid
+-- WHERE substr(goods_name_period, 1, 6) >= '${start}'
+-- AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710') -- 按期次统计时
+where d_date >= '2024-09-01' -- 按日统计时
+-- GROUP BY  cat
+--          ,goods_name_period -- 按期次统计时
+
+group by d_date -- 按日统计时
+         ,platform_name
+         ,pos
+         ,price
+
+
+-- 按h5/cost_id统计头条直播付费流1元
+-- SELECT  cat
+--        ,goods_name_period
 --        ,platform_name
 --        ,pos
 --        ,price
+-- 	   ,h5_id
+-- 	--    ,cost_id2
 --        ,SUM(cac)                                                  AS cost
 --        ,SUM(cac_real)                                             AS cost_real
 --        ,nvl(SUM(cac_real)/SUM(user_num),0)                        AS cac_real
@@ -317,59 +368,13 @@ WITH buycourse AS
 -- FROM mid
 -- WHERE substr(goods_name_period, 1, 6) >= '${start}'
 -- AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710')
+-- and pos = '头条直播付费流'
+-- and price = '1元'
 -- GROUP BY  cat
 --          ,goods_name_period
 --          ,platform_name
 --          ,pos
 --          ,price
-
-
--- 按h5/cost_id统计头条直播付费流1元
-SELECT  cat
-       ,goods_name_period
-       ,platform_name
-       ,pos
-       ,price
-	   ,h5_id
-	--    ,cost_id2
-       ,SUM(cac)                                                  AS cost
-       ,SUM(cac_real)                                             AS cost_real
-       ,nvl(SUM(cac_real)/SUM(user_num),0)                        AS cac_real
-       ,SUM(user_num)                                             AS user_num
-       ,SUM(pay_num_D4)                                           AS pay_num_D4
-       ,nvl(SUM(pay_num_D4)/SUM(user_num),0)                      AS conv_D4
-       ,SUM(pay_sum_D4)                                           AS pay_sum_D4
-       ,nvl(SUM(pay_sum_D4) / SUM(cac_real),0)                    AS roi_D4
-       ,SUM(pay_num)                                              AS pay_num
-       ,nvl(SUM(pay_num)/SUM(user_num),0)                         AS conv
-       ,SUM(pay_sum)                                              AS pay_sum
-       ,nvl(SUM(pay_sum) / SUM(cac_real),0)                       AS roi
-       ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
-       ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
-       ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
-       ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
-       ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
-       ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
-       ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
-       ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
-       ,SUM(wx_rel_status)                                        AS wx_num
-       ,SUM(wx_active)                                            AS wx_active
-       ,SUM(ifcollect)                                            AS ifcollect
-       ,SUM(collect_active)                                       AS collect_active
-       ,SUM(interest)                                             AS interest
-       ,SUM(influence)                                            AS influence
-       ,SUM(sex)                                                  AS sex
-       ,SUM(age)                                                  AS age
-FROM mid
-WHERE substr(goods_name_period, 1, 6) >= '${start}'
-AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710')
-and pos = '头条直播付费流'
-and price = '1元'
-GROUP BY  cat
-         ,goods_name_period
-         ,platform_name
-         ,pos
-         ,price
-		 ,h5_id
+-- 		 ,h5_id
 		--  ,cost_id2		 
 ;
