@@ -588,4 +588,6 @@ group by d_date
 
 insert OVERWRITE table app.c_app_course_daily_sucai_dashboard partition(dt = '${datebuf}')
 select * from result 
-where pos='头条信息流'
+where pos='头条信息流';
+
+dfs -touchz /dw/app/c_app_course_daily_sucai_dashboard/dt=${datebuf}/_SUCCESS;
