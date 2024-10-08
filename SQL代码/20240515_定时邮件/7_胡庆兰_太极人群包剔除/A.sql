@@ -20,7 +20,7 @@ with buycourse AS
 select md5(mobile) md_mb
 from (
 select id,d_if1yuan_order,mobile
-from dw.tdlive_place_member_parse
+from dw.tdlive_place_member_parse -- 用户解析表里的手机号
 where dt=date_sub(current_date, 1)
 and d_created_dt>=date_sub(current_date, 31)
 and d_cat='太极'
@@ -32,14 +32,14 @@ union all
 select id,
 1 d_if1yuan_order
 ,mobile
-from dw.tdlive_place_member_history_parse
+from dw.tdlive_place_member_history_parse -- 老用户解析表里的手机号
 where dt=date_sub(current_date, 1)
 and d_created_dt>=date_sub(current_date, 31)
 and d_cat='太极'
 and length(trim(mobile)) = 11
 group by id,mobile
 ) t1
-left join buycourse t2
+left join buycourse t2 -- 买了正价课
 on t1.id =t2.id
 where (t1.d_if1yuan_order=1 OR t2.yuan>0)
 group by md5(mobile)
