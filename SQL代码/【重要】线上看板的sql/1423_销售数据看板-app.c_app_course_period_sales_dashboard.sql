@@ -662,13 +662,15 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT r1.*
-     , CONCAT(
-        'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,yinky@tangdou.com,wangjiao@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,'
-    , CASE
-          WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-          WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-          WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-          WHEN department = '销售四部' THEN 'wangzy@tangdou.com'
-          ELSE '' END
-       ) AS permission
+     -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
+     , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
+              CONCAT(
+                      'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,yinky@tangdou.com,wangjiao@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,'
+                  , CASE
+                        WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
+                        WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
+                        WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
+                        WHEN department = '销售四部' THEN 'wangzy@tangdou.com'
+                        ELSE '' END
+              )) AS permission
 FROM r1;
