@@ -588,5 +588,8 @@ group by d_date
 
 insert OVERWRITE table app.c_app_course_daily_baidusucai_dashboard partition(dt = '${datebuf}')
 select * from result 
-where pos in ('百度搜索','百度信息流')
+where pos in ('百度搜索','百度信息流');
+
+dfs -touchz /dw/app/c_app_course_daily_baidusucai_dashboard/dt=${datebuf}/_SUCCESS;
+
 

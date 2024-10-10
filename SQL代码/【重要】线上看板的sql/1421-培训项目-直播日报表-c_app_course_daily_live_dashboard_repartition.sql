@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     payment_num                 int     comment '支付成功例子数(个)',
     user_num                    int     comment '例子数(个)',
     wx_num                      int     comment '加微例子数(个)',
-    pay_num                     int     comment '正价课订单数(个)',
+    pay_num                     float   comment '正价课订单数(个)',
     pay_sum                     float   comment '正价课GMV(元)',
     roi                         float   comment 'ROI=正价课GMV/实际支出',
     cac                         float   comment '账面CAC',

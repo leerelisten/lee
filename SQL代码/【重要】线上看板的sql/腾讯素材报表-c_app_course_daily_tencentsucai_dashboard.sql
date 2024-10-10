@@ -603,5 +603,7 @@ group by d_date
 
 insert OVERWRITE table app.c_app_course_daily_tencentsucai_dashboard partition(dt = '${datebuf}')
 select * from result
-where platform_name in ('腾讯')
+where platform_name in ('腾讯');
+
+dfs -touchz /dw/app/c_app_course_daily_tencentsucai_dashboard/dt=${datebuf}/_SUCCESS;
 
