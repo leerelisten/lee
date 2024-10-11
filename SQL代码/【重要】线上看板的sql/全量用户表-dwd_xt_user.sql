@@ -672,6 +672,15 @@ WITH base_user AS
    , mid_v3 AS -- 合并并补充账户id
     (SELECT t0.*
           , t2.cost_id
+          , CASE
+                WHEN t2.cost_id in ('46500712','49203184') then 'ADQ账户不解析'
+                ELSE t2.cost_id END cost_id2
+          , CASE
+                WHEN t2.cost_id in ('46500712','49203184') then 'ADQ账户不解析'
+                ELSE t0.ad_id END ad_id2
+          ,CASE
+                WHEN t2.cost_id in ('46500712','49203184') then 'ADQ账户不解析'
+                ELSE t0.sucai_id END sucai_id2
      FROM (select t1.id
                 , t1.member_id
                 , t1.platform
@@ -1098,9 +1107,9 @@ SELECT member_id
      , mobile
      , link_type_v1
      , link_type_v2
-     , cost_id
-     , ad_id
-     , sucai_id
+     , cost_id2
+     , ad_id2
+     , sucai_id2
      , report_link
      , openid
      , unionid
