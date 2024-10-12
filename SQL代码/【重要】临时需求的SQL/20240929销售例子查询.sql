@@ -1,12 +1,13 @@
+set hive.execution.engine = tez;
 with users as
          (select *
           from dw.dwd_xt_user
-          where dt = '2024-09-28'
+          where dt = '2024-10-01'
             and member_status = 1
             and trade_state in ('SUCCESS', 'PREPARE')
             and sales_id > 0
-            and substr(goods_name,2,6) >= '240827'
-            and substr(goods_name,2,6) <= '240922'
+            and substr(goods_name,2,6) >= '240924'
+            and substr(goods_name,2,6) <= '240924'
           )
 select goods_name
      ,department
