@@ -173,8 +173,8 @@ SELECT dt
      , adid
      , type
      , cost
-     , case when dt <= '2024-10-11' then 
-        -- 20241011前数据不再调整
+     , case when dt <= '2024-10-13' then 
+        -- 20241013前数据不再调整
                 CASE
                      -- 20240222调整
                     WHEN costid = '30999549'
@@ -282,8 +282,8 @@ SELECT dt
                         THEN NVL(cost, 0) / (1 + 0.08) -- 20240813 新增腾讯公众号关注的返点
                     ELSE NVL(cost, 0)
                 end 
-            when dt >= '2024-10-12' then 
-            -- 20241012后数据以当天和杨雯文确认的媒体政策为准
+            when dt >= '2024-10-14' then 
+            -- 20241014后数据以当天和杨雯文确认的媒体政策为准
                 case
                     -- 本地推未接入消耗
                     -- when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
