@@ -325,7 +325,7 @@ SELECT dt
                        then nvl(cost, 0) / (1 + 0.05)
                     when platform = '腾讯' and open_agent rlike '京雅' and material_agent not rlike '京雅' and type = '代投'
                        then nvl(cost, 0) / (1 + 0.08)
-                    when platform = '百度' and type = '代投' and and pos = '百度搜索'
+                    when platform = '百度' and type = '代投' and pos = '百度搜索'
                         then nvl(cost, 0) / (1 + 0.26)
                     when platform = '百度' and type = '自投' and pos = '百度搜索'
                         then nvl(cost, 0) / (1 + 0.35)
