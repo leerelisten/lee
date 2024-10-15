@@ -346,7 +346,7 @@ WITH cost AS
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) -
                                             3 * 24 * 3600) < 80820
-                           , e.pay_sum, 0) -- 9点57后30分钟
+                           , e.pay_sum, 0) -- 21点57后30分钟
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
