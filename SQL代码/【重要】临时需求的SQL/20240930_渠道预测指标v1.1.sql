@@ -244,7 +244,7 @@ WITH buycourse AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 8
+                                            3 * 24) < 8.5
                            , b.pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
                        ELSE 0 END, 0)                                                        AS pay_sum_D4
 
