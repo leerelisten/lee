@@ -112,5 +112,5 @@ WHERE email NOT IN (
                     'caoxiaochen@tangdou.com',
                     'heyujia@tangdou.com'
     )
-GROUP BY email, SUBSTR(goods_name, 4, 4), goal_conversion_rate, department_name, group_name
-ORDER BY SUBSTR(goods_name, 4, 4) DESC, conv_rate DESC;
+GROUP BY email, CONCAT(SUBSTR(goods_name, 4, 4), '期'), goal_conversion_rate, department_name, group_name
+ORDER BY CONCAT(SUBSTR(goods_name, 4, 4), '期') DESC, conv_rate DESC;
