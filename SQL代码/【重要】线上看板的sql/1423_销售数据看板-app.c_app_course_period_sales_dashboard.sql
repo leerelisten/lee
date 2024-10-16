@@ -271,13 +271,13 @@ WITH cost AS
                   0)                                                                            collect_active
              , CASE
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流') THEN 50
-                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN 120
+                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN if(to_date(a.created_at) >= '2024-10-16',100,120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流') THEN 50
-                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN 120
+                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN if(to_date(a.created_at) >= '2024-10-16',100,120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac_real, 0) END                                               AS cac_real
