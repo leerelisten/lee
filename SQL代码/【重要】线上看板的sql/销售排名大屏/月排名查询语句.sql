@@ -1,5 +1,5 @@
 SELECT email
-     , SUBSTR(goods_name, 2, 4)                                                                     AS goods_name_period
+     , CONCAT(SUBSTR(goods_name, 2, 2), '年', SUBSTR(goods_name, 4, 2), '月')                       AS goods_name_period
      , department_name
      , group_name
      , SUM(IFNULL(pay_num, 0)) / SUM(IFNULL(user_num, 0) * IFNULL(goal_conversion_rate, 0)) * 10000 AS conv_rate
@@ -52,11 +52,11 @@ FROM (SELECT sl.name
                LEFT JOIN
            (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
             FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
-                  FROM (SELECT member_id, special_id, sales_id
+                  FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
                         FROM tdlive.place_order
                         WHERE special_id != ''
                           AND DATEDIFF(CURRENT_TIME, created_at) < 90
-                        GROUP BY member_id, special_id, sales_id) a
+                        GROUP BY member_id, special_id, sales_id, member_status, trade_state) a
                            LEFT JOIN tdlive.xiaoe_member b
                                      ON a.member_id = b.id
                            LEFT JOIN
@@ -87,7 +87,9 @@ FROM (SELECT sl.name
                           AND xiaoe_order_type != '开放API导入订单'
                         GROUP BY a.user_id
                                , a.owner_class) c
-                       ON b.xe_id = c.user_id AND a.special_id = c.owner_class) mid
+                       ON b.xe_id = c.user_id AND a.special_id = c.owner_class
+                  WHERE a.member_status = 1
+                    AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
             GROUP BY special_id, sales_id) detail ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
                LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
                          ON sl.department = dept.id
@@ -99,4 +101,5 @@ WHERE email NOT IN (
                     'heyujia@tangdou.com'
     )
 GROUP BY email, SUBSTR(goods_name, 2, 4), department_name, group_name
-ORDER BY conv_rate DESC;
+ORDER BY conv_rate DESC
+limit 99;

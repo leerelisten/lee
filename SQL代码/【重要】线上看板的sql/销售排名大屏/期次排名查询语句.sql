@@ -1,7 +1,9 @@
 SELECT email
-     , SUBSTR(goods_name, 2, 6)                                        AS goods_name_period
+     , CONCAT(SUBSTR(goods_name, 4, 4), '期')                                AS goods_name_period
      , department_name
      , group_name
+     , SUM(pay_num)                                                    AS pay_num
+     , SUM(user_num)                                                   AS user_num
      , SUM(pay_num) / SUM(user_num) * 100 / goal_conversion_rate * 100 AS conv_rate
 FROM (SELECT sl.name
            , sl.email
@@ -39,7 +41,7 @@ FROM (SELECT sl.name
                     AND DATEDIFF(CURRENT_TIME,
                                  CONCAT(SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                                         SUBSTR(a.goods_name, 6, 2))) > 3
-                  GROUP BY SUBSTR(a.goods_name, 2, 6)
+                  GROUP BY SUBSTR(a.goods_name, 2, 6), goal.goal_conversion_rate
                   ORDER BY SUBSTR(a.goods_name, 2, 6) DESC
                   LIMIT 2) a
                      LEFT JOIN
@@ -59,11 +61,12 @@ FROM (SELECT sl.name
                LEFT JOIN
            (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
             FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
-                  FROM (SELECT member_id, special_id, sales_id
+                  FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
                         FROM tdlive.place_order
                         WHERE special_id != ''
+                          AND sales_id > 0
                           AND DATEDIFF(CURRENT_TIME, created_at) < 90
-                        GROUP BY member_id, special_id, sales_id) a
+                        group by member_id, special_id, sales_id, member_status, trade_state) a
                            LEFT JOIN tdlive.xiaoe_member b
                                      ON a.member_id = b.id
                            LEFT JOIN
@@ -88,13 +91,17 @@ FROM (SELECT sl.name
                                 AND DATEDIFF(CURRENT_TIME, created_at) < 90
                                 AND xe_id IS NOT NULL) b
                              ON a.resource_id = b.xe_id
-                        WHERE resource_type IN (8, 100008)
-                          AND order_state IN (1, 10, 11)
-                          AND price > 0
-                          AND xiaoe_order_type != '开放API导入订单'
+                        WHERE a.resource_type IN (8, 100008)
+                          AND a.order_state IN (1, 10, 11)
+                          AND a.price > 0
+                          AND a.xiaoe_order_type != '开放API导入订单'
+                          AND a.xe_id IS NOT NULL
+                          AND b.pay_num > 0
                         GROUP BY a.user_id
                                , a.owner_class) c
-                       ON b.xe_id = c.user_id AND a.special_id = c.owner_class) mid
+                       ON b.xe_id = c.user_id AND a.special_id = c.owner_class
+                  WHERE a.member_status = 1
+                    AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
             GROUP BY special_id, sales_id) detail ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
                LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
                          ON sl.department = dept.id
@@ -105,5 +112,5 @@ WHERE email NOT IN (
                     'caoxiaochen@tangdou.com',
                     'heyujia@tangdou.com'
     )
-GROUP BY email, SUBSTR(goods_name, 2, 6), department_name, group_name
+GROUP BY email, SUBSTR(goods_name, 2, 6), goal_conversion_rate, department_name, group_name
 ORDER BY SUBSTR(goods_name, 2, 6) DESC, conv_rate DESC;
