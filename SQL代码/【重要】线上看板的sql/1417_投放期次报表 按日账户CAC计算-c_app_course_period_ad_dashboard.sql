@@ -275,13 +275,13 @@ WITH cost AS
              -- 人为定义非标等渠道的消耗
              , CASE
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流') THEN 50
-                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN if(to_date(a.created_at) >= '2024-10-16',100,120)
+                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流') THEN 50
-                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN if(to_date(a.created_at) >= '2024-10-16',100,120)
+                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac_real, 0) END                                               AS cac_real
@@ -298,8 +298,8 @@ WITH cost AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) -
-                                            3 * 24 * 3600) < 80820
-                           , e.pay_num, 0) -- 9点57后30分钟
+                                            3 * 24 * 3600) < 79020
+                           , e.pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
@@ -310,7 +310,7 @@ WITH cost AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 22
+                                            3 * 24) < 21.5
                            , e.pay_num, 0) -- 改为直播结束后30分钟
                        WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
@@ -322,7 +322,7 @@ WITH cost AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21.5, 21 + 1 / 3)
+                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
                            , e.pay_num, 0)
                        WHEN a.goods_name RLIKE '晨课' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
@@ -349,8 +349,8 @@ WITH cost AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) -
-                                            3 * 24 * 3600) < 80820
-                           , e.pay_sum, 0) -- 9点57后30分钟
+                                            3 * 24 * 3600) < 79020
+                           , e.pay_sum, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
@@ -361,7 +361,7 @@ WITH cost AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 22
+                                            3 * 24) < 21.5
                            , e.pay_sum, 0)
                        WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
@@ -373,7 +373,7 @@ WITH cost AS
                                                                                  CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                  SUBSTR(a.goods_name, 4, 2),
                                                                                  SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21.5, 21 + 1 / 3)
+                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
                            , e.pay_sum, 0)
                        WHEN a.goods_name RLIKE '晨课' AND e.pay_time IS NOT NULL
                            THEN IF(e.pay_time >
