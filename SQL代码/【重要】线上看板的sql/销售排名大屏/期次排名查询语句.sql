@@ -1,4 +1,4 @@
-SELECT email, CONCAT(SUBSTR(goods_name, 3, 4), '期') as goods_name, department_name, group_name, conv_rate
+SELECT email, CONCAT(SUBSTR(goods_name, 3, 4), '期') as goods_name_period, department_name, group_name, conv_rate
 FROM (SELECT email
            , SUBSTR(goods_name,2,6) as goods_name
            , department_name
