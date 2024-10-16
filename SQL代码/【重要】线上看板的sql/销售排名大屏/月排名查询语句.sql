@@ -100,6 +100,6 @@ WHERE email NOT IN (
                     'caoxiaochen@tangdou.com',
                     'heyujia@tangdou.com'
     )
-GROUP BY email, SUBSTR(goods_name, 2, 4), department_name, group_name
+GROUP BY email, CONCAT(SUBSTR(goods_name, 2, 2), '年', SUBSTR(goods_name, 4, 2), '月'), department_name, group_name
 ORDER BY conv_rate DESC
 limit 99;
