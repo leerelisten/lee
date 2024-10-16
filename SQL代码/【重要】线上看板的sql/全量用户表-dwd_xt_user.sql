@@ -1,8 +1,8 @@
-drop temporary function if exists unicode2string;
-create temporary function unicode2string as 'com.td.bigdata.udf.unicode.Unicode2String' using jar 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
+DROP TEMPORARY FUNCTION IF EXISTS unicode2string;
+CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2String' USING JAR 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
 
-set mapred.job.name="dwd_xt_user#${datebuf}";
-use dw;
+SET mapred.job.name="dwd_xt_user#${datebuf}";
+USE dw;
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
 (
     member_id           int COMMENT '用户ID',
@@ -12,8 +12,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     h5_id               int COMMENT 'h5id',
     p_source            string COMMENT '渠道编号',
     pos                 string COMMENT '版位',
-    price               string comment '价格',
-    mobile              string comment '收集手机号',
+    price               string COMMENT '价格',
+    mobile              string COMMENT '收集手机号',
     link_type_v1        string COMMENT '链路类型-旧' -- x元有/无手机号
     ,
     link_type_v2        string COMMENT '链路类型-新' -- 小程序加微,获客助手,企微活码,新一键授权,无
@@ -46,23 +46,23 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     ip                  string COMMENT '下单的ip地址',
     wx_rel_status       string COMMENT '加微状态'    -- 1:未添加,2:已添加,3:单向好友
     ,
-    wx_add_time         string comment '添加微信时间',
+    wx_add_time         string COMMENT '添加微信时间',
     special_id          string COMMENT '专栏id',
     goods_name          string COMMENT '专栏名称',
     mch_id              string COMMENT '交易商户号',
-    contact_ex_nickname string comment '用户昵称',
-    is_get_ticket       string comment '已领券',
-    xe_id               string comment '小鹅通ID',
-    ifcollect           string comment '是否填写问卷',
-    sex                 string comment '性别',
-    age                 int comment '年龄',
-    age_level           string comment '年龄层',
-    address             string comment '地址',
+    contact_ex_nickname string COMMENT '用户昵称',
+    is_get_ticket       string COMMENT '已领券',
+    xe_id               string COMMENT '小鹅通ID',
+    ifcollect           string COMMENT '是否填写问卷',
+    sex                 string COMMENT '性别',
+    age                 int COMMENT '年龄',
+    age_level           string COMMENT '年龄层',
+    address             string COMMENT '地址',
     city_level          string COMMENT '城市等级',
-    work                string comment '职业',
-    collect_form_name   string comment '问卷标题',
-    collect_time        string comment '问卷采集时间',
-    extra               string comment '问卷内容json'
+    work                string COMMENT '职业',
+    collect_form_name   string COMMENT '问卷标题',
+    collect_time        string COMMENT '问卷采集时间',
+    extra               string COMMENT '问卷内容json'
 )
     COMMENT '培训业务-期次用户明细'
     PARTITIONED BY (dt STRING)
@@ -71,12 +71,12 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     STORED AS TEXTFILE
     LOCATION '/olap/db/dwd_xt_user/';
 
-set hive.exec.compress.output=true;
-set mapred.output.compress=true;
-set mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
-set io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-set mapreduce.map.memory.mb=8192;
-set mapreduce.reduce.memory.mb=8192;
+SET hive.exec.compress.output=true;
+SET mapred.output.compress=true;
+SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+SET mapreduce.map.memory.mb=8192;
+SET mapreduce.reduce.memory.mb=8192;
 -- set hive.execution.engine = tez;
 
 -- 更新记录
@@ -99,12 +99,12 @@ WITH base_user AS
           , t1.p_source
           , t1.report_link
           , CASE
-                WHEN t1.p_source = '' OR t1.p_source is null
-                    THEN nvl(substr(split(t1.report_link, 'p_source=')[1], 0, 3), '无')
+                WHEN t1.p_source = '' OR t1.p_source IS NULL
+                    THEN NVL(SUBSTR(SPLIT(t1.report_link, 'p_source=')[1], 0, 3), '无')
                 ELSE t1.p_source
             END                                                 p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
           , CASE
-                WHEN t1.platform = 'douyin' AND t1.report_link rLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
+                WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
                     THEN 'live'
                 ELSE '无'
             END                                                 live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
@@ -126,7 +126,7 @@ WITH base_user AS
             END                                                 form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
           , t1.openid
           , t4.unionid                                                     -- 微信从place_member中取
-          , t4.mobile           as                              phone      -- 手机号从place_member中取
+          , t4.mobile           AS                              phone      -- 手机号从place_member中取
           , t1.sales_id
           , t2.name             AS                              sales_name
           , CASE
@@ -136,110 +136,110 @@ WITH base_user AS
                 WHEN t1.department = '400' THEN '销售一部'
                 WHEN t1.department = '500' THEN '销售二部'
                 WHEN t1.department = '600' THEN '武汉内容'
-                when t1.department = '800' then '销售三部' -- 20240919 补充销售三部
-                when t1.department = '850' then '销售四部' -- 20240920 补充销售四部
+                WHEN t1.department = '800' THEN '销售三部' -- 20240919 补充销售三部
+                WHEN t1.department = '850' THEN '销售四部' -- 20240920 补充销售四部
                 WHEN t1.department = '900' THEN '私域部门' -- 20240926 补充私域组
                 ELSE '其他' END AS                              department
           , CASE
-                when t1.user_group = '401' then '杨烨A组'
-                when t1.user_group = '402' then '叶建民B组'
-                when t1.user_group = '403' then '李普球C组'
-                when t1.user_group = '404' then '刘坤D组'
-                when t1.user_group = '405' then '陈桑榆E组'
-                when t1.user_group = '406' then '赵子豪F组'
-                when t1.user_group = '407' then '尉中哲G组'
-                when t1.user_group = '408' then '夏栋粱H组'
-                when t1.user_group = '409' then '黄凯芬I组'
-                when t1.user_group = '410' then '金科J组'
-                when t1.user_group = '413' then '李京K组(离职)'
-                when t1.user_group = '412' then '龙星明L组'
-                when t1.user_group = '414' then '向怡M组'
-                when t1.user_group = '415' then '尼加提N组'
-                when t1.user_group = '416' then '朱宇航P组'
-                when t1.user_group = '417' then '鞠超O组'
-                when t1.user_group = '418' then '形体组'
-                when t1.user_group = '419' then '宋少波Q组'
-                when t1.user_group = '420' then '何平R组'
-                when t1.user_group = '421' then '王闯S组'
-                when t1.user_group = '422' then '吴迎港T组'
-                when t1.user_group = '423' then '付世伟U组'
-                when t1.user_group = '424' then '红美Y组'
-                when t1.user_group = '425' then '李媛V组'
-                when t1.user_group = '426' then '许浩X组'
-                when t1.user_group = '427' then '艾文佳W组'
-                when t1.user_group = '428' then '成冠Z组'
-                when t1.user_group = '429' then '曹玉飞A2组'
-                when t1.user_group = '430' then '陈靖彪Z组'
-                when t1.user_group = '431' then '刘闯A6组'
-                when t1.user_group = '432' then '邹娣AA组'
-                when t1.user_group = '433' then '王原野W组'
-                when t1.user_group = '434' then '董文旗D组'
-                when t1.user_group = '435' then '詹微Z组'
-                when t1.user_group = '436' then '熊雪亚X组'
-                when t1.user_group = '437' then '丁世豪S组'
-                when t1.user_group = '438' then '何欣玥H组'
-                when t1.user_group = '439' then '李新悦K组'
-                when t1.user_group = '440' then '陈磊A3组'
-                when t1.user_group = '441' then '杨金伟A4组'
-                when t1.user_group = '442' then '石醉A5组'
-                when t1.user_group = '443' then '姜山J组'
-                when t1.user_group = '444' then '黄腾鹏T组'
-                when t1.user_group = '501' then '舞蹈组'
-                when t1.user_group = '502' then '钢琴组'
-                when t1.user_group = '503' then '张勇小组'
-                when t1.user_group = '504' then '余华谦小组'
-                when t1.user_group = '505' then '危立聪小组'
-                when t1.user_group = '506' then '康鑫组'
-                when t1.user_group = '507' then '李树慧组'
-                when t1.user_group = '508' then '王文一组'
-                when t1.user_group = '509' then '杨西跃组'
-                when t1.user_group = '510' then '蒋鹏组'
-                when t1.user_group = '511' then '黄家安组'
-                when t1.user_group = '512' then '刘洋组'
-                when t1.user_group = '513' then '廖成组'
-                when t1.user_group = '514' then '孙万军组'
-                when t1.user_group = '515' then '周卫组'
-                when t1.user_group = '516' then '范铭劲组'
-                when t1.user_group = '517' then '聂羽组'
-                when t1.user_group = '518' then '沈倩文组'
-                when t1.user_group = '519' then '龙泽林组'
-                when t1.user_group = '520' then '李铭组'
-                when t1.user_group = '521' then '杨俊峰组'
-                when t1.user_group = '522' then '吴昊小组'
-                when t1.user_group = '523' then '章其明组'
-                when t1.user_group = '524' then '杨小浒组'
-                when t1.user_group = '525' then '郑巍槐组'
-                when t1.user_group = '526' then '刘雅静组'
-                when t1.user_group = '527' then '姜申组'
-                when t1.user_group = '528' then '陈雪萍组'
-                when t1.user_group = '529' then '帅丹丹组'
-                when t1.user_group = '530' then '陈伊琳组'
-                when t1.user_group = '531' then '谢雄健组'
-                when t1.user_group = '532' then '刘猛组'
-                when t1.user_group = '533' then '何奇峻组'
-                when t1.user_group = '534' then '万炜组'
-                when t1.user_group = '535' then '余堂组'
-                when t1.user_group = '536' then '李建平组'
-                when t1.user_group = '537' then '郭文欣组'
-                when t1.user_group = '538' then '何梦玲组'
-                when t1.user_group = '539' then '王梦源组'
-                when t1.user_group = '540' then '张建组'
-                when t1.user_group = '801' then '北京销售一组'
-                when t1.user_group = '802' then '北京销售二组'
-                when t1.user_group = '803' then '北京销售三组'
-                when t1.user_group = '804' then '北京销售四组'
-                when t1.user_group = '211' then '教学一部_T1-A组'
-                when t1.user_group = '212' then '教学一部_T1-C组'
-                when t1.user_group = '221' then '教学二部_杨鑫组'
-                when t1.user_group = '222' then '教学二部_朱娉组'
-                when t1.user_group = '223' then '教学二部_王倩组'
-                when t1.user_group = '224' then '教学二部_4-1组'
-                when t1.user_group = '225' then '教学二部_4-2组'
-                when t1.user_group = '231' then '教学三部_马艳君组'
-                when t1.user_group = '232' then '教学三部_田敏组'
-                when t1.user_group = '233' then '教学三部_刘娟组'
-                when t1.user_group = '851' then 'A组'
-                when t1.user_group = '852' then 'B组'
+                WHEN t1.user_group = '401' THEN '杨烨A组'
+                WHEN t1.user_group = '402' THEN '叶建民B组'
+                WHEN t1.user_group = '403' THEN '李普球C组'
+                WHEN t1.user_group = '404' THEN '刘坤D组'
+                WHEN t1.user_group = '405' THEN '陈桑榆E组'
+                WHEN t1.user_group = '406' THEN '赵子豪F组'
+                WHEN t1.user_group = '407' THEN '尉中哲G组'
+                WHEN t1.user_group = '408' THEN '夏栋粱H组'
+                WHEN t1.user_group = '409' THEN '黄凯芬I组'
+                WHEN t1.user_group = '410' THEN '金科J组'
+                WHEN t1.user_group = '413' THEN '李京K组(离职)'
+                WHEN t1.user_group = '412' THEN '龙星明L组'
+                WHEN t1.user_group = '414' THEN '向怡M组'
+                WHEN t1.user_group = '415' THEN '尼加提N组'
+                WHEN t1.user_group = '416' THEN '朱宇航P组'
+                WHEN t1.user_group = '417' THEN '鞠超O组'
+                WHEN t1.user_group = '418' THEN '形体组'
+                WHEN t1.user_group = '419' THEN '宋少波Q组'
+                WHEN t1.user_group = '420' THEN '何平R组'
+                WHEN t1.user_group = '421' THEN '王闯S组'
+                WHEN t1.user_group = '422' THEN '吴迎港T组'
+                WHEN t1.user_group = '423' THEN '付世伟U组'
+                WHEN t1.user_group = '424' THEN '红美Y组'
+                WHEN t1.user_group = '425' THEN '李媛V组'
+                WHEN t1.user_group = '426' THEN '许浩X组'
+                WHEN t1.user_group = '427' THEN '艾文佳W组'
+                WHEN t1.user_group = '428' THEN '成冠Z组'
+                WHEN t1.user_group = '429' THEN '曹玉飞A2组'
+                WHEN t1.user_group = '430' THEN '陈靖彪Z组'
+                WHEN t1.user_group = '431' THEN '刘闯A6组'
+                WHEN t1.user_group = '432' THEN '邹娣AA组'
+                WHEN t1.user_group = '433' THEN '王原野W组'
+                WHEN t1.user_group = '434' THEN '董文旗D组'
+                WHEN t1.user_group = '435' THEN '詹微Z组'
+                WHEN t1.user_group = '436' THEN '熊雪亚X组'
+                WHEN t1.user_group = '437' THEN '丁世豪S组'
+                WHEN t1.user_group = '438' THEN '何欣玥H组'
+                WHEN t1.user_group = '439' THEN '李新悦K组'
+                WHEN t1.user_group = '440' THEN '陈磊A3组'
+                WHEN t1.user_group = '441' THEN '杨金伟A4组'
+                WHEN t1.user_group = '442' THEN '石醉A5组'
+                WHEN t1.user_group = '443' THEN '姜山J组'
+                WHEN t1.user_group = '444' THEN '黄腾鹏T组'
+                WHEN t1.user_group = '501' THEN '舞蹈组'
+                WHEN t1.user_group = '502' THEN '钢琴组'
+                WHEN t1.user_group = '503' THEN '张勇小组'
+                WHEN t1.user_group = '504' THEN '余华谦小组'
+                WHEN t1.user_group = '505' THEN '危立聪小组'
+                WHEN t1.user_group = '506' THEN '康鑫组'
+                WHEN t1.user_group = '507' THEN '李树慧组'
+                WHEN t1.user_group = '508' THEN '王文一组'
+                WHEN t1.user_group = '509' THEN '杨西跃组'
+                WHEN t1.user_group = '510' THEN '蒋鹏组'
+                WHEN t1.user_group = '511' THEN '黄家安组'
+                WHEN t1.user_group = '512' THEN '刘洋组'
+                WHEN t1.user_group = '513' THEN '廖成组'
+                WHEN t1.user_group = '514' THEN '孙万军组'
+                WHEN t1.user_group = '515' THEN '周卫组'
+                WHEN t1.user_group = '516' THEN '范铭劲组'
+                WHEN t1.user_group = '517' THEN '聂羽组'
+                WHEN t1.user_group = '518' THEN '沈倩文组'
+                WHEN t1.user_group = '519' THEN '龙泽林组'
+                WHEN t1.user_group = '520' THEN '李铭组'
+                WHEN t1.user_group = '521' THEN '杨俊峰组'
+                WHEN t1.user_group = '522' THEN '吴昊小组'
+                WHEN t1.user_group = '523' THEN '章其明组'
+                WHEN t1.user_group = '524' THEN '杨小浒组'
+                WHEN t1.user_group = '525' THEN '郑巍槐组'
+                WHEN t1.user_group = '526' THEN '刘雅静组'
+                WHEN t1.user_group = '527' THEN '姜申组'
+                WHEN t1.user_group = '528' THEN '陈雪萍组'
+                WHEN t1.user_group = '529' THEN '帅丹丹组'
+                WHEN t1.user_group = '530' THEN '陈伊琳组'
+                WHEN t1.user_group = '531' THEN '谢雄健组'
+                WHEN t1.user_group = '532' THEN '刘猛组'
+                WHEN t1.user_group = '533' THEN '何奇峻组'
+                WHEN t1.user_group = '534' THEN '万炜组'
+                WHEN t1.user_group = '535' THEN '余堂组'
+                WHEN t1.user_group = '536' THEN '李建平组'
+                WHEN t1.user_group = '537' THEN '郭文欣组'
+                WHEN t1.user_group = '538' THEN '何梦玲组'
+                WHEN t1.user_group = '539' THEN '王梦源组'
+                WHEN t1.user_group = '540' THEN '张建组'
+                WHEN t1.user_group = '801' THEN '北京销售一组'
+                WHEN t1.user_group = '802' THEN '北京销售二组'
+                WHEN t1.user_group = '803' THEN '北京销售三组'
+                WHEN t1.user_group = '804' THEN '北京销售四组'
+                WHEN t1.user_group = '211' THEN '教学一部_T1-A组'
+                WHEN t1.user_group = '212' THEN '教学一部_T1-C组'
+                WHEN t1.user_group = '221' THEN '教学二部_杨鑫组'
+                WHEN t1.user_group = '222' THEN '教学二部_朱娉组'
+                WHEN t1.user_group = '223' THEN '教学二部_王倩组'
+                WHEN t1.user_group = '224' THEN '教学二部_4-1组'
+                WHEN t1.user_group = '225' THEN '教学二部_4-2组'
+                WHEN t1.user_group = '231' THEN '教学三部_马艳君组'
+                WHEN t1.user_group = '232' THEN '教学三部_田敏组'
+                WHEN t1.user_group = '233' THEN '教学三部_刘娟组'
+                WHEN t1.user_group = '851' THEN 'A组'
+                WHEN t1.user_group = '852' THEN 'B组'
                 WHEN t1.user_group = '901' THEN '私域一组' -- 20240926 补充私域组
                 ELSE '其他' END AS                              user_group
           , t1.created_at
@@ -256,11 +256,11 @@ WITH base_user AS
           , t1.ip
           , t1.wx_rel_status
           , t1.special_id
-          , regexp_replace(trim(t3.goods_name), '【2024', '【24') goods_name
+          , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') goods_name
           , t1.mch_id
           , t5.xe_id
           , t2.corp_userid
-     FROM (select * from dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
+     FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
               LEFT JOIN dw.tdlive_place_sales t2
                         ON t1.sales_id = t2.id
               LEFT JOIN dw.tdlive_xiaoe_special t3
@@ -277,9 +277,9 @@ WITH base_user AS
     )
 
 -- 20240912 汤文奇 将加微的处理逻辑前置，后面头条直播例子解析会用到加微时间
-   , base_user_add_wx as
+   , base_user_add_wx AS
     ( -- 添加加微时间
-        select t1.id
+        SELECT t1.id
              , t1.member_id
              , t1.platform
              , t1.h5_id
@@ -314,29 +314,29 @@ WITH base_user AS
              , t1.mch_id
              , t1.xe_id
              , t1.corp_userid
-             , case
-                   when to_date(t1.created_at) >= '2024-08-05' then t1.wx_rel_status -- 20240912 汤文奇 修改两套逻辑分割时间为0805
-                   else if(t3.ex_unionid is not null, t3.wx_rel_status, 1) end as wx_rel_status
-             , coalesce(t2.created_at, t3.created_at, '')                      as wx_add_time
-        from base_user t1
-                 left join (select ex_unionid
+             , CASE
+                   WHEN TO_DATE(t1.created_at) >= '2024-08-05' THEN t1.wx_rel_status -- 20240912 汤文奇 修改两套逻辑分割时间为0805
+                   ELSE IF(t3.ex_unionid IS NOT NULL, t3.wx_rel_status, 1) END AS wx_rel_status
+             , COALESCE(t2.created_at, t3.created_at, '')                      AS wx_add_time
+        FROM base_user t1
+                 LEFT JOIN (SELECT ex_unionid
                                  , userid
-                                 , min(created_at) as created_at -- 取用户微信+销售id的首次加微时间
-                            from dw.tdlive_place_contact
-                            where ex_unionid is not null
-                              and ex_unionid <> ''
-                            group by ex_unionid
+                                 , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
+                            FROM dw.tdlive_place_contact
+                            WHERE ex_unionid IS NOT NULL
+                              AND ex_unionid <> ''
+                            GROUP BY ex_unionid
                                    , userid) t2
-                           on t1.unionid = t2.ex_unionid
-                               and t1.corp_userid = t2.userid
-                 left join (select ex_unionid
-                                 , max(wx_relation_status) as wx_rel_status
-                                 , min(created_at)         as created_at -- 取用户微信的首次加微时间
-                            from dw.tdlive_place_contact
-                            where ex_unionid is not null
-                              and ex_unionid <> ''
-                            group by ex_unionid) t3
-                           on t1.unionid = t3.ex_unionid)
+                           ON t1.unionid = t2.ex_unionid
+                               AND t1.corp_userid = t2.userid
+                 LEFT JOIN (SELECT ex_unionid
+                                 , MAX(wx_relation_status) AS wx_rel_status
+                                 , MIN(created_at)         AS created_at -- 取用户微信的首次加微时间
+                            FROM dw.tdlive_place_contact
+                            WHERE ex_unionid IS NOT NULL
+                              AND ex_unionid <> ''
+                            GROUP BY ex_unionid) t3
+                           ON t1.unionid = t3.ex_unionid)
 
    , base_user_add_adid AS
     ( -- 补充百度、抖音的计划id，腾讯的计划id和素材id
@@ -432,21 +432,21 @@ WITH base_user AS
              , t3.tx_sucai_id
              , t2.baidu_sucai_id
         FROM (SELECT *
-                   , split(split(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
-                   , regexp_extract(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt -- 20240816需要调整为qz_gdt|gdt_vid,先和click表中的clickid关联,然后再和click表中report_link中的request_id|impression_id关联
-                   , regexp_extract(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
-                   , regexp_extract(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid -- 20240929 腾讯渠道需要gdt_vid去和click表的report_link关联
+                   , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
+                   , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt  -- 20240816需要调整为qz_gdt|gdt_vid,先和click表中的clickid关联,然后再和click表中report_link中的request_id|impression_id关联
+                   , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
+                   , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid -- 20240929 腾讯渠道需要gdt_vid去和click表的report_link关联
               FROM base_user_add_wx
               WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin')) t1
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
-                         , get_json_object(report_link_json, '$.pid')                         adid
-                         , get_json_object(report_link_json, '$.aid')                         baidu_sucai_id
+                         , GET_JSON_OBJECT(report_link_json, '$.pid')                         adid
+                         , GET_JSON_OBJECT(report_link_json, '$.aid')                         baidu_sucai_id
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-                    WHERE click_id is not null
-                      AND get_json_object(report_link_json, '$.pid') is not null
+                    WHERE click_id IS NOT NULL
+                      AND GET_JSON_OBJECT(report_link_json, '$.pid') IS NOT NULL
                       AND platform = 'baidu') temp
               WHERE rank = 1) t2
              ON t1.bd_vid = t2.click_id
@@ -462,28 +462,28 @@ WITH base_user AS
                       AND platform = 'tencent') temp
               WHERE rank = 1) t3
              ON t1.qz_gdt = t3.click_id*/
-               LEFT JOIN
+                 LEFT JOIN
              (SELECT *
-              FROM (SELECT
-                          regexp_replace(get_json_object(report_link_json, '$.element_info'),'[^0-9,]','')    tx_sucai_id
-                         , get_json_object(report_link_json, '$.impression_id') impression_id
-                         , get_json_object(report_link_json, '$.adgroup_id')                  tx_adid
+              FROM (SELECT REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
+                                          '')                                                 tx_sucai_id
+                         , GET_JSON_OBJECT(report_link_json, '$.impression_id')               impression_id
+                         , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-                    WHERE click_id is not null
-                      AND get_json_object(report_link_json, '$.adgroup_id') is not null
+                    WHERE click_id IS NOT NULL
+                      AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
                       AND platform = 'tencent') temp
               WHERE rank = 1) t3
-             ON  t3.impression_id =t1.gdt_vid
+             ON t3.impression_id = t1.gdt_vid
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
-                         , get_json_object(report_link_json, '$.promotion_id')                adid
-                         , get_json_object(report_link_json, '$.creative_id')                 creative_id
+                         , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
+                         , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-                    WHERE click_id is not null
-                      AND get_json_object(report_link_json, '$.promotion_id') is not null
+                    WHERE click_id IS NOT NULL
+                      AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
                       AND platform = 'douyin') temp
               WHERE rank = 1) t4
              ON t1.clickid = t4.click_id)
@@ -598,9 +598,9 @@ WITH base_user AS
           , t1.wx_rel_status
           , t1.wx_add_time
           , t2.cat
-          , t2.platform_section as pos
-          , t2.link_type        as link_type_v1
-          , t2.d_link_type      as link_type_v2
+          , t2.platform_section AS pos
+          , t2.link_type        AS link_type_v1
+          , t2.d_link_type      AS link_type_v2
           , t2.platform_name
           , t2.price
           , t2.mobile
@@ -610,7 +610,7 @@ WITH base_user AS
      FROM base_user_add_adid t1
               LEFT JOIN
           (SELECT h5_id
-                , category as cat  --品类信息
+                , category AS cat  --品类信息
                 , platform         --渠道信息
                 , platform_section --版位信息
                 , link_type        --链路类型-旧
@@ -649,39 +649,55 @@ WITH base_user AS
                             WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui')
                                 THEN '腾讯视频号信息流'
                             ELSE platform_section END                                                    platform_section -- 20240808 腾讯公众号关注渠道的腾讯视频号不做映射处理，与肖傲确认，和腾讯渠道下面的腾讯视频号是两码事
-                      , concat(cast(CASE
-                                        WHEN pmod(price, 100) = 0 THEN cast(round(price / 100, 0) AS int)
-                                        ELSE cast(round(price / 100, 2) AS string) END AS string), '元',
-                               if(mobile_show IN (1, 2), '有手机号', '无手机号'))                        link_type
-                      , case link_type
-                            when 1 then '小程序加微'
-                            when 2 then '获客助手'
-                            when 3 then '企微活码'
-                            when 4 then '新一键授权'
-                            when 5 then '小程序投放'
-                            else '无' end as                                                             d_link_type
-                      , if(mobile_show IN (1, 2), '有手机号', '无手机号')                                mobile
-                      , concat(cast(CASE
-                                        WHEN pmod(price, 100) = 0 THEN cast(round(price / 100, 0) AS int)
-                                        ELSE cast(round(price / 100, 2) AS string) END AS string), '元') price
+                      , CONCAT(CAST(CASE
+                                        WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
+                                        ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元',
+                               IF(mobile_show IN (1, 2), '有手机号', '无手机号'))                        link_type
+                      , CASE link_type
+                            WHEN 1 THEN '小程序加微'
+                            WHEN 2 THEN '获客助手'
+                            WHEN 3 THEN '企微活码'
+                            WHEN 4 THEN '新一键授权'
+                            WHEN 5 THEN '小程序投放'
+                            ELSE '无' END AS                                                             d_link_type
+                      , IF(mobile_show IN (1, 2), '有手机号', '无手机号')                                mobile
+                      , CONCAT(CAST(CASE
+                                        WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
+                                        ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
                       , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC)                  row_1            --取更新后的最新一条
                  FROM dw.tdlive_dim_place_h5
-                 WHERE to_date(updated_at) <= '${datebuf}') tt
+                 WHERE TO_DATE(updated_at) <= '${datebuf}') tt
            WHERE row_1 = 1) t2
           ON t1.h5_id = t2.h5_id)
+   -- 24.10.16新增几个不解析的账号
    , mid_v3 AS -- 合并并补充账户id
     (SELECT t0.*
           , t2.cost_id
           , CASE
-                WHEN t2.cost_id in ('46500712','49203184') then 'ADQ账户不解析'
-                ELSE t2.cost_id END cost_id2
+                WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
+                                    '49187055',
+                                    '49187063',
+                                    '49187070',
+                                    '49187077',
+                                    '49187087') THEN 'ADQ账户不解析'
+                ELSE t2.cost_id END  cost_id2
           , CASE
-                WHEN t2.cost_id in ('46500712','49203184') then 'ADQ账户不解析'
-                ELSE t0.ad_id END ad_id2
-          ,CASE
-                WHEN t2.cost_id in ('46500712','49203184') then 'ADQ账户不解析'
+                WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
+                                    '49187055',
+                                    '49187063',
+                                    '49187070',
+                                    '49187077',
+                                    '49187087') THEN 'ADQ账户不解析'
+                ELSE t0.ad_id END    ad_id2
+          , CASE
+                WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
+                                    '49187055',
+                                    '49187063',
+                                    '49187070',
+                                    '49187077',
+                                    '49187087') THEN 'ADQ账户不解析'
                 ELSE t0.sucai_id END sucai_id2
-     FROM (select t1.id
+     FROM (SELECT t1.id
                 , t1.member_id
                 , t1.platform
                 , t1.h5_id
@@ -721,148 +737,148 @@ WITH base_user AS
                 , t1.platform_name
                 , t1.price
                 , t1.mobile
-                , case
-                      when t1.platform = 'douyin' and t1.report_link like '%promotionid%'
-                          then
-                          case
-                              when substr(t1.report_link, instr(t1.report_link, 'promotionid') + 12, 19) rlike '^\\d+$'
-                                  and length(substr(t1.report_link, instr(t1.report_link, 'promotionid') + 12, 19)) =
+                , CASE
+                      WHEN t1.platform = 'douyin' AND t1.report_link LIKE '%promotionid%'
+                          THEN
+                          CASE
+                              WHEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19) RLIKE '^\\d+$'
+                                  AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19)) =
                                       19 --19位数字
-                                  then substr(t1.report_link, instr(t1.report_link, 'promotionid') + 12, 19)
-                              else
-                                  case
-                                      when t1.report_link like '%adid%'
-                                          and
-                                           substr(t1.report_link, instr(t1.report_link, 'adid') + 5, 16) rlike '^\\d+$'
-                                          and length(substr(t1.report_link, instr(t1.report_link, 'adid') + 5, 16)) =
+                                  THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19)
+                              ELSE
+                                  CASE
+                                      WHEN t1.report_link LIKE '%adid%'
+                                          AND
+                                           SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16) RLIKE '^\\d+$'
+                                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)) =
                                               16 --16位数字
-                                          then substr(t1.report_link, instr(t1.report_link, 'adid') + 5, 16)
-                                      end
-                              end
+                                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)
+                                      END
+                              END
              --解析抖音非直播渠道下的投放计划ID情况A
 
-                      when t1.platform = 'douyin'
-                          and t1.report_link like '%adid%'
-                          and substr(t1.report_link, instr(t1.report_link, 'adid') + 5, 16) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'adid') + 5, 16)) = 16
-                          then substr(t1.report_link, instr(t1.report_link, 'adid') + 5, 16)
+                      WHEN t1.platform = 'douyin'
+                          AND t1.report_link LIKE '%adid%'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)) = 16
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)
              --解析抖音非直播渠道下的投放计划ID情况B
 
-                      when t1.platform = 'douyin' --20240702新增抖音直播
-                          and t1.ad_id rlike '^\\d+$'--数字
-                          and length(t1.ad_id) = 19
-                          then t1.ad_id
+                      WHEN t1.platform = 'douyin' --20240702新增抖音直播
+                          AND t1.ad_id RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.ad_id) = 19
+                          THEN t1.ad_id
              --抖音直播渠道下从“click”中关联得到的投放计划id
-                      when t1.platform = 'douyin' and t1.ad_id is null and t3.report_link like '%promotionid%'
-                          then
-                          case
-                              when substr(t3.report_link, instr(t3.report_link, 'promotionid') + 12, 19) rlike '^\\d+$'
-                                  and length(substr(t3.report_link, instr(t3.report_link, 'promotionid') + 12, 19)) =
+                      WHEN t1.platform = 'douyin' AND t1.ad_id IS NULL AND t3.report_link LIKE '%promotionid%'
+                          THEN
+                          CASE
+                              WHEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'promotionid') + 12, 19) RLIKE '^\\d+$'
+                                  AND LENGTH(SUBSTR(t3.report_link, INSTR(t3.report_link, 'promotionid') + 12, 19)) =
                                       19 --19位数字
-                                  then substr(t3.report_link, instr(t3.report_link, 'promotionid') + 12, 19)
-                              end
+                                  THEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'promotionid') + 12, 19)
+                              END
              --20240912 抖音直播支付,换直播间加微，place_order回传链接是首次的，但头条直播加微才回传，取第二次加微的回传链接解析
-                      when t1.platform = 'douyin' and t1.ad_id is null and t3.report_link not like '%promotionid%'
-                          then t4.adid
+                      WHEN t1.platform = 'douyin' AND t1.ad_id IS NULL AND t3.report_link NOT LIKE '%promotionid%'
+                          THEN t4.adid
              --20240912 抖音直播支付,信息流加微，取信息流加微的回传链接解析
-                      when t1.platform = 'wx'
-                          and substr(t1.report_link, instr(t1.report_link, 'wx_aid') + 7, 11) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'wx_aid') + 7, 11)) = 11
-                          then substr(t1.report_link, instr(t1.report_link, 'wx_aid') + 7, 11)
+                      WHEN t1.platform = 'wx'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 11) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 11)) = 11
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 11)
              --解析腾讯渠道下投放计划ID情况A
 
-                      when t1.platform = 'wx' --20230908兼容10位
-                          and substr(t1.report_link, instr(t1.report_link, 'wx_aid') + 7, 10) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'wx_aid') + 7, 10)) = 10
-                          then substr(t1.report_link, instr(t1.report_link, 'wx_aid') + 7, 10)
+                      WHEN t1.platform = 'wx' --20230908兼容10位
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10)) = 10
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10)
              --解析腾讯渠道下投放计划ID情况B
 
-                      when t1.platform = 'wx'
-                          and substr(t1.report_link, instr(t1.report_link, 'weixinadinfo=') + 13, 11) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'weixinadinfo=') + 13, 11)) = 11
-                          then substr(t1.report_link, instr(t1.report_link, 'weixinadinfo=') + 13, 11)
+                      WHEN t1.platform = 'wx'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)) = 11
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)
              --20240822解析腾讯渠道下投放计划ID情况D
 
-                      when t1.platform = 'wxmini'
-                          and substr(t1.report_link, instr(t1.report_link, 'weixinadinfo') + 13, 11) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'weixinadinfo') + 13, 11)) = 11
-                          then substr(t1.report_link, instr(t1.report_link, 'weixinadinfo') + 13, 11)
+                      WHEN t1.platform = 'wxmini'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11)) = 11
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11)
              --解析腾讯渠道下投放计划ID情况E
 
-                      when t1.platform = 'wxmini' --20230908兼容10位
-                          and substr(t1.report_link, instr(t1.report_link, 'weixinadinfo') + 13, 10) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'weixinadinfo') + 13, 10)) = 10
-                          then substr(t1.report_link, instr(t1.report_link, 'weixinadinfo') + 13, 10)
+                      WHEN t1.platform = 'wxmini' --20230908兼容10位
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 10) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 10)) = 10
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 10)
              --解析腾讯渠道下投放计划ID情况F
 
-                      when t1.platform = 'kuaishou' --20231221新增快手
-                          and substr(t1.report_link, instr(t1.report_link, 'aid') + 4, 10) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'aid') + 4, 10)) = 10
-                          then substr(t1.report_link, instr(t1.report_link, 'aid') + 4, 10)
+                      WHEN t1.platform = 'kuaishou' --20231221新增快手
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'aid') + 4, 10) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'aid') + 4, 10)) = 10
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'aid') + 4, 10)
              --解析快手渠道下投放计划ID情况
 
-                      when t1.platform = 'oppo' --20240315新增oppo
-                          and substr(t1.report_link, instr(t1.report_link, 'mastplanid') + 11, 9) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'mastplanid') + 11, 9)) = 9
-                          then substr(t1.report_link, instr(t1.report_link, 'mastplanid') + 11, 9)
+                      WHEN t1.platform = 'oppo' --20240315新增oppo
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9)) = 9
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9)
              --解析oppo渠道下投放计划ID情况
 
-                      when t1.platform = 'wxpcad' then t1.ad_id
+                      WHEN t1.platform = 'wxpcad' THEN t1.ad_id
              --当渠道为“腾讯pcad”时直接返回已经从“click”中关联得到的投放计划id
 
-                      when t1.platform = 'baidu' --20240108新增百度
-                          then case
-                                   when t1.ad_id is null
-                                       and
-                                        length(substr(t1.report_link, instr(t1.report_link, 'baidu_adid=') + 11, 9)) = 9
-                                       and substr(t1.report_link, instr(t1.report_link, 'baidu_adid=') + 11, 9) rlike
+                      WHEN t1.platform = 'baidu' --20240108新增百度
+                          THEN CASE
+                                   WHEN t1.ad_id IS NULL
+                                       AND
+                                        LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11, 9)) = 9
+                                       AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11, 9) RLIKE
                                            '^\\d+$'--数字
-                                       then substr(t1.report_link, instr(t1.report_link, 'baidu_adid=') + 11,
+                                       THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11,
                                                    9) --20240821新增百度规则:使用宏参数解析
-                                   when t1.ad_id rlike '^\\d+$'
-                                       and length(t1.ad_id) = 9 --数字
-                                       then t1.ad_id end
+                                   WHEN t1.ad_id RLIKE '^\\d+$'
+                                       AND LENGTH(t1.ad_id) = 9 --数字
+                                       THEN t1.ad_id END
 
              --当渠道为“百度”时直接返回已经从“click”中关联得到的投放计划id,未解析clickid的尝试
 
-                      when t1.platform = 'wxmp'
-                          and substr(t1.report_link, instr(t1.report_link, 'adgroup_id') + 11, 11) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'adgroup_id') + 11, 11)) = 11
-                          then substr(t1.report_link, instr(t1.report_link, 'adgroup_id') + 11, 11)
+                      WHEN t1.platform = 'wxmp'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)) = 11
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)
              --20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
 
-                      else 'other'
-             end                                                                                   ad_id
+                      ELSE 'other'
+             END                                                                                   ad_id
                 --解析拿到投放计划ID
-                , case
-                      when t1.platform = 'douyin'
-                          and t1.report_link like '%promotionid%'--20231225增加头条2.0素材id
-                          then
-                          case
-                              when substr(t1.report_link, instr(t1.report_link, 'material_id') + 12, 19) rlike '^\\d+$'--数字
-                                  and length(substr(t1.report_link, instr(t1.report_link, 'material_id') + 12, 19)) =
+                , CASE
+                      WHEN t1.platform = 'douyin'
+                          AND t1.report_link LIKE '%promotionid%'--20231225增加头条2.0素材id
+                          THEN
+                          CASE
+                              WHEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'material_id') + 12, 19) RLIKE '^\\d+$'--数字
+                                  AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'material_id') + 12, 19)) =
                                       19 --19位
-                                  then substr(t1.report_link, instr(t1.report_link, 'material_id') + 12, 19)
-                              end
-                      when t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual')
-                          and t1.report_link like '%gdt_vid%'
-                          and t1.tx_sucai_id is not null
-                          then t1.tx_sucai_id
+                                  THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'material_id') + 12, 19)
+                              END
+                      WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual')
+                          AND t1.report_link LIKE '%gdt_vid%'
+                          AND t1.tx_sucai_id IS NOT NULL
+                          THEN t1.tx_sucai_id
 
              -- 20240821新增百度素材ID,用宏参数解析(百度搜索)
-                      when t1.platform = 'baidu' and t1.pos = '百度搜索'
-                          and substr(t1.report_link, instr(t1.report_link, 'baidu_unitid') + 13, 11) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'baidu_unitid') + 13, 11)) = 11
-                          then substr(t1.report_link, instr(t1.report_link, 'baidu_unitid') + 13, 11)
+                      WHEN t1.platform = 'baidu' AND t1.pos = '百度搜索'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 11) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 11)) = 11
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 11)
              -- 20240926 汤文奇 百度搜索素材id采用单元id，单元id有10位也有11位的
-                      when t1.platform = 'baidu' and t1.pos = '百度搜索'
-                          and substr(t1.report_link, instr(t1.report_link, 'baidu_unitid') + 13, 10) rlike '^\\d+$'--数字
-                          and length(substr(t1.report_link, instr(t1.report_link, 'baidu_unitid') + 13, 10)) = 10
-                          then substr(t1.report_link, instr(t1.report_link, 'baidu_unitid') + 13, 10)
-                      when t1.platform = 'baidu' and t1.pos = '百度信息流'
-                          then t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
-             end                                                                                   sucai_id
-                , ROW_NUMBER() over (partition by t1.id,t1.wx_add_time order by t3.created_at asc) rn -- 20240912 汤文奇 防止report表有重复数据去重
+                      WHEN t1.platform = 'baidu' AND t1.pos = '百度搜索'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 10) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 10)) = 10
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 10)
+                      WHEN t1.platform = 'baidu' AND t1.pos = '百度信息流'
+                          THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
+             END                                                                                   sucai_id
+                , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
            -- from (
            -- 	SELECT  *
            -- 	FROM mid_v1
@@ -871,24 +887,24 @@ WITH base_user AS
            -- 	FROM mid_v2
            -- 	) t1
            -- 20240902 全部使用线上维表
-           from mid_v2 t1
-                    left join dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
-                              on t1.member_id = t3.member_id
-                                  and t3.created_at >= t1.wx_add_time
-                                  and (unix_timestamp(t3.created_at) - unix_timestamp(t1.wx_add_time)) <= 60
-                                  and t3.event_type = 'EVENT_ADD_WX'
+           FROM mid_v2 t1
+                    LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
+                              ON t1.member_id = t3.member_id
+                                  AND t3.created_at >= t1.wx_add_time
+                                  AND (UNIX_TIMESTAMP(t3.created_at) - UNIX_TIMESTAMP(t1.wx_add_time)) <= 60
+                                  AND t3.event_type = 'EVENT_ADD_WX'
                     LEFT JOIN
                 (SELECT *
                  FROM (SELECT click_id
-                            , get_json_object(report_link_json, '$.promotion_id')                adid
-                            , get_json_object(report_link_json, '$.creative_id')                 creative_id
+                            , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
+                            , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
                             , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                        FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-                       WHERE click_id is not null
-                         AND get_json_object(report_link_json, '$.promotion_id') is not null
+                       WHERE click_id IS NOT NULL
+                         AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
                          AND platform = 'douyin') temp
                  WHERE rank = 1) t4
-                ON t4.click_id = regexp_extract(t3.report_link, 'clickid=([a-zA-Z0-9.]+)', 1)) t0
+                ON t4.click_id = REGEXP_EXTRACT(t3.report_link, 'clickid=([a-zA-Z0-9.]+)', 1)) t0
               LEFT JOIN
           (SELECT advertiser_id AS cost_id
                 , promotion_id  AS ad_id
@@ -897,7 +913,7 @@ WITH base_user AS
            GROUP BY advertiser_id
                   , promotion_id) t2
           ON t0.ad_id = t2.ad_id
-     where t0.rn = 1)
+     WHERE t0.rn = 1)
 
    , collect AS
     (SELECT t2.user_id
@@ -924,42 +940,42 @@ WITH base_user AS
                 , cat
                 , collect_time
                 , extra
-                , get_json_object(t1.extra, '$.age')                  age
-                , get_json_object(t1.extra, '$.sex')                  sex
+                , GET_JSON_OBJECT(t1.extra, '$.age')                  age
+                , GET_JSON_OBJECT(t1.extra, '$.sex')                  sex
                 , CASE
-                      WHEN get_json_object(t1.extra, '$.address') is null THEN '未填写'
+                      WHEN GET_JSON_OBJECT(t1.extra, '$.address') IS NULL THEN '未填写'
                       WHEN form_id = 'in_pKWDfqVi97kzsKRG' THEN CASE
-                                                                    WHEN get_json_object(t1.extra, '$.address') LIKE '%北京%'
-                                                                        THEN concat('北京市', get_json_object(t1.extra, '$.address'))
-                                                                    WHEN get_json_object(t1.extra, '$.address') LIKE '%上海%'
-                                                                        THEN concat('上海市', get_json_object(t1.extra, '$.address'))
-                                                                    WHEN get_json_object(t1.extra, '$.address') LIKE '%天津%'
-                                                                        THEN concat('天津市', get_json_object(t1.extra, '$.address'))
-                                                                    WHEN get_json_object(t1.extra, '$.address') LIKE '%重庆%'
-                                                                        THEN concat('重庆市', get_json_object(t1.extra, '$.address'))
-                                                                    ELSE get_json_object(t1.extra, '$.address') END
-                      ELSE get_json_object(t1.extra, '$.address') END address
-                , get_json_object(t1.extra, '$.work')                 work
+                                                                    WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%北京%'
+                                                                        THEN CONCAT('北京市', GET_JSON_OBJECT(t1.extra, '$.address'))
+                                                                    WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%上海%'
+                                                                        THEN CONCAT('上海市', GET_JSON_OBJECT(t1.extra, '$.address'))
+                                                                    WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%天津%'
+                                                                        THEN CONCAT('天津市', GET_JSON_OBJECT(t1.extra, '$.address'))
+                                                                    WHEN GET_JSON_OBJECT(t1.extra, '$.address') LIKE '%重庆%'
+                                                                        THEN CONCAT('重庆市', GET_JSON_OBJECT(t1.extra, '$.address'))
+                                                                    ELSE GET_JSON_OBJECT(t1.extra, '$.address') END
+                      ELSE GET_JSON_OBJECT(t1.extra, '$.address') END address
+                , GET_JSON_OBJECT(t1.extra, '$.work')                 work
            FROM (SELECT user_id
                       , form_name
                       , collect_time
-                      , replace(replace(replace(replace((replace(unicode2string(extra), '地址', 'address')), '年龄',
+                      , REPLACE(REPLACE(REPLACE(REPLACE((REPLACE(unicode2string(extra), '地址', 'address')), '年龄',
                                                         'age'), '性别', 'sex'), '您的职业', 'work'), '职业',
                                 'work')                                 extra
                       , form_id
                       , CASE
-                            WHEN form_name rLIKE '古典舞' THEN '古典舞'
-                            WHEN form_name rLIKE '居家养生|中医' THEN '养生'
-                            WHEN form_name rLIKE '太极' THEN '太极'
-                            WHEN form_name rLIKE '瑜伽' THEN '瑜伽' END cat
-                      , ROW_NUMBER() over (partition by user_id
+                            WHEN form_name RLIKE '古典舞' THEN '古典舞'
+                            WHEN form_name RLIKE '居家养生|中医' THEN '养生'
+                            WHEN form_name RLIKE '太极' THEN '太极'
+                            WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END cat
+                      , ROW_NUMBER() OVER (PARTITION BY user_id
                    ,CASE
-                        WHEN form_name rLIKE '古典舞' THEN '古典舞'
-                        WHEN form_name rLIKE '居家养生|中医' THEN '养生'
-                        WHEN form_name rLIKE '太极' THEN '太极'
-                        WHEN form_name rLIKE '瑜伽' THEN '瑜伽' END
-                   order by collect_time desc
-                   ) as                                                 rnum
+                        WHEN form_name RLIKE '古典舞' THEN '古典舞'
+                        WHEN form_name RLIKE '居家养生|中医' THEN '养生'
+                        WHEN form_name RLIKE '太极' THEN '太极'
+                        WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
+                   ORDER BY collect_time DESC
+                   ) AS                                                 rnum
                  FROM dw.tdlive_xiaoe_info_collect
                  WHERE form_id IN (
                                    'in_aitPUzd9GWs37HZ5' -- 《古典舞训练营》入学档案
@@ -981,33 +997,33 @@ WITH base_user AS
                      , 'in_tZIEHP4FnLgfcOuh' -- 武当太极养生营入学问卷【新版】 20240827 汤文奇添加
                      , 'in_kn6mrjALSihv2Phc' --【武当秘传】太极养生入学登记 20240827 郑牧添加
                      )) t1
-           where t1.rnum = 1) t2
+           WHERE t1.rnum = 1) t2
               LEFT JOIN dw.tdlive_dim_place_city t3
                         ON t2.address = t3.address)
 
    , mid_v4 AS -- 关联xiaoe_member和问卷表获取问卷信息
     (SELECT t1.*
-          , regexp_replace(t2.contact_ex_nickname, '\n|\t|\r', '')           contact_ex_nickname
+          , REGEXP_REPLACE(t2.contact_ex_nickname, '\n|\t|\r', '')           contact_ex_nickname
           , CASE
                 WHEN t2.is_get_ticket = 1 THEN '1否'
                 WHEN t2.is_get_ticket = 2 THEN '2是'
                 ELSE t2.is_get_ticket END                                    is_get_ticket
-          , if(t3.user_id is not null, 1, 0)                                 ifcollect
-          , nvl(if(trim(t3.sex) = '', null, t3.sex), '未填写')               sex
-          , nvl(t3.age, 0)                                                   age
-          , nvl(if(trim(t3.age_level) = '', null, t3.age_level), '未填写')   age_level
-          , nvl(if(trim(t3.address) = '', null, t3.address), '未填写')       address
-          , nvl(if(trim(t3.city_level) = '', null, t3.city_level), '未填写') city_level
-          , nvl(if(trim(t3.work) = '', null, t3.work), '未填写')             work
-          , nvl(t3.form_name, '未填写')                                      form_name
-          , nvl(t3.collect_time, '未填写')                                   collect_time
-          , nvl(t3.extra, '未填写')                                          extra
+          , IF(t3.user_id IS NOT NULL, 1, 0)                                 ifcollect
+          , NVL(IF(TRIM(t3.sex) = '', NULL, t3.sex), '未填写')               sex
+          , NVL(t3.age, 0)                                                   age
+          , NVL(IF(TRIM(t3.age_level) = '', NULL, t3.age_level), '未填写')   age_level
+          , NVL(IF(TRIM(t3.address) = '', NULL, t3.address), '未填写')       address
+          , NVL(IF(TRIM(t3.city_level) = '', NULL, t3.city_level), '未填写') city_level
+          , NVL(IF(TRIM(t3.work) = '', NULL, t3.work), '未填写')             work
+          , NVL(t3.form_name, '未填写')                                      form_name
+          , NVL(t3.collect_time, '未填写')                                   collect_time
+          , NVL(t3.extra, '未填写')                                          extra
      FROM mid_v3 t1
               LEFT JOIN dw.tdlive_xiaoe_member t2
                         ON t1.member_id = t2.id
               LEFT JOIN collect t3
                         ON t2.xe_id = t3.user_id
-                            and t1.cat = t3.cat)
+                            AND t1.cat = t3.cat)
 /* ,mid_v5 as
 ( -- 添加加微时间
 	select   t1.member_id
@@ -1088,11 +1104,11 @@ WITH base_user AS
 	on t1.unionid = t3.ex_unionid
 ) */
 
-insert
+INSERT
 OVERWRITE
-table
+TABLE
 dw.dwd_xt_user
-partition
+PARTITION
 (
 dt = '${datebuf}'
 )
