@@ -107,5 +107,4 @@ FROM (SELECT email
                           'heyujia@tangdou.com'
           )
       GROUP BY email, SUBSTR(goods_name, 2, 4), department_name, group_name) aaa
-ORDER BY conv_rate DESC
-LIMIT 99;
+ORDER BY conv_rate DESC;
