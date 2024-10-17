@@ -159,12 +159,14 @@ WITH cost AS
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
+                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
                          WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
                          WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
                          WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
                          ELSE 0.0 END                                                            AS pay_num
@@ -172,11 +174,12 @@ WITH cost AS
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
                          WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
                          WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
                          ELSE 0 END                                                              AS pay_sum
               FROM dw.tdlive_xiaoe_special
               WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
-                AND goods_name RLIKE '筑基|唤活养生|瑜伽|形韵课|(系统课|试学课)$'
+                AND goods_name RLIKE '筑基|唤活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
                 AND price_high > 19900) b
              ON a.resource_id = b.xe_id
         WHERE a.dt = '${datebuf}'
@@ -205,11 +208,13 @@ WITH cost AS
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
                          WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
                          WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
                          WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
@@ -217,12 +222,13 @@ WITH cost AS
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
                          WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
                          WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
                          ELSE 0 END                                                              AS pay_sum
               FROM dw.tdlive_xiaoe_special
               WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
-                AND goods_name RLIKE '筑基'
+                AND goods_name RLIKE '筑基|变美'
                 AND price_high > 19900) b
              ON a.resource_id = b.xe_id
         WHERE a.dt = '${datebuf}'
