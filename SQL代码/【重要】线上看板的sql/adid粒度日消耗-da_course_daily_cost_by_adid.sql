@@ -45,12 +45,20 @@ WITH base AS
 (
     SELECT t1.cdate              AS dt
          , t2.d_cat              AS cat
-         , t2.d_platform         AS platform
+         , case when t1.advertiser_id rlike '直播一组' then '抖音' 
+                when t1.advertiser_id rlike '直播二组' then '腾讯'
+                when t1.advertiser_id rlike '直播三组' then '抖音'
+                else t2.d_platform end        AS platform
          , t2.price              AS price
          , t2.collect_phone_type AS mobile
          , t2.link_type_v1
          , t2.link_type_v2
-         , t2.d_pos              AS pos
+         , case when t1.advertiser_id rlike '本地推直播' then '本地推直播' 
+                when t1.advertiser_id rlike '视频号直播' then '腾讯视频号直播付费流'
+                when t1.advertiser_id rlike '抖加' then '抖加' 
+                when t1.advertiser_id rlike '千川直播' then '千川直播' 
+                when t1.advertiser_id rlike '小店随心推' then '小店随心推'
+                else t2.d_pos end             AS pos
          , t2.open_agent         as open_agent
          , t2.operation_agent    AS operation_agent
          , t2.material_agent     as material_agent
