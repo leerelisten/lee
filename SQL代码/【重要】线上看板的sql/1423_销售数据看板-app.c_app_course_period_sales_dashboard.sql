@@ -108,7 +108,7 @@ WITH cost AS
     (SELECT *
           , CASE
                 WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
-                WHEN a.pos = '腾讯视频号直播付费流' THEN '直播三组-腾讯视频号直播付费流'
+                WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
