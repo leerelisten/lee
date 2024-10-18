@@ -1,17 +1,17 @@
-SELECT email, CONCAT(SUBSTR(goods_name, 3, 4), '期') as goods_name_period, department_name, group_name, conv_rate
+SELECT email, CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period, department_name, group_name, conv_rate
 FROM (SELECT email
-           , SUBSTR(goods_name,2,6) as goods_name
+           , SUBSTR(goods_name, 2, 6)                                             AS goods_name
            , department_name
            , group_name
-           , SUM(pay_num) / SUM(user_num) * 100 / avg(goal_conversion_rate) * 100 AS conv_rate
+           , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
       FROM (SELECT sl.name
                  , sl.email
                  , b.goods_name
                  , detail.pay_num
                  , a.user_num
-                 , dept.name AS department_name
-                 , grp.name  AS group_name
-                 , ifnull(b.goal_conversion_rate,0) as goal_conversion_rate
+                 , dept.name                         AS department_name
+                 , grp.name                          AS group_name
+                 , IFNULL(b.goal_conversion_rate, 0) AS goal_conversion_rate
             FROM tdlive.place_sales sl
                      LEFT JOIN
                  (SELECT special_id, sales_id, COUNT(1) AS user_num
@@ -112,5 +112,6 @@ FROM (SELECT email
                           'caoxiaochen@tangdou.com',
                           'heyujia@tangdou.com'
           )
-      GROUP BY email, SUBSTR(goods_name,2,6),department_name, group_name) aaa
+        AND department_name NOT IN ('销售四部', '私域部门')
+      GROUP BY email, SUBSTR(goods_name, 2, 6), department_name, group_name) aaa
 ORDER BY CONCAT(SUBSTR(goods_name, 3, 4), '期') DESC, conv_rate DESC;

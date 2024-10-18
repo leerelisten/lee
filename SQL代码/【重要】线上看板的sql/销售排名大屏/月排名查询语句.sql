@@ -106,5 +106,6 @@ FROM (SELECT email
                           'caoxiaochen@tangdou.com',
                           'heyujia@tangdou.com'
           )
+        AND department_name NOT IN ('销售四部', '私域部门')
       GROUP BY email, SUBSTR(goods_name, 2, 4), department_name, group_name) aaa
 ORDER BY conv_rate DESC;
