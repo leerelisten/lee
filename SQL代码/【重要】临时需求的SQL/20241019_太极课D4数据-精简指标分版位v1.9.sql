@@ -11,19 +11,27 @@ WITH buycourse AS
 	JOIN
 	(
 		SELECT  xe_id
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN '太极'
-		             WHEN trim(goods_name) LIKE '%唤活养生%' THEN '养生'
-		             WHEN trim(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-		             WHEN trim(goods_name) rlike '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN if(trim(goods_name) LIKE '%21天%',0.5,1.0)
-		             WHEN trim(goods_name) LIKE '%唤活养生%' THEN 1.0
-		             WHEN trim(goods_name) LIKE '%瑜伽%' THEN 1.0
-		             WHEN trim(goods_name) rlike '系统课$|形韵课' THEN 1.0
-		             WHEN trim(goods_name) rlike '试学课$' THEN 0.25  ELSE 0.0 END  AS pay_num
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN if(trim(goods_name) LIKE '%21天%',999,1980)
-		             WHEN trim(goods_name) rlike '唤活养生|形韵课|瑜伽' THEN 1980
-		             WHEN trim(goods_name) rlike '系统课$' THEN 3980
-		             WHEN trim(goods_name) rlike '试学课$' THEN 999  ELSE 0 END     AS pay_sum
+		       , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
+                         WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
+                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
+                         WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
+                   , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
+                         WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
+                         WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
+                         WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
+                         ELSE 0.0 END                                                            AS pay_num
+                   , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
+                         WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
+                         WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
+                         WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
+                         ELSE 0 END                                                              AS pay_sum
 		FROM dw.tdlive_xiaoe_special
 		WHERE goods_name not rlike '测试|定金|占座|老学员|回放'
 		AND goods_name rlike '筑基'
@@ -71,12 +79,17 @@ WITH buycourse AS
 , users_1 as -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
 (
        select   *
-               ,case   when a.pos = '本地推直播' then '直播一组'
-                       when a.pos = '腾讯视频号直播付费流' then '直播二组'
-                       when a.pos = '千川直播' then '直播三组'
-                 else a.cost_id end as cost_id2
-               ,case   when a.pos in ('千川直播','腾讯视频号直播付费流','本地推直播') then to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))
-                 else to_date(a.created_at) end as d_date
+               ,CASE WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+                      WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+                      WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
+                      WHEN a.pos = '抖加' THEN '直播一组-抖加'
+                      WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                      ELSE a.cost_id END             AS cost_id2
+               ,CASE WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播','抖加','小店随心推') THEN CONCAT_WS('-',
+                                                                                                CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                                                SUBSTR(a.goods_name, 6, 2))
+                ELSE TO_DATE(a.created_at) END AS d_date
 			--    ,to_date(a.created_at) end as d_date -- 如果匹配不上消耗用这个d_date
        from dw.dwd_xt_user a
        where a.dt = '${datebuf}'
@@ -110,7 +123,7 @@ WITH buycourse AS
 
 
 --按版位计算头条直播付费流的部分
-, cost2 AS
+/*, cost2 AS
 (
 	select 	 pos
 			,d_date
@@ -155,7 +168,7 @@ WITH buycourse AS
 	LEFT JOIN user_num2 b 
 	ON a.pos = b.pos AND a.d_date = b.d_date
 )
-
+*/
 
  , mid AS
 (
@@ -410,7 +423,7 @@ WITH buycourse AS
 
 	-- 0705之前头条直播付费流的消耗未接入，需要按版位统计
 
-	and case when a.pos = '头条直播付费流' and a.price = '1元' then to_date(a.created_at) >= '2024-07-05' 
+	/*and case when a.pos = '头条直播付费流' and a.price = '1元' then to_date(a.created_at) >= '2024-07-05' 
 			else 1 = 1 end 
 	union all 
 	SELECT  a.goods_name
@@ -645,7 +658,8 @@ WITH buycourse AS
 	AND substr(a.goods_name, 2, 6) <= '${end}' 
 	and a.goods_name rlike '太极'
 	and case when a.pos = '头条直播付费流' and a.price = '1元' then to_date(a.created_at) < '2024-07-05' 
-			else 1 <> 1 end 
+			else 1 <> 1 end
+*/			
 )
 SELECT  cat
        ,goods_name_period
@@ -704,19 +718,27 @@ WITH buycourse AS
 	JOIN
 	(
 		SELECT  xe_id
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN '太极'
-		             WHEN trim(goods_name) LIKE '%唤活养生%' THEN '养生'
-		             WHEN trim(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-		             WHEN trim(goods_name) rlike '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN if(trim(goods_name) LIKE '%21天%',0.5,1.0)
-		             WHEN trim(goods_name) LIKE '%唤活养生%' THEN 1.0
-		             WHEN trim(goods_name) LIKE '%瑜伽%' THEN 1.0
-		             WHEN trim(goods_name) rlike '系统课$|形韵课' THEN 1.0
-		             WHEN trim(goods_name) rlike '试学课$' THEN 0.25  ELSE 0.0 END  AS pay_num
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN if(trim(goods_name) LIKE '%21天%',999,1980)
-		             WHEN trim(goods_name) rlike '唤活养生|形韵课|瑜伽' THEN 1980
-		             WHEN trim(goods_name) rlike '系统课$' THEN 3980
-		             WHEN trim(goods_name) rlike '试学课$' THEN 999  ELSE 0 END     AS pay_sum
+		      , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
+                         WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
+                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
+                         WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
+                   , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
+                         WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
+                         WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
+                         WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
+                         ELSE 0.0 END                                                            AS pay_num
+                   , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
+                         WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
+                         WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
+                         WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
+                         ELSE 0 END                                                              AS pay_sum
 		FROM dw.tdlive_xiaoe_special
 		WHERE goods_name not rlike '测试|定金|占座|老学员|回放'
 		AND goods_name rlike '筑基'
@@ -764,12 +786,17 @@ WITH buycourse AS
 , users_1 as -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
 (
        select   *
-               ,case   when a.pos = '本地推直播' then '直播一组'
-                       when a.pos = '腾讯视频号直播付费流' then '直播二组'
-                       when a.pos = '千川直播' then '直播三组'
-                 else a.cost_id end as cost_id2
-               ,case   when a.pos in ('千川直播','腾讯视频号直播付费流','本地推直播') then to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))
-                 else to_date(a.created_at) end as d_date
+               ,CASE WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+                      WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+                      WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
+                      WHEN a.pos = '抖加' THEN '直播一组-抖加'
+                      WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                      ELSE a.cost_id END             AS cost_id2
+               ,CASE WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播','抖加','小店随心推') THEN CONCAT_WS('-',
+                                                                                                CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                                                SUBSTR(a.goods_name, 6, 2))
+                ELSE TO_DATE(a.created_at) END AS d_date
        from dw.dwd_xt_user a
        where a.dt = '${datebuf}'
        and to_date(concat('20', substr(a.goods_name, 2, 2), '-', substr(a.goods_name, 4, 2), '-', substr(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -821,12 +848,14 @@ WITH buycourse AS
 	       ,nvl(b.pay_time,'') pay_time
 	       ,nvl(b.pay_num,0) pay_num
 	       ,nvl(b.pay_sum,0) pay_sum
-	       ,CASE
+	        ,CASE
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC') THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN if(to_date(a.created_at) >= '2024-10-16',100,120)
                    WHEN a.pos = '糖豆信息流' THEN 50
 				   WHEN a.pos = '达人KOC' THEN 80
                    WHEN a.platform_name = '小糖私域' THEN 50
+				   WHEN a.pos = '腾讯地推' THEN 50
+				   WHEN a.platform_name = '分销合作' THEN 50
                    ELSE NVL(c.cac, 0) END                                                    AS cac
            ,CASE
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC') THEN 50
@@ -834,6 +863,8 @@ WITH buycourse AS
                    WHEN a.pos = '糖豆信息流' THEN 50
 				   WHEN a.pos = '达人KOC' THEN 80
                    WHEN a.platform_name = '小糖私域' THEN 50
+				   WHEN a.pos = '腾讯地推' THEN 50
+				   WHEN a.platform_name = '分销合作' THEN 50
                    ELSE NVL(c.cac_real, 0) END                                               AS cac_real
 		   ,1 as user_num 
 		   , NVL(CASE

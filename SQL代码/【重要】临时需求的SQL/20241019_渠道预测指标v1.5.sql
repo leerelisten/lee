@@ -10,22 +10,27 @@ WITH buycourse AS
 	JOIN
 	(
 		SELECT  xe_id
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN '太极'
-		             WHEN trim(goods_name) LIKE '%唤活养生%' THEN '养生'
-		             WHEN trim(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-                     --       when trim(goods_name) LIKE '%变美%' THEN '变美'
-		             WHEN trim(goods_name) rlike '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN if(trim(goods_name) LIKE '%21天%',0.5,1.0)
-		             WHEN trim(goods_name) LIKE '%唤活养生%' THEN 1.0
-		             WHEN trim(goods_name) LIKE '%瑜伽%' THEN 1.0
-                     --       when trim(goods_name) LIKE '%变美%' THEN 1.0
-		             WHEN trim(goods_name) rlike '系统课$|形韵课' THEN 1.0
-		             WHEN trim(goods_name) rlike '试学课$' THEN 0.25  ELSE 0.0 END  AS pay_num
-		       ,CASE WHEN trim(goods_name) LIKE '%筑基%' THEN if(trim(goods_name) LIKE '%21天%',999,1980)
-		             WHEN trim(goods_name) rlike '唤活养生|形韵课|瑜伽' THEN 1980
-                     --       when trim(goods_name) LIKE '%变美%' THEN 1980
-		             WHEN trim(goods_name) rlike '系统课$' THEN 3980
-		             WHEN trim(goods_name) rlike '试学课$' THEN 999  ELSE 0 END     AS pay_sum
+		       , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
+                         WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
+                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
+                         WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
+                   , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
+                         WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
+                         WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
+                         WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
+                         ELSE 0.0 END                                                            AS pay_num
+                   , CASE
+                         WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
+                         WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
+                         WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
+                         WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
+                         ELSE 0 END                                                              AS pay_sum
 		FROM dw.tdlive_xiaoe_special
 		WHERE goods_name not rlike '测试|定金|占座|老学员|回放'
 		AND goods_name rlike '筑基'
@@ -72,12 +77,17 @@ WITH buycourse AS
 , users_1 as -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
 (
        select   *
-               ,case   when a.pos = '本地推直播' then '直播一组'
-                       when a.pos = '腾讯视频号直播付费流' then '直播二组'
-                       when a.pos = '千川直播' then '直播三组'
-                 else a.cost_id end as cost_id2
-               ,case   when a.pos in ('千川直播','腾讯视频号直播付费流','本地推直播') then to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2)))
-                 else to_date(a.created_at) end as d_date
+				,CASE WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+                      WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+                      WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
+                      WHEN a.pos = '抖加' THEN '直播一组-抖加'
+                      WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                      ELSE a.cost_id END             AS cost_id2
+               ,CASE WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播','抖加','小店随心推') THEN CONCAT_WS('-',
+                                                                                                CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                                                SUBSTR(a.goods_name, 6, 2))
+                ELSE TO_DATE(a.created_at) END AS d_date
 			--    ,to_date(a.created_at) as d_date -- 如果消耗为空用这个
        from dw.dwd_xt_user a
        where a.dt = '${datebuf}'
