@@ -44,8 +44,9 @@ SET hive.execution.engine=tez;
 WITH base AS
 (
     SELECT t1.cdate              AS dt
-         , t2.d_cat              AS cat
-         , case when t1.advertiser_id rlike '直播一组' then '抖音' 
+         , case when t1.advertiser_id rlike '直播.组' then '太极' 
+                else t2.d_cat              AS cat
+         , case when t1.advertiser_id rlike '直播一组' then '抖音'
                 when t1.advertiser_id rlike '直播二组' then '腾讯'
                 when t1.advertiser_id rlike '直播三组' then '抖音'
                 else t2.d_platform end        AS platform
