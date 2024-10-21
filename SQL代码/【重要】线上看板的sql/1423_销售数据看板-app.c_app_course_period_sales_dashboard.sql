@@ -41,9 +41,15 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     roi_D4              float COMMENT 'D4ROI',
     roi_D5              float COMMENT 'D5ROI',
     roi_D6              float COMMENT 'D6ROI',
+    pay_num_D7          float COMMENT 'D7正价课订单数',
+    pay_sum_D7          float COMMENT 'D7正价课GMV',
+    pay_num_D14         float COMMENT 'D14正价课订单数',
+    pay_sum_D14         float COMMENT 'D14正价课GMV',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数',
     pay_sum             float COMMENT '正价课GMV',
+    roi_D7              float COMMENT 'D7ROI',
+    roi_D14             float COMMENT 'D14ROI',
     roi                 float COMMENT 'ROI',
     conv_rate           float COMMENT '转化率(%)',
     cac                 float COMMENT 'CAC(元/个)',
@@ -114,10 +120,11 @@ WITH cost AS
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
                 ELSE a.cost_id END             AS cost_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播','抖加','小店随心推') THEN CONCAT_WS('-',
-                                                                                                CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                                SUBSTR(a.goods_name, 4, 2),
-                                                                                                SUBSTR(a.goods_name, 6, 2))
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推') THEN CONCAT_WS(
+                        '-',
+                        CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                        SUBSTR(a.goods_name, 4, 2),
+                        SUBSTR(a.goods_name, 6, 2))
                 ELSE TO_DATE(a.created_at) END AS d_date
      FROM dw.dwd_xt_user a
      WHERE a.dt = '${datebuf}'
@@ -278,14 +285,16 @@ WITH cost AS
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
              , CASE
-                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC') THEN 50
+                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+                       THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.pos = '达人KOC' THEN 80
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
-                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC') THEN 50
+                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+                       THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.pos = '达人KOC' THEN 80
@@ -449,6 +458,41 @@ WITH cost AS
                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 - 5 * 24) < 24
             , e.pay_sum, 0)                                                                  AS pay_sum_D6
 
+
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 6 * 24) < 24
+            , e.pay_num, 0)                                                                  AS pay_num_D7
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 6 * 24) < 24
+            , e.pay_sum, 0)                                                                  AS pay_sum_D7
+
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
+            , e.pay_num, 0)                                                                  AS pay_num_D14
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
+            , e.pay_sum, 0)                                                                  AS pay_sum_D14
+
         FROM users a
                  LEFT JOIN buycourse b -- 最终转化数据
                            ON a.xe_id = b.user_id
@@ -554,6 +598,17 @@ WITH cost AS
                       0))                                                        AS pay_sum_D6         -- D6正价课GMV
 
 
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
+                      0))                                                        AS pay_num_D7         -- D7正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
+                      0))                                                        AS pay_sum_D7         -- D7正价课GMV
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
+                      0))                                                        AS pay_num_D14        -- D14正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
+                      0))                                                        AS pay_sum_D14        -- D14正价课GMV
+
+
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
                       0))                                                        AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
@@ -614,9 +669,15 @@ WITH cost AS
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)              AS roi_D4
           , NVL(SUM(pay_sum_D5) / SUM(cost_real), 0)              AS roi_D5
           , NVL(SUM(pay_sum_D6) / SUM(cost_real), 0)              AS roi_D6
+          , SUM(pay_num_D7)                                       AS pay_num_D7
+          , SUM(pay_sum_D7)                                       AS pay_sum_D7
+          , SUM(pay_num_D14)                                      AS pay_num_D14
+          , SUM(pay_sum_D14)                                      AS pay_sum_D14
           , SUM(pay_user_num)                                     AS pay_user_num
           , SUM(pay_num)                                          AS pay_num
           , SUM(pay_sum)                                          AS pay_sum
+          , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)              AS roi_D7
+          , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)             AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
           , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
@@ -624,18 +685,18 @@ WITH cost AS
           , NVL(SUM(wx_active_num) / SUM(user_num) * 100, 0)      AS wx_active_rate
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
-          , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
-          , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
-          , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
-          , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
-          , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
-          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
-          , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
-          , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
-          , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
-          , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
-          , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
-          , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
+          , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)            AS ifcome0_rate
+          , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)              AS ifok0_rate
+          , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)            AS ifcome1_rate
+          , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)              AS ifok1_rate
+          , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)            AS ifcome2_rate
+          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)              AS ifok2_rate
+          , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)            AS ifcome3_rate
+          , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)              AS ifok3_rate
+          , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)            AS ifcome4_rate
+          , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)              AS ifok4_rate
+          , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)            AS ifcome5_rate
+          , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)              AS ifok5_rate
           , SUM(wx_active_num)                                    AS wx_active_num
           , SUM(collect_active_num)                               AS collect_active_num
           , SUM(ifcome0)                                          AS ifcome0
