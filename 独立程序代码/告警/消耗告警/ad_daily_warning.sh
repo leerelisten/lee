@@ -61,7 +61,7 @@ echo "$current_datetime    1416-投放日报表已刷新，开始导出消耗数
 
 
 # Hive查询并获取结果
-sql="SELECT concat(CONCAT_WS('-', platform_name, pos),'|',cost) FROM app.c_app_course_daily_ad_dashboard_repartition WHERE dt = DATE_SUB(CURRENT_DATE(), 1)  AND grouptype = '3_品类x渠道x版位' and cat='太极';"
+sql="WITH dim1 AS (SELECT platform, pos               FROM da.da_course_daily_cost_by_adid               WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                 AND d_date >= DATE_SUB(DATE_SUB(CURRENT_DATE(), 1), 30)                 AND cat = '太极'               GROUP BY platform, pos)    , value1 AS (SELECT platform, pos, SUM(cost) AS cost                 FROM da.da_course_daily_cost_by_adid                 WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                   AND d_date = DATE_SUB(CURRENT_DATE(), 1)                   AND cat = '太极'                 GROUP BY platform, pos) SELECT CONCAT(CONCAT_WS('-', dim1.platform, dim1.pos), '|', NVL(round(value1.cost, 2), 0)) FROM dim1 LEFT JOIN               value1 ON dim1.platform = value1.platform AND dim1.pos = value1.pos;"
 echo "$current_datetime    获取消耗的SQL为：$sql">>$log_file
 
 hive -S -e "$sql"  > $output_file
@@ -100,6 +100,6 @@ else
     echo "$current_datetime    发送告警失败，异常退出！">>$log_file
 fi
 
-
+warning=$markdown_content
 #给数据组群也推送一份
-send_warning $markdown_content
+send_warning "$warning"
