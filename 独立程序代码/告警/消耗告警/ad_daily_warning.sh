@@ -61,7 +61,7 @@ echo "$current_datetime    1416-投放日报表已刷新，开始导出消耗数
 
 
 # Hive查询并获取结果
-sql="SELECT concat(CONCAT_WS('-', platform_name, pos),'|',cost) FROM app.c_app_course_daily_ad_dashboard_repartition WHERE dt = DATE_SUB(CURRENT_DATE(), 1)  AND grouptype = '3_品类x渠道x版位';"
+sql="SELECT concat(CONCAT_WS('-', platform_name, pos),'|',cost) FROM app.c_app_course_daily_ad_dashboard_repartition WHERE dt = DATE_SUB(CURRENT_DATE(), 1)  AND grouptype = '3_品类x渠道x版位' and cat='太极';"
 echo "$current_datetime    获取消耗的SQL为：$sql">>$log_file
 
 hive -S -e "$sql"  > $output_file
