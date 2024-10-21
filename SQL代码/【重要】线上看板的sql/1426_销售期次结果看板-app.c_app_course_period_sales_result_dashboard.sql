@@ -116,12 +116,14 @@ SELECT b.goods_name
      , NVL(pay_num_D5 / user_num, 0) * 100 AS conv_rate_d5
      , NVL(pay_num_D6 / user_num, 0) * 100 AS conv_rate_d6
 FROM (SELECT *
-      FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
-        AND grouptype = '4_期次x部门x组x销售'
-        AND goods_name LIKE '%太极%'
-        AND user_num >= 30
-        AND cost_real > 0) a
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
+            FROM app.c_app_course_period_sales_dashboard
+            WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+              AND grouptype = '4_期次x部门x组x销售'
+              AND goods_name LIKE '%太极%'
+              AND user_num >= 30
+              AND cost_real > 0) aa
+      WHERE rn = 1) a
          INNER JOIN
      recent_period b
      ON a.goods_name = b.goods_name;
@@ -133,13 +135,15 @@ SELECT b.*, ROW_NUMBER() OVER (PARTITION BY b.sales_name ORDER BY b.goods_name D
 FROM this_period_result a
          LEFT JOIN
      (SELECT *
-      FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
-        AND goods_name LIKE '%太极%'
-        AND grouptype = '4_期次x部门x组x销售'
-        AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
-        AND user_num >= 30
-        AND cost_real > 0) b
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
+            FROM app.c_app_course_period_sales_dashboard
+            WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+              AND goods_name LIKE '%太极%'
+              AND grouptype = '4_期次x部门x组x销售'
+              AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
+              AND user_num >= 30
+              AND cost_real > 0) aa
+      WHERE rn = 1) b
      ON a.sales_name = b.sales_name;
 
 
