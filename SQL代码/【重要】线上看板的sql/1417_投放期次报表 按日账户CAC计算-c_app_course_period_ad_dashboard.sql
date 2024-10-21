@@ -43,9 +43,15 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     pay_num_D4          float COMMENT 'D4正价课订单数',
     pay_sum_D4          float COMMENT 'D4正价课GMV',
     roi_D4              float COMMENT 'D4ROI',
+    pay_num_D7          float COMMENT 'D7正价课订单数',
+    pay_sum_D7          float COMMENT 'D7正价课GMV',
+    pay_num_D14         float COMMENT 'D14正价课订单数',
+    pay_sum_D14         float COMMENT 'D14正价课GMV',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数',
     pay_sum             float COMMENT '正价课GMV',
+    roi_D7              float COMMENT 'D7ROI',
+    roi_D14             float COMMENT 'D14ROI',
     roi                 float COMMENT 'ROI',
     conv_rate           float COMMENT '转化率(%)',
     cac                 float COMMENT 'CAC(元/个)',
@@ -116,10 +122,11 @@ WITH cost AS
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
                 ELSE a.cost_id END             AS cost_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播','抖加','小店随心推') THEN CONCAT_WS('-',
-                                                                                                CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                                SUBSTR(a.goods_name, 4, 2),
-                                                                                                SUBSTR(a.goods_name, 6, 2))
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推') THEN CONCAT_WS(
+                        '-',
+                        CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                        SUBSTR(a.goods_name, 4, 2),
+                        SUBSTR(a.goods_name, 6, 2))
                 ELSE TO_DATE(a.created_at) END AS d_date
      FROM dw.dwd_xt_user a
      WHERE a.dt = '${datebuf}'
@@ -161,7 +168,7 @@ WITH cost AS
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
-                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
                          WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
                    , CASE
@@ -282,14 +289,16 @@ WITH cost AS
                   0)                                                                            collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
-                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC') THEN 50
+                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+                       THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.pos = '达人KOC' THEN 80
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
-                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC') THEN 50
+                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+                       THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
                    WHEN a.pos = '糖豆信息流' THEN 50
                    WHEN a.pos = '达人KOC' THEN 80
@@ -398,6 +407,40 @@ WITH cost AS
                                             3 * 24) < 8.5
                            , e.pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
                        ELSE 0 END, 0)                                                        AS pay_sum_D4
+
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 6 * 24) < 24
+            , e.pay_num, 0)                                                                  AS pay_num_D7
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 6 * 24) < 24
+            , e.pay_sum, 0)                                                                  AS pay_sum_D7
+
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
+            , e.pay_num, 0)                                                                  AS pay_num_D14
+             , IF(e.pay_time >
+                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                                    SUBSTR(a.goods_name, 6, 2)))
+                      AND ((TO_UNIX_TIMESTAMP(e.pay_time) -
+                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                                SUBSTR(a.goods_name, 4, 2),
+                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
+            , e.pay_sum, 0)                                                                  AS pay_sum_D14
         FROM users a
                  LEFT JOIN buycourse b -- 最终转化数据
                            ON a.xe_id = b.user_id
@@ -485,6 +528,16 @@ WITH cost AS
                       0))                                                        AS pay_num_D4         -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
                       0))                                                        AS pay_sum_D4         -- 正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
+                      0))                                                        AS pay_num_D7         -- D7正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
+                      0))                                                        AS pay_sum_D7         -- D7正价课GMV
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
+                      0))                                                        AS pay_num_D14        -- D14正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
+                      0))                                                        AS pay_sum_D14        -- D14正价课GMV
+
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
                       0))                                                        AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
@@ -549,9 +602,15 @@ WITH cost AS
           , SUM(pay_num_D4)                                       AS pay_num_D4
           , SUM(pay_sum_D4)                                       AS pay_sum_D4
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)              AS roi_D4
+          , SUM(pay_num_D7)                                       AS pay_num_D7
+          , SUM(pay_sum_D7)                                       AS pay_sum_D7
+          , SUM(pay_num_D14)                                      AS pay_num_D14
+          , SUM(pay_sum_D14)                                      AS pay_sum_D14
           , SUM(pay_user_num)                                     AS pay_user_num
           , SUM(pay_num)                                          AS pay_num
           , SUM(pay_sum)                                          AS pay_sum
+          , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)              AS roi_D7
+          , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)             AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
           , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
@@ -630,9 +689,15 @@ SELECT d_date
      , pay_num_d4
      , pay_sum_d4
      , roi_d4
+     , pay_num_D7
+     , pay_sum_D7
+     , pay_num_D14
+     , pay_sum_D14
      , pay_user_num
      , pay_num
      , pay_sum
+     , roi_D7
+     , roi_D14
      , roi
      , conv_rate
      , cac
