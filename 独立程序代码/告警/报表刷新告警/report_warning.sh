@@ -52,6 +52,7 @@ flash_impala_table_metadata() {
 
 
 notice_warning="如下报表未刷新\\n"
+length=${#notice_warning}
 echo "$current_datetime    开始读取配置文件进行遍历，进行报表是否刷新核对">>$log_file
 
 
@@ -75,7 +76,7 @@ done < "$config_file"
 echo "$current_datetime    读取配置文件结束，开始发送告警信息">>$log_file
 
 
-if [ ${#notice_warning} -eq 10 ];then
+if [ ${#notice_warning} -eq $length ];then
 	warning="所有报表均已刷新"
 else
 	warning=$notice_warning
