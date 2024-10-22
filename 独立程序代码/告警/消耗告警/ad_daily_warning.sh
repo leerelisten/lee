@@ -64,7 +64,7 @@ echo "$current_datetime    1416-投放日报表已刷新，开始导出消耗数
 
 
 # Hive查询并获取结果
-sql="WITH dim1 AS (SELECT platform, pos               FROM da.da_course_daily_cost_by_adid               WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                 AND d_date >= DATE_SUB(DATE_SUB(CURRENT_DATE(), 1), 30)                 AND cat = '太极'               GROUP BY platform, pos)    , value1 AS (SELECT platform, pos, SUM(cost) AS cost                 FROM da.da_course_daily_cost_by_adid                 WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                   AND d_date = DATE_SUB(CURRENT_DATE(), 1)     AND cat = '太极'  AND platform IS NOT NULL AND platform != '无'   GROUP BY platform, pos) SELECT CONCAT(CONCAT_WS('-', dim1.platform, dim1.pos), '|', NVL(round(value1.cost, 2), 0)) FROM dim1 LEFT JOIN               value1 ON dim1.platform = value1.platform AND dim1.pos = value1.pos;"
+sql="WITH dim1 AS (SELECT platform, pos               FROM da.da_course_daily_cost_by_adid               WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                 AND d_date >= DATE_SUB(DATE_SUB(CURRENT_DATE(), 1), 30)                 AND cat = '太极'               GROUP BY platform, pos)    , value1 AS (SELECT platform, pos, SUM(cost) AS cost                 FROM da.da_course_daily_cost_by_adid                 WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                   AND d_date = DATE_SUB(CURRENT_DATE(), 1)                   AND cat = '太极'                   AND platform IS NOT NULL                   AND platform != '无'                 GROUP BY platform, pos) SELECT platform_pos, cost FROM (SELECT CONCAT_WS('-', a.platform, a.pos) AS platform_pos, NVL(ROUND(b.cost, 2), 0) AS cost FROM dim1 a          LEFT JOIN value1 b ON a.platform = b.platform AND a.pos = b.pos) aa ORDER BY cost DESC;"
 echo "$current_datetime    获取消耗的SQL为：$sql">>$log_file
 
 hive -S -e "$sql"  > $output_file
@@ -83,10 +83,10 @@ fi
 
 
 # 初始化Markdown格式告警信息
-markdown_content="【$yesterday】  消耗情况\\n\\n"
+markdown_content="【$yesterday】  日消耗数据\\n\\n"
 
 # 处理查询结果并格式化为Markdown
-while IFS='|' read -r platform_pos cost; do
+while IFS=$'\t' read -r platform_pos cost; do
    markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_pos</font> : <font color=\\\"comment\\\">$cost </font>\\n"
 done < "$output_file"
 

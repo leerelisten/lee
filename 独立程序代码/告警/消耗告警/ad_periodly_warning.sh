@@ -64,7 +64,7 @@ echo "$current_datetime    1417-投放期次报表已刷新，开始导出消耗
 
 
 # Hive查询并获取结果
-sql="SELECT CONCAT_WS('|', SUBSTR(b.goods_name, 2, 6)            , b.platform_name            , b.pos            , CAST(ROUND(SUM(b.cost), 2) AS string)            , CAST(SUM(b.user_num) AS string)) FROM (SELECT goods_name       FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn             FROM app.c_app_course_period_ad_dashboard             WHERE dt = DATE_SUB(CURRENT_DATE, 1)               AND goods_name LIKE '%太极%'               AND grouptype = '1_期次'               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD(CURRENT_DATE, -7), 'YYMMdd')               AND user_num >= 30               AND cost_real > 0) a       WHERE rn = 1       GROUP BY goods_name) a          LEFT JOIN      (SELECT * FROM app.c_app_course_period_ad_dashboard WHERE dt = DATE_SUB(CURRENT_DATE, 1) AND grouptype = '3_期次x渠道x版位') b      ON a.goods_name = b.goods_name GROUP BY SUBSTR(b.goods_name, 2, 6), b.platform_name, b.pos"
+sql="SELECT goods_name      , platform_name      , pos      , cost      , user_num FROM (SELECT SUBSTR(b.goods_name, 2, 6) AS goods_name            , b.platform_name            , b.pos            , ROUND(SUM(b.cost), 2)      AS cost            , SUM(b.user_num)            AS user_num       FROM (SELECT goods_name             FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn                   FROM app.c_app_course_period_ad_dashboard                   WHERE dt = DATE_SUB(CURRENT_DATE, 1)                     AND goods_name LIKE '%太极%'                     AND grouptype = '1_期次'                     AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD(CURRENT_DATE, -7), 'YYMMdd')                     AND user_num >= 30                     AND cost_real > 0) a             WHERE rn = 1             GROUP BY goods_name) a                LEFT JOIN (SELECT goods_name, platform_name, pos, cost, user_num                           FROM app.c_app_course_period_ad_dashboard                           WHERE dt = DATE_SUB(CURRENT_DATE, 1)                             AND grouptype = '3_期次x渠道x版位') b                          ON a.goods_name = b.goods_name       GROUP BY SUBSTR(b.goods_name, 2, 6), b.platform_name, b.pos) aa ORDER BY cost DESC;"
 echo "$current_datetime    获取消耗的SQL为：$sql">>$log_file
 
 hive -S -e "$sql"  > $output_file
@@ -83,15 +83,15 @@ fi
 
 
 # 初始化Markdown格式告警信息
-markdown_content="【$yesterday】  期次消耗情况\\n\\n"
+markdown_content="【${yesterday}期】  期次消耗和例子情况\\n\\n"
 cnt=0
 # 处理查询结果并格式化为Markdown
-while IFS='|' read -r goods_name platform_name pos cost user_num; do
-    cnt+=1
+while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
+    cnt=$(expr $cnt + 1)
     if [ $cnt -eq 1 ];then
-        markdown_content="【$goods_name】  期次消耗和例子情况(消耗｜例子数)\\n\\n"
+        markdown_content="【${goods_name}期】  期次消耗和例子情况\\n\\n"
     fi
-    markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">$cost｜$user_num </font>\\n"
+    markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
 done < "$output_file"
 
 
