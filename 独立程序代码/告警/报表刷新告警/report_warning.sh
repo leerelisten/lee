@@ -51,7 +51,7 @@ flash_impala_table_metadata() {
 
 
 
-notice_warning="如下报表未刷新   "
+notice_warning="如下报表未刷新\\n"
 echo "$current_datetime    开始读取配置文件进行遍历，进行报表是否刷新核对">>$log_file
 
 
@@ -68,7 +68,7 @@ while IFS=$'|' read -r table_name chinese_name; do
         # 如果函数返回真，输出中文名
         :
     else
-	    notice_warning="$notice_warning$chinese_name    "
+	    notice_warning="$notice_warning$chinese_name\\n"
     fi
 done < "$config_file"
 
