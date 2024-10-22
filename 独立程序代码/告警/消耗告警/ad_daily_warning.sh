@@ -12,9 +12,12 @@ log_file=$path"/log/log_$today.log"
 # 函数: send_warning
 # 参数: 告警信息
 send_warning(){
+    text_type=$1
+    warning=$2
+
     curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=0041832e-d10f-41e6-94e3-bec9f1337aaa' \
        -H 'Content-Type: application/json' \
-       -d "{\"msgtype\":\"text\",\"text\": {\"content\":\"$warning\"}}"
+       -d "{\"msgtype\":\"$text_type\",\"$text_type\": {\"content\":\"$warning\"}}"
    if [ $? -eq 0 ];then
         echo "$current_datetime    发送告警成功">>$log_file
     else
@@ -53,7 +56,7 @@ if [ ! has_data ]; then
     #没数据,给数据组发送告警退出程序
     warning="【日消耗推送告警】$current_datetime   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
     echo "$warning">>$log_file
-    send_warning "$warning"
+    send_warning "text" "$warning"
     return -1
 fi
 
@@ -73,7 +76,7 @@ if [ $? -eq 0 ]; then
 else
     warning="【日消耗推送告警】$current_datetime    消耗数据查询失败，未给消耗leader群发送告警，查询SQL为$sql,请查看！！！"
     echo "$warning">>$log_file
-    send_warning "$warning"
+    send_warning "text" "$warning"
     return -1
 fi
 
@@ -102,4 +105,4 @@ fi
 
 warning=$markdown_content
 #给数据组群也推送一份
-send_warning "$warning"
+send_warning "markdown" "$warning"
