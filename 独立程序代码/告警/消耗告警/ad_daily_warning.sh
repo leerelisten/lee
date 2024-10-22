@@ -83,7 +83,7 @@ fi
 
 
 # 初始化Markdown格式告警信息
-markdown_content="【$yesterday】  消耗情况\\n\\n"
+markdown_content="【$yesterday】  日消耗数据\\n\\n"
 
 # 处理查询结果并格式化为Markdown
 while IFS=$'\t' read -r platform_pos cost; do
