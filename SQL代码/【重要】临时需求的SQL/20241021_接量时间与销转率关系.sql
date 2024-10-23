@@ -1,3 +1,4 @@
+set hive.execution.engine = tez;
 WITH cost AS
     (SELECT costid         AS cost_id
           , d_date
@@ -162,6 +163,7 @@ WITH cost AS
              , a.trade_state
              , a.member_status
              , a.sales_id
+             , a.sales_name
              , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
              , IF(b.user_id IS NOT NULL, 1, 0)                                                  ifbuy
              , NVL(b.pay_num, 0)                                                                pay_num
@@ -383,9 +385,9 @@ WITH cost AS
                                AND a.special_id = e.owner_class)
    , mid AS
     ( -- 按期次+投放属性聚合用户
-        SELECT TO_DATE(created_at)                                               AS d_date
-             , hour(created_at) as d_hour
+        SELECT concat("D",datediff(to_date(concat_ws('-','2024',substr(goods_name,4,2),substr(goods_name,6,2))),TO_DATE(created_at))) d_day
              , goods_name
+             , sales_name
              , cat
              , platform_name
              , price
@@ -459,8 +461,9 @@ WITH cost AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                        AS ifok5
         FROM user_info
-        GROUP BY TO_DATE(created_at)
-                  ,hour(created_at)
+        where datediff(to_date(concat_ws('-','2024',substr(goods_name,4,2),substr(goods_name,6,2))),TO_DATE(created_at)) > 0
+        and datediff(to_date(concat_ws('-','2024',substr(goods_name,4,2),substr(goods_name,6,2))),TO_DATE(created_at)) <= 3
+        GROUP BY concat("D",datediff(to_date(concat_ws('-','2024',substr(goods_name,4,2),substr(goods_name,6,2))),TO_DATE(created_at)))
                , goods_name
                , cat
                , platform_name
@@ -468,10 +471,12 @@ WITH cost AS
                , link_type_v2
                , mobile
                , pos
-               , CONCAT('id_', cost_id))
-SELECT  d_date
-       ,d_hour
+               , CONCAT('id_', cost_id)
+               , sales_name
+               )
+SELECT  d_day
        ,goods_name
+       ,sales_name
        ,NVL(platform_name,'ALL-汇总')                          AS platform_name
        ,NVL(pos,'ALL-汇总')                                    AS pos
     --    ,NVL(price,'ALL-汇总')                                  AS price
@@ -531,9 +536,9 @@ SELECT  d_date
        ,SUM(ifcome5)                                         AS ifcome5
        ,SUM(ifok5)                                           AS ifok5
 FROM mid
-WHERE d_date >= '240901'
-GROUP BY  d_date
-         ,d_hour
+WHERE substr(goods_name,2,6) > '240705'
+GROUP BY  d_day
          ,goods_name
+         ,sales_name
          ,platform_name
          ,pos
