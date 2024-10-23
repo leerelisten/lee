@@ -1,10 +1,13 @@
-# 日消耗推送告警程序
+# 日/期次消耗推送告警程序
 
-## 1. 脚本用途：每天早上10点，将1416报表分版位消耗数据推送到消耗leader群，有问题推送异常信息到数据组群里
+## 1. 脚本用途：每天早上10点，将1416/1417报表分版位消耗/例子数数据推送到消耗leader群，有问题推送异常信息到数据组群里
 
 ## 2. 脚本部署位置：/data/liyifei/ad_daily_warning
 
-## 3. 中间文件：/data/liyifei/ad_daily_warning/daily_ad_info.txt。先将文件导出到文件中，再根据文件进行告警。
+## 3. 中间文件：
+     /data/liyifei/ad_daily_warning/daily_ad_info.txt
+     /data/liyifei/ad_daily_warning/periodly_ad_info.txt
+先将文件导出到文件中，再根据文件进行告警。
 
 ## 4. 脚本结构：
 
@@ -16,8 +19,9 @@
 
 ## 6. 调用方式：crontab（账号:liyifei）
 ```bash
-# add by lyf@241018
+# add by lyf@241022
 00 10 * * * cd /data/liyifei/ad_daily_warning && sh ad_daily_warning.sh
+00 10 * * * cd /data/liyifei/ad_daily_warning && sh ad_periodly_warning.sh
 ```
 
 ## 7. 消耗leader群webhook地址：
