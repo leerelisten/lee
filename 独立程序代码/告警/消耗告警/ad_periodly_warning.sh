@@ -1,7 +1,6 @@
 #!/bin/bash
 path="/data/liyifei/ad_daily_warning"
 today=$(date +"%Y-%m-%d")
-current_datetime=$(date +"%Y-%m-%d %H:%M:%S")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
 output_file=$path"/mid/periodly_ad_info_all_$today.txt"
