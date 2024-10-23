@@ -1,12 +1,14 @@
 #!/bin/bash
 path="/data/liyifei/ad_daily_warning"
 today=$(date +"%Y-%m-%d")
-current_datetime=$(date +"%Y-%m-%d %H:%M:%S")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
 output_file=$path"/mid/daily_ad_info_all_$today.txt"
 log_file=$path"/log/log_daily_all_$today.log"
 
+current_datetime() {
+    date +"%Y-%m-%d %H:%M:%S"
+}
 
 # 功能：传入告警信息，给数据组发送告警
 # 函数: send_warning
@@ -19,9 +21,9 @@ send_warning(){
        -H 'Content-Type: application/json' \
        -d "{\"msgtype\":\"$text_type\",\"$text_type\": {\"content\":\"$warning\"}}"
    if [ $? -eq 0 ];then
-        echo "$current_datetime    发送告警成功">>$log_file
+        echo "$(current_datetime)    发送告警成功">>$log_file
     else
-        echo "$current_datetime    发送告警失败，异常退出！">>$log_file
+        echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
 
     fi
 }
@@ -34,47 +36,47 @@ check_impala_table_data_count() {
     local table_name=$1
 # 使用 impala-shell 查询表中记录的数量
     sql="SELECT COUNT(*) FROM $table_name  where dt='$yesterday';"
-    echo "$current_datetime    检测的SQL语句为：\"$sql\"">>$log_file
+    echo "$(current_datetime)    检测的SQL语句为：\"$sql\"">>$log_file
     data_count=`sh /data/impala-2.10.0-cdh5.13.3/bin/impala-shell.sh -i uhadoop-ljmcjbuf-task42   -q "$sql" --quiet|grep '|'|grep -v  'count'|sed  's/|//g'`
     # 检查数据条数
     if [[ $data_count -gt 0 ]]; then
-		echo "$current_datetime    表 '$table_name' 中有 $data_count 条数据。">>$log_file
+		echo "$(current_datetime)    表 '$table_name' 中有 $data_count 条数据。">>$log_file
 		return 0
     else
-		echo "$current_datetime    表 '$table_name' 中没有数据。">>$log_file
+		echo "$(current_datetime)    表 '$table_name' 中没有数据。">>$log_file
         return 1
     fi
 }
 
 
-echo "$current_datetime    开始进行日消耗检测，检测1416报表是否刷新">$log_file
+echo "$(current_datetime)    开始进行日消耗检测，检测1416报表是否刷新">$log_file
 
 ##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
 has_data=`check_impala_table_data_count "app.c_app_course_daily_ad_dashboard_repartition"`
 
 if [ ! has_data ]; then
     #没数据,给数据组发送告警退出程序
-    warning="【日消耗推送告警】$current_datetime   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
+    warning="【日消耗推送告警】$(current_datetime)   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
     echo "$warning">>$log_file
     send_warning "text" "$warning"
     return -1
 fi
 
-echo "$current_datetime    1416-投放日报表已刷新，开始导出消耗数据">>$log_file
+echo "$(current_datetime)    1416-投放日报表已刷新，开始导出消耗数据">>$log_file
 
 
 # Hive查询并获取结果
 sql="WITH dim1 AS (SELECT platform, pos               FROM da.da_course_daily_cost_by_adid               WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                 AND d_date >= DATE_SUB(DATE_SUB(CURRENT_DATE(), 1), 30)                 AND cat = '太极'               GROUP BY platform, pos)    , value1 AS (SELECT platform, pos, SUM(cost) AS cost                 FROM da.da_course_daily_cost_by_adid                 WHERE dt = DATE_SUB(CURRENT_DATE(), 1)                   AND d_date = DATE_SUB(CURRENT_DATE(), 1)                   AND cat = '太极'                   AND platform IS NOT NULL                   AND platform != '无'                 GROUP BY platform, pos) SELECT platform_pos, cost FROM (SELECT CONCAT_WS('-', a.platform, a.pos) AS platform_pos, NVL(ROUND(b.cost, 2), 0) AS cost FROM dim1 a          LEFT JOIN value1 b ON a.platform = b.platform AND a.pos = b.pos) aa ORDER BY cost DESC;"
-echo "$current_datetime    获取消耗的SQL为：$sql">>$log_file
+echo "$(current_datetime)    获取消耗的SQL为：$sql">>$log_file
 
 hive -S -e "$sql"  > $output_file
 
 
 # 检查导出结果
 if [ $? -eq 0 ]; then
-    echo "$current_datetime    消耗数据已导出到 $output_file">>$log_file
+    echo "$(current_datetime)    消耗数据已导出到 $output_file">>$log_file
 else
-    warning="【日消耗推送告警】$current_datetime    消耗数据查询失败，未给消耗leader群发送告警，查询SQL为$sql,请查看！！！"
+    warning="【日消耗推送告警】$(current_datetime)    消耗数据查询失败，未给消耗leader群发送告警，查询SQL为$sql,请查看！！！"
     echo "$warning">>$log_file
     send_warning "text" "$warning"
     return -1
@@ -92,15 +94,15 @@ done < "$output_file"
 
 
 #有数据
-echo "$current_datetime    告警内容是：$markdown_content">>$log_file
+echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
 curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
    -H 'Content-Type: application/json' \
    -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 
 if [ $? -eq 0 ];then
-    echo "$current_datetime    发送告警成功">>$log_file
+    echo "$(current_datetime)    发送告警成功">>$log_file
 else
-    echo "$current_datetime    发送告警失败，异常退出！">>$log_file
+    echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
 fi
 
 warning=$markdown_content
