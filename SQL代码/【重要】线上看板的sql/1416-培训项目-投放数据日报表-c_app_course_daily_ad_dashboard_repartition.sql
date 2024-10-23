@@ -176,7 +176,7 @@ SELECT d_date
               THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,wangyutian@tangdou.com'
           WHEN platform_name = '快手' AND pos = '快手信息流'
               THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-          WHEN platform_name = '快手' AND pos = '快手付费直播'
+          WHEN platform_name = '快手' AND pos = '快手直播免费流'
               THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
           WHEN platform_name = '快手' AND pos = '快手直播付费流'
               THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
