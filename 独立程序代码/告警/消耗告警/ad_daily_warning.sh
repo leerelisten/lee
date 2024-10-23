@@ -4,8 +4,8 @@ today=$(date +"%Y-%m-%d")
 current_datetime=$(date +"%Y-%m-%d %H:%M:%S")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
-output_file=$path"/daily_ad_info.txt"
-log_file=$path"/log/log_$today.log"
+output_file=$path"/mid/daily_ad_info_all_$today.txt"
+log_file=$path"/log/log_daily_all_$today.log"
 
 
 # 功能：传入告警信息，给数据组发送告警
@@ -93,7 +93,7 @@ done < "$output_file"
 
 #有数据
 echo "$current_datetime    告警内容是：$markdown_content">>$log_file
-curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=855af514-9ea8-4c7b-87b7-1751274e21bf' \
+curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
    -H 'Content-Type: application/json' \
    -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 

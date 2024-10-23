@@ -4,8 +4,8 @@ today=$(date +"%Y-%m-%d")
 current_datetime=$(date +"%Y-%m-%d %H:%M:%S")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
-output_file=$path"/periodly_ad_info.txt"
-log_file=$path"/log/log_periodly_$today.log"
+output_file=$path"/mid/periodly_ad_info_all_$today.txt"
+log_file=$path"/log/log_periodly_all_$today.log"
 
 
 # 功能：传入告警信息，给数据组发送告警
@@ -81,14 +81,6 @@ else
 fi
 
 
-line_cnt=`cat $output_file|wc -l`
-echo $line_cnt
-
-## 如果当天有期次，则推送这条数据，如果没有则忽略
-if [ $line_cnt -eq 0 ];then
-    echo "$current_datetime    当天没有期次，退出程序">>$log_file
-    exit 0
-fi
 
 # 初始化Markdown格式告警信息
 markdown_content="【${yesterday}期】  期次消耗和例子数据\\n\\n"
@@ -105,7 +97,7 @@ done < "$output_file"
 
 #有数据
 echo "$current_datetime    告警内容是：$markdown_content">>$log_file
-curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=855af514-9ea8-4c7b-87b7-1751274e21bf' \
+curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
    -H 'Content-Type: application/json' \
    -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 
