@@ -83,28 +83,33 @@ else
 fi
 
 
+line_cnt=`cat $output_file|wc -l`
+#有数据才开始推送消息
+if [ $line_cnt -gt 0 ];then
+    echo "$(current_datetime)    昨天有消耗，开始发送告警">>$log_file
 
-# 初始化Markdown格式告警信息
-markdown_content="【$yesterday】  日消耗数据\\n\\n"
+    # 初始化Markdown格式告警信息
+    markdown_content="【$yesterday】  日消耗数据\\n\\n"
 
-# 处理查询结果并格式化为Markdown
-while IFS=$'\t' read -r platform_pos cost; do
-   markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_pos</font> : <font color=\\\"comment\\\">$cost </font>\\n"
-done < "$output_file"
+    # 处理查询结果并格式化为Markdown
+    while IFS=$'\t' read -r platform_pos cost; do
+       markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_pos</font> : <font color=\\\"comment\\\">$cost </font>\\n"
+    done < "$output_file"
 
 
-#有数据
-echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
-curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
-   -H 'Content-Type: application/json' \
-   -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
+    #有数据
+    echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
+    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
+       -H 'Content-Type: application/json' \
+       -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 
-if [ $? -eq 0 ];then
-    echo "$(current_datetime)    发送告警成功">>$log_file
-else
-    echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
+    if [ $? -eq 0 ];then
+        echo "$(current_datetime)    发送告警成功">>$log_file
+    else
+        echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
+    fi
+
+    warning=$markdown_content
+    #给数据组群也推送一份
+    send_warning "markdown" "$warning"
 fi
-
-warning=$markdown_content
-#给数据组群也推送一份
-send_warning "markdown" "$warning"

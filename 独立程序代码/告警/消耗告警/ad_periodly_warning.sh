@@ -81,33 +81,34 @@ else
     return -1
 fi
 
+line_cnt=`cat $output_file|wc -l`
+
+if [ $line_cnt -gt 0 ];then
+    echo "$(current_datetime)    今天为太极期次日，开始发送告警">>$log_file
 
 
-# 初始化Markdown格式告警信息
-markdown_content="【${yesterday}期】  期次消耗和例子数据\\n\\n"
-cnt=0
-# 处理查询结果并格式化为Markdown
-while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
-    cnt=$(expr $cnt + 1)
-    if [ $cnt -eq 1 ];then
-        markdown_content="【${goods_name}期】  期次消耗和例子数据\\n\\n"
+    # 初始化Markdown格式告警信息
+    markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
+    # 处理查询结果并格式化为Markdown
+    while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
+
+        markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
+    done < "$output_file"
+
+
+    #有数据
+    echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
+    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
+       -H 'Content-Type: application/json' \
+       -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
+
+    if [ $? -eq 0 ];then
+        echo "$(current_datetime)    发送告警成功">>$log_file
+    else
+        echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
     fi
-    markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
-done < "$output_file"
 
-
-#有数据
-echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
-curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
-   -H 'Content-Type: application/json' \
-   -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
-
-if [ $? -eq 0 ];then
-    echo "$(current_datetime)    发送告警成功">>$log_file
-else
-    echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
+    warning=$markdown_content
+    #给数据组群也推送一份
+    send_warning "markdown" "$warning"
 fi
-
-warning=$markdown_content
-#给数据组群也推送一份
-send_warning "markdown" "$warning"
