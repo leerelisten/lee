@@ -259,8 +259,8 @@ SELECT  	t1.d_date
 		   ,nvl(t2.taiji_basic,'未填写') taiji_basic
 		   ,nvl(t2.taiji_hope,'未填写') taiji_hope
 		   ,nvl(t2.taiji_cause,'未填写') taiji_cause
-		   ,nvl(t2.taiji_interest,'') taiji_interest
-		   ,nvl(t2.taiji_influence,'') taiji_influence
+		   ,nvl(t2.taiji_interest,'未填写') taiji_interest
+		   ,nvl(t2.taiji_influence,'未填写') taiji_influence
 FROM base_user t1
 LEFT JOIN collect_info t2
 ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
