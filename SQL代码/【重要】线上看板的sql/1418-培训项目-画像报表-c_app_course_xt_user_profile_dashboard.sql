@@ -410,7 +410,7 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_cause)
     )
 UNION ALL
--- 9.太极的了解和兴趣
+-- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 62 THEN '1_期次'
@@ -420,7 +420,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
            WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
     END                                      AS grouptype
-     , '了解和兴趣'                          AS grouptype2
+     , '兴趣度'                          AS grouptype2
      , goods_name
      , platform_name
      , pos
@@ -451,7 +451,7 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_interest)
     )
 UNION ALL
--- 10.太极健康问题的影响
+-- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 62 THEN '1_期次'
@@ -461,7 +461,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
            WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
     END                                      AS grouptype
-     , '健康问题影响'                        AS grouptype2
+     , '紧迫度'                        AS grouptype2
      , goods_name
      , platform_name
      , pos
