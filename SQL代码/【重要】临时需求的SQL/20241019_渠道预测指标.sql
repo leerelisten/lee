@@ -82,7 +82,7 @@ WITH buycourse AS
                       WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                       WHEN a.pos = '抖加' THEN '直播一组-抖加'
                       WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                      ELSE a.cost_id END             AS cost_id2
+                      ELSE nvl(a.cost_id, '9999') END             AS cost_id2
                ,CASE WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播','抖加','小店随心推') THEN CONCAT_WS('-',
                                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                                                                 SUBSTR(a.goods_name, 4, 2),
@@ -269,6 +269,13 @@ WITH buycourse AS
 				 when a.goods_name rlike '线上训练营' then '线上训练营'
 		   		else '老体验课' end  as cat
 		   ,substr(a.goods_name,2,7) as goods_name_period
+		   
+		   ,if(a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0,1,0) exp_user_status
+		   ,if(a.wx_rel_status in (2,3,4),1,0) wx_rel_status_new
+		   ,if(a.wx_rel_status in (2,3,4) and unix_timestamp(a.wx_add_time)-unix_timestamp(a.created_at)<=300,1,0) wx_active_new
+		   ,a.member_status   -- 东雷20241024 23点注：重要，后面处理要用
+		   
+		   
 		   ,if(a.wx_rel_status in (2,3),1,0) wx_rel_status
 		   ,if(a.wx_rel_status in (2,3) and unix_timestamp(a.wx_add_time)-unix_timestamp(a.created_at)<=300,1,0) wx_active
 		   ,a.ifcollect
@@ -377,7 +384,7 @@ WITH buycourse AS
 	on a.member_id = g.member_id
 	and a.goods_name = g.goods_name
 	WHERE a.dt = '${datebuf}'
-	AND a.member_status = 1
+	-- AND a.member_status = 1
 	AND a.trade_state IN ('SUCCESS', 'PREPARE')
 	AND a.sales_id > 0
 	AND substr(a.goods_name, 2, 6) >= '${start}'
@@ -406,14 +413,14 @@ WITH buycourse AS
        ,nvl(SUM(pay_num)/SUM(user_num),0)                         AS conv
        ,SUM(pay_sum)                                              AS pay_sum
        ,nvl(SUM(pay_sum) / SUM(cac_real),0)                       AS roi
-       ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
-       ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
-       ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
-       ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
-       ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
-       ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
-       ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
-       ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
+       -- ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
+       -- ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
+       -- ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
+       -- ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
+       -- ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
+       -- ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
+       -- ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
+       -- ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
        ,SUM(wx_rel_status)                                        AS wx_num
        ,SUM(wx_active)                                            AS wx_active
        ,SUM(ifcollect)                                            AS ifcollect
@@ -445,35 +452,33 @@ SELECT  cat
        ,pos
        ,price
 	--   ,h5_id
-	,cost_id2
-       ,SUM(cac)                                                  AS cost
-       ,SUM(cac_real)                                             AS cost_real
-       ,nvl(SUM(cac_real)/SUM(user_num),0)                        AS cac_real
-       ,SUM(user_num)                                             AS user_num
-       ,SUM(pay_num_D4)                                           AS pay_num_D4
-       ,nvl(SUM(pay_num_D4)/SUM(user_num),0)                      AS conv_D4
-       ,SUM(pay_sum_D4)                                           AS pay_sum_D4
-       ,nvl(SUM(pay_sum_D4) / SUM(cac_real),0)                    AS roi_D4
-       ,SUM(pay_num)                                              AS pay_num
-       ,nvl(SUM(pay_num)/SUM(user_num),0)                         AS conv
-       ,SUM(pay_sum)                                              AS pay_sum
-       ,nvl(SUM(pay_sum) / SUM(cac_real),0)                       AS roi
-       ,nvl(SUM(wx_rel_status) / SUM(user_num),0)                 AS wx_rate
-       ,nvl(SUM(wx_active) / SUM(user_num),0)                     AS wx_active_rate
-       ,nvl(SUM(ifcollect) / SUM(user_num),0)                     AS collect_rate
-       ,nvl(SUM(collect_active) / SUM(user_num),0)                AS collect_active_rate
-       ,nvl(SUM(interest) / SUM(if(ifcollect > 0,user_num,0)),0)  AS interest_rate
-       ,nvl(SUM(influence) / SUM(if(ifcollect > 0,user_num,0)),0) AS influence_rate
-       ,nvl(SUM(sex) / SUM(if(ifcollect > 0,user_num,0)),0)       AS sex_rate
-       ,nvl(SUM(age) / SUM(if(ifcollect > 0,user_num,0)),0)       AS age_rate
-       ,SUM(wx_rel_status)                                        AS wx_num
-       ,SUM(wx_active)                                            AS wx_active
-       ,SUM(ifcollect)                                            AS ifcollect
-       ,SUM(collect_active)                                       AS collect_active
-       ,SUM(interest)                                             AS interest
-       ,SUM(influence)                                            AS influence
-       ,SUM(sex)                                                  AS sex
-       ,SUM(age)                                                  AS age
+	   ,cost_id2
+       ,SUM(case when member_status=1 then cac else 0 end) AS cost
+       ,SUM(case when member_status=1 then cac_real else 0 end) AS cost_real
+       ,nvl(SUM(case when member_status=1 then cac_real else 0 end)/SUM(case when member_status=1 then user_num else 0 end),0) AS cac_real
+       ,SUM(case when member_status=1 then user_num else 0 end) AS user_num
+       ,SUM(case when member_status=1 then pay_num_D4 else 0 end) AS pay_num_D4
+       ,nvl(SUM(case when member_status=1 then pay_num_D4 else 0 end)/SUM(case when member_status=1 then user_num else 0 end),0) AS conv_D4
+       ,SUM(case when member_status=1 then pay_sum_D4 else 0 end) AS pay_sum_D4
+       ,nvl(SUM(case when member_status=1 then pay_sum_D4 else 0 end) / SUM(case when member_status=1 then cac_real else 0 end),0) AS roi_D4
+       ,SUM(case when member_status=1 then pay_num else 0 end) AS pay_num
+       ,nvl(SUM(case when member_status=1 then pay_num else 0 end)/SUM(case when member_status=1 then user_num else 0 end),0) AS conv
+       ,SUM(case when member_status=1 then pay_sum else 0 end) AS pay_sum
+       ,nvl(SUM(case when member_status=1 then pay_sum else 0 end) / SUM(case when member_status=1 then cac_real else 0 end),0) AS roi
+       ,SUM(case when member_status=1 then wx_rel_status else 0 end)     AS wx_num    -- 老加微
+       ,SUM(case when member_status=1 then wx_active else 0 end)         AS wx_active -- 老主动加微
+       ,SUM(case when member_status=1 then ifcollect else 0 end)         AS ifcollect
+       ,SUM(case when member_status=1 then collect_active else 0 end)    AS collect_active
+       ,SUM(case when member_status=1 then interest else 0 end)          AS interest
+       ,SUM(case when member_status=1 then influence else 0 end)         AS influence
+       ,SUM(case when member_status=1 then sex else 0 end)               AS sex
+       ,SUM(case when member_status=1 then age else 0 end)               AS age
+	  
+	  
+	   ,SUM(case when member_status=1 then wx_rel_status_new else 0 end) AS wx_rel_status_new  -- 新加微
+	   ,SUM(case when member_status=1 then wx_active_new else 0 end)     AS wx_active_new      -- 新主动加微
+	   
+	   ,SUM(exp_user_status)                                      AS exp_user_num              -- 支付成功
 FROM mid
 WHERE substr(goods_name_period, 1, 6) >= '${start}'
 AND substr(goods_name_period, 1, 6) NOT IN ('240624', '240710')
@@ -487,3 +492,5 @@ GROUP BY  cat
 		--   ,h5_id
 		  ,cost_id2		 
 ;
+
+
