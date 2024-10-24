@@ -6,6 +6,31 @@ yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 output_file=$path"/mid/daily_ad_info_all_$today.txt"
 log_file=$path"/log/log_daily_all_$today.log"
 
+###如果文件存在，则在后面加上序号
+if [ -e "$log_file" ]; then
+    # 初始化序号
+    i=1
+    # 循环检查并递增序号
+    while [ -e "${log_file%.log}_$i.log" ]; do
+        ((i++))  # 递增序号
+    done
+    # 重命名 log_file
+    log_file="${log_file%.log}_$i.log"
+fi
+
+if [ -e "$output_file" ]; then
+    # 初始化序号
+    i=1
+    # 循环检查并递增序号
+    while [ -e "${output_file%.txt}_$i.txt" ]; do
+        ((i++))  # 递增序号
+    done
+    # 重命名 output_file
+    output_file="${output_file%.txt}_$i.txt"
+fi
+
+
+
 current_datetime() {
     date +"%Y-%m-%d %H:%M:%S"
 }
@@ -17,14 +42,15 @@ send_warning(){
     text_type=$1
     warning=$2
 
-    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=0041832e-d10f-41e6-94e3-bec9f1337aaa' \
-       -H 'Content-Type: application/json' \
-       -d "{\"msgtype\":\"$text_type\",\"$text_type\": {\"content\":\"$warning\"}}"
-   if [ $? -eq 0 ];then
-        echo "$(current_datetime)    发送告警成功">>$log_file
+    warning_result=`curl "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=0041832e-d10f-41e6-94e3-bec9f1337aaa" \
+           -H 'Content-Type: application/json' \
+           -d "{\"msgtype\":\"$text_type\",\"$text_type\": {\"content\":\"$warning\"}}"`
+    if [[ $warning_result == *'errcode":0'* ]]; then
+        echo "$(current_datetime)    发送告警到数据组群成功">>$log_file
+        echo 0
     else
-        echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
-
+        echo "$(current_datetime)    发送告警到数据组失败，异常退出！">>$log_file
+        echo 1
     fi
 }
 
@@ -36,25 +62,32 @@ check_impala_table_data_count() {
     local table_name=$1
 # 使用 impala-shell 查询表中记录的数量
     sql="SELECT COUNT(*) FROM $table_name  where dt='$yesterday';"
-    echo "$(current_datetime)    检测的SQL语句为：\"$sql\"">>$log_file
+    echo "$(current_datetime)    检测的SQL语句为：$sql">>$log_file
     data_count=`sh /data/impala-2.10.0-cdh5.13.3/bin/impala-shell.sh -i uhadoop-ljmcjbuf-task42   -q "$sql" --quiet|grep '|'|grep -v  'count'|sed  's/|//g'`
     # 检查数据条数
     if [[ $data_count -gt 0 ]]; then
-		echo "$(current_datetime)    表 '$table_name' 中有 $data_count 条数据。">>$log_file
-		return 0
+		echo "$(current_datetime)    表 $table_name 中有$data_count 条数据。">>$log_file
+		echo $data_count
     else
-		echo "$(current_datetime)    表 '$table_name' 中没有数据。">>$log_file
-        return 1
+		echo "$(current_datetime)    表 $table_name 中没有数据。">>$log_file
+        echo 0
     fi
 }
 
 
-echo "$(current_datetime)    开始进行日消耗检测，检测1416报表是否刷新">$log_file
+echo "--------------------------------start--------------------------------">$log_file
+echo "$(current_datetime)    开始程序!">>$log_file
+
+echo "$(current_datetime)    日志文件路径：$log_file">>$log_file
+echo "$(current_datetime)    中间文件路径：$output_file">>$log_file
+
+echo "$(current_datetime)    开始进行日消耗检测，检测1416报表是否刷新">>$log_file
 
 ##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
+has_data=0
 has_data=`check_impala_table_data_count "app.c_app_course_daily_ad_dashboard_repartition"`
 
-if [ ! has_data ]; then
+if [ $has_data -eq 0 ]; then
     #没数据,给数据组发送告警退出程序
     warning="【日消耗推送告警】$(current_datetime)   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
     echo "$warning">>$log_file
@@ -72,18 +105,19 @@ echo "$(current_datetime)    获取消耗的SQL为：$sql">>$log_file
 hive -S -e "$sql"  > $output_file
 
 
+
+line_cnt=`cat $output_file|wc -l`
 # 检查导出结果
-if [ $? -eq 0 ]; then
+if [ $line_cnt -gt 0 ];then
     echo "$(current_datetime)    消耗数据已导出到 $output_file">>$log_file
 else
     warning="【日消耗推送告警】$(current_datetime)    消耗数据查询失败，未给消耗leader群发送告警，查询SQL为$sql,请查看！！！"
     echo "$warning">>$log_file
     send_warning "text" "$warning"
-    return -1
+    exit -1
 fi
 
 
-line_cnt=`cat $output_file|wc -l`
 #有数据才开始推送消息
 if [ $line_cnt -gt 0 ];then
     echo "$(current_datetime)    昨天有消耗，开始发送告警">>$log_file
@@ -104,9 +138,9 @@ if [ $line_cnt -gt 0 ];then
        -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 
     if [ $? -eq 0 ];then
-        echo "$(current_datetime)    发送告警成功">>$log_file
+        echo "$(current_datetime)    发送告警到leader群成功">>$log_file
     else
-        echo "$(current_datetime)    发送告警失败，异常退出！">>$log_file
+        echo "$(current_datetime)    发送告警到leader群失败，异常退出！">>$log_file
     fi
 
     warning=$markdown_content
