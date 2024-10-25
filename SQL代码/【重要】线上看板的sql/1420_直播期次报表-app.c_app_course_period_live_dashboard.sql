@@ -48,7 +48,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_live_dashboard
     d4_ok_rate          float COMMENT 'D4完课率(%)',
     d5_come_rate        float COMMENT 'D5到课率(%)',
     d5_ok_rate          float COMMENT 'D5完课率(%)',
-    m_olduv_rate        float COMMENT '重复例子占比(%)'
+    m_olduv_rate        float COMMENT '重复例子占比(%)',
     m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-直播分期次报表'
@@ -436,21 +436,22 @@ WITH cost AS
           AND a.goods_name NOT LIKE '%测试%')
    , olduser AS
     (
-        select member_id as oldid
+         select member_id as oldid
               ,goods_name
-        from (
-                SELECT member_id
-                      ,goods_name
-                      ,cat
-                      ,ROW_NUMBER() OVER (PARTITION BY member_id,cat ORDER BY created_at DESC) AS rn
+        from
+        (
+            SELECT member_id
+				  ,goods_name
+				  ,created_at
+				  ,cat
+				  ,lag(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC) AS lasttime
                 FROM dw.dwd_xt_user
-                WHERE dt = '${datebuf}'
-                AND TO_DATE(created_at) <= '${datebuf}'
-                AND member_status = 1
-                AND trade_state IN ('SUCCESS', 'PREPARE')
-                AND sales_id > 0
-             ) t
-        where rn>1
+                 WHERE dt = '${datebuf}'
+                   AND TO_DATE(created_at) <= '${datebuf}'
+                   AND member_status = 1
+                   AND trade_state IN ('SUCCESS', 'PREPARE')
+                   AND sales_id > 0) t
+            where lasttime is not null
         group by member_id,goods_name)
     , olduser30 AS
     (

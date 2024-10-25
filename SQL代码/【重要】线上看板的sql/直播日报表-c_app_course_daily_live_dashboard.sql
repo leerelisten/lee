@@ -45,7 +45,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     d4_ok_rate          float COMMENT 'D4完课率',
     d5_come_rate        float COMMENT 'D5到课率',
     d5_ok_rate          float COMMENT 'D5完课率',
-    m_olduv_rate        float COMMENT '重复例子占比(%)'
+    m_olduv_rate        float COMMENT '重复例子占比(%)',
     m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-app层-直播日报表'
