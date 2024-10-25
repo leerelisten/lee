@@ -283,7 +283,7 @@ WITH cost AS
              , IF(c.ifok4 = 1, 1, 0)                                                            ifok4
              , IF(c.ifcome5 = 1, 1, 0)                                                          ifcome5
              , IF(c.ifok5 = 1, 1, 0)                                                            ifok5
-             , IF(wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
                   0)                                                                            wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
