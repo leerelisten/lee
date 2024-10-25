@@ -129,7 +129,8 @@ SELECT TO_DATE(ui.created_at)                         AS d_date             --�
      , CASE xm.wx_relation_status
            WHEN 1 THEN '未添加微信'
            WHEN 2 THEN '已添加微信'
-           WHEN 3 THEN '单向好友'
+           WHEN 3 THEN '用户删除'
+           WHEN 4 THEN '内部删除'
            ELSE xm.wx_relation_status
     END                                               AS wx_relation_status --微信关系
      , ui.is_get_ticket                                                     --是否已领券

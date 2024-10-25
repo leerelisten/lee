@@ -297,7 +297,7 @@ WITH cost_api AS
              , IF(c.ifok4 = 1, 1, 0)                                                            ifok4
              , IF(c.ifcome5 = 1, 1, 0)                                                          ifcome5
              , IF(c.ifok5 = 1, 1, 0)                                                            ifok5
-             , IF(wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
                   0)                                                                            wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
@@ -343,7 +343,7 @@ WITH cost_api AS
     )
    , mid AS
     ( -- 按日+adid维度聚合用户
-        SELECT TO_DATE(created_at)                                               AS d_date
+        SELECT TO_DATE(created_at)                                                                AS d_date
              --     ,cat
              --     ,platform
              --     ,platform_name
@@ -353,53 +353,53 @@ WITH cost_api AS
              --     ,pos
              --     ,cost_id
              , ad_id
-             , COUNT(member_id)                                                  AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE'), member_id, NULL)) AS payment_num
+             , COUNT(member_id)                                                                   AS submit_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
-                        NULL))                                                   AS user_num           -- 例子数
+                        NULL))                                                                    AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3), member_id,
-                        NULL))                                                   AS wx_num             -- 加微uv
+                        wx_rel_status IN (2, 3, 4), member_id,
+                        NULL))                                                                    AS wx_num             -- 加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3) AND wx_active = 1, member_id,
-                        NULL))                                                   AS wx_active_num      -- 主动加微uv
+                        wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
+                        NULL))                                                                    AS wx_active_num      -- 主动加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                         member_id,
-                        NULL))                                                   AS collect_num        -- 填问卷uv
+                        NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
                 member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
                 collect_active = 1, member_id,
-                NULL))                                                           AS collect_active_num -- 主动问卷uv
+                NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
-                      0))                                                        AS pay_user_num       -- 购买正价课uv
+                      0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
-                      0))                                                        AS pay_num            -- 正价课订单数
+                      0))                                                                         AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
-                      0))                                                        AS pay_sum            -- 正价课GMV
+                      0))                                                                         AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
-                      0))                                                        AS ifcome0            -- 导学课到课
+                      0))                                                                         AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
-                      0))                                                        AS ifok0              -- 导学课完课
+                      0))                                                                         AS ifok0              -- 导学课完课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome1,
-                      0))                                                        AS ifcome1            -- D1到课
+                      0))                                                                         AS ifcome1            -- D1到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok1,
-                      0))                                                        AS ifok1              -- D1完课
+                      0))                                                                         AS ifok1              -- D1完课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome2,
-                      0))                                                        AS ifcome2
+                      0))                                                                         AS ifcome2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok2,
-                      0))                                                        AS ifok2
+                      0))                                                                         AS ifok2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome3,
-                      0))                                                        AS ifcome3
+                      0))                                                                         AS ifcome3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok3,
-                      0))                                                        AS ifok3
+                      0))                                                                         AS ifok3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome4,
-                      0))                                                        AS ifcome4
+                      0))                                                                         AS ifcome4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok4,
-                      0))                                                        AS ifok4
+                      0))                                                                         AS ifok4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
-                      0))                                                        AS ifcome5
+                      0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
-                      0))                                                        AS ifok5
+                      0))                                                                         AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
                --     ,cat
@@ -503,8 +503,8 @@ SELECT d_date
      , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
      , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
      , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
-     , NVL(SUM(wx_num) / SUM(user_num) * 100, 0)             AS wx_rate
-     , NVL(SUM(wx_active_num) / SUM(user_num) * 100, 0)      AS wx_active_rate
+     , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate
+     , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
      , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
      , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
      , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate

@@ -137,7 +137,7 @@ WITH base_user AS
                 WHEN t1.department = '500' THEN '销售二部'
                 WHEN t1.department = '600' THEN '武汉内容'
                 WHEN t1.department = '800' THEN '销售三部' -- 20240919 补充销售三部
-                WHEN t1.department = '850' THEN '销售四部' -- 20240920 补充销售四部
+                WHEN t1.department = '850' THEN '销售X部' -- 20240920 补充销售四部 --24.10.25销售四部改为销售X部
                 WHEN t1.department = '900' THEN '私域部门' -- 20240926 补充私域组
                 ELSE '其他' END AS                              department
           , CASE
