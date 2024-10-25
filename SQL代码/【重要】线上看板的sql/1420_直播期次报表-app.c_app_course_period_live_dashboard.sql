@@ -48,7 +48,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_live_dashboard
     d4_ok_rate          float COMMENT 'D4完课率(%)',
     d5_come_rate        float COMMENT 'D5到课率(%)',
     d5_ok_rate          float COMMENT 'D5完课率(%)',
-    m_olduv_rate        float COMMENT '老用户例子占比(%)'
+    m_olduv_rate        float COMMENT '重复例子占比(%)'
+    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-直播分期次报表'
     PARTITIONED BY (dt STRING)
@@ -253,7 +254,7 @@ WITH cost AS
              , IF(c.ifcome7 = 1, 1, 0)                                                          ifcome7
              , IF(c.ifok7 = 1, 1, 0)                                                            ifok7
              , IF(c.ifwork7 = 1, 1, 0)                                                          ifwork7
-             , IF(wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
                   0)                                                                            wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
@@ -433,15 +434,45 @@ WITH cost AS
                              SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
           AND a.created_at >= '2024-05-01'
           AND a.goods_name NOT LIKE '%测试%')
-   , olduser AS (SELECT member_id oldid
-                 FROM dw.dwd_xt_user
+   , olduser AS
+    (
+        select member_id as oldid
+              ,goods_name
+        from (
+                SELECT member_id
+                      ,goods_name
+                      ,cat
+                      ,ROW_NUMBER() OVER (PARTITION BY member_id,cat ORDER BY created_at DESC) AS rn
+                FROM dw.dwd_xt_user
+                WHERE dt = '${datebuf}'
+                AND TO_DATE(created_at) <= '${datebuf}'
+                AND member_status = 1
+                AND trade_state IN ('SUCCESS', 'PREPARE')
+                AND sales_id > 0
+             ) t
+        where rn>1
+        group by member_id,goods_name)
+    , olduser30 AS
+    (
+        select member_id as oldid
+              ,goods_name
+        from
+        (
+            SELECT member_id
+				  ,goods_name
+				  ,created_at
+				  ,cat
+				  ,UNIX_TIMESTAMP(created_at) - UNIX_TIMESTAMP(lag(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
+                FROM dw.dwd_xt_user
                  WHERE dt = '${datebuf}'
                    AND TO_DATE(created_at) <= '${datebuf}'
                    AND member_status = 1
                    AND trade_state IN ('SUCCESS', 'PREPARE')
-                   AND sales_id > 0
-                 GROUP BY member_id
-                 HAVING COUNT(1) > 1)
+                   AND sales_id > 0) t
+            where timediff<=30*24*3600
+        group by member_id,goods_name
+    )
+
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                               AS d_date
@@ -463,14 +494,14 @@ WITH cost AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))                                                        AS cost_real
              , COUNT(member_id)                                                  AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE'), member_id, NULL)) AS payment_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))                                                   AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3), member_id,
+                        wx_rel_status IN (2, 3, 4), member_id,
                         NULL))                                                   AS wx_num             -- 加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3) AND wx_active = 1, member_id,
+                        wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
                         NULL))                                                   AS wx_active_num      -- 主动加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                         member_id,
@@ -537,12 +568,16 @@ WITH cost AS
                       0))                                                        AS ifwork7
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
                         NULL))                                                   AS olduser_num        -- 老用户例子数
-             , goods_name
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
+                        NULL))                                                   AS olduser_num30        -- 老用户例子数30
+             , user_info.goods_name
         FROM user_info
                  LEFT JOIN olduser
-                           ON user_info.member_id = olduser.oldid
+                           ON user_info.member_id = olduser.oldid and user_info.goods_name = olduser.goods_name
+                 LEFT JOIN olduser30
+                           ON user_info.member_id = olduser30.oldid and user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(created_at)
-               , goods_name
+               , user_info.goods_name
                , cat
                , platform_name
                , price
@@ -591,8 +626,8 @@ WITH cost AS
                           , NVL(SUM(cost) / SUM(user_num), 0)                     AS cac                 -- 账面cac
                           , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac_real            -- 实际cac
                           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate           --转化率
-                          , NVL(SUM(wx_num) / SUM(user_num) * 100, 0)             AS wx_rate             -- 加微率
-                          , NVL(SUM(wx_active_num) / SUM(user_num) * 100, 0)      AS wx_active_rate      --主动加微率
+                          , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)             AS wx_rate             -- 加微率
+                          , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)      AS wx_active_rate      --主动加微率
                           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate        -- 问卷率
                           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate --主动问卷率
                           , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
@@ -637,6 +672,7 @@ WITH cost AS
                           , SUM(ifcome7)                                          AS ifcome7
                           , SUM(ifok7)                                            AS ifok7
                           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
+                          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)        AS m_olduv_rate30-- 老用户例子占比30
                      FROM mid
                      GROUP BY goods_name
                             , cat
@@ -712,6 +748,7 @@ SELECT d_date
      , ifcome5_rate
      , ifok5_rate
      , m_olduv_rate
+     , m_olduv_rate30
 FROM result_adid
 WHERE platform_name = '抖音'
   AND pos LIKE '%直播%'

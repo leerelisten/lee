@@ -45,7 +45,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     d4_ok_rate          float COMMENT 'D4完课率',
     d5_come_rate        float COMMENT 'D5到课率',
     d5_ok_rate          float COMMENT 'D5完课率',
-    m_olduv_rate        float COMMENT '老用户例子占比'
+    m_olduv_rate        float COMMENT '重复例子占比(%)'
+    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-app层-直播日报表'
     PARTITIONED BY (dt STRING)
@@ -96,17 +97,17 @@ WITH cost_api AS
     ( -- 用户+归属期次对应的订单数和金额，不考虑退费
         SELECT a.user_id
              , a.owner_class
-             , b.cat
+             -- ,b.cat -- 20240821去掉人为定义的品类
              , SUM(pay_num) pay_num
              , SUM(pay_sum) pay_sum
         FROM dw.tdlive_xiaoe_order_dt a
-                 LEFT JOIN
+                 JOIN
              (SELECT xe_id
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
-                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
@@ -125,18 +126,20 @@ WITH cost_api AS
                          ELSE 0 END                                                              AS pay_sum
               FROM dw.tdlive_xiaoe_special
               WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
-                AND goods_name RLIKE '筑基|唤活养生|变美|瑜伽|形韵课|(系统课|试学课)$'
+                AND goods_name RLIKE '筑基|唤活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
                 AND price_high > 19900) b
              ON a.resource_id = b.xe_id
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(a.pay_time) <= '${datebuf}'
           AND a.resource_type IN (8, 100008)
           AND a.order_state IN (1, 10, 11)
+          AND a.price > 0
           AND a.xiaoe_order_type != '开放API导入订单'
-          AND a.price > 0 -- eg:用户A买课给用户B，用户B领课会生成0元订单，所以要限制正价课订单的支付金额>0
+          AND b.xe_id IS NOT NULL
         GROUP BY a.user_id
                , a.owner_class
-               , b.cat)
+        --  ,b.cat
+    )
    , user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
@@ -187,7 +190,7 @@ WITH cost_api AS
              , IF(c.ifcome7 = 1, 1, 0)                                                          ifcome7
              , IF(c.ifok7 = 1, 1, 0)                                                            ifok7
              , IF(c.ifwork7 = 1, 1, 0)                                                          ifwork7
-             , IF(wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+             , IF(wx_rel_status IN (2, 3 ,4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
                   0)                                                                            wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
@@ -253,15 +256,45 @@ WITH cost_api AS
           AND TO_DATE(a.created_at) <= '${datebuf}'
 --     and to_date(created_at) >= '2024-07-06'
     )
-   , olduser AS (SELECT member_id oldid
-                 FROM dw.dwd_xt_user
+    , olduser AS
+    (
+         select member_id as oldid
+              ,goods_name
+        from
+        (
+            SELECT member_id
+				  ,goods_name
+				  ,created_at
+				  ,cat
+				  ,lag(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC) AS lasttime
+                FROM dw.dwd_xt_user
                  WHERE dt = '${datebuf}'
                    AND TO_DATE(created_at) <= '${datebuf}'
                    AND member_status = 1
                    AND trade_state IN ('SUCCESS', 'PREPARE')
-                   AND sales_id > 0
-                 GROUP BY member_id
-                 HAVING COUNT(1) > 1)
+                   AND sales_id > 0) t
+            where lasttime is not null
+        group by member_id,goods_name)
+    , olduser30 AS
+    (
+        select member_id as oldid
+              ,goods_name
+        from
+        (
+            SELECT member_id
+				  ,goods_name
+				  ,created_at
+				  ,cat
+				  ,UNIX_TIMESTAMP(created_at) - UNIX_TIMESTAMP(lag(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
+                FROM dw.dwd_xt_user
+                 WHERE dt = '${datebuf}'
+                   AND TO_DATE(created_at) <= '${datebuf}'
+                   AND member_status = 1
+                   AND trade_state IN ('SUCCESS', 'PREPARE')
+                   AND sales_id > 0) t
+            where timediff<=30*24*3600
+        group by member_id,goods_name
+    )
    , mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                               AS d_date
@@ -277,14 +310,14 @@ WITH cost_api AS
              --    ,cost_id
              , ad_id
              , COUNT(member_id)                                                  AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE'), member_id, NULL)) AS payment_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))                                                   AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3), member_id,
+                        wx_rel_status IN (2, 3, 4), member_id,
                         NULL))                                                   AS wx_num             -- 加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3) AND wx_active = 1, member_id,
+                        wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
                         NULL))                                                   AS wx_active_num      -- 主动加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                         member_id,
@@ -345,14 +378,18 @@ WITH cost_api AS
                       0))                                                        AS ifok7
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork7,
                       0))                                                        AS ifwork7
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
+              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
                         NULL))                                                   AS olduser_num        -- 老用户例子数
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
+                        NULL))                                                   AS olduser_num30        -- 老用户例子数30
              , SUM(COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                             NULL)))
                    OVER (PARTITION BY TO_DATE(created_at),ad_id)                 AS user_num_all       -- 日+计划粒度的总用户
         FROM user_info
-                 LEFT JOIN olduser
-                           ON user_info.member_id = olduser.oldid
+                  LEFT JOIN olduser
+                           ON user_info.member_id = olduser.oldid and user_info.goods_name = olduser.goods_name
+                 LEFT JOIN olduser30
+                           ON user_info.member_id = olduser30.oldid and user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(created_at)
                --    ,cat
                --    ,platform
@@ -389,6 +426,7 @@ WITH cost_api AS
           , NVL(payment_num, 0)                                 AS payment_num
           , NVL(user_num, 0)                                    AS user_num
           , NVL(olduser_num, 0)                                 AS olduser_num
+          , NVL(olduser_num30, 0)                               AS olduser_num30
           , NVL(wx_num, 0)                                      AS wx_num
           , NVL(wx_active_num, 0)                               AS wx_active_num
           , NVL(collect_num, 0)                                 AS collect_num
@@ -464,8 +502,8 @@ WITH cost_api AS
                           , NVL(SUM(cost) / SUM(user_num), 0)                     AS cac                 -- 账面cac
                           , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac_real            -- 实际cac
                           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate           --转化率
-                          , NVL(SUM(wx_num) / SUM(user_num) * 100, 0)             AS wx_rate             -- 加微率
-                          , NVL(SUM(wx_active_num) / SUM(user_num) * 100, 0)      AS wx_active_rate      --主动加微率
+                          , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)             AS wx_rate             -- 加微率
+                          , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)      AS wx_active_rate      --主动加微率
                           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate        -- 问卷率
                           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate --主动问卷率
                           , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
@@ -510,6 +548,7 @@ WITH cost_api AS
                           , SUM(ifcome7)                                          AS ifcome7
                           , SUM(ifok7)                                            AS ifok7
                           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
+                          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
                      FROM r1
                      --where cat is not null
 --and cat <> '无'
@@ -583,6 +622,7 @@ SELECT d_date
      , ifcome5_rate
      , ifok5_rate
      , m_olduv_rate
+     , m_olduv_rate30
 FROM result_adid
 WHERE platform_name = '抖音'
   AND pos LIKE '%直播%'

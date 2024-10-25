@@ -81,7 +81,9 @@ WITH base AS
           , t2.link_type_v1
           , t2.link_type_v2
           , t2.d_pos              AS pos
-          , t2.operation_agent    AS name
+          , t2.open_agent         as open_agent
+          , t2.operation_agent    AS operation_agent
+          , t2.material_agent     as material_agent
           , t1.advertiser_id      AS costid
           , t1.promotion_id       AS adid
           , t1.material_id        AS sucaiid
@@ -93,6 +95,7 @@ WITH base AS
           , t2.full_version_name  AS advertiser_name
           , pay_count             AS pay_count
           , convert_cnt           AS convert_cnt
+		  , douyin_type
      FROM (SELECT cdate         --抓取日期
                 , platform      --渠道
                 , advertiser_id --账户id
@@ -117,9 +120,21 @@ WITH base AS
                 , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
                 , d_linktype                                          AS link_type_v2
                 , d_pos                                                               -- 版位
-                , operation_agent                                                     -- 代理
+                ,open_agent                                                          -- 开户代理
+                , operation_agent                                                     -- 运营代理
+                , material_agent                                                      -- 素材代理
                 , ad_method                                                           -- 自投/代投
                 , full_version_name                                                   -- 完整名称
+				, case when cost_id in (
+                                         '1799179576207372'
+                                        ,'1803724956425216'
+                                        ,'1803724878692378'
+                                        ,'1803724959689737'
+                                        ,'1794472206435465'
+                                        )
+                            then '二类'
+                        else '其他'
+                        end  as douyin_type
            FROM (SELECT *
                       , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
                  FROM dw.tdlive_dim_place_costname
@@ -135,7 +150,7 @@ WITH base AS
                               , link_type_v1
                               , link_type_v2
                               , pos
-                              , name
+                              , operation_agent
                               , advertiser_name
                               , costid
                               , adid
@@ -143,117 +158,166 @@ WITH base AS
                               , sucainame
                               , type
                               , cost
-                              , CASE
-        -- 20240222调整
-                                    WHEN costid = '30999549'
-                                        THEN 0 --20240527快手该账户实际消耗为0
-                                    WHEN platform = '抖音' AND pos = '头条信息流' AND
-                                         costid IN ('1780084400875661', '1783239915216971')
-                                        THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02),
-                                                NVL(cost, 0) / (1 + 0.045))
-                                    WHEN platform = '抖音' AND type = '自投'
-                                        THEN CASE
-                                                 WHEN dt < '2024-01-01' THEN NVL(cost, 0) / (1 + 0.07)
-                                                 ELSE CASE
-                                                          WHEN NVL(cat, '') = '太极' AND (name LIKE '%创彩%' OR name LIKE '%迈科%')
-                                                              THEN NVL(cost, 0) / (1 + 0.02)
-                                                     --20240513新增
-                                                          WHEN name LIKE '%创研%'
-                                                              THEN NVL(cost, 0) / (1 + 0.045)
-                                                          ELSE NVL(cost, 0) / (1 + 0.06)
-                                                     END
-                                        END
-        --20240308调整
-                                    WHEN platform = '腾讯' AND type = '代投' AND name LIKE '%京雅%'
-                                        THEN NVL(cost, 0) / (1 + 0.04)
-                                    WHEN platform = '腾讯' AND type = '自投' AND name LIKE '%京雅%'
-                                        THEN NVL(cost, 0) / (1 + 0.05)
-                                    WHEN platform = '抖音' AND type = '代投' AND name LIKE '%万韬%'
-                                        THEN NVL(cost, 0) / (1 + 0.03) --20240522新增 代投新代理
-                                    WHEN platform = '抖音' AND type = '代投'
-                                        THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.03), NVL(cost, 0) / (1 + 0.02))
-                                    WHEN platform = '腾讯' AND type = '自投'
-                                        THEN CASE
-                                                 WHEN dt < '2023-09-10'
-                                                     THEN NVL(cost, 0) / (1 + 0.12)
-                                                 WHEN dt < '2024-06-01'
-                                                     THEN NVL(cost, 0) / (1 + 0.1)
-                                                 ELSE NVL(cost, 0) / (1 + 0.08)
-                                        END --20240627腾讯自投返点自240601起改为8%(不含京雅自投，京雅只提供素材不开户)
-                                    WHEN platform = '腾讯' AND type = '代投'
-                                        THEN IF(dt < '2023-09-10', NVL(cost, 0) / (1 + 0.06),
-                                                IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05),
-                                                   NVL(cost, 0) / (1 + 0.04)))
-                                    WHEN platform = '快手' AND type = '自投'
-                                        THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.1), NVL(cost, 0) / (1 + 0.08))
-                                    WHEN platform = '快手' AND type = '代投'
-                                        THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
-                                                IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05),
-                                                   NVL(cost, 0) / (1 + 0.02)))
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%新慧%'
-                                        THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%新慧%'
-                                        THEN NVL(cost, 0) / (1 + 0.2)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%君子%'
-                                        THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%君子%'
-                                        THEN NVL(cost, 0) / (1 + 0.2)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%海河%'
-                                        THEN NVL(cost, 0) / (1 + 0.5)
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%海河%'
-                                        THEN NVL(cost, 0) / (1 + 0.3)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%一周%'
-                                        THEN NVL(cost, 0) / (1 + 0.5)
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%一周%'
-                                        THEN NVL(cost, 0) / (1 + 0.3)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%鑫鼎润宏%'
-                                        THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%鑫鼎润宏%'
-                                        THEN NVL(cost, 0) / (1 + 0.3)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%星选%'
-                                        THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%星选%'
-                                        THEN NVL(cost, 0) / (1 + 0.2)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%赢宝%'
-                                        THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%赢宝%'
-                                        THEN NVL(cost, 0) / (1 + 0.2)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%掌聚%'
-                                        THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND name LIKE '%掌聚%'
-                                        THEN NVL(cost, 0) / (1 + 0.25)
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND name LIKE '%原生泸州%'
-                                        THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
-                                    WHEN platform = '百度' AND pos = '百度信息流' AND (name LIKE '%聚胜%' OR name LIKE '%优矩%')
-                                        THEN CASE
-                                                 WHEN type = '代投'
-                                                     THEN NVL(cost, 0) / (1 + 0.35)
-                                                 WHEN type = '自投'
-                                                     THEN NVL(cost, 0) / (1 + 0.41)
-                                        END
-                                    WHEN platform = '百度' AND pos = '百度搜索' AND (name LIKE '%聚胜%' OR name LIKE '%优矩%')
-                                        THEN CASE
-                                                 WHEN type = '代投'
-                                                     THEN NVL(cost, 0) / (1 + 0.26)
-                                                 WHEN type = '自投'
-                                                     THEN NVL(cost, 0) / (1 + 0.32)
-                                        END
-                                    WHEN platform = '百度' AND pos = '百度信息流'
-                                        THEN NVL(cost, 0) / (1 + 0.4)
-                                    WHEN platform = '百度' AND pos = '百度搜索'
-                                        THEN NVL(cost, 0) / (1 + 0.25)
-                                    WHEN platform = '百度' AND pos = '百度直播付费流'
-                                        THEN NVL(cost, 0) / (1 + 0.35)
-                                    WHEN platform IN ('oppp', 'vivo') AND type = '代投'
-                                        THEN NVL(cost, 0) / (1 + 0.12)
-                                    WHEN platform = '喜马拉雅' AND type = '代投'
-                                        THEN NVL(cost, 0) / (1 + 0.12) ---20240328 喜马拉雅渠道可以抓取到消耗，新增对应的渠道以及版位以及返点定义
-                                    WHEN platform = '腾讯公众号关注' AND type = '自投'
-                                        THEN NVL(cost, 0) / (1 + 0.03)
-                                    WHEN platform = '腾讯公众号关注' AND type = '代投'
-                                        THEN NVL(cost, 0) / (1 + 0.08) -- 20240813 新增腾讯公众号关注的返点
-                                    ELSE NVL(cost, 0)
-        END                        AS     cost_real
+                              , case when dt <= '2024-10-13' then
+								-- 20241013前数据不再调整
+										CASE
+												-- 20240222调整
+											WHEN costid = '30999549'
+												THEN 0 --20240527快手该账户实际消耗为0
+											WHEN platform = '抖音' AND pos = '头条信息流' AND costid IN ('1780084400875661', '1783239915216971')
+												THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02), NVL(cost, 0) / (1 + 0.045))
+											WHEN platform = '抖音' AND type = '自投'
+												THEN CASE
+															WHEN dt < '2024-01-01' THEN NVL(cost, 0) / (1 + 0.07)
+															ELSE CASE
+																	WHEN NVL(cat, '') = '太极' AND (operation_agent LIKE '%创彩%' OR operation_agent LIKE '%迈科%')
+																		THEN NVL(cost, 0) / (1 + 0.02)
+																--20240513新增
+																	WHEN operation_agent LIKE '%创研%'
+																		THEN NVL(cost, 0) / (1 + 0.045)
+																	ELSE NVL(cost, 0) / (1 + 0.06)
+																END
+												END
+												--20240308调整
+											WHEN platform = '腾讯' AND type = '代投' AND operation_agent LIKE '%京雅%'
+												THEN NVL(cost, 0) / (1 + 0.04)
+											WHEN platform = '腾讯' AND type = '自投' AND operation_agent LIKE '%京雅%'
+												THEN NVL(cost, 0) / (1 + 0.05)
+											WHEN platform = '抖音' AND type = '代投' AND operation_agent LIKE '%万韬%'
+												THEN NVL(cost, 0) / (1 + 0.03) --20240522新增 代投新代理
+											WHEN platform = '抖音' AND type = '代投'
+												THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.03), NVL(cost, 0) / (1 + 0.02))
+											WHEN platform = '腾讯' AND type = '自投'
+												THEN CASE
+															WHEN dt < '2023-09-10'
+																THEN NVL(cost, 0) / (1 + 0.12)
+															WHEN dt < '2024-06-01'
+																THEN NVL(cost, 0) / (1 + 0.1)
+															ELSE NVL(cost, 0) / (1 + 0.08)
+												END --20240627腾讯自投返点自240601起改为8%(不含京雅自投，京雅只提供素材不开户)
+											WHEN platform = '腾讯' AND type = '代投'
+												THEN IF(dt < '2023-09-10', NVL(cost, 0) / (1 + 0.06),
+														IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.04)))
+											WHEN platform = '快手' AND type = '自投'
+												THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.1), NVL(cost, 0) / (1 + 0.08))
+											WHEN platform = '快手' AND type = '代投'
+												THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
+														IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.02)))
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%新慧%'
+												THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%新慧%'
+												THEN NVL(cost, 0) / (1 + 0.2)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%君子%'
+												THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%君子%'
+												THEN NVL(cost, 0) / (1 + 0.2)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%海河%'
+												THEN NVL(cost, 0) / (1 + 0.5)
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%海河%'
+												THEN NVL(cost, 0) / (1 + 0.3)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%一周%'
+												THEN NVL(cost, 0) / (1 + 0.5)
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%一周%'
+												THEN NVL(cost, 0) / (1 + 0.3)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%鑫鼎润宏%'
+												THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%鑫鼎润宏%'
+												THEN NVL(cost, 0) / (1 + 0.3)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%星选%'
+												THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%星选%'
+												THEN NVL(cost, 0) / (1 + 0.2)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%赢宝%'
+												THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%赢宝%'
+												THEN NVL(cost, 0) / (1 + 0.2)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%掌聚%'
+												THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
+											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%掌聚%'
+												THEN NVL(cost, 0) / (1 + 0.25)
+											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%原生泸州%'
+												THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
+											WHEN platform = '百度' AND pos = '百度信息流' AND (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
+												THEN CASE
+															WHEN type = '代投'
+																THEN NVL(cost, 0) / (1 + 0.35)
+															WHEN type = '自投'
+																THEN NVL(cost, 0) / (1 + 0.41)
+												END
+											WHEN platform = '百度' AND pos = '百度搜索' AND (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
+												THEN CASE
+															WHEN type = '代投'
+																THEN NVL(cost, 0) / (1 + 0.26)
+															WHEN type = '自投'
+																THEN NVL(cost, 0) / (1 + 0.32)
+												END
+											WHEN platform = '百度' AND pos = '百度信息流'
+												THEN NVL(cost, 0) / (1 + 0.4)
+											WHEN platform = '百度' AND pos = '百度搜索'
+												THEN NVL(cost, 0) / (1 + 0.25)
+											WHEN platform = '百度' AND pos = '百度直播付费流'
+												THEN NVL(cost, 0) / (1 + 0.35)
+											WHEN platform IN ('oppp', 'vivo') AND type = '代投'
+												THEN NVL(cost, 0) / (1 + 0.12)
+											WHEN platform = '喜马拉雅' AND type = '代投'
+												THEN NVL(cost, 0) / (1 + 0.12) ---20240328 喜马拉雅渠道可以抓取到消耗，新增对应的渠道以及版位以及返点定义
+											WHEN platform = '腾讯公众号关注' AND type = '自投'
+												THEN NVL(cost, 0) / (1 + 0.03)
+											WHEN platform = '腾讯公众号关注' AND type = '代投'
+												THEN NVL(cost, 0) / (1 + 0.08) -- 20240813 新增腾讯公众号关注的返点
+											ELSE NVL(cost, 0)
+										end
+									when dt >= '2024-10-14' then
+									-- 20241014后数据以当天和杨雯文确认的媒体政策为准
+										case
+											-- 本地推未接入消耗
+											-- when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
+											--    then nvl(cost, 0) / (1 + 0.02)
+											-- when platform = '抖音' and pos = '本地推' and open_agent rlike '成都易视创新' and type = '自投'
+											--    then nvl(cost, 0) / (1 + 0.02)
+											when platform = '抖音' and pos = '千川直播' and open_agent rlike '创研' and type = '自投'
+												then nvl(cost, 0) / (1 + 0.00)
+											when platform = '抖音' and pos = '千川直播' and open_agent rlike '速及' and type = '自投'
+												then nvl(cost, 0) / (1 + 0.01)
+											when platform = '抖音' and pos = '头条直播付费流' and open_agent rlike '云漾' and type = '代投'
+												then nvl(cost, 0) / (1 + 0.02)
+											when platform = '抖音' and pos in ('头条直播付费流','头条信息流','头条信息流(广州)')
+													and open_agent = '鲸鱼' and type = '代投'
+												then  case when douyin_type = '二类' then nvl(cost, 0) / (1 + 0.02)
+															else nvl(cost, 0) / (1 + 0.01) end
+											when platform = '抖音' and pos in ('头条直播付费流','头条信息流','头条信息流(广州)')
+													and open_agent = '创研' and type = '自投'
+												then  case when douyin_type = '二类' then nvl(cost, 0) / (1 + 0.045)
+															else nvl(cost, 0) / (1 + 0.015) end
+											when platform = '抖音' and pos in ('头条直播付费流','头条信息流','头条信息流(广州)')
+													and open_agent = '速及' and type = '自投'
+												then  case when douyin_type = '二类' then nvl(cost, 0) / (1 + 0.06)
+															else nvl(cost, 0) / (1 + 0.035) end
+											when platform = '快手' and open_agent rlike '速及' and type = '代投'
+												then nvl(cost, 0) / (1 + 0.02)
+											when platform = '快手' and open_agent rlike '微盟' and type = '代投'
+												then nvl(cost, 0) / (1 + 0.05)
+											when platform = '快手' and open_agent rlike '微盟' and type = '自投'
+												then nvl(cost, 0) / (1 + 0.08)
+											when platform = '腾讯' and open_agent rlike '微盟' and type = '自投'
+												then nvl(cost, 0) / (1 + 0.08)
+											when platform = '腾讯' and open_agent rlike '微盟' and type = '代投'
+												then nvl(cost, 0) / (1 + 0.03)
+											when platform = '腾讯' and open_agent rlike '京雅' and material_agent rlike '京雅' and type = '代投'
+												then nvl(cost, 0) / (1 + 0.05)
+											when platform = '腾讯' and open_agent rlike '京雅' and material_agent not rlike '京雅' and type = '代投'
+												then nvl(cost, 0) / (1 + 0.08)
+											when platform = '百度' and type = '代投' and pos = '百度搜索'
+												then nvl(cost, 0) / (1 + 0.26)
+											when platform = '百度' and type = '自投' and pos = '百度搜索'
+												then nvl(cost, 0) / (1 + 0.35)
+											when platform = '百度' and type = '代投' and pos = '百度信息流'
+												then nvl(cost, 0) / (1 + 0.32)
+											when platform = '百度' and type = '自投' and pos = '百度信息流'
+												then nvl(cost, 0) / (1 + 0.41)
+											else nvl(cost, 0)
+										end
+								END AS cost_real
                               , dv AS     show_cnt
                               , ck AS     click_cnt
                               , pay_count pay_cnt
@@ -289,21 +353,21 @@ WITH base AS
         --and d_date >= '2024-06-29'
 --     and d_date >= '2024-07-06'
     )
-   , buycourse AS
+ , buycourse AS
     ( -- 用户+归属期次对应的订单数和金额，不考虑退费
         SELECT a.user_id
              , a.owner_class
-             , b.cat
+             -- ,b.cat -- 20240821去掉人为定义的品类
              , SUM(pay_num) pay_num
              , SUM(pay_sum) pay_sum
         FROM dw.tdlive_xiaoe_order_dt a
-                 LEFT JOIN
+                 JOIN
              (SELECT xe_id
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
                          WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
-                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                         WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                          WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
@@ -316,8 +380,8 @@ WITH base AS
                    , CASE
                          WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
                          WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
-                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
                          WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
+                         WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
                          ELSE 0 END                                                              AS pay_sum
               FROM dw.tdlive_xiaoe_special
@@ -329,11 +393,13 @@ WITH base AS
           AND TO_DATE(a.pay_time) <= '${datebuf}'
           AND a.resource_type IN (8, 100008)
           AND a.order_state IN (1, 10, 11)
+          AND a.price > 0
           AND a.xiaoe_order_type != '开放API导入订单'
-          AND a.price > 0 -- eg:用户A买课给用户B，用户B领课会生成0元订单，所以要限制正价课订单的支付金额>0
+          AND b.xe_id IS NOT NULL
         GROUP BY a.user_id
                , a.owner_class
-               , b.cat)
+        --  ,b.cat
+    )
    , user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
@@ -373,7 +439,7 @@ WITH base AS
              , IF(c.ifok4 = 1, 1, 0)                                                            ifok4
              , IF(c.ifcome5 = 1, 1, 0)                                                          ifcome5
              , IF(c.ifok5 = 1, 1, 0)                                                            ifok5
-             , IF(wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
                   0)                                                                            wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
@@ -431,14 +497,14 @@ WITH base AS
              , ad_id
              , sucai_id
              , COUNT(member_id)                                                  AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE'), member_id, NULL)) AS payment_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))                                                   AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3), member_id,
+                        wx_rel_status IN (2, 3, 4), member_id,
                         NULL))                                                   AS wx_num             -- 加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3) AND wx_active = 1, member_id,
+                        wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
                         NULL))                                                   AS wx_active_num      -- 主动加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                         member_id,
@@ -567,8 +633,8 @@ WITH base AS
                      , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
                      , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
                      , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
-                     , NVL(SUM(wx_num) / SUM(user_num) * 100, 0)             AS wx_rate
-                     , NVL(SUM(wx_active_num) / SUM(user_num) * 100, 0)      AS wx_active_rate
+                     , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)             AS wx_rate
+                     , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)      AS wx_active_rate
                      , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
                      , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
                      , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
