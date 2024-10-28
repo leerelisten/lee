@@ -124,7 +124,9 @@ if [ $line_cnt -gt 0 ];then
     markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
     # 处理查询结果并格式化为Markdown
     while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
-
+        if [ -z $cost ];then
+            continue
+        fi
         markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
     done < "$output_file"
 

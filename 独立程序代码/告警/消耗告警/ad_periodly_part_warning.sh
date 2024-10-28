@@ -164,13 +164,12 @@ while IFS='|' read -r name key;do
     ###发送告警
     # 初始化Markdown格式告警信息
     markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
-    cnt=0
     # 处理查询结果并格式化为Markdown
     while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
-        cnt=$(expr $cnt + 1)
-        if [ $cnt -eq 1 ];then
-            markdown_content="【${goods_name}期】  期次消耗和例子数据\\n\\n"
+        if [ -z $cost ];then
+            continue
         fi
+        markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
         markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
     done < "$output_file"
 

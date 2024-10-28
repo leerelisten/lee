@@ -128,6 +128,9 @@ if [ $line_cnt -gt 0 ];then
 
     # 处理查询结果并格式化为Markdown
     while IFS=$'\t' read -r platform_pos cost; do
+        if [ -z $cost ];then
+            continue
+        fi
        markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_pos</font> : <font color=\\\"comment\\\">$cost </font>\\n"
     done < "$output_file"
 
