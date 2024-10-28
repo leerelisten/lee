@@ -89,6 +89,7 @@ WITH base AS
           , t1.promotion_id       AS adid
           , t1.material_id        AS sucaiid
           , t1.material_name      AS sucainame
+          , t1.type               AS sucaitype
           , t1.cost
           , t1.show_cnt           AS dv
           , t1.click_cnt          AS ck
@@ -103,6 +104,7 @@ WITH base AS
                 , promotion_id  --计划id
                 , material_id   -- 素材id
                 , material_name -- 素材名称
+                , type          -- 素材类型
                 , cost          --账户消耗
                 , show_cnt      --曝光pv
                 , click_cnt     --点击pv
@@ -157,6 +159,7 @@ WITH base AS
                               , adid
                               , sucaiid -- 20240815
                               , sucainame
+                              , sucaitype
                               , type
                               , cost
                               , case when dt <= '2024-10-13' then

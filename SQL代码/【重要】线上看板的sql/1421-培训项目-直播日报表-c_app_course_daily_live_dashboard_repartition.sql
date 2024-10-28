@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     d4_ok_rate                  float   comment 'D4完课率',
     d5_come_rate                float   comment 'D5到课率',
     d5_ok_rate                  float   comment 'D5完课率',
-    m_olduv_rate                float   comment '老用户例子占比'
+    m_olduv_rate                float COMMENT '重复例子占比(%)',
+    m_olduv_rate30              float COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-直播日报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -102,6 +103,7 @@ SELECT   d_date
         ,d5_come_rate
         ,d5_ok_rate
         ,m_olduv_rate
+        ,m_olduv_rate30
         ,d_date AS dt
 FROM app.c_app_course_daily_live_dashboard
 WHERE dt = '${datebuf}'
