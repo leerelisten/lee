@@ -102,12 +102,12 @@ WITH base_user AS
                 WHEN t1.p_source = '' OR t1.p_source IS NULL
                     THEN NVL(SUBSTR(SPLIT(t1.report_link, 'p_source=')[1], 0, 3), '无')
                 ELSE t1.p_source
-            END                                                 p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
+            END                                                           p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
           , CASE
                 WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
                     THEN 'live'
                 ELSE '无'
-            END                                                 live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+            END                                                           live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
           , CASE
                 WHEN t1.platform = 'baidu'
                     THEN CASE
@@ -118,133 +118,22 @@ WITH base_user AS
                              ELSE '无'
                     END
                 ELSE '无'
-            END                                                 a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+            END                                                           a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
           , CASE
                 WHEN t1.platform = 'wx' AND t1.report_link LIKE '%form_type=2%'
                     THEN 'form_type=2'
                 ELSE '无'
-            END                                                 form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+            END                                                           form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
           , t1.openid
-          , t4.unionid                                                     -- 微信从place_member中取
-          , t4.mobile           AS                              phone      -- 手机号从place_member中取
+          , t4.unionid                                                               -- 微信从place_member中取
+          , t4.mobile      AS                                             phone      -- 手机号从place_member中取
           , t1.sales_id
-          , t2.name             AS                              sales_name
-          , CASE
-                WHEN t1.department = '100' THEN '其他'
-                WHEN t1.department = '200' THEN '教学服务部'
-                WHEN t1.department = '300' THEN '北京内容'
-                WHEN t1.department = '400' THEN '销售一部'
-                WHEN t1.department = '500' THEN '销售二部'
-                WHEN t1.department = '600' THEN '武汉内容'
-                WHEN t1.department = '800' THEN '销售三部' -- 20240919 补充销售三部
-                WHEN t1.department = '850' THEN '销售X部' -- 20240920 补充销售四部 --24.10.25销售四部改为销售X部
-                WHEN t1.department = '900' THEN '私域部门' -- 20240926 补充私域组
-                ELSE '其他' END AS                              department
-          , CASE
-                WHEN t1.user_group = '401' THEN '杨烨A组'
-                WHEN t1.user_group = '402' THEN '叶建民B组'
-                WHEN t1.user_group = '403' THEN '李普球C组'
-                WHEN t1.user_group = '404' THEN '刘坤D组'
-                WHEN t1.user_group = '405' THEN '陈桑榆E组'
-                WHEN t1.user_group = '406' THEN '赵子豪F组'
-                WHEN t1.user_group = '407' THEN '尉中哲G组'
-                WHEN t1.user_group = '408' THEN '夏栋粱H组'
-                WHEN t1.user_group = '409' THEN '黄凯芬I组'
-                WHEN t1.user_group = '410' THEN '金科J组'
-                WHEN t1.user_group = '413' THEN '李京K组(离职)'
-                WHEN t1.user_group = '412' THEN '龙星明L组'
-                WHEN t1.user_group = '414' THEN '向怡M组'
-                WHEN t1.user_group = '415' THEN '尼加提N组'
-                WHEN t1.user_group = '416' THEN '朱宇航P组'
-                WHEN t1.user_group = '417' THEN '鞠超O组'
-                WHEN t1.user_group = '418' THEN '形体组'
-                WHEN t1.user_group = '419' THEN '宋少波Q组'
-                WHEN t1.user_group = '420' THEN '何平R组'
-                WHEN t1.user_group = '421' THEN '王闯S组'
-                WHEN t1.user_group = '422' THEN '吴迎港T组'
-                WHEN t1.user_group = '423' THEN '付世伟U组'
-                WHEN t1.user_group = '424' THEN '红美Y组'
-                WHEN t1.user_group = '425' THEN '李媛V组'
-                WHEN t1.user_group = '426' THEN '许浩X组'
-                WHEN t1.user_group = '427' THEN '艾文佳W组'
-                WHEN t1.user_group = '428' THEN '成冠Z组'
-                WHEN t1.user_group = '429' THEN '曹玉飞A2组'
-                WHEN t1.user_group = '430' THEN '陈靖彪Z组'
-                WHEN t1.user_group = '431' THEN '刘闯A6组'
-                WHEN t1.user_group = '432' THEN '邹娣AA组'
-                WHEN t1.user_group = '433' THEN '王原野W组'
-                WHEN t1.user_group = '434' THEN '董文旗D组'
-                WHEN t1.user_group = '435' THEN '詹微Z组'
-                WHEN t1.user_group = '436' THEN '熊雪亚X组'
-                WHEN t1.user_group = '437' THEN '丁世豪S组'
-                WHEN t1.user_group = '438' THEN '何欣玥H组'
-                WHEN t1.user_group = '439' THEN '李新悦K组'
-                WHEN t1.user_group = '440' THEN '陈磊A3组'
-                WHEN t1.user_group = '441' THEN '杨金伟A4组'
-                WHEN t1.user_group = '442' THEN '石醉A5组'
-                WHEN t1.user_group = '443' THEN '姜山J组'
-                WHEN t1.user_group = '444' THEN '黄腾鹏T组'
-                WHEN t1.user_group = '501' THEN '舞蹈组'
-                WHEN t1.user_group = '502' THEN '钢琴组'
-                WHEN t1.user_group = '503' THEN '张勇小组'
-                WHEN t1.user_group = '504' THEN '余华谦小组'
-                WHEN t1.user_group = '505' THEN '危立聪小组'
-                WHEN t1.user_group = '506' THEN '康鑫组'
-                WHEN t1.user_group = '507' THEN '李树慧组'
-                WHEN t1.user_group = '508' THEN '王文一组'
-                WHEN t1.user_group = '509' THEN '杨西跃组'
-                WHEN t1.user_group = '510' THEN '蒋鹏组'
-                WHEN t1.user_group = '511' THEN '黄家安组'
-                WHEN t1.user_group = '512' THEN '刘洋组'
-                WHEN t1.user_group = '513' THEN '廖成组'
-                WHEN t1.user_group = '514' THEN '孙万军组'
-                WHEN t1.user_group = '515' THEN '周卫组'
-                WHEN t1.user_group = '516' THEN '范铭劲组'
-                WHEN t1.user_group = '517' THEN '聂羽组'
-                WHEN t1.user_group = '518' THEN '沈倩文组'
-                WHEN t1.user_group = '519' THEN '龙泽林组'
-                WHEN t1.user_group = '520' THEN '李铭组'
-                WHEN t1.user_group = '521' THEN '杨俊峰组'
-                WHEN t1.user_group = '522' THEN '吴昊小组'
-                WHEN t1.user_group = '523' THEN '章其明组'
-                WHEN t1.user_group = '524' THEN '杨小浒组'
-                WHEN t1.user_group = '525' THEN '郑巍槐组'
-                WHEN t1.user_group = '526' THEN '刘雅静组'
-                WHEN t1.user_group = '527' THEN '姜申组'
-                WHEN t1.user_group = '528' THEN '陈雪萍组'
-                WHEN t1.user_group = '529' THEN '帅丹丹组'
-                WHEN t1.user_group = '530' THEN '陈伊琳组'
-                WHEN t1.user_group = '531' THEN '谢雄健组'
-                WHEN t1.user_group = '532' THEN '刘猛组'
-                WHEN t1.user_group = '533' THEN '何奇峻组'
-                WHEN t1.user_group = '534' THEN '万炜组'
-                WHEN t1.user_group = '535' THEN '余堂组'
-                WHEN t1.user_group = '536' THEN '李建平组'
-                WHEN t1.user_group = '537' THEN '郭文欣组'
-                WHEN t1.user_group = '538' THEN '何梦玲组'
-                WHEN t1.user_group = '539' THEN '王梦源组'
-                WHEN t1.user_group = '540' THEN '张建组'
-                WHEN t1.user_group = '801' THEN '北京销售一组'
-                WHEN t1.user_group = '802' THEN '北京销售二组'
-                WHEN t1.user_group = '803' THEN '北京销售三组'
-                WHEN t1.user_group = '804' THEN '北京销售四组'
-                WHEN t1.user_group = '211' THEN '教学一部_T1-A组'
-                WHEN t1.user_group = '212' THEN '教学一部_T1-C组'
-                WHEN t1.user_group = '221' THEN '教学二部_杨鑫组'
-                WHEN t1.user_group = '222' THEN '教学二部_朱娉组'
-                WHEN t1.user_group = '223' THEN '教学二部_王倩组'
-                WHEN t1.user_group = '224' THEN '教学二部_4-1组'
-                WHEN t1.user_group = '225' THEN '教学二部_4-2组'
-                WHEN t1.user_group = '231' THEN '教学三部_马艳君组'
-                WHEN t1.user_group = '232' THEN '教学三部_田敏组'
-                WHEN t1.user_group = '233' THEN '教学三部_刘娟组'
-                WHEN t1.user_group = '851' THEN 'A组'
-                WHEN t1.user_group = '852' THEN 'B组'
-                WHEN t1.user_group = '901' THEN '私域一组' -- 20240926 补充私域组
-                ELSE '其他' END AS                              user_group
+          , t2.name        AS                                             sales_name
+          , NVL(IF(dept.name = '销售四部', '销售X部', dept.name), '其他') department
+          , NVL(grp.name, '其他')                                         user_group
           , t1.created_at
           , t1.pay_time
-          , t1.price / 100      AS                              pay_price
+          , t1.price / 100 AS                                             pay_price
           , t1.transaction_id
           , t1.out_trade_no
           , t1.refund_time
@@ -256,7 +145,7 @@ WITH base_user AS
           , t1.ip
           , t1.wx_rel_status
           , t1.special_id
-          , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') goods_name
+          , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24')           goods_name
           , t1.mch_id
           , t5.xe_id
           , t2.corp_userid
@@ -269,6 +158,10 @@ WITH base_user AS
                         ON t1.member_id = t4.id
               LEFT JOIN dw.tdlive_xiaoe_member t5
                         ON t1.member_id = t5.id
+              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+                        ON t1.department = dept.id
+              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+                        ON t1.user_group = grp.id
         -- where t4.id is not null -- 必须记录在place_member中
         -- WHERE t1.dt = '${datebuf}'
         -- and t1.member_status=1
@@ -621,27 +514,7 @@ WITH base_user AS
            FROM (SELECT h5_id
                       , category
                       , platform
-                      , CASE
-                            WHEN platform = 'douyin' THEN '抖音'
-                            WHEN platform IN ('wx', 'wxpcad', 'wxyoulianghui', 'tencent') THEN '腾讯'
-                            WHEN platform = 'baidu' THEN '百度'
-                            WHEN platform = 'oppo' THEN 'oppo'
-                            WHEN platform = 'vivo' THEN 'vivo'
-                            WHEN platform = 'kuaishou' THEN '快手'
-                            WHEN platform = 'ximalaya' THEN '喜马拉雅'
-                            WHEN platform = 'huawei' THEN '华为'
-                            WHEN platform = 'feibiao' THEN '非标'
-                            WHEN platform = 'sdkjuhe' THEN 'SDK聚合'
-                            WHEN platform = 'tangdouapp' THEN '糖豆'
-                            WHEN platform = 'share' THEN '前段转介绍'
-                            WHEN platform = 'staff_share' THEN '后端转介绍'
-                            WHEN platform = 'other' THEN '其他'
-                            WHEN platform = 'manual' THEN '导入'
-                            WHEN platform = 'xiaotangsiyu' THEN '小糖私域'
-                            WHEN platform = 'fenxiao'
-                                THEN '分销合作' -- 20240912 汤文奇 增加tencent、fenxiao、xiaotangsiyu的转译
-                            WHEN platform = 'wxmp' THEN '腾讯公众号关注'
-                            ELSE platform END                                                            platform_name    -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
+                      , NVL(IF(pltf.long_name = '腾讯pcad', '腾讯', pltf.long_name), platform)           platform_name    -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
                       , CASE
                             WHEN platform_section = '腾讯视频号付费流' THEN '腾讯视频号直播付费流'
                             WHEN platform_section = '腾讯视频号免费流' THEN '腾讯视频号直播免费流'
@@ -665,7 +538,12 @@ WITH base_user AS
                                         WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                         ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
                       , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC)                  row_1            --取更新后的最新一条
-                 FROM dw.tdlive_dim_place_h5
+                 FROM dw.tdlive_dim_place_h5 h5
+                          LEFT JOIN (SELECT full_name, long_name
+                                     FROM dw.tdlive_place_config
+                                     WHERE type = 'platform'
+                                       AND parent_name = '') pltf
+                                    ON h5.platform = pltf.long_name
                  WHERE TO_DATE(updated_at) <= '${datebuf}') tt
            WHERE row_1 = 1) t2
           ON t1.h5_id = t2.h5_id)
