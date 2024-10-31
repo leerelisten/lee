@@ -1,4 +1,12 @@
-SELECT  CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period, department_name, conv_rate
+SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period
+     , department_name
+
+     , CASE department_name
+           WHEN '销售一部' THEN 'chenghr@tangdou.com'
+           WHEN '销售二部' THEN 'wangzy@tangdou.com'
+           WHEN '销售三部' THEN 'zhangyonggui@tangdou.com'
+    END                                       AS email
+     , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 6)                                             AS goods_name
            , department_name
            , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
@@ -101,8 +109,11 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                           AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
                   GROUP BY special_id, sales_id) detail
                  ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
-                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
-                               ON sl.department = dept.id
+                     INNER JOIN (SELECT *
+                                 FROM tdlive.crm_department_group
+                                 WHERE parentid = 0
+                                   AND id IN (400, 500, 800)) dept
+                                ON sl.department = dept.id
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id) result
       WHERE email NOT IN (

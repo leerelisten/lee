@@ -1,5 +1,10 @@
-SELECT  CONCAT(SUBSTR(goods_name_period, 1, 2), '年', SUBSTR(goods_name_period, 3, 2), '月') AS goods_name_period
+SELECT CONCAT(SUBSTR(goods_name_period, 1, 2), '年', SUBSTR(goods_name_period, 3, 2), '月') AS goods_name_period
      , department_name
+     , CASE department_name
+           WHEN '销售一部' THEN 'chenghr@tangdou.com'
+           WHEN '销售二部' THEN 'wangzy@tangdou.com'
+           WHEN '销售三部' THEN 'zhangyonggui@tangdou.com'
+    END                                                                                     AS email
      , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 4)                                                                     AS goods_name_period
            , department_name
@@ -92,13 +97,17 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                           AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
                   GROUP BY special_id, sales_id) detail
                  ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
-                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
-                               ON sl.department = dept.id
+                     INNER JOIN (SELECT *
+                                 FROM tdlive.crm_department_group
+                                 WHERE parentid = 0
+                                   AND id IN (400, 500, 800)) dept
+                                ON sl.department = dept.id
             WHERE email NOT IN (
                                 'heyongchao@tangdou.com',
                                 'caoxiaochen@tangdou.com',
                                 'heyujia@tangdou.com'
                 )
               AND dept.name NOT IN ('销售四部', '私域部门')) bbb
-            GROUP BY  SUBSTR(goods_name, 2, 4), department_name) aaa
-ORDER BY conv_rate DESC limit 3;
+      GROUP BY SUBSTR(goods_name, 2, 4), department_name) aaa
+ORDER BY conv_rate DESC
+LIMIT 3;
