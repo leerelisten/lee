@@ -107,7 +107,7 @@ hive -S -e "$sql"  > $output_file
 
 
 
-line_cnt=`cat $output_file|wc -l`
+line_cnt=`cat $output_file|awk -F'\t' ' NF == 2 {print $0}'|wc -l`
 # 检查导出结果
 if [ $line_cnt -gt 0 ];then
     echo "$(current_datetime)    消耗数据已导出到 $output_file">>$log_file

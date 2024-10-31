@@ -152,7 +152,7 @@ while IFS='|' read -r name key;do
     fi
 
     ##判断导出行数是否是1
-    line_cnt=`cat $output_file|wc -l`
+    line_cnt=`cat $output_file|awk -F'\t' ' NF == 5 {print $0}'|wc -l`
     echo "$(current_datetime)    $name 名下渠道一共有 $line_cnt 条数据"
 
     ## 如果当天有期次，则推送这条数据，如果没有则忽略

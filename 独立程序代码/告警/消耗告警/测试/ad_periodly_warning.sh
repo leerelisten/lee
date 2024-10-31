@@ -1,4 +1,5 @@
 #!/bin/bash
+source /etc/profile
 path="/data/liyifei/ad_daily_warning"
 today=$(date +"%Y-%m-%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
@@ -113,7 +114,7 @@ else
     return -1
 fi
 
-line_cnt=`cat $output_file|wc -l`
+line_cnt=`cat $output_file|awk -F'\t' ' NF == 5 {print $0}'|wc -l`
 
 if [ $line_cnt -gt 0 ];then
     echo "$(current_datetime)    今天为太极期次日，开始发送告警">>$log_file
@@ -123,14 +124,16 @@ if [ $line_cnt -gt 0 ];then
     markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
     # 处理查询结果并格式化为Markdown
     while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
-
+        if [ -z $cost ];then
+            continue
+        fi
         markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
     done < "$output_file"
 
 
     #有数据
     echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
-    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
+    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=b2e494f2-62c3-4a8e-90cb-04d1324fcf26' \
        -H 'Content-Type: application/json' \
        -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 

@@ -114,7 +114,7 @@ else
     return -1
 fi
 
-line_cnt=`cat $output_file|wc -l`
+line_cnt=`cat $output_file|awk -F'\t' ' NF == 5 {print $0}'|wc -l`
 
 if [ $line_cnt -gt 0 ];then
     echo "$(current_datetime)    今天为太极期次日，开始发送告警">>$log_file
