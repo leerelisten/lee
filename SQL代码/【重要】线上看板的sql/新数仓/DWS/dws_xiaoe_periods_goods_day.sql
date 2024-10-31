@@ -1,4 +1,3 @@
-SHOW CREATE TABLE dw.tdlive_xiaoe_special;
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_xiaoe_periods_goods_day
 (
     `xe_id`              string COMMENT '小鹅通id',
