@@ -1,4 +1,4 @@
-CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_xiaoe_buy_course_day
+CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_buy_course_day
 (
     `user_id`     string COMMENT '用户id',
     `owner_class` string COMMENT '小鹅通id',
@@ -10,11 +10,11 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_xiaoe_buy_course_day
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
-    LOCATION '/olap/db/dws_xiaoe_buy_course_day/';
+    LOCATION '/olap/db/dws_sale_buy_course_day/';
 
 
 
-INSERT OVERWRITE TABLE dw.dws_xiaoe_buy_course_day PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dw.dws_sale_buy_course_day PARTITION (dt = '${datebuf}')
 SELECT od.user_id
      , od.owner_class
      , SUM(pg.unit_pay_num) AS pay_num
