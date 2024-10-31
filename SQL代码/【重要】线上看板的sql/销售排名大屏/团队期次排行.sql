@@ -1,4 +1,12 @@
-SELECT  CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period, department_name, conv_rate
+SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period
+     , department_name
+
+     , CASE department_name
+           WHEN '销售一部' THEN 'chenghr@tangdou.com'
+           WHEN '销售二部' THEN 'wangzy@tangdou.com'
+           WHEN '销售三部' THEN 'zhangyonggui@tangdou.com'
+    END                                       AS email
+     , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 6)                                             AS goods_name
            , department_name
            , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
