@@ -5,7 +5,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_buy_course_day
     `pay_num`     decimal(22, 2) COMMENT '正价课订单数',
     `pay_sum`     bigint COMMENT '正价课GMV单位'
 )
-    COMMENT '小鹅通专栏期次表'
+    COMMENT '训练营学员购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
