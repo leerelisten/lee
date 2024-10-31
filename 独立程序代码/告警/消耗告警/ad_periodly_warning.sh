@@ -2,6 +2,7 @@
 source /etc/profile
 path="/data/liyifei/ad_daily_warning"
 today=$(date +"%Y-%m-%d")
+today_period=$(date +"%y%m%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
 output_file=$path"/mid/periodly_ad_info_all_$today.txt"
@@ -121,7 +122,7 @@ if [ $line_cnt -gt 0 ];then
 
 
     # 初始化Markdown格式告警信息
-    markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
+    markdown_content="【${today_period}期】  期次消耗和例子数据\\n\\n"
     # 处理查询结果并格式化为Markdown
     while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
         if [ -z $cost ];then
