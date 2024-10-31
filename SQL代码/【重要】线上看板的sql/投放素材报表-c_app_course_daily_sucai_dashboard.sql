@@ -691,6 +691,6 @@ dt = '${datebuf}'
 )
 SELECT *
 FROM result
-WHERE pos = '头条信息流';
+WHERE pos in ('头条信息流','头条信息流(广州)');
 
 DFS -touchz /dw/app/c_app_course_daily_sucai_dashboard/dt=${datebuf}/_SUCCESS;

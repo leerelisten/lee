@@ -625,7 +625,7 @@ SELECT d_date
      , m_olduv_rate30
 FROM result_adid
 WHERE platform_name = '抖音'
-  AND pos LIKE '%直播%'
+  AND pos LIKE '%直播%' AND pos <> '千川直播'
 --and link_type_v1!='无'
 --and h5_id!='未知'
 --and d_date>='2024-08-01'
