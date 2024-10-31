@@ -109,8 +109,11 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                           AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
                   GROUP BY special_id, sales_id) detail
                  ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
-                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
-                               ON sl.department = dept.id
+                     INNER JOIN (SELECT *
+                                 FROM tdlive.crm_department_group
+                                 WHERE parentid = 0
+                                   AND id IN (400, 500, 800)) dept
+                                ON sl.department = dept.id
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id) result
       WHERE email NOT IN (
