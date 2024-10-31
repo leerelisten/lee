@@ -2,6 +2,7 @@
 source /etc/profile
 path="/data/liyifei/ad_daily_warning"
 today=$(date +"%Y-%m-%d")
+today_period=$(date +"%y%m%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
 bigdata_access_key="0041832e-d10f-41e6-94e3-bec9f1337aaa"
@@ -163,13 +164,13 @@ while IFS='|' read -r name key;do
 
     ###发送告警
     # 初始化Markdown格式告警信息
-    markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
+    markdown_content="【${today_period}期】  期次消耗和例子数据\\n\\n"
     # 处理查询结果并格式化为Markdown
     while IFS=$'\t' read -r goods_name platform_name pos cost user_num; do
         if [ -z $cost ];then
             continue
         fi
-        markdown_content="【${today}期】  期次消耗和例子数据\\n\\n"
+        markdown_content="【${today_period}期】  期次消耗和例子数据\\n\\n"
         markdown_content="$markdown_content > <font color=\\\"info\\\"> $platform_name-$pos</font> : <font color=\\\"comment\\\">消耗：$cost </font>，<font color=\\\"warning\\\">例子数：$user_num </font>\\n"
     done < "$output_file"
 
