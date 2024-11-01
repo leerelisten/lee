@@ -29,7 +29,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_questionnaire_day
     LOCATION '/olap/db/dws_sale_questionnaire_day/';
 
 
-INSERT OVERWRITE TABLE dw.dws_sale_questionnaire_day PARTITION (dt = '${datebuf')
+INSERT OVERWRITE TABLE dw.dws_sale_questionnaire_day PARTITION (dt = '${datebuf}')
 SELECT t2.user_id   AS                            xe_id
      , t2.form_name
      , t2.form_cat
