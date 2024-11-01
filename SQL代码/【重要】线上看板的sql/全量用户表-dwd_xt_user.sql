@@ -543,7 +543,7 @@ WITH base_user AS
                                      FROM dw.tdlive_place_config
                                      WHERE type = 'platform'
                                        AND parent_name = '') pltf
-                                    ON h5.platform = pltf.long_name
+                                    ON h5.platform = pltf.full_name
                  WHERE TO_DATE(updated_at) <= '${datebuf}') tt
            WHERE row_1 = 1) t2
           ON t1.h5_id = t2.h5_id)
