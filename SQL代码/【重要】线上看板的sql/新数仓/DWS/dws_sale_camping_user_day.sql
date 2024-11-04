@@ -98,7 +98,7 @@ FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'
         AND TO_DATE(created_at) <= '${datebuf}') a
-         LEFT JOIN (select * from dw.dws_sale_buy_course_day where dt='${datebuf}') b
+         LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
                    ON a.xe_id = b.user_id
                        AND a.special_id = b.owner_class
          LEFT JOIN (SELECT id
