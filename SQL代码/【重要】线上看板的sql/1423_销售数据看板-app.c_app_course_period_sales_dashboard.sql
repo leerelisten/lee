@@ -285,6 +285,17 @@ WITH cost AS
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
              , CASE
+            -- 11.04日调整非标版位定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = 'KOL直播' THEN 100
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '花螺直播' THEN 80
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 60
+
+            -- 之前逻辑
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
                        THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
@@ -293,6 +304,17 @@ WITH cost AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
+            -- 11.04日调整非标版位定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = 'KOL直播' THEN 100
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '花螺直播' THEN 80
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 60
+
+            -- 之前逻辑
                    WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
                        THEN 50
                    WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
