@@ -48,7 +48,7 @@ SELECT xe_id
            WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
      , CASE
            WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
-           WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
+           WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN 1.0
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
            WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
            WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
