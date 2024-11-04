@@ -14,6 +14,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     department          string COMMENT '部门',
     user_group          string COMMENT '组',
     sales_name          string COMMENT '销售姓名',
+    cost_id             string COMMENT '广告账户',
     wx_rel_status       string COMMENT '微信关系',
     is_get_ticket       string COMMENT '是否领券',
     xe_id               string COMMENT '小鹅通ID',
