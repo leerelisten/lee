@@ -11,6 +11,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile_dashboard
     price         string COMMENT '价格',
     mobile        string COMMENT '手机号',
     link_type_v2  string COMMENT '链路',
+    cost_id       string COMMENT '广告账户',
     portrait      string COMMENT '属性',
     user_nem      int COMMENT '例子数',
     pay_num       float COMMENT '订单数',
@@ -85,12 +86,13 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profile_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '性别'                                AS grouptype2
      , goods_name
@@ -99,6 +101,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , sex                                   AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -113,6 +116,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , sex
     GROUPING SETS (
        (goods_name, sex)
@@ -121,17 +125,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, sex)
        , (goods_name, platform_name, pos, price, mobile, sex)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, sex)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, sex)
     )
 UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '年龄层'                              AS grouptype2
      , goods_name
@@ -140,6 +146,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , age_level                             AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -154,6 +161,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , age_level
     GROUPING SETS (
        (goods_name, age_level)
@@ -162,17 +170,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, age_level)
        , (goods_name, platform_name, pos, price, mobile, age_level)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, age_level)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, age_level)
     )
 UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '城市等级'                            AS grouptype2
      , goods_name
@@ -181,6 +191,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , city_level                            AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -195,6 +206,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , city_level
     GROUPING SETS (
        (goods_name, city_level)
@@ -203,17 +215,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, city_level)
        , (goods_name, platform_name, pos, price, mobile, city_level)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, city_level)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, city_level)
     )
 UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '职业'                                AS grouptype2
      , goods_name
@@ -222,6 +236,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , work
      , COUNT(member_id)                      AS user_num
      , SUM(pay_num)                          AS pay_num
@@ -236,6 +251,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , work
     GROUPING SETS (
        (goods_name, work)
@@ -244,17 +260,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, work)
        , (goods_name, platform_name, pos, price, mobile, work)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, work)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, work)
     )
 UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '报名历史'                            AS grouptype2
      , goods_name
@@ -263,6 +281,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , taiji_exp                             AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -277,6 +296,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , taiji_exp
     GROUPING SETS (
        (goods_name, taiji_exp)
@@ -285,17 +305,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, taiji_exp)
        , (goods_name, platform_name, pos, price, mobile, taiji_exp)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_exp)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_exp)
     )
 UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '太极基础'                            AS grouptype2
      , goods_name
@@ -304,6 +326,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , taiji_basic                           AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -318,6 +341,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , taiji_basic
     GROUPING SETS (
        (goods_name, taiji_basic)
@@ -326,17 +350,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, taiji_basic)
        , (goods_name, platform_name, pos, price, mobile, taiji_basic)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_basic)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_basic)
     )
 UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '核心问题'                            AS grouptype2
      , goods_name
@@ -345,6 +371,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , taiji_hope                            AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -359,6 +386,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , taiji_hope
     GROUPING SETS (
        (goods_name, taiji_hope)
@@ -367,17 +395,19 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, taiji_hope)
        , (goods_name, platform_name, pos, price, mobile, taiji_hope)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_hope)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_hope)
     )
 UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '学习原因'                            AS grouptype2
      , goods_name
@@ -386,6 +416,7 @@ SELECT '${datebuf}'                          AS d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , taiji_cause                           AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -400,6 +431,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , taiji_cause
     GROUPING SETS (
        (goods_name, taiji_cause)
@@ -408,25 +440,28 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, taiji_cause)
        , (goods_name, platform_name, pos, price, mobile, taiji_cause)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_cause)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_cause)
     )
 UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
-     , '兴趣度'                          AS grouptype2
+     , '兴趣度'                              AS grouptype2
      , goods_name
      , platform_name
      , pos
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , taiji_interest                        AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -441,6 +476,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , taiji_interest
     GROUPING SETS (
        (goods_name, taiji_interest)
@@ -449,25 +485,28 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, taiji_interest)
        , (goods_name, platform_name, pos, price, mobile, taiji_interest)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_interest)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_interest)
     )
 UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_期次'
-           WHEN 30 THEN '2_期次x渠道'
-           WHEN 14 THEN '3_期次x渠道x版位'
-           WHEN 6 THEN '4_期次x渠道x版位x价格'
-           WHEN 2 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 126 THEN '1_期次'
+           WHEN 62 THEN '2_期次x渠道'
+           WHEN 30 THEN '3_期次x渠道x版位'
+           WHEN 14 THEN '4_期次x渠道x版位x价格'
+           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
-     , '紧迫度'                        AS grouptype2
+     , '紧迫度'                              AS grouptype2
      , goods_name
      , platform_name
      , pos
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , taiji_influence                       AS portrait
      , COUNT(member_id)                      AS user_nem
      , SUM(pay_num)                          AS pay_num
@@ -482,6 +521,7 @@ GROUP BY goods_name
        , price
        , mobile
        , link_type_v2
+       , cost_id
        , taiji_influence
     GROUPING SETS (
        (goods_name, taiji_influence)
@@ -490,6 +530,7 @@ GROUP BY goods_name
        , (goods_name, platform_name, pos, price, taiji_influence)
        , (goods_name, platform_name, pos, price, mobile, taiji_influence)
        , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_influence)
+       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_influence)
     )
 ;
 
@@ -503,6 +544,7 @@ SELECT d_date
      , price
      , mobile
      , link_type_v2
+     , cost_id
      , portrait
      , user_nem
      , pay_num
