@@ -59,7 +59,8 @@ FROM (SELECT od.user_id
                INNER JOIN
            effective_order od
            ON od.resource_id = pg.xe_id
-      WHERE pg.xe_id IS NOT NULL) a
+      WHERE pg.xe_id IS NOT NULL
+        AND pg.goods_name RLIKE '筑基|变美') a
 WHERE rnum = 1;
 
 
