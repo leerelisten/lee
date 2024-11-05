@@ -51,61 +51,11 @@ SET hive.support.concurrency=false;
 SET hive.exec.max.dynamic.partitions=100000;
 SET hive.exec.max.dynamic.partitions.pernode=100000;
 
-
-WITH buycourse AS
-         ( -- 用户+归属期次对应的订单数和金额，不考虑退费
-             SELECT a.user_id
-                  , a.owner_class
-                  -- ,b.cat -- 20240821去掉人为定义的品类
-                  , SUM(pay_num) pay_num
-                  , SUM(pay_sum) pay_sum
-             FROM dw.tdlive_xiaoe_order_dt a
-                      JOIN
-                  (SELECT xe_id
-                        , CASE
-                              WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
-                              WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN '养生'
-                              WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
-                              WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-                              WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
-                        , CASE
-                              WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
-                              WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
-                              WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
-                              WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
-                              WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
-                              WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
-                              ELSE 0.0 END                                                            AS pay_num
-                        , CASE
-                              WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
-                              WHEN TRIM(goods_name) RLIKE '唤活养生|形韵课|瑜伽' THEN 1980
-                              WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
-                              WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
-                              WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
-                              ELSE 0 END                                                              AS pay_sum
-                   FROM dw.tdlive_xiaoe_special
-                   WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
-                     AND goods_name RLIKE '筑基|唤活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
-                     AND price_high > 19900) b
-                  ON a.resource_id = b.xe_id
-             WHERE a.dt = '${datebuf}'
-               AND TO_DATE(a.pay_time) <= '${datebuf}'
-               AND a.resource_type IN (8, 100008)
-               AND a.order_state IN (1, 10, 11)
-               AND a.price > 0
-               AND a.xiaoe_order_type != '开放API导入订单'
-               AND b.xe_id IS NOT NULL
-             GROUP BY a.user_id
-                    , a.owner_class)
-
 INSERT
-OVERWRITE
-TABLE
-app.c_app_course_training_camp_dashboard
-PARTITION
-(
-dt
-)
+    OVERWRITE
+    TABLE app.c_app_course_training_camp_dashboard
+    PARTITION
+    (dt)
 SELECT TO_DATE(ui.created_at)                         AS d_date             --领课日期
      , ui.member_id                                                         --用户id
      , xm.contact_ex_nickname                                               --用户名
@@ -157,6 +107,6 @@ FROM (SELECT *
         AND sales_id > 0) ui
          LEFT JOIN dw.tdlive_xiaoe_member xm
                    ON ui.member_id = xm.id
-         LEFT JOIN buycourse bc
+         LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '2024-11-04') bc
                    ON ui.xe_id = bc.user_id
                        AND ui.special_id = bc.owner_class;
