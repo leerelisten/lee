@@ -1,17 +1,19 @@
-SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period
-     , group_name
+SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期')   AS goods_name_period
+     , CONCAT(department_name, '-', group_name) AS department_group_name
      , email
      , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 6)                                             AS goods_name
+           , department_name
            , group_name
            , email
            , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
-      FROM (SELECT grp.name                          AS group_name
-                 , IFNULL(ps.email, ps2.email)          email
+      FROM (SELECT dept.name                         AS                       department_name
+                 , grp.name                          AS                       group_name
+                 , IF(ps.email IS NULL OR ps.email = '', ps2.email, ps.email) email
                  , b.goods_name
                  , detail.pay_num
                  , a.user_num
-                 , IFNULL(b.goal_conversion_rate, 0) AS goal_conversion_rate
+                 , IFNULL(b.goal_conversion_rate, 0) AS                       goal_conversion_rate
             FROM tdlive.place_sales sl
                      LEFT JOIN
                  (SELECT special_id, sales_id, COUNT(1) AS user_num
@@ -113,18 +115,16 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id
                      LEFT JOIN
-                 (SELECT user_group, email
+                 (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
-                  WHERE status = 1
-                    AND level = 4
+                  WHERE level = 4
                     AND email != ''
-                  GROUP BY user_group, email) ps
+                  GROUP BY user_group) ps
                  ON sl.user_group = ps.user_group
                      LEFT JOIN
                  (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
-                  WHERE status = 1
-                    AND level = 5
+                  WHERE level = 5
                     AND email != ''
                   GROUP BY user_group) ps2
                  ON sl.user_group = ps2.user_group
@@ -134,5 +134,5 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                                    'heyujia@tangdou.com'
                 )
               AND dept.name NOT IN ('销售四部', '私域部门')) result
-      GROUP BY SUBSTR(goods_name, 2, 6), group_name) aaa
+      GROUP BY SUBSTR(goods_name, 2, 6), department_name, group_name, email) aaa
 ORDER BY CONCAT(SUBSTR(goods_name, 3, 4), '期') DESC, conv_rate DESC;
