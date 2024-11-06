@@ -1,12 +1,14 @@
-SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period
-     , group_name
+SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期')   AS goods_name_period
+     , CONCAT(department_name, '-', group_name) AS department_group_name
      , email
      , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 6)                                             AS goods_name
+           , department_name
            , group_name
            , email
            , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
-      FROM (SELECT grp.name                          AS group_name
+      FROM (SELECT dept.name                         AS department_name
+                 , grp.name                          AS group_name
                  , IFNULL(ps.email, ps2.email)          email
                  , b.goods_name
                  , detail.pay_num
@@ -134,5 +136,5 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                                    'heyujia@tangdou.com'
                 )
               AND dept.name NOT IN ('销售四部', '私域部门')) result
-      GROUP BY SUBSTR(goods_name, 2, 6), group_name) aaa
+      GROUP BY SUBSTR(goods_name, 2, 6), department_name, group_name, email) aaa
 ORDER BY CONCAT(SUBSTR(goods_name, 3, 4), '期') DESC, conv_rate DESC;

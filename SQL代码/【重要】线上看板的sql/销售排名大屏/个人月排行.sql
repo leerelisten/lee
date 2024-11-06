@@ -54,7 +54,7 @@ FROM (SELECT email
                                                         SUBSTR(a.min_good_period, 1, 4),
                                                         DATE_FORMAT(DATE_SUB(a.period_date, INTERVAL 1 MONTH), '%y%m'))) b
                  ON a.special_id = b.xe_id
-                     LEFT JOIN
+                     INNER JOIN
                  (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
                   FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
                         FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
@@ -64,7 +64,7 @@ FROM (SELECT email
                               GROUP BY member_id, special_id, sales_id, member_status, trade_state) a
                                  LEFT JOIN tdlive.xiaoe_member b
                                            ON a.member_id = b.id
-                                 LEFT JOIN
+                                 INNER JOIN
                              (SELECT a.user_id
                                    , a.owner_class
                                    , SUM(pay_num) pay_num

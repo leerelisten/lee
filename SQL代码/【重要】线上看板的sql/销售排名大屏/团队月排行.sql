@@ -1,12 +1,14 @@
 SELECT CONCAT(SUBSTR(goods_name_period, 1, 2), '年', SUBSTR(goods_name_period, 3, 2), '月') AS goods_name_period
-     , group_name
+     , CONCAT(department_name, '-', group_name)                                             AS department_group_name
      , email
      , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 4)                                                                     AS goods_name_period
+           , department_name
            , group_name
            , email
            , SUM(IFNULL(pay_num, 0)) / SUM(IFNULL(user_num, 0) * IFNULL(goal_conversion_rate, 0)) * 10000 AS conv_rate
-      FROM (SELECT grp.name                    AS group_name
+      FROM (SELECT dept.name                   AS department_name
+                 , grp.name                    AS group_name
                  , IFNULL(ps.email, ps2.email) AS email
                  , b.goods_name
                  , detail.pay_num
@@ -50,7 +52,7 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                                                         SUBSTR(a.min_good_period, 1, 4),
                                                         DATE_FORMAT(DATE_SUB(a.period_date, INTERVAL 1 MONTH), '%y%m'))) b
                  ON a.special_id = b.xe_id
-                     LEFT JOIN
+                     INNER JOIN
                  (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
                   FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
                         FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
@@ -110,7 +112,7 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                  (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
                   WHERE status = 1
-                    AND level = 5
+                    AND level >= 5
                     AND email != ''
                   GROUP BY user_group) ps2
                  ON sl.user_group = ps2.user_group
@@ -122,7 +124,7 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                                    'heyujia@tangdou.com'
                 )
               AND dept.name NOT IN ('销售四部', '私域部门')) bbb
-      GROUP BY SUBSTR(goods_name, 2, 4), email) aaa
+      GROUP BY SUBSTR(goods_name, 2, 4), department_name, group_name, email) aaa
 ORDER BY conv_rate
         DESC
 LIMIT 3;

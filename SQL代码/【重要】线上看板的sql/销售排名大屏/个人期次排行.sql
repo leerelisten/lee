@@ -57,7 +57,7 @@ FROM (SELECT email
                                               SUBSTR(goods_name, 6, 2))) > 3) b
                        ON a.good_period = b.good_period) b
                  ON a.special_id = b.xe_id
-                     LEFT JOIN
+                     INNER JOIN
                  (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
                   FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
                         FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
@@ -68,7 +68,7 @@ FROM (SELECT email
                               GROUP BY member_id, special_id, sales_id, member_status, trade_state) a
                                  LEFT JOIN tdlive.xiaoe_member b
                                            ON a.member_id = b.id
-                                 LEFT JOIN
+                                 INNER JOIN
                              (SELECT a.user_id
                                    , a.owner_class
                                    , SUM(pay_num) pay_num
