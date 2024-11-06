@@ -7,9 +7,9 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
            , group_name
            , email
            , SUM(IFNULL(pay_num, 0)) / SUM(IFNULL(user_num, 0) * IFNULL(goal_conversion_rate, 0)) * 10000 AS conv_rate
-      FROM (SELECT dept.name                   AS department_name
-                 , grp.name                    AS group_name
-                 , IFNULL(ps.email, ps2.email) AS email
+      FROM (SELECT dept.name                                                  AS department_name
+                 , grp.name                                                   AS group_name
+                 , IF(ps.email IS NULL OR ps.email = '', ps2.email, ps.email) AS email
                  , b.goods_name
                  , detail.pay_num
                  , a.user_num
@@ -101,18 +101,16 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                                    AND id IN (400, 500, 800)) dept
                                 ON sl.department = dept.id
                      LEFT JOIN
-                 (SELECT user_group, email
+                 (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
-                  WHERE status = 1
-                    AND level = 4
+                  WHERE level = 4
                     AND email != ''
-                  GROUP BY user_group, email) ps
+                  GROUP BY user_group) ps
                  ON sl.user_group = ps.user_group
                      LEFT JOIN
                  (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
-                  WHERE status = 1
-                    AND level >= 5
+                  WHERE level >= 5
                     AND email != ''
                   GROUP BY user_group) ps2
                  ON sl.user_group = ps2.user_group

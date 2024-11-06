@@ -7,13 +7,13 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
            , group_name
            , email
            , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
-      FROM (SELECT dept.name                         AS department_name
-                 , grp.name                          AS group_name
-                 , IFNULL(ps.email, ps2.email)          email
+      FROM (SELECT dept.name                         AS                       department_name
+                 , grp.name                          AS                       group_name
+                 , IF(ps.email IS NULL OR ps.email = '', ps2.email, ps.email) email
                  , b.goods_name
                  , detail.pay_num
                  , a.user_num
-                 , IFNULL(b.goal_conversion_rate, 0) AS goal_conversion_rate
+                 , IFNULL(b.goal_conversion_rate, 0) AS                       goal_conversion_rate
             FROM tdlive.place_sales sl
                      LEFT JOIN
                  (SELECT special_id, sales_id, COUNT(1) AS user_num
@@ -115,18 +115,16 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id
                      LEFT JOIN
-                 (SELECT user_group, email
+                 (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
-                  WHERE status = 1
-                    AND level = 4
+                  WHERE level = 4
                     AND email != ''
-                  GROUP BY user_group, email) ps
+                  GROUP BY user_group) ps
                  ON sl.user_group = ps.user_group
                      LEFT JOIN
                  (SELECT user_group, MAX(email) AS email
                   FROM tdlive.place_sales
-                  WHERE status = 1
-                    AND level = 5
+                  WHERE level = 5
                     AND email != ''
                   GROUP BY user_group) ps2
                  ON sl.user_group = ps2.user_group
