@@ -1,22 +1,16 @@
 SELECT CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period
-     , department_name
-
-     , CASE department_name
-           WHEN '销售一部' THEN 'chenghr@tangdou.com'
-           WHEN '销售二部' THEN 'wangzy@tangdou.com'
-           WHEN '销售三部' THEN 'zhangyonggui@tangdou.com'
-    END                                       AS email
+     , group_name
+     , email
      , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 6)                                             AS goods_name
-           , department_name
+           , group_name
+           , email
            , SUM(pay_num) / SUM(user_num) * 100 / AVG(goal_conversion_rate) * 100 AS conv_rate
-      FROM (SELECT sl.name
-                 , sl.email
+      FROM (SELECT grp.name                          AS group_name
+                 , IFNULL(ps.email, ps2.email)          email
                  , b.goods_name
                  , detail.pay_num
                  , a.user_num
-                 , dept.name                         AS department_name
-                 , grp.name                          AS group_name
                  , IFNULL(b.goal_conversion_rate, 0) AS goal_conversion_rate
             FROM tdlive.place_sales sl
                      LEFT JOIN
@@ -63,7 +57,7 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                                               SUBSTR(goods_name, 6, 2))) > 3) b
                        ON a.good_period = b.good_period) b
                  ON a.special_id = b.xe_id
-                     LEFT JOIN
+                     INNER JOIN
                  (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
                   FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
                         FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
@@ -84,14 +78,14 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                                          , CASE
                                                WHEN TRIM(goods_name) LIKE '%筑基%'
                                                    THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
-                                               WHEN TRIM(goods_name) LIKE '%唤活养生%' THEN 1.0
+                                               WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN 1.0
                                                WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
                                                WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
                                                WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
                                                ELSE 0.0 END AS pay_num
                                     FROM tdlive.xiaoe_special
                                     WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
-                                      AND goods_name RLIKE '筑基|唤活养生|瑜伽|形韵课|(系统课|试学课)$'
+                                      AND goods_name RLIKE '筑基|焕活养生|瑜伽|形韵课|(系统课|试学课)$'
                                       AND price_high > 19900
                                       AND DATEDIFF(CURRENT_TIME, created_at) < 90
                                       AND xe_id IS NOT NULL) b
@@ -106,7 +100,9 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                                      , a.owner_class) c
                              ON b.xe_id = c.user_id AND a.special_id = c.owner_class
                         WHERE a.member_status = 1
-                          AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
+                          AND a.trade_state IN ('SUCCESS', 'PREPARE')
+                          AND c.pay_num IS NOT NULL) mid
+
                   GROUP BY special_id, sales_id) detail
                  ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
                      INNER JOIN (SELECT *
@@ -115,12 +111,28 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                           
                                    AND id IN (400, 500, 800)) dept
                                 ON sl.department = dept.id
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
-                               ON sl.user_group = grp.id) result
-      WHERE email NOT IN (
-                          'heyongchao@tangdou.com',
-                          'caoxiaochen@tangdou.com',
-                          'heyujia@tangdou.com'
-          )
-        AND department_name NOT IN ('销售四部', '私域部门')
-      GROUP BY SUBSTR(goods_name, 2, 6), department_name) aaa
+                               ON sl.user_group = grp.id
+                     LEFT JOIN
+                 (SELECT user_group, email
+                  FROM tdlive.place_sales
+                  WHERE status = 1
+                    AND level = 4
+                    AND email != ''
+                  GROUP BY user_group, email) ps
+                 ON sl.user_group = ps.user_group
+                     LEFT JOIN
+                 (SELECT user_group, MAX(email) AS email
+                  FROM tdlive.place_sales
+                  WHERE status = 1
+                    AND level = 5
+                    AND email != ''
+                  GROUP BY user_group) ps2
+                 ON sl.user_group = ps2.user_group
+            WHERE sl.email NOT IN (
+                                   'heyongchao@tangdou.com',
+                                   'caoxiaochen@tangdou.com',
+                                   'heyujia@tangdou.com'
+                )
+              AND dept.name NOT IN ('销售四部', '私域部门')) result
+      GROUP BY SUBSTR(goods_name, 2, 6), group_name) aaa
 ORDER BY CONCAT(SUBSTR(goods_name, 3, 4), '期') DESC, conv_rate DESC;
