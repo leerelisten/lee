@@ -215,14 +215,14 @@ WITH cost_api AS
    , mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
-             --     ,cat
-             --     ,platform
-             --     ,platform_name
-             --     ,price
-             --     ,link_type_v2
-             --     ,mobile
-             --     ,pos
-             --     ,cost_id
+              ,cat
+              ,platform
+              ,platform_name
+              ,price
+              ,link_type_v2
+              ,mobile
+              ,pos
+              ,cost_id
              , ad_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
@@ -274,26 +274,26 @@ WITH cost_api AS
         FROM dw.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
         GROUP BY TO_DATE(created_at)
-               --     ,cat
-               --     ,platform
-               --     ,platform_name
-               --     ,price
-               --     ,link_type_v2
-               --     ,mobile
-               --     ,pos
-               --     ,cost_id
+                ,cat
+                ,platform
+                ,platform_name
+                ,price
+                ,link_type_v2
+                ,mobile
+                ,pos
+                ,cost_id
                , ad_id)
 --关联消耗和聚合的用户数
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                       AS d_date
-          , COALESCE(a.cat, '无')                              AS cat
-          , COALESCE(a.platform, '无')                         AS platform_name
-          , COALESCE(a.price, '无')                            AS price
-          , COALESCE(a.link_type_v2, '无')                     AS link_type_v2
-          , COALESCE(a.mobile, '无')                           AS mobile
-          , COALESCE(a.pos, '无')                              AS pos
+          , COALESCE(b.cat,a.cat, '无')                              AS cat
+          , COALESCE(b.platform_name,a.platform, '无')                         AS platform_name
+          , COALESCE(b.price,a.price, '无')                            AS price
+          , COALESCE(b.link_type_v2,a.link_type_v2, '无')                     AS link_type_v2
+          , COALESCE(b.mobile,a.mobile, '无')                           AS mobile
+          , COALESCE(b.pos,a.pos, '无')                              AS pos
           , COALESCE(a.agent, '无')                            AS agent
-          , CONCAT('id_', COALESCE(a.cost_id, 'other'))        AS cost_id
+          , CONCAT('id_', COALESCE(a.cost_id,b.cost_id,'other'))        AS cost_id
           , COALESCE(a.advertiser_name, '')                    AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other')) AS ad_id
           , NVL(cost, 0)                                       AS cost
@@ -321,15 +321,15 @@ WITH cost_api AS
           , NVL(ifcome5, 0)                                    AS ifcome5
           , NVL(ifok5, 0)                                      AS ifok5
      FROM cost_api a
-              LEFT JOIN mid b
+     FUll JOIN mid b
                         ON a.d_date = b.d_date
-                            -- and a.cat = b.cat
--- and a.platform = b.platform_name
--- and a.pos = b.pos
--- and a.price = b.price
--- and a.link_type_v2 = b.link_type_v2
--- and a.mobile = b.mobile
--- and a.cost_id = b.cost_id
+     and a.cat = b.cat
+     and a.platform = b.platform_name
+     and a.pos = b.pos
+     and a.price = b.price
+     and a.link_type_v2 = b.link_type_v2
+     and a.mobile = b.mobile
+     and a.cost_id = b.cost_id
                             AND a.ad_id = b.ad_id)
 
 INSERT
