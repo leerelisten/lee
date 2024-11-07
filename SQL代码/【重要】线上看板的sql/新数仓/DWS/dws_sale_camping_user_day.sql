@@ -1,7 +1,6 @@
 -- 训练营学员购买正价课以及上课情况
 -- 提出公共表：user_info
 
-
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
 (
     `member_id`      int COMMENT '用户ID',
@@ -27,6 +26,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     `member_status`  int COMMENT '用户状态',
     `sales_id`       int COMMENT '销售id',
     `ifbuy`          int COMMENT '是否购买',
+    `first_pay_time` string COMMENT '首次购买时间',
     `pay_num`        decimal(22, 2) COMMENT '正价课订单数',
     `pay_sum`        bigint COMMENT '正价课GMV',
     `ifcome0`        int COMMENT 'D0是否到课',
@@ -76,6 +76,7 @@ SELECT a.member_id
      , a.member_status
      , a.sales_id
      , IF(b.user_id IS NOT NULL, 1, 0)                                                  ifbuy
+     , b.first_pay_time
      , NVL(b.pay_num, 0)                                                                pay_num
      , NVL(b.pay_sum, 0)                                                                pay_sum
      , IF(c.ifcome0 = 1, 1, 0)                                                          ifcome0
