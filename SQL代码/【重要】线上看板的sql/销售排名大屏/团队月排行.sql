@@ -1,5 +1,6 @@
 SELECT CONCAT(SUBSTR(goods_name_period, 1, 2), '年', SUBSTR(goods_name_period, 3, 2), '月') AS goods_name_period
-     , CONCAT(department_name, '-', group_name)                                             AS department_group_name
+     , department_name
+     , group_name
      , email
      , conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 4)                                                                     AS goods_name_period
