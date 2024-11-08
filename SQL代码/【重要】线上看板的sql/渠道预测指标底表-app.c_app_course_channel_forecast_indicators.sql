@@ -228,7 +228,7 @@ WITH buycourse AS
                     -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                     WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                          b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -240,7 +240,7 @@ WITH buycourse AS
                                          3 * 24 * 3600) < 79020
                         , b.pay_num, 0) -- 9点57后30分钟 -- 20241016计算时不在延后30分钟by远远
                     WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -252,7 +252,7 @@ WITH buycourse AS
                                          3 * 24) < 21.5
                         , b.pay_num, 0)
                     WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -264,7 +264,7 @@ WITH buycourse AS
                                          3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20.5 + 1 / 3)
                         , b.pay_num, 0)
                     WHEN a.goods_name RLIKE '晨课' AND b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -279,7 +279,7 @@ WITH buycourse AS
           , NVL(CASE
                     WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                          b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -291,7 +291,7 @@ WITH buycourse AS
                                          3 * 24 * 3600) < 79020
                         , b.pay_sum, 0) -- 9点57后30分钟
                     WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -303,7 +303,7 @@ WITH buycourse AS
                                          3 * 24) < 21.5
                         , b.pay_sum, 0)
                     WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))
@@ -315,7 +315,7 @@ WITH buycourse AS
                                          3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20.5 + 1 / 3)
                         , b.pay_sum, 0)
                     WHEN a.goods_name RLIKE '晨课' AND b.pay_time IS NOT NULL
-                        THEN IF(b.pay_time >
+                        THEN IF(b.pay_time >=
                                 TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                   SUBSTR(a.goods_name, 4, 2),
                                                   SUBSTR(a.goods_name, 6, 2)))

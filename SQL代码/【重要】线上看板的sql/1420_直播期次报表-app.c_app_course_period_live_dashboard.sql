@@ -264,7 +264,7 @@ WITH cost AS
                        -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                        WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                             e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -276,7 +276,7 @@ WITH cost AS
                                             3 * 24 * 3600) < 79020
                            , e.pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -288,7 +288,7 @@ WITH cost AS
                                             3 * 24) < 21.5
                            , e.pay_num, 0) -- 改为直播结束后30分钟
                        WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -300,7 +300,7 @@ WITH cost AS
                                             3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
                            , e.pay_num, 0)
                        WHEN a.goods_name RLIKE '晨课' AND e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -315,7 +315,7 @@ WITH cost AS
              , NVL(CASE
                        WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                             e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -327,7 +327,7 @@ WITH cost AS
                                             3 * 24 * 3600) < 79020
                            , e.pay_sum, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -339,7 +339,7 @@ WITH cost AS
                                             3 * 24) < 21.5
                            , e.pay_sum, 0)
                        WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -351,7 +351,7 @@ WITH cost AS
                                             3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 21 + 5 / 6)
                            , e.pay_sum, 0)
                        WHEN a.goods_name RLIKE '晨课' AND e.pay_time IS NOT NULL
-                           THEN IF(e.pay_time >
+                           THEN IF(e.pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
