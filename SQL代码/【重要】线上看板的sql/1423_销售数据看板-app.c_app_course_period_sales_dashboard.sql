@@ -108,7 +108,7 @@ WITH cost AS
           , SUM(cost_real) AS cost_real
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
-     GROUP BY costid
+     GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
