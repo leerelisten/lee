@@ -27,7 +27,9 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     roi_D4                  float COMMENT 'D4ROI',
     roi                     float COMMENT 'ROI',
     conv_rate_d4            float COMMENT 'D4转化率(%)',
+    R_Squared_d4            float COMMENT 'D4R值',
     conv_rate               float COMMENT '转化率(%)',
+    R_Squared               float COMMENT 'R值',
     cost_real               float COMMENT '实际消耗(元)',
     pay_sum_d4              float COMMENT 'D4正价课GMV',
     pay_sum                 float COMMENT '正价课GMV',
@@ -39,15 +41,19 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
     last_period_goods_name  string COMMENT '上期次',
     last_period_conv_rate   float COMMENT '上期次转化率(%)',
+    last_period_R_Squared   float COMMENT '上期次R值',
 
     last_2period_goods_name string COMMENT '上两期期次',
     last_2period_conv_rate  float COMMENT '上两期次转化率(%)',
+    last_2period_R_Squared  float COMMENT '上两期次R值',
 
     last_3period_goods_name string COMMENT '上三期期次',
     last_3period_conv_rate  float COMMENT '上三期次转化率(%)',
+    last_3period_R_Squared  float COMMENT '上三期次R值',
 
     last_4period_goods_name string COMMENT '上四期期次',
-    last_4period_conv_rate  float COMMENT '上四期次转化率(%)'
+    last_4period_conv_rate  float COMMENT '上四期次转化率(%)',
+    last_4period_R_Squared  float COMMENT '上四期次R值'
 )
     COMMENT '培训主题数仓-销售期次结果报表'
     PARTITIONED BY (dt STRING)
@@ -112,9 +118,11 @@ SELECT b.goods_name
      , roi_D5
      , roi_D6
      , conv_rate
-     , NVL(pay_num_D4 / user_num, 0) * 100 AS conv_rate_d4
-     , NVL(pay_num_D5 / user_num, 0) * 100 AS conv_rate_d5
-     , NVL(pay_num_D6 / user_num, 0) * 100 AS conv_rate_d6
+     , conv_rate * 19.80                        R_Squared
+     , NVL(pay_num_D4 / user_num, 0) * 100  AS conv_rate_d4
+     , NVL(pay_num_D4 / user_num, 0) * 1980 AS R_Squared_d4
+     , NVL(pay_num_D5 / user_num, 0) * 100  AS conv_rate_d5
+     , NVL(pay_num_D6 / user_num, 0) * 100  AS conv_rate_d6
 FROM (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
@@ -131,7 +139,9 @@ FROM (SELECT *
 
 
 CREATE TEMPORARY TABLE sale_result AS
-SELECT b.*, ROW_NUMBER() OVER (PARTITION BY b.sales_name ORDER BY b.goods_name DESC) AS rank
+SELECT b.*
+     , b.conv_rate * 19.80                                                         AS R_Squared
+     , ROW_NUMBER() OVER (PARTITION BY b.sales_name ORDER BY b.goods_name DESC) AS rank
 FROM this_period_result a
          LEFT JOIN
      (SELECT *
@@ -153,6 +163,7 @@ SELECT goods_name AS last_period_goods_name
      , sales_name
      , roi        AS last_period_roi
      , conv_rate  AS last_period_conv_rate
+     , R_Squared  AS last_period_R_Squared
 FROM sale_result
 WHERE rank = 2;
 
@@ -162,6 +173,7 @@ SELECT goods_name AS last_2period_goods_name
      , sales_name
      , roi        AS last_2period_roi
      , conv_rate  AS last_2period_conv_rate
+     , R_Squared  AS last_2period_R_Squared
 FROM sale_result
 WHERE rank = 3;
 
@@ -172,6 +184,7 @@ SELECT goods_name AS last_3period_goods_name
      , sales_name
      , roi        AS last_3period_roi
      , conv_rate  AS last_3period_conv_rate
+     , R_Squared  AS last_3period_R_Squared
 FROM sale_result
 WHERE rank = 4;
 
@@ -182,6 +195,7 @@ SELECT goods_name AS last_4period_goods_name
      , sales_name
      , roi        AS last_4period_roi
      , conv_rate  AS last_4period_conv_rate
+     , R_Squared  AS last_4period_R_Squared
 FROM sale_result
 WHERE rank = 5;
 
@@ -192,6 +206,7 @@ SELECT goods_name AS last_5period_goods_name
      , sales_name
      , roi        AS last_5period_roi
      , conv_rate  AS last_5period_conv_rate
+     , R_Squared  AS last_5period_R_Squared
 FROM sale_result
 WHERE rank = 6;
 
@@ -209,7 +224,9 @@ SELECT '${datebuf}' AS d_date
      , this.roi_D4
      , this.roi
      , this.conv_rate_d4
+     , this.R_Squared_d4
      , this.conv_rate
+     , this.R_Squared
      , this.cost_real
      , this.pay_sum_D4
      , this.pay_sum
@@ -221,15 +238,19 @@ SELECT '${datebuf}' AS d_date
 
      , last.last_period_goods_name
      , last.last_period_conv_rate
+     , last.last_period_R_Squared
 
      , last2.last_2period_goods_name
      , last2.last_2period_conv_rate
+     , last2.last_2period_R_Squared
 
      , last3.last_3period_goods_name
      , last3.last_3period_conv_rate
+     , last3.last_3period_R_Squared
 
      , last4.last_4period_goods_name
      , last4.last_4period_conv_rate
+     , last4.last_4period_R_Squared
 FROM department_result deprt
          LEFT JOIN this_period_result this ON deprt.department = this.department AND deprt.goods_name = this.goods_name
          LEFT JOIN last_period_result last ON this.sales_name = last.sales_name
@@ -243,4 +264,4 @@ FROM department_result deprt
                    ON last.sales_name = last5.sales_name
 WHERE deprt.department != '其他'
   -- 24.09.26 和汪娇沟通这两个人是AI测试，先剔除掉，后面在手动更改
-  AND this.sales_name NOT IN ('曹筱晨', '何永超')
+  AND this.sales_name NOT IN ('曹筱晨', '何永超');
