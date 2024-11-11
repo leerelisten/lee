@@ -127,7 +127,7 @@ SELECT  a.d_date
        ,a.ifok4
        ,a.ifcome5
        ,a.ifok5
-       ,concat('zhangy@tangdou.com,huangr@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,yinky@tangdou.com,wangdonglei@tangdou.com ,zhengm@tangdou.com,tangwenqi@tangdou.com,wanyihan@tangdou.com,wangying1@tangdou.com,lihuaqi@tangdou.com,huangchao@tangdou.com,zhangxl@tangdou.com,qinlj@tangdou.com,',
+       ,concat('zhangy@tangdou.com,huangr@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,yinky@tangdou.com,wangdonglei@tangdou.com ,zhengm@tangdou.com,tangwenqi@tangdou.com,wanyihan@tangdou.com,wangying1@tangdou.com,lihuaqi@tangdou.com,huangchao@tangdou.com,zhangxl@tangdou.com,qinlj@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com',
             case when platform_name = '抖音' and pos = '头条直播付费流' then 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,chenghr@tangdou.com'
                  when platform_name = '抖音' and pos = '头条直播免费流' then 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,chenghr@tangdou.com'
                  when platform_name = '抖音' and pos = '头条信息流' then 'yangwenwen@tangdou.com,tongjingxi@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com'
