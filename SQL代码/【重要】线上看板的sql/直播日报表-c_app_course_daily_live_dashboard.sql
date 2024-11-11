@@ -67,27 +67,19 @@ SET hive.execution.engine=tez;
 
 -- api抓取的消耗数据
 WITH cost_api AS
-    (SELECT d_date                                                                                    -- 投放日期
-          , cat                                                                                       -- 品类
-          , CASE WHEN platform = '腾讯pcad' THEN '腾讯' ELSE platform END             AS platform-- 渠道
-          , price                                                                                     -- 价格
-          , CASE
-                WHEN mobile IN ('收集手机号', '收号', '有号', '授号', '小程序授权手机号') THEN '有手机号'
-                WHEN mobile IN ('无', '无号', '无手机号') THEN '无手机号'
-                ELSE '无手机号' END                                                   AS mobile-- 收集手机号
-          , CASE
-                WHEN link_type_v2 = '小程序' THEN '小程序加微'
-                WHEN link_type_v2 = '新一键' THEN '新一键授权'
-                WHEN link_type_v2 = '获客' THEN '获客助手'
-                ELSE link_type_v2 END                                                 AS link_type_v2 -- 链路类型(新),获客助手等
-          , pos                                                                                       -- 版位
-          , costid                                                                    AS cost_id      -- 账户id
-          , advertiser_name                                                                           -- 账户名称
-          , CONCAT_WS('-', SPLIT(advertiser_name, '-')[1], SPLIT(advertiser_name, '-')[2],
-                      SPLIT(advertiser_name, '-')[3], SPLIT(advertiser_name, '-')[4]) AS agent
-          , adid                                                                      AS ad_id        -- 计划id
-          , cost                                                                                      -- 账面消耗
-          , cost_real                                                                                 -- 实际消耗
+    (SELECT d_date          -- 投放日期
+          , cat             -- 品类
+          , platform-- 渠道
+          , price           -- 价格
+          , mobile-- 收集手机号
+          , link_type_v2    -- 链路类型(新),获客助手等
+          , pos             -- 版位
+          , cost_id         -- 账户id
+          , advertiser_name -- 账户名称
+          , agent
+          , ad_id           -- 计划id
+          , cost            -- 账面消耗
+          , cost_real       -- 实际消耗
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
        AND d_date <= '${datebuf}')
@@ -127,16 +119,16 @@ WITH cost_api AS
    , mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
-                 ,cat
-                 ,platform
-                 ,platform_name
-                 ,price
-                 ,link_type_v1
-                 ,link_type_v2
-                 ,mobile
-                 ,pos
+             , cat
+             , platform
+             , platform_name
+             , price
+             , link_type_v1
+             , link_type_v2
+             , mobile
+             , pos
              , h5_id                                                                                                    -- 多了h5_id
-                 ,cost_id
+             , cost_id
              , ad_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
@@ -199,72 +191,72 @@ WITH cost_api AS
                  LEFT JOIN olduser30
                            ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(created_at)
-                   ,cat
-                   ,platform
-                   ,platform_name
-                   ,price
-                   ,link_type_v1
-                   ,link_type_v2
-                   ,mobile
-                   ,pos
-                   ,h5_id -- 多了h5_id
-                   ,cost_id
+               , cat
+               , platform
+               , platform_name
+               , price
+               , link_type_v1
+               , link_type_v2
+               , mobile
+               , pos
+               , h5_id -- 多了h5_id
+               , cost_id
                , ad_id -- 2012 5 1234    2012 6 1234
 
     ) --这里用户的度量是按天、H5ID、adid的粒度算的
 
 --关联消耗和聚合的用户数
    , r1 AS
-    (SELECT COALESCE(a.d_date, b.d_date)                        AS d_date
-          , COALESCE(b.cat,a.cat, '无')                               AS cat
-          , COALESCE(b.platform_name,a.platform, '无')                          AS platform_name
-          , COALESCE(b.price,a.price, '无')                             AS price
-         -- , COALESCE(CONCAT(a.price, a.mobile), '无')           AS link_type_v1
-          , COALESCE(b.link_type_v2,a.link_type_v2, '无')                      AS link_type_v2
-          , COALESCE(b.mobile,a.mobile, '无')                            AS mobile
-          , COALESCE(b.pos,a.pos, '无')                               AS pos
-          , COALESCE(b.h5_id, '无')                             AS h5_id
-          , COALESCE(a.agent, '无')                             AS agent
-          , CONCAT('id_', COALESCE(a.cost_id,b.cost_id, 'other'))         AS cost_id
-          , COALESCE(a.advertiser_name, '')                     AS cost_name
-          , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))  AS ad_id
-          , NVL(cost * user_num / user_num_all, cost)           AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
-          , NVL(cost_real * user_num / user_num_all, cost_real) AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
-          , NVL(submit_num, 0)                                  AS submit_num
-          , NVL(payment_num, 0)                                 AS payment_num
-          , NVL(user_num, 0)                                    AS user_num
-          , NVL(olduser_num, 0)                                 AS olduser_num
-          , NVL(olduser_num30, 0)                               AS olduser_num30
-          , NVL(wx_num, 0)                                      AS wx_num
-          , NVL(wx_active_num, 0)                               AS wx_active_num
-          , NVL(collect_num, 0)                                 AS collect_num
-          , NVL(collect_active_num, 0)                          AS collect_active_num
-          , NVL(pay_user_num, 0)                                AS pay_user_num
-          , NVL(pay_num, 0)                                     AS pay_num
-          , NVL(pay_sum, 0)                                     AS pay_sum
-          , NVL(ifcome0, 0)                                     AS ifcome0
-          , NVL(ifok0, 0)                                       AS ifok0
-          , NVL(ifcome1, 0)                                     AS ifcome1
-          , NVL(ifok1, 0)                                       AS ifok1
-          , NVL(ifcome2, 0)                                     AS ifcome2
-          , NVL(ifok2, 0)                                       AS ifok2
-          , NVL(ifcome3, 0)                                     AS ifcome3
-          , NVL(ifok3, 0)                                       AS ifok3
-          , NVL(ifcome4, 0)                                     AS ifcome4
-          , NVL(ifok4, 0)                                       AS ifok4
-          , NVL(ifcome5, 0)                                     AS ifcome5
-          , NVL(ifok5, 0)                                       AS ifok5
+    (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
+          , COALESCE(b.cat, a.cat, '无')                           AS cat
+          , COALESCE(b.platform_name, a.platform, '无')            AS platform_name
+          , COALESCE(b.price, a.price, '无')                       AS price
+          -- , COALESCE(CONCAT(a.price, a.mobile), '无')           AS link_type_v1
+          , COALESCE(b.link_type_v2, a.link_type_v2, '无')         AS link_type_v2
+          , COALESCE(b.mobile, a.mobile, '无')                     AS mobile
+          , COALESCE(b.pos, a.pos, '无')                           AS pos
+          , COALESCE(b.h5_id, '无')                                AS h5_id
+          , COALESCE(a.agent, '无')                                AS agent
+          , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
+          , COALESCE(a.advertiser_name, '')                        AS cost_name
+          , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))     AS ad_id
+          , NVL(cost * user_num / user_num_all, cost)              AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , NVL(cost_real * user_num / user_num_all, cost_real)    AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , NVL(submit_num, 0)                                     AS submit_num
+          , NVL(payment_num, 0)                                    AS payment_num
+          , NVL(user_num, 0)                                       AS user_num
+          , NVL(olduser_num, 0)                                    AS olduser_num
+          , NVL(olduser_num30, 0)                                  AS olduser_num30
+          , NVL(wx_num, 0)                                         AS wx_num
+          , NVL(wx_active_num, 0)                                  AS wx_active_num
+          , NVL(collect_num, 0)                                    AS collect_num
+          , NVL(collect_active_num, 0)                             AS collect_active_num
+          , NVL(pay_user_num, 0)                                   AS pay_user_num
+          , NVL(pay_num, 0)                                        AS pay_num
+          , NVL(pay_sum, 0)                                        AS pay_sum
+          , NVL(ifcome0, 0)                                        AS ifcome0
+          , NVL(ifok0, 0)                                          AS ifok0
+          , NVL(ifcome1, 0)                                        AS ifcome1
+          , NVL(ifok1, 0)                                          AS ifok1
+          , NVL(ifcome2, 0)                                        AS ifcome2
+          , NVL(ifok2, 0)                                          AS ifok2
+          , NVL(ifcome3, 0)                                        AS ifcome3
+          , NVL(ifok3, 0)                                          AS ifok3
+          , NVL(ifcome4, 0)                                        AS ifcome4
+          , NVL(ifok4, 0)                                          AS ifok4
+          , NVL(ifcome5, 0)                                        AS ifcome5
+          , NVL(ifok5, 0)                                          AS ifok5
      FROM cost_api a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
-                            and a.cat = b.cat
-and a.platform = b.platform_name
-and a.price = b.price
+                            AND a.cat = b.cat
+                            AND a.platform = b.platform_name
+                            AND a.price = b.price
 --and a.link_type_v1 = b.link_type_v1
-and a.link_type_v2 = b.link_type_v2
-and a.mobile = b.mobile
-and a.pos = b.pos
-and a.cost_id = b.cost_id
+                            AND a.link_type_v2 = b.link_type_v2
+                            AND a.mobile = b.mobile
+                            AND a.pos = b.pos
+                            AND a.cost_id = b.cost_id
                             AND a.ad_id = b.ad_id)
 
    , result_adid AS (SELECT d_date
