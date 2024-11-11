@@ -104,7 +104,7 @@ SET mapreduce.reduce.memory.mb=8192;
 
 -- 改用账户日CAC进行计算
 WITH cost AS
-    (SELECT costid         AS cost_id
+    (SELECT cost_id
           , d_date
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
