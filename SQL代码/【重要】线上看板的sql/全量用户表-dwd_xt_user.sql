@@ -557,7 +557,9 @@ WITH base_user AS
                                     '49187063',
                                     '49187070',
                                     '49187077',
-                                    '49187087') THEN 'ADQ账户不解析'
+                                    '49187087',
+                                    '50841483',
+                                    '50841487') THEN 'ADQ账户不解析'
                 ELSE t2.cost_id END  cost_id2
           , CASE
                 WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
@@ -565,7 +567,9 @@ WITH base_user AS
                                     '49187063',
                                     '49187070',
                                     '49187077',
-                                    '49187087') THEN 'ADQ账户不解析'
+                                    '49187087',
+                                    '50841483',
+                                    '50841487') THEN 'ADQ账户不解析'
                 ELSE t0.ad_id END    ad_id2
           , CASE
                 WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
@@ -573,7 +577,9 @@ WITH base_user AS
                                     '49187063',
                                     '49187070',
                                     '49187077',
-                                    '49187087') THEN 'ADQ账户不解析'
+                                    '49187087',
+                                    '50841483',
+                                    '50841487') THEN 'ADQ账户不解析'
                 ELSE t0.sucai_id END sucai_id2
      FROM (SELECT t1.id
                 , t1.member_id
