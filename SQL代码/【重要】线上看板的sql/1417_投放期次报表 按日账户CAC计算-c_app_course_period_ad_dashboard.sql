@@ -196,6 +196,8 @@ WITH cost AS
                   0)                                                                            collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                         a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
@@ -215,6 +217,8 @@ WITH cost AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                         a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50

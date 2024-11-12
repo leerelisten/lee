@@ -183,6 +183,8 @@ WITH buycourse AS
           , NVL(b.pay_num, 0)                                                 pay_num
           , NVL(b.pay_sum, 0)                                                 pay_sum
           , CASE
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
                 WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                      a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
@@ -203,6 +205,8 @@ WITH buycourse AS
                 WHEN a.platform_name = '分销合作' THEN 50
                 ELSE NVL(c.cac, 0) END                                     AS cac
           , CASE
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
                 WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                      a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
