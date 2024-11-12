@@ -63,7 +63,7 @@ WITH buycourse AS
     	)
 , cost AS
 (
-	SELECT  costid         AS cost_id
+	SELECT  cost_id         AS cost_id
 	       ,d_date
 	       ,SUM(cost)      AS cost
 	       ,SUM(cost_real) AS cost_real
@@ -71,7 +71,7 @@ WITH buycourse AS
 	WHERE dt = '${datebuf}'
 	and case when pos = '头条直播付费流' and price = '1元' then  d_date >= '2024-07-05'
 		else d_date >= '2024-05-28' end
-	GROUP BY  costid
+	GROUP BY  cost_id
 	         ,d_date
 )
 , users_1 as -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
