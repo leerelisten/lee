@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataSource name="糖豆数仓admin">
+  <database-model serializer="dbm" dbms="HIVE" family-id="HIVE" format-version="4.53">
+    <root id="1">
+      <ServerVersion>2.3.3</ServerVersion>
+    </root>
+    <schema id="2" parent="1" name="adm">
+      <Location>hdfs://Ucluster/user/hive/warehouse/adm.db</Location>
+    </schema>
+    <schema id="3" parent="1" name="app">
+      <Location>hdfs://Ucluster/user/hive/warehouse/app.db</Location>
+    </schema>
+    <schema id="4" parent="1" name="da">
+      <Location>hdfs://Ucluster/user/hive/warehouse/da.db</Location>
+    </schema>
+    <schema id="5" parent="1" name="default">
+      <Comment>Default Hive database</Comment>
+      <Current>1</Current>
+      <Location>hdfs://Ucluster/user/hive/warehouse</Location>
+    </schema>
+    <schema id="6" parent="1" name="dim">
+      <Location>hdfs://Ucluster/user/hive/warehouse/dim.db</Location>
+    </schema>
+    <schema id="7" parent="1" name="dw">
+      <Location>hdfs://Ucluster/user/hive/warehouse/dw.db</Location>
+    </schema>
+    <schema id="8" parent="1" name="edw">
+      <Location>hdfs://Ucluster/user/hive/warehouse/edw.db</Location>
+    </schema>
+    <schema id="9" parent="1" name="nrtcdc">
+      <Location>hdfs://Ucluster/user/hive/warehouse/nrtcdc.db</Location>
+      <Properties>is_generic
+true</Properties>
+    </schema>
+    <schema id="10" parent="1" name="nrtdwd">
+      <Location>hdfs://Ucluster/user/hive/warehouse/nrtdwd.db</Location>
+      <Properties>is_generic
+true</Properties>
+    </schema>
+    <schema id="11" parent="1" name="nrtedw">
+      <Location>hdfs://Ucluster/user/hive/warehouse/nrtedw.db</Location>
+      <Properties>is_generic
+true</Properties>
+    </schema>
+    <schema id="12" parent="1" name="nrtods">
+      <Location>hdfs://Ucluster/user/hive/warehouse/nrtods.db</Location>
+      <Properties>is_generic
+false</Properties>
+    </schema>
+    <schema id="13" parent="1" name="ods">
+      <Location>hdfs://Ucluster/user/hive/warehouse/ods.db</Location>
+    </schema>
+    <schema id="14" parent="1" name="pm">
+      <Location>hdfs://Ucluster/user/hive/warehouse/pm.db</Location>
+    </schema>
+    <schema id="15" parent="1" name="rt_app">
+      <Location>hdfs://Ucluster/user/hive/warehouse/rt_app.db</Location>
+    </schema>
+    <schema id="16" parent="1" name="rt_dim">
+      <Location>hdfs://Ucluster/user/hive/warehouse/rt_dim.db</Location>
+    </schema>
+    <schema id="17" parent="1" name="rt_dwd">
+      <Location>hdfs://Ucluster/user/hive/warehouse/rt_dwd.db</Location>
+    </schema>
+    <schema id="18" parent="1" name="rt_dws">
+      <Location>hdfs://Ucluster/user/hive/warehouse/rt_dws.db</Location>
+    </schema>
+    <schema id="19" parent="1" name="rt_ods">
+      <Location>hdfs://Ucluster/user/hive/warehouse/rt_ods.db</Location>
+    </schema>
+    <schema id="20" parent="1" name="sec">
+      <Location>hdfs://Ucluster/user/hive/warehouse/sec.db</Location>
+    </schema>
+    <schema id="21" parent="1" name="temp">
+      <Location>hdfs://Ucluster/user/hive/warehouse/temp.db</Location>
+    </schema>
+    <schema id="22" parent="1" name="temp_test">
+      <Location>hdfs://Ucluster/user/hive/warehouse/temp_test.db</Location>
+    </schema>
+    <schema id="23" parent="1" name="test_hive_ucloud10086">
+      <Location>hdfs://Ucluster/user/hive/warehouse/test_hive_ucloud10086.db</Location>
+    </schema>
+    <schema id="24" parent="1" name="test_ucloud">
+      <Location>hdfs://Ucluster/user/hive/warehouse/test_ucloud.db</Location>
+    </schema>
+    <schema id="25" parent="1" name="zeppelin_test_db">
+      <Location>hdfs://Ucluster/user/hive/warehouse/zeppelin_test_db.db</Location>
+    </schema>
+  </database-model>
+</dataSource>
