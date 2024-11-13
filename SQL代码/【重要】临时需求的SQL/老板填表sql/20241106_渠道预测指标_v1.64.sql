@@ -1,4 +1,7 @@
 set hive.execution.engine = tez;
+
+
+
 WITH buycourse AS
 ( -- 用户+归属期次对应的订单数和金额，不考虑退费
 	SELECT  a.user_id
