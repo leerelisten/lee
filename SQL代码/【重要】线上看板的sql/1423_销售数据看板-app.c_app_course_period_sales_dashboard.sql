@@ -134,7 +134,7 @@ WITH cost AS
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
        AND a.goods_name NOT LIKE '%测试%'
-       AND a.platform_name != '小糖私域' AND a.pos != '私域群活码'   -- 20241113 剔除私域群活码
+       AND (a.platform_name != '小糖私域' AND a.pos != '私域群活码')   -- 20241113 剔除私域群活码
      )
    , user_num AS
     (SELECT cost_id2
