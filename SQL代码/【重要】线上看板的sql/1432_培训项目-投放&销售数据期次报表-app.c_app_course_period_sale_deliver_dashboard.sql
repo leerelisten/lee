@@ -21,9 +21,9 @@
 -- 已按照期次报表兼容人工导入的消耗
 
 
-SET mapred.job.name="c_app_course_period_sale_mix_dim_dashboard#${datebuf}";
+SET mapred.job.name="c_app_course_period_sale_deliver_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_mix_dim_dashboard
+CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
 (
     d_date              STRING COMMENT '日期',
     goods_name          STRING COMMENT '期次',
@@ -93,12 +93,12 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_mix_dim_dashboa
     ifok5               int COMMENT 'D5完课例子数(个)',
     permission          STRING COMMENT '权限用户'
 )
-    COMMENT '培训主题数仓-销售数据期次报表(添加渠道、版位)'
+    COMMENT '培训主题数仓-投放&销售数据期次报表(添加渠道、版位)'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_period_sale_mix_dim_dashboard';
+    LOCATION '/dw/app/c_app_course_period_sale_deliver_dashboard';
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -204,6 +204,8 @@ WITH cost AS
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
              , CASE
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                         a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
@@ -681,17 +683,12 @@ WITH cost AS
 
 
 
-INSERT OVERWRITE TABLE app.c_app_course_period_sale_mix_dim_dashboard PARTITION(dt = '${datebuf}')
+INSERT OVERWRITE TABLE app.c_app_course_period_sale_deliver_dashboard PARTITION(dt = '${datebuf}')
 SELECT r1.*
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
               CONCAT(
-                      'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,yinky@tangdou.com,wangjiao@tangdou.com,like1@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com'
-                  , CASE
-                        WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-                        WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-                        WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-                        WHEN department = '销售X部' THEN 'wangzy@tangdou.com' --24.10.25改为销售X部
-                        ELSE '' END
+                      'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com'
+                  , ''
                   )) AS permission
 FROM r1;
