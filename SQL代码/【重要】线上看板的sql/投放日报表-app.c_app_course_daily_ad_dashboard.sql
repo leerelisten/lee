@@ -265,6 +265,7 @@ WITH cost_api AS
                       0))                                                                         AS ifok5
         FROM dw.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
+        AND (platform_name != '小糖私域' AND pos != '私域群活码')   -- 20241113 剔除私域群活码
         GROUP BY TO_DATE(created_at)
                , cat
                , platform
