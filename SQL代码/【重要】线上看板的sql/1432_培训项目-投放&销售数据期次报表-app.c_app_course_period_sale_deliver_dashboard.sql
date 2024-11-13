@@ -141,7 +141,7 @@ WITH cost AS
        AND a.created_at >= '2024-05-01'
        AND a.goods_name NOT LIKE '%测试%'
        --11.13日新增剔除小糖私域-私域群活码链路
-       AND (platform_name != '小糖私域' AND pos != '私域群活码'))
+       AND (platform_name != '小糖私域' OR pos != '私域群活码'))
    , user_num AS
     (SELECT cost_id2
           , d_date

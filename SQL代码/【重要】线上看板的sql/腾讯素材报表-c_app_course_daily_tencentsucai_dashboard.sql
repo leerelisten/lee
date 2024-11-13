@@ -503,7 +503,7 @@ WITH base AS
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(a.created_at) <= '${datebuf}'
           --11.13日新增剔除小糖私域-私域群活码链路
-          AND (a.platform_name != '小糖私域' AND a.pos != '私域群活码')
+          AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码')
 --     and to_date(created_at) >= '2024-07-06'
     )
 -- 腾讯渠道素材id有多个，将素材id炸开

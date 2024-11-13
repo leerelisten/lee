@@ -78,7 +78,7 @@ WITH base_user AS
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-       AND (platform_name != '小糖私域' AND pos != '私域群活码')   -- 20241113 剔除私域群活码
+       AND (platform_name != '小糖私域' OR pos != '私域群活码')   -- 20241113 剔除私域群活码
      )
 INSERT
 OVERWRITE
