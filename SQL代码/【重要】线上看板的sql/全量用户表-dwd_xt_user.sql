@@ -526,13 +526,7 @@ WITH base_user AS
                                         WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                         ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元',
                                IF(mobile_show IN (1, 2), '有手机号', '无手机号'))                        link_type
-                      , CASE link_type
-                            WHEN 1 THEN '小程序加微'
-                            WHEN 2 THEN '获客助手'
-                            WHEN 3 THEN '企微活码'
-                            WHEN 4 THEN '新一键授权'
-                            WHEN 5 THEN '小程序投放'
-                            ELSE '无' END AS                                                             d_link_type
+                      , NVL(lt.long_name, '无')                                                          d_link_type
                       , IF(mobile_show IN (1, 2), '有手机号', '无手机号')                                mobile
                       , CONCAT(CAST(CASE
                                         WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
@@ -544,7 +538,12 @@ WITH base_user AS
                                      WHERE type = 'platform'
                                        AND parent_name = '') pltf
                                     ON h5.platform = pltf.full_name
-                 WHERE TO_DATE(updated_at) <= '${datebuf}') tt
+                          LEFT JOIN (SELECT full_name, long_name
+                                     FROM dw.tdlive_place_config
+                                     WHERE type = 'link_type') lt
+                                    ON h5.link_type = lt.full_name
+                 WHERE TO_DATE(updated_at) <= '${datebuf}'
+                   AND lt.full_name != 7) tt
            WHERE row_1 = 1) t2
           ON t1.h5_id = t2.h5_id)
    -- 24.10.16新增几个不解析的账号
