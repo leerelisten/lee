@@ -1,7 +1,4 @@
 set hive.execution.engine = tez;
-
-
-
 WITH buycourse AS
 ( -- 用户+归属期次对应的订单数和金额，不考虑退费
 	SELECT  a.user_id
@@ -97,6 +94,7 @@ WITH buycourse AS
        and to_date(concat('20', substr(a.goods_name, 2, 2), '-', substr(a.goods_name, 4, 2), '-', substr(a.goods_name, 6, 2))) >= '2024-05-01'
        and a.created_at >= '2024-05-01'
        and a.goods_name not like '%测试%'
+       and (a.platform_name != '小糖私域' OR a.pos != '私域群活码')   -- 20241113 剔除私域群活码
 )
 , user_num AS
 (
@@ -143,6 +141,9 @@ WITH buycourse AS
 	       ,nvl(b.pay_num,0) pay_num
 	       ,nvl(b.pay_sum,0) pay_sum
 	       ,CASE
+           -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND
+	                    a.pos = 'KOL直播' THEN 80
 		   -- 11.04日调整非标版位定价
 				   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                         a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
@@ -162,6 +163,9 @@ WITH buycourse AS
 				   WHEN a.platform_name = '分销合作' THEN 50
                    ELSE NVL(c.cac, 0) END                                                    AS cac
            ,CASE
+           -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND
+	                    a.pos = 'KOL直播' THEN 80
 		   -- 11.04日调整非标版位定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                         a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
