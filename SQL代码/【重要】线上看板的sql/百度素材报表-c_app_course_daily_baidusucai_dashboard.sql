@@ -431,6 +431,8 @@ WITH base AS
                       0))                                                                         AS ifok5
         FROM dw.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
+          --11.13日新增剔除小糖私域-私域群活码链路
+          AND (platform_name != '小糖私域' AND pos != '私域群活码')
         GROUP BY TO_DATE(created_at)
                --     ,cat
                --     ,platform
