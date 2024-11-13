@@ -53,7 +53,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboa
     pay_sum_D7          float COMMENT 'D7正价课GMV',
     pay_num_D14         float COMMENT 'D14正价课订单数',
     pay_sum_D14         float COMMENT 'D14正价课GMV',
-    pay_user_num        int   COMMENT '购买正价课例子数(个)',
+    pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数',
     pay_sum             float COMMENT '正价课GMV',
     roi_D7              float COMMENT 'D7ROI',
@@ -139,7 +139,9 @@ WITH cost AS
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
-       AND a.goods_name NOT LIKE '%测试%')
+       AND a.goods_name NOT LIKE '%测试%'
+       --11.13日新增剔除小糖私域-私域群活码链路
+       AND (platform_name != '小糖私域' AND pos != '私域群活码'))
    , user_num AS
     (SELECT cost_id2
           , d_date
@@ -149,7 +151,7 @@ WITH cost AS
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-       -- and to_date(created_at) >= '2024-07-01'
+     -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
    , cac AS
@@ -246,8 +248,8 @@ WITH cost AS
              , NVL(CASE
                        -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                        WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                   b.first_pay_time IS NOT NULL
-                       THEN IF(b.first_pay_time >=
+                            b.first_pay_time IS NOT NULL
+                           THEN IF(b.first_pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -297,8 +299,8 @@ WITH cost AS
                        ELSE 0 END, 0)                                                        AS pay_num_D4
              , NVL(CASE
                        WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                   b.first_pay_time IS NOT NULL
-                       THEN IF(b.first_pay_time >=
+                            b.first_pay_time IS NOT NULL
+                           THEN IF(b.first_pay_time >=
                                    TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                      SUBSTR(a.goods_name, 4, 2),
                                                      SUBSTR(a.goods_name, 6, 2)))
@@ -510,9 +512,9 @@ WITH cost AS
                         member_id,
                         NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                        collect_active = 1, member_id,
-                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                collect_active = 1, member_id,
+                NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
@@ -587,17 +589,17 @@ WITH cost AS
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
           , goods_name
-          ,case
-               when  GROUPING__ID = 31  then '1_期次'
-               when  GROUPING__ID = 15  then '2_期次x渠道'
-               when  GROUPING__ID = 7   then '3_期次x渠道x版位'
-               when  GROUPING__ID = 27  then '4_期次x部门'
-               when  GROUPING__ID = 25  then '5_期次x部门x组'
-               when  GROUPING__ID = 24  then '6_期次x部门x组x销售'
-               when  GROUPING__ID = 3   then '7_期次x渠道x版位X部门'
-               when  GROUPING__ID = 1   then '8_期次x渠道x版位X部门X组'
-               when  GROUPING__ID = 0   then '9_期次x渠道x版位X部门X组X销售'
-            end  as grouptype
+          , CASE
+                WHEN GROUPING__ID = 31 THEN '1_期次'
+                WHEN GROUPING__ID = 15 THEN '2_期次x渠道'
+                WHEN GROUPING__ID = 7 THEN '3_期次x渠道x版位'
+                WHEN GROUPING__ID = 27 THEN '4_期次x部门'
+                WHEN GROUPING__ID = 25 THEN '5_期次x部门x组'
+                WHEN GROUPING__ID = 24 THEN '6_期次x部门x组x销售'
+                WHEN GROUPING__ID = 3 THEN '7_期次x渠道x版位X部门'
+                WHEN GROUPING__ID = 1 THEN '8_期次x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 0 THEN '9_期次x渠道x版位X部门X组X销售'
+            END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(platform_name, 'ALL-汇总')                        AS platform_name
           , NVL(pos, 'ALL-汇总')                                  AS pos
@@ -669,26 +671,32 @@ WITH cost AS
             , department
             , user_group
             , sales_name
-    GROUPING SETS (
-   (goods_name)
-   ,(goods_name, platform_name)
-   ,(goods_name, platform_name,pos)
-   ,(goods_name, department)
-   ,(goods_name, department, user_group)
-   ,(goods_name, department, user_group, sales_name)
-   ,(goods_name, platform_name,pos,department)
-   ,(goods_name, platform_name,pos,department,user_group)
-   ,(goods_name, platform_name,pos,department,user_group,sales_name)
-    ))
+         GROUPING SETS (
+            (goods_name)
+            , (goods_name, platform_name)
+            , (goods_name, platform_name, pos)
+            , (goods_name, department)
+            , (goods_name, department, user_group)
+            , (goods_name, department, user_group, sales_name)
+            , (goods_name, platform_name, pos, department)
+            , (goods_name, platform_name, pos, department, user_group)
+            , (goods_name, platform_name, pos, department, user_group, sales_name)
+         ))
 
 
-
-INSERT OVERWRITE TABLE app.c_app_course_period_sale_deliver_dashboard PARTITION(dt = '${datebuf}')
+INSERT
+OVERWRITE
+TABLE
+app.c_app_course_period_sale_deliver_dashboard
+PARTITION
+(
+dt = '${datebuf}'
+)
 SELECT r1.*
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
               CONCAT(
                       'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com'
                   , ''
-                  )) AS permission
+              )) AS permission
 FROM r1;

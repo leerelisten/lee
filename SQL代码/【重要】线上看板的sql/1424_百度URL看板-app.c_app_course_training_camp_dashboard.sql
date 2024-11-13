@@ -104,7 +104,9 @@ FROM (SELECT *
         AND goods_name NOT LIKE '%测试%'
         AND member_status = 1
         AND trade_state IN ('SUCCESS', 'PREPARE')
-        AND sales_id > 0) ui
+        AND sales_id > 0
+        --11.13日新增剔除小糖私域-私域群活码链路
+        AND (platform_name != '小糖私域' AND pos != '私域群活码')) ui
          LEFT JOIN dw.tdlive_xiaoe_member xm
                    ON ui.member_id = xm.id
          LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '2024-11-04') bc
