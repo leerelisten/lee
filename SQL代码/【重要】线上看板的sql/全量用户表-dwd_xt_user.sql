@@ -75,8 +75,8 @@ SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=8192;
-SET mapreduce.reduce.memory.mb=8192;
+SET mapreduce.map.memory.mb=16384;
+SET mapreduce.reduce.memory.mb=16384;
 -- set hive.execution.engine = tez;
 
 -- 更新记录
@@ -542,8 +542,7 @@ WITH base_user AS
                                      FROM dw.tdlive_place_config
                                      WHERE type = 'link_type') lt
                                     ON h5.link_type = lt.full_name
-                 WHERE TO_DATE(updated_at) <= '${datebuf}'
-                   AND lt.full_name != 7) tt
+                 WHERE TO_DATE(updated_at) <= '${datebuf}') tt
            WHERE row_1 = 1) t2
           ON t1.h5_id = t2.h5_id)
    -- 24.10.16新增几个不解析的账号
