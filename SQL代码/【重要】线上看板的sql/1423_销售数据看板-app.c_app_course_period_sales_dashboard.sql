@@ -46,6 +46,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     pay_num_D14         float COMMENT 'D14正价课订单数',
     pay_sum_D14         float COMMENT 'D14正价课GMV',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
+    pay999_user_num     int COMMENT '购买999正价课例子数(个)',
+    pay1980_user_num    int COMMENT '购买1980正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数',
     pay_sum             float COMMENT '正价课GMV',
     roi_D7              float COMMENT 'D7ROI',
@@ -507,6 +509,12 @@ WITH cost AS
                 NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
+                      ifbuy,
+                      0))                                                                         AS pay999_user_num    -- 购买999正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
+                      ifbuy,
+                      0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                       0))                                                                         AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
@@ -608,6 +616,8 @@ WITH cost AS
           , SUM(pay_num_D14)                                      AS pay_num_D14
           , SUM(pay_sum_D14)                                      AS pay_sum_D14
           , SUM(pay_user_num)                                     AS pay_user_num
+          , SUM(pay999_user_num)                                  AS pay999_user_num
+          , SUM(pay1980_user_num)                                 AS pay1980_user_num
           , SUM(pay_num)                                          AS pay_num
           , SUM(pay_sum)                                          AS pay_sum
           , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)              AS roi_D7
