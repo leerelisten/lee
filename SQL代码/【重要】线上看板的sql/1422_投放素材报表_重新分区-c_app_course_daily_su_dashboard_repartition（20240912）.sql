@@ -130,3 +130,4 @@ SELECT   d_date
 FROM app.c_app_course_daily_sucai_dashboard
 WHERE dt = '${datebuf}'
 and d_date >= '2024-05-01'
+AND (a.platform_name <>'小糖私域' AND a.pos <> '私域群活码') --康斌 20241113 剔除小糖私域+私域群活码
