@@ -110,6 +110,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -155,6 +156,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -200,6 +202,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -245,6 +248,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -290,6 +294,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -335,6 +340,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -380,6 +386,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -425,6 +432,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -470,6 +478,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
@@ -515,6 +524,7 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
+  AND goods_name NOT LIKE '%测试%'
 GROUP BY goods_name
        , platform_name
        , pos
