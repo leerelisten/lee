@@ -69,7 +69,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     STORED AS TEXTFILE
     LOCATION '/olap/db/dws_sale_camping_user_day/';
 
--- INSERT OVERWRITE TABLE dw.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dw.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
 SELECT a.member_id
      , a.cat
      , a.platform
