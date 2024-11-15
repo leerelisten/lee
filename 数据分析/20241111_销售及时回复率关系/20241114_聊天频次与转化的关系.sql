@@ -25,12 +25,13 @@ WHERE m.sourcetype = 'juzi'        -- 条件1：消息来源为 juzi
 
 drop table if exists talk1_1;
 create temporary table talk1_1 as
-select userid, ex_unionid, chatid, td_role, count(1) as num
+select userid, ex_unionid, chatid, td_role,dt, count(1) as num
 from talk1
 group by userid
        , ex_unionid
        , chatid
        , td_role
+        ,dt
 ;
 
 drop table if exists user1_1;
@@ -91,6 +92,7 @@ from user1_1 a
      left join talk1_1 b
      on a.unionid = b.ex_unionid
          and a.corp_userid = b.userid
+         and b.dt <=  date_add(to_date(concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))),5)
 group by a.member_id
        , xe_id
        , unionid

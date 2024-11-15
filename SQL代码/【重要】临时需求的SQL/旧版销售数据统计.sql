@@ -256,7 +256,7 @@ FROM special t0
 where t0.goods_name not like '%测试%'
 ;
 
-select s.goods_name,a.xe_id
+select s.goods_name,a.xe_id,a.member_id
 from all_user a
     left join special s on a.special_id = s.special_id
 where s.goods_name not like '%测试%'

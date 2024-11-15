@@ -14,7 +14,7 @@ left join xiaoe_class xc
 on xc.id = vm.class_id
 left join xiaoe_member xm
 on xm.id = vm.xiaoe_member_id
-where title like '%炼神营%'
+where title like '%筑基营%'
 ;
 
 
