@@ -14,14 +14,20 @@ FROM (SELECT email
                  , IFNULL(b.goal_conversion_rate, 0) AS goal_conversion_rate
             FROM tdlive.place_sales sl
                      LEFT JOIN
-                 (SELECT special_id, sales_id, COUNT(1) AS user_num
-                  FROM tdlive.place_order
-                  WHERE special_id != ''
-                    AND member_status = 1
-                    AND trade_state IN ('SUCCESS', 'PREPARE')
-                    AND sales_id > 0
-                    AND DATEDIFF(CURRENT_TIME, created_at) < 90
-                  GROUP BY special_id, sales_id) a
+                 (SELECT po.special_id, po.sales_id, COUNT(1) AS user_num
+                  FROM (SELECT special_id, sales_id, h5_id
+                        FROM tdlive.place_order
+                        WHERE special_id != ''
+                          AND member_status = 1
+                          AND trade_state IN ('SUCCESS', 'PREPARE')
+                          AND sales_id > 0
+                          AND DATEDIFF(CURRENT_TIME, created_at) < 90) po
+                           INNER JOIN (SELECT id, platform, platform_section
+                                       FROM tdlive.place_h5
+                                       WHERE (platform != 'xiaotangsiyu'
+                                           OR platform_section != '私域群活码')) h5
+                                      ON po.h5_id = h5.id
+                  GROUP BY po.special_id, po.sales_id) a
                  ON sl.id = a.sales_id
                      JOIN
                  (SELECT b.goods_name
@@ -61,10 +67,17 @@ FROM (SELECT email
                  (SELECT special_id, sales_id, SUM(pay_num) AS pay_num
                   FROM (SELECT a.member_id, a.special_id, a.sales_id, c.pay_num
                         FROM (SELECT member_id, special_id, sales_id, member_status, trade_state
-                              FROM tdlive.place_order
-                              WHERE special_id != ''
-                                AND sales_id > 0
-                                AND DATEDIFF(CURRENT_TIME, created_at) < 90
+                              FROM (SELECT *
+                                    FROM tdlive.place_order
+                                    WHERE special_id != ''
+                                      AND sales_id > 0
+                                      AND DATEDIFF(CURRENT_TIME, pay_time) < 90) po
+                                       INNER JOIN
+                                   (SELECT id, platform, platform_section
+                                    FROM tdlive.place_h5
+                                    WHERE (platform != 'xiaotangsiyu'
+                                        OR platform_section != '私域群活码')) h5
+                                   ON po.h5_id = h5.id
                               GROUP BY member_id, special_id, sales_id, member_status, trade_state) a
                                  LEFT JOIN tdlive.xiaoe_member b
                                            ON a.member_id = b.id
