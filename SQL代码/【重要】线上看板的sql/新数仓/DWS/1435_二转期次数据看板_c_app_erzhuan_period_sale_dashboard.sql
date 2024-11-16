@@ -15,21 +15,22 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
     department         STRING COMMENT '部门',
     user_group         STRING COMMENT '组',
     sale_name          STRING COMMENT '班主任',
-    v1_all_user_num    INT COMMENT '一转总学员数',
-    v1_order_num       INT COMMENT '一转总订单数',
-    v1_delay_user_num  INT COMMENT '一转延期学员数',
-    v1_refund_user_num INT COMMENT '一转退款学员数字',
-    v1_refund_rate     FLOAT COMMENT '一转退费率',
-    v1_normal_user_num INT COMMENT '一转上课学员数',
+    v1_all_user_num    INT COMMENT '筑基营所有学员数',
+    v1_order_num       INT COMMENT '筑基营订单数',
+    v1_delay_user_num  INT COMMENT '筑基营延期学员数',
+    v1_refund_user_num INT COMMENT '筑基营退款学员数',
+    v1_refund_rate     FLOAT COMMENT '筑基营退费率(%)',
+    v1_normal_user_num INT COMMENT '筑基营上课学员数',
 
-    v2_pay_num         INT COMMENT '二转订单数（含退款）',
-    v2_pay_sum         INT COMMENT '二转总GMV（含退款）',
-    v2_refund_num      INT COMMENT '二转退款订单数',
-    v2_refund_sum      INT COMMENT '二转退款GMV',
+    v2_pay_num         INT COMMENT '二转订单个数(含退款)',
+    v2_pay_sum         INT COMMENT '二转总GMV(元)(含退款)',
+    v2_refund_num      INT COMMENT '二转退款订单个数',
+    v2_refund_sum      INT COMMENT '二转退款GMV(元)',
     toatal_pay_num     INT COMMENT '二转订单数',
-    toatal_pay_sum     INT COMMENT '二转GMV',
-    conv_rate          FLOAT COMMENT '转化率'
+    toatal_pay_sum     INT COMMENT '二转GMV(元)',
+    conv_rate          FLOAT COMMENT '转化率(%)',
 
+    permission         STRING COMMENT '权限用户'
 )
     COMMENT '二转期次销售结果报表'
     PARTITIONED BY (dt STRING)
@@ -246,4 +247,7 @@ SELECT goods_name
      , lv2_pay_num - lv2_refund_num                                         AS toatal_pay_num
      , lv2_pay_sum - lv2_refund_sum                                         AS toatal_pay_sum
      , ROUND((lv2_pay_num - lv2_refund_num) / lv1_normal_user_num, 4) * 100 AS conv_rate
+     , CONCAT(
+        'zhangy@tangdou.com,lijiahang@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com',
+        '')                                                                 AS permission
 FROM result;
