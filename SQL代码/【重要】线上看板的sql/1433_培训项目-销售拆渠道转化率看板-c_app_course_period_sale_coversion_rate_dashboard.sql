@@ -19,6 +19,7 @@
 
 
 -- 已按照期次报表兼容人工导入的消耗
+--20241118 需下掉cac、GMV 数据
 
 
 SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#${datebuf}";
@@ -37,25 +38,25 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
     pay_num_D4          float COMMENT 'D4正价课订单数',
-    pay_sum_D4          float COMMENT 'D4正价课GMV',
+--     pay_sum_D4          float COMMENT 'D4正价课GMV', 需下掉
     pay_num_D4_24h      float COMMENT 'D4正价课订单数(24H)',
-    pay_sum_D4_24h      float COMMENT 'D4正价课GMV(24H)',
+--     pay_sum_D4_24h      float COMMENT 'D4正价课GMV(24H)',需下掉
     pay_num_D5          float COMMENT 'D5正价课订单数',
-    pay_sum_D5          float COMMENT 'D5正价课GMV',
+--     pay_sum_D5          float COMMENT 'D5正价课GMV',需下掉
     pay_num_D6          float COMMENT 'D6正价课订单数',
-    pay_sum_D6          float COMMENT 'D6正价课GMV',
+--     pay_sum_D6          float COMMENT 'D6正价课GMV',需下掉
     pay_num_D7          float COMMENT 'D7正价课订单数',
-    pay_sum_D7          float COMMENT 'D7正价课GMV',
+--     pay_sum_D7          float COMMENT 'D7正价课GMV',需下掉
     pay_num_D14         float COMMENT 'D14正价课订单数',
-    pay_sum_D14         float COMMENT 'D14正价课GMV',
+--     pay_sum_D14         float COMMENT 'D14正价课GMV',需下掉---------------------------------
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数',
-    pay_sum             float COMMENT '正价课GMV',
+--     pay_sum             float COMMENT '正价课GMV',
     conv_rate_D4        float COMMENT 'D4转化率(%)',
     conv_rate_D7        float COMMENT 'D7转化率(%)',
     conv_rate_D14       float COMMENT 'D14转化率(%)',
     conv_rate           float COMMENT '转化率(%)',
-    cac                 float COMMENT 'CAC(元/个)',
+--     cac                 float COMMENT 'CAC(元/个)',
     wx_rate             float COMMENT '加微率(%)',
     wx_active_rate      float COMMENT '主动加微率(%)',
     collect_rate        float COMMENT '问卷率(%)',
@@ -605,25 +606,25 @@ WITH cost AS
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
           , SUM(pay_num_D4)                                       AS pay_num_D4
-          , SUM(pay_sum_D4)                                       AS pay_sum_D4
+--           , SUM(pay_sum_D4)                                       AS pay_sum_D4
           , SUM(pay_num_D4_24h)                                   AS pay_num_D4_24h
-          , SUM(pay_sum_D4_24h)                                   AS pay_sum_D4_24h
+--           , SUM(pay_sum_D4_24h)                                   AS pay_sum_D4_24h
           , SUM(pay_num_D5)                                       AS pay_num_D5
-          , SUM(pay_sum_D5)                                       AS pay_sum_D5
+--           , SUM(pay_sum_D5)                                       AS pay_sum_D5
           , SUM(pay_num_D6)                                       AS pay_num_D6
-          , SUM(pay_sum_D6)                                       AS pay_sum_D6
+--           , SUM(pay_sum_D6)                                       AS pay_sum_D6
           , SUM(pay_num_D7)                                       AS pay_num_D7
-          , SUM(pay_sum_D7)                                       AS pay_sum_D7
+--           , SUM(pay_sum_D7)                                       AS pay_sum_D7
           , SUM(pay_num_D14)                                      AS pay_num_D14
-          , SUM(pay_sum_D14)                                      AS pay_sum_D14
+--           , SUM(pay_sum_D14)                                      AS pay_sum_D14
           , SUM(pay_user_num)                                     AS pay_user_num
           , SUM(pay_num)                                          AS pay_num
-          , SUM(pay_sum)                                          AS pay_sum
+--           , SUM(pay_sum)                                          AS pay_sum
           , NVL(SUM(pay_num_D4) / SUM(user_num) * 100, 0)         AS conv_rate_D4
           , NVL(SUM(pay_num_D7) / SUM(user_num) * 100, 0)         AS conv_rate_D7
           , NVL(SUM(pay_num_D14) / SUM(user_num) * 100, 0)        AS conv_rate_D14
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
-          , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
+--           , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
           , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate
           , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
