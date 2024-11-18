@@ -1,6 +1,8 @@
 select *
-from dw.dws_sale_questionnaire_day
-where dt = '2024-11-13'
-and taiji_interest <> ''
-order by collect_time asc
-limit 100
+from dw.dwd_xt_user
+where dt = '2024-11-17'
+and goods_name rlike '241111期.*太极'
+and pos = '腾讯视频号直播付费流'
+and member_status = 1
+and trade_state in ('SUCCESS','PREPARE')
+and sales_id > 0
