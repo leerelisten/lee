@@ -136,8 +136,8 @@ WITH cost AS
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
        AND a.goods_name NOT LIKE '%测试%'
-       AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码')   -- 20241113 剔除私域群活码
-     )
+       AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
+    )
    , user_num AS
     (SELECT cost_id2
           , d_date
@@ -200,6 +200,9 @@ WITH cost AS
                   0)                                                                            collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
             -- 11.12日调整KOL定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
@@ -221,6 +224,9 @@ WITH cost AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
             -- 11.12日调整KOL定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
@@ -692,7 +698,7 @@ SELECT d_date
                             THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '千川直播'
                             THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mawenfei@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com'
-                        WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）'    --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫
+                        WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）' --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫
                             THEN 'mayuanfei@tangdou.com,fuxin@tangdou.com'
                         WHEN platform_name = '腾讯' AND pos = '腾讯视频号直播付费流'
                             THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
