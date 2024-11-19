@@ -313,6 +313,8 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.32)
                    WHEN platform = '百度' AND type = '自投' AND pos = '百度信息流'
                        THEN NVL(cost, 0) / (1 + 0.41)
+                   WHEN platform = '百度' AND pos = '百度直播付费流'
+                       THEN NVL(cost, 0) / (1 + 0.59)
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
