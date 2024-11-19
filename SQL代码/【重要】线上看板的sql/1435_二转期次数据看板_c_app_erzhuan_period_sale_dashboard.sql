@@ -2,9 +2,11 @@
 -- 购买：正常购买
 -- 延期：xiaoe_order会有延期前、延期后两条记录；vip_member为一条，信息仍是延期前记录；信息从delay表获取。
 -- 异常换号：xiaoe_order有一条新号记录,vip_member里面没有，将该信息加入。班主任信息从哪里获得？
+-- 代码逻辑：拿筑基用户(xiaoe_order)关联炼气订单(xiaoe_order)，其中筑基用户中包含延期(延期的订单信息从delay表获取)，获取二转转化率等指标。
+
 -- TODO 1.延期前退款无法统计
 --  2.换号场景无法剔除换号前的号码
---  3.异常换号场景，由于未分班，无法统计班主任
+--  3.异常换号(导入)场景，由于未分班，无法统计班主任
 
 
 SET mapred.job.name="c_app_erzhuan_period_sale_dashboard#${datebuf}";
@@ -79,6 +81,7 @@ FROM (SELECT od.user_id
               AND price > 0) od
                LEFT JOIN dw.tdlive_xiaoe_member xm
                          ON od.user_id = xm.xe_id
+          -- 关联出延期前订单
                LEFT JOIN
            dw.tdlive_crm_vip_apply_delay dl
            ON od.resource_id = dl.curr_class
