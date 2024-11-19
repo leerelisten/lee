@@ -684,12 +684,7 @@ dt = '${datebuf}'
 SELECT r1.*
      , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
               CONCAT(
-                      'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com'
-                  , CASE
-                        WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-                        WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-                        WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-                        WHEN department = '销售四部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com'
-                        ELSE '' END
+                      'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com'
+                  , ''
               )) AS permission
 FROM r1;
