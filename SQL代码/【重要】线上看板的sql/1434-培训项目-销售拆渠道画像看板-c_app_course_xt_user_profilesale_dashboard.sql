@@ -16,8 +16,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profilesale_dashboa
     --link_type_v2  string COMMENT '链路',
     --cost_id       string COMMENT '广告账户',
     portrait      string COMMENT '属性',
-    user_nem      int COMMENT '例子数',
-    pay_num       float COMMENT '订单数',
+    user_nem      int COMMENT '例子数(个)',
+    pay_num       float COMMENT '订单数(个)',
     pay_sum       float COMMENT 'GMV(元)',
     conv_rate     float COMMENT '转化率(%)',
     permission    string COMMENT '权限用户'
