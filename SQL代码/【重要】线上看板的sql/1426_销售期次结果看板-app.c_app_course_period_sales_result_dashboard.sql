@@ -21,7 +21,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     total_roi               float COMMENT 'ROI',
     total_user_num          int COMMENT '例子数(个)',
     total_cost_real         float COMMENT '实际消耗(元)',
-
     sales_name              STRING COMMENT '销售',
     user_num                int COMMENT '例子数(个)',
     roi_D4                  float COMMENT 'D4ROI',
@@ -31,26 +30,22 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     conv_rate               float COMMENT '转化率(%)',
     R_Squared               float COMMENT 'R值',
     cost_real               float COMMENT '实际消耗(元)',
-    pay_sum_d4              float COMMENT 'D4正价课GMV',
-    pay_sum                 float COMMENT '正价课GMV',
+    pay_sum_d4              float COMMENT 'D4正价课GMV(元)',
+    pay_sum                 float COMMENT '正价课GMV(元)',
     pay_num_d4              float COMMENT 'D4正价课订单数',
     pay_num_d4_24h          float COMMENT 'D4正价课订单数(24H)',
-    pay_num_d5              float COMMENT 'D5正价课订单数',
-    pay_num_d6              float COMMENT 'D6正价课订单数',
-    pay_num                 float COMMENT '正价课订单数',
-
+    pay_num_d5              float COMMENT 'D5正价课订单数(个)',
+    pay_num_d6              float COMMENT 'D6正价课订单数(个)',
+    pay_num                 float COMMENT '正价课订单数(个)',
     last_period_goods_name  string COMMENT '上期次',
     last_period_conv_rate   float COMMENT '上期次转化率(%)',
     last_period_R_Squared   float COMMENT '上期次R值',
-
     last_2period_goods_name string COMMENT '上两期期次',
     last_2period_conv_rate  float COMMENT '上两期次转化率(%)',
     last_2period_R_Squared  float COMMENT '上两期次R值',
-
     last_3period_goods_name string COMMENT '上三期期次',
     last_3period_conv_rate  float COMMENT '上三期次转化率(%)',
     last_3period_R_Squared  float COMMENT '上三期次R值',
-
     last_4period_goods_name string COMMENT '上四期期次',
     last_4period_conv_rate  float COMMENT '上四期次转化率(%)',
     last_4period_R_Squared  float COMMENT '上四期次R值'

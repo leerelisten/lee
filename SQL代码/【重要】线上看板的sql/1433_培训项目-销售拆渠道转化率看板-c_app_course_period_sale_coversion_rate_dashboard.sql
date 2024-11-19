@@ -38,25 +38,17 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
     pay_num_D4          float COMMENT 'D4正价课订单数',
---     pay_sum_D4          float COMMENT 'D4正价课GMV', 需下掉
     pay_num_D4_24h      float COMMENT 'D4正价课订单数(24H)',
---     pay_sum_D4_24h      float COMMENT 'D4正价课GMV(24H)',需下掉
-    pay_num_D5          float COMMENT 'D5正价课订单数',
---     pay_sum_D5          float COMMENT 'D5正价课GMV',需下掉
-    pay_num_D6          float COMMENT 'D6正价课订单数',
---     pay_sum_D6          float COMMENT 'D6正价课GMV',需下掉
-    pay_num_D7          float COMMENT 'D7正价课订单数',
---     pay_sum_D7          float COMMENT 'D7正价课GMV',需下掉
-    pay_num_D14         float COMMENT 'D14正价课订单数',
---     pay_sum_D14         float COMMENT 'D14正价课GMV',需下掉---------------------------------
+    pay_num_D5          float COMMENT 'D5正价课订单数(个)',
+    pay_num_D6          float COMMENT 'D6正价课订单数(个)',
+    pay_num_D7          float COMMENT 'D7正价课订单数(个)',
+    pay_num_D14         float COMMENT 'D14正价课订单数(个)',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
-    pay_num             float COMMENT '正价课订单数',
---     pay_sum             float COMMENT '正价课GMV',
+    pay_num             float COMMENT '正价课订单数(个)',
     conv_rate_D4        float COMMENT 'D4转化率(%)',
     conv_rate_D7        float COMMENT 'D7转化率(%)',
     conv_rate_D14       float COMMENT 'D14转化率(%)',
     conv_rate           float COMMENT '转化率(%)',
---     cac                 float COMMENT 'CAC(元/个)',
     wx_rate             float COMMENT '加微率(%)',
     wx_active_rate      float COMMENT '主动加微率(%)',
     collect_rate        float COMMENT '问卷率(%)',
