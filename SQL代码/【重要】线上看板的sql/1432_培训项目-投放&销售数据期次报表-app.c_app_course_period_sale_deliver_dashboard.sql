@@ -206,6 +206,9 @@ WITH cost AS
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
              , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
             -- 11.12日调整KOL定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
@@ -227,6 +230,9 @@ WITH cost AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
             -- 11.12日调整KOL定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价

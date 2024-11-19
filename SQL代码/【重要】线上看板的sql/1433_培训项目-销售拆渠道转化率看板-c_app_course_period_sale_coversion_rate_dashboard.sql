@@ -147,7 +147,7 @@ WITH cost AS
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-       -- and to_date(created_at) >= '2024-07-01'
+     -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
    , cac AS
@@ -202,6 +202,9 @@ WITH cost AS
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
              , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
             -- 11.12日调整KOL定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
             -- 11.04日调整非标版位定价
@@ -223,6 +226,9 @@ WITH cost AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                                                    AS cac
              , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
             -- 11.04日调整非标版位定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
                         a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
@@ -508,9 +514,9 @@ WITH cost AS
                         member_id,
                         NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                        collect_active = 1, member_id,
-                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                collect_active = 1, member_id,
+                NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
@@ -675,7 +681,14 @@ WITH cost AS
          ))
 
 
-INSERT OVERWRITE TABLE app.c_app_course_period_sale_coversion_rate_dashboard PARTITION(dt = '${datebuf}')
+INSERT
+OVERWRITE
+TABLE
+app.c_app_course_period_sale_coversion_rate_dashboard
+PARTITION
+(
+dt = '${datebuf}'
+)
 SELECT r1.*
      , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
               CONCAT(
@@ -686,5 +699,5 @@ SELECT r1.*
                         WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
                         WHEN department = '销售四部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com'
                         ELSE '' END
-                  )) AS permission
+              )) AS permission
 FROM r1;
