@@ -5,6 +5,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile_dashboard
     d_date        string COMMENT '时间',
     grouptype     string COMMENT '分组类型',
     grouptype2    string COMMENT '画像类型',
+    cat           string COMMENT '品类',
     goods_name    string COMMENT '期次',
     platform_name string COMMENT '渠道',
     pos           string COMMENT '版位',
@@ -86,15 +87,17 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profile_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '性别'                                AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -111,7 +114,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -120,27 +124,30 @@ GROUP BY goods_name
        , cost_id
        , sex
     GROUPING SETS (
-       (goods_name, sex)
-       , (goods_name, platform_name, sex)
-       , (goods_name, platform_name, pos, sex)
-       , (goods_name, platform_name, pos, price, sex)
-       , (goods_name, platform_name, pos, price, mobile, sex)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, sex)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, sex)
+       (cat, sex)
+       ,(cat,goods_name, sex)
+       , (cat,goods_name, platform_name, sex)
+       , (cat,goods_name, platform_name, pos, sex)
+       , (cat,goods_name, platform_name, pos, price, sex)
+       , (cat,goods_name, platform_name, pos, price, mobile, sex)
+       , (cat,goods_name, platform_name, pos, price, mobile, link_type_v2, sex)
+       , (cat,goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, sex)
     )
 UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '年龄层'                              AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -157,7 +164,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -166,27 +174,30 @@ GROUP BY goods_name
        , cost_id
        , age_level
     GROUPING SETS (
-       (goods_name, age_level)
-       , (goods_name, platform_name, age_level)
-       , (goods_name, platform_name, pos, age_level)
-       , (goods_name, platform_name, pos, price, age_level)
-       , (goods_name, platform_name, pos, price, mobile, age_level)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, age_level)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, age_level)
+       (cat, age_level)
+       ,(cat, goods_name, age_level)
+       , (cat, goods_name, platform_name, age_level)
+       , (cat, goods_name, platform_name, pos, age_level)
+       , (cat, goods_name, platform_name, pos, price, age_level)
+       , (cat, goods_name, platform_name, pos, price, mobile, age_level)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, age_level)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, age_level)
     )
 UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '城市等级'                            AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -203,7 +214,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -212,27 +224,30 @@ GROUP BY goods_name
        , cost_id
        , city_level
     GROUPING SETS (
-       (goods_name, city_level)
-       , (goods_name, platform_name, city_level)
-       , (goods_name, platform_name, pos, city_level)
-       , (goods_name, platform_name, pos, price, city_level)
-       , (goods_name, platform_name, pos, price, mobile, city_level)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, city_level)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, city_level)
+       (cat, city_level)
+       ,(cat, goods_name, city_level)
+       , (cat, goods_name, platform_name, city_level)
+       , (cat, goods_name, platform_name, pos, city_level)
+       , (cat, goods_name, platform_name, pos, price, city_level)
+       , (cat, goods_name, platform_name, pos, price, mobile, city_level)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, city_level)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, city_level)
     )
 UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '职业'                                AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -249,7 +264,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -258,27 +274,30 @@ GROUP BY goods_name
        , cost_id
        , work
     GROUPING SETS (
-       (goods_name, work)
-       , (goods_name, platform_name, work)
-       , (goods_name, platform_name, pos, work)
-       , (goods_name, platform_name, pos, price, work)
-       , (goods_name, platform_name, pos, price, mobile, work)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, work)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, work)
+       (cat, work)
+       ,(cat, goods_name, work)
+       , (cat, goods_name, platform_name, work)
+       , (cat, goods_name, platform_name, pos, work)
+       , (cat, goods_name, platform_name, pos, price, work)
+       , (cat, goods_name, platform_name, pos, price, mobile, work)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, work)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, work)
     )
 UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '报名历史'                            AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -295,7 +314,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -304,27 +324,30 @@ GROUP BY goods_name
        , cost_id
        , taiji_exp
     GROUPING SETS (
-       (goods_name, taiji_exp)
-       , (goods_name, platform_name, taiji_exp)
-       , (goods_name, platform_name, pos, taiji_exp)
-       , (goods_name, platform_name, pos, price, taiji_exp)
-       , (goods_name, platform_name, pos, price, mobile, taiji_exp)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_exp)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_exp)
+       (cat, taiji_exp)
+       ,(cat, goods_name, taiji_exp)
+       , (cat, goods_name, platform_name, taiji_exp)
+       , (cat, goods_name, platform_name, pos, taiji_exp)
+       , (cat, goods_name, platform_name, pos, price, taiji_exp)
+       , (cat, goods_name, platform_name, pos, price, mobile, taiji_exp)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_exp)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_exp)
     )
 UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '太极基础'                            AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -341,7 +364,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -350,27 +374,30 @@ GROUP BY goods_name
        , cost_id
        , taiji_basic
     GROUPING SETS (
-       (goods_name, taiji_basic)
-       , (goods_name, platform_name, taiji_basic)
-       , (goods_name, platform_name, pos, taiji_basic)
-       , (goods_name, platform_name, pos, price, taiji_basic)
-       , (goods_name, platform_name, pos, price, mobile, taiji_basic)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_basic)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_basic)
+       (cat, taiji_basic)
+       ,(cat, goods_name, taiji_basic)
+       , (cat, goods_name, platform_name, taiji_basic)
+       , (cat, goods_name, platform_name, pos, taiji_basic)
+       , (cat, goods_name, platform_name, pos, price, taiji_basic)
+       , (cat, goods_name, platform_name, pos, price, mobile, taiji_basic)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_basic)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_basic)
     )
 UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '核心问题'                            AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -387,7 +414,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -396,27 +424,30 @@ GROUP BY goods_name
        , cost_id
        , taiji_hope
     GROUPING SETS (
-       (goods_name, taiji_hope)
-       , (goods_name, platform_name, taiji_hope)
-       , (goods_name, platform_name, pos, taiji_hope)
-       , (goods_name, platform_name, pos, price, taiji_hope)
-       , (goods_name, platform_name, pos, price, mobile, taiji_hope)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_hope)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_hope)
+       (cat, taiji_hope)
+       ,(cat, goods_name, taiji_hope)
+       , (cat, goods_name, platform_name, taiji_hope)
+       , (cat, goods_name, platform_name, pos, taiji_hope)
+       , (cat, goods_name, platform_name, pos, price, taiji_hope)
+       , (cat, goods_name, platform_name, pos, price, mobile, taiji_hope)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_hope)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_hope)
     )
 UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '学习原因'                            AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -433,7 +464,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -442,27 +474,30 @@ GROUP BY goods_name
        , cost_id
        , taiji_cause
     GROUPING SETS (
-       (goods_name, taiji_cause)
-       , (goods_name, platform_name, taiji_cause)
-       , (goods_name, platform_name, pos, taiji_cause)
-       , (goods_name, platform_name, pos, price, taiji_cause)
-       , (goods_name, platform_name, pos, price, mobile, taiji_cause)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_cause)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_cause)
+       (cat, taiji_cause)
+       ,(cat, goods_name, taiji_cause)
+       , (cat, goods_name, platform_name, taiji_cause)
+       , (cat, goods_name, platform_name, pos, taiji_cause)
+       , (cat, goods_name, platform_name, pos, price, taiji_cause)
+       , (cat, goods_name, platform_name, pos, price, mobile, taiji_cause)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_cause)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_cause)
     )
 UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '兴趣度'                              AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -479,7 +514,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -488,27 +524,30 @@ GROUP BY goods_name
        , cost_id
        , taiji_interest
     GROUPING SETS (
-       (goods_name, taiji_interest)
-       , (goods_name, platform_name, taiji_interest)
-       , (goods_name, platform_name, pos, taiji_interest)
-       , (goods_name, platform_name, pos, price, taiji_interest)
-       , (goods_name, platform_name, pos, price, mobile, taiji_interest)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_interest)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_interest)
+       (cat, taiji_interest)
+       ,(cat, goods_name, taiji_interest)
+       , (cat, goods_name, platform_name, taiji_interest)
+       , (cat, goods_name, platform_name, pos, taiji_interest)
+       , (cat, goods_name, platform_name, pos, price, taiji_interest)
+       , (cat, goods_name, platform_name, pos, price, mobile, taiji_interest)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_interest)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_interest)
     )
 UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_期次'
-           WHEN 62 THEN '2_期次x渠道'
-           WHEN 30 THEN '3_期次x渠道x版位'
-           WHEN 14 THEN '4_期次x渠道x版位x价格'
-           WHEN 6 THEN '5_期次x渠道x版位x价格x手机号'
-           WHEN 2 THEN '6_期次x渠道x版位x价格x手机号x链路'
-           WHEN 0 THEN '6_期次x渠道x版位x价格x手机号x链路x账户'
+           WHEN 254 THEN '1_品类'
+           WHEN 126 THEN '2_品类_期次'
+           WHEN 62 THEN '3_品类_期次x渠道'
+           WHEN 30 THEN '4_品类_期次x渠道x版位'
+           WHEN 14 THEN '5_品类_期次x渠道x版位x价格'
+           WHEN 6 THEN '6_品类_期次x渠道x版位x价格x手机号'
+           WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
+           WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '紧迫度'                              AS grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -525,7 +564,8 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
-GROUP BY goods_name
+GROUP BY cat
+       , goods_name
        , platform_name
        , pos
        , price
@@ -534,13 +574,14 @@ GROUP BY goods_name
        , cost_id
        , taiji_influence
     GROUPING SETS (
-       (goods_name, taiji_influence)
-       , (goods_name, platform_name, taiji_influence)
-       , (goods_name, platform_name, pos, taiji_influence)
-       , (goods_name, platform_name, pos, price, taiji_influence)
-       , (goods_name, platform_name, pos, price, mobile, taiji_influence)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_influence)
-       , (goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_influence)
+       (cat, taiji_influence)
+       ,(cat, goods_name, taiji_influence)
+       , (cat, goods_name, platform_name, taiji_influence)
+       , (cat, goods_name, platform_name, pos, taiji_influence)
+       , (cat, goods_name, platform_name, pos, price, taiji_influence)
+       , (cat, goods_name, platform_name, pos, price, mobile, taiji_influence)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, taiji_influence)
+       , (cat, goods_name, platform_name, pos, price, mobile, link_type_v2, cost_id, taiji_influence)
     )
 ;
 
@@ -548,6 +589,7 @@ INSERT OVERWRITE TABLE app.c_app_course_xt_user_profile_dashboard PARTITION (dt 
 SELECT d_date
      , grouptype
      , grouptype2
+     , cat
      , goods_name
      , platform_name
      , pos
@@ -577,7 +619,7 @@ SELECT d_date
               THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
           WHEN platform_name = '抖音' AND pos = '千川直播'
               THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mawenfei@tangdou.com'
-          WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）'    --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫
+          WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）' --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫
               THEN 'mayuanfei@tangdou.com,fuxin@tangdou.com'
           WHEN platform_name = '腾讯' AND pos = '腾讯视频号直播付费流'
               THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
