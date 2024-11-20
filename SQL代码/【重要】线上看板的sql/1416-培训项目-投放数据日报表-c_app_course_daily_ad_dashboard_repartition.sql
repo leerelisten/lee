@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
-    pay_num             float COMMENT '正价课订单数(个)',
+    pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
     roi                 float COMMENT 'ROI',
     conv_rate           float COMMENT '转化率(%)',

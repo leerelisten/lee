@@ -23,7 +23,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     payment_num         int COMMENT '支付成功例子数(个)',
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
-    pay_num             int COMMENT '正价课订单数(个)',
+    pay_num             int COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
     roi                 float COMMENT 'ROI=正价课GMV/实际支出',
     cac                 float COMMENT '账面CAC',

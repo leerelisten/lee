@@ -11,7 +11,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_yanxueshe_dash
     wx_num          int COMMENT '加微人数(个)',
     wxdelete_num    int COMMENT '单删人数(个)',
     user_num        int COMMENT '有效例子数(个)',
-    pay_num         float COMMENT '订单数(个)',
+    pay_num         float COMMENT '订单数(单)',
     pay_sum         float COMMENT '营收(元)',
     conv_rate       float COMMENT '转化率=订单数/有效例子数(%)',
     user_efficiency float COMMENT '人效=营收/有效例子数(元/人)'

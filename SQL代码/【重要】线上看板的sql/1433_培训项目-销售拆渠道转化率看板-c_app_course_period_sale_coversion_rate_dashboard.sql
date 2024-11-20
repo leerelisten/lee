@@ -37,14 +37,14 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
-    pay_num_D4          float COMMENT 'D4正价课订单数',
-    pay_num_D4_24h      float COMMENT 'D4正价课订单数(24H)',
-    pay_num_D5          float COMMENT 'D5正价课订单数(个)',
-    pay_num_D6          float COMMENT 'D6正价课订单数(个)',
-    pay_num_D7          float COMMENT 'D7正价课订单数(个)',
+    pay_num_D4          float COMMENT 'D4正价课订单数(单)',
+    pay_num_D4_24h      float COMMENT 'D4正价课订单数(单)(24H)',
+    pay_num_D5          float COMMENT 'D5正价课订单数(单)',
+    pay_num_D6          float COMMENT 'D6正价课订单数(单)',
+    pay_num_D7          float COMMENT 'D7正价课订单数(单)',
     pay_num_D14         float COMMENT 'D14正价课订单数(个)',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
-    pay_num             float COMMENT '正价课订单数(个)',
+    pay_num             float COMMENT '正价课订单数(单)',
     conv_rate_D4        float COMMENT 'D4转化率(%)',
     conv_rate_D7        float COMMENT 'D7转化率(%)',
     conv_rate_D14       float COMMENT 'D14转化率(%)',
@@ -682,9 +682,8 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT r1.*
-     , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
-              CONCAT(
-                      'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com'
-                  , ''
-              )) AS permission
+     , CONCAT(
+        'zhangy@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com'
+    , ''
+    ) AS permission
 FROM r1;
