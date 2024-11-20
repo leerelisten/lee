@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard_repartiti
     wx_num                  int     comment '加微例子数(个)',
     collect_num             int     comment '填问卷例子数(个)',
     pay_user_num            int     comment '购买正价课例子数(个)',
-    pay_num                 float   comment '正价课订单数(个)',
+    pay_num                 float   comment '正价课订单数(单)',
     pay_sum                 float   comment '正价课GMV(元)',
     roi                     float   comment 'ROI=正价课GMV/实际支出',
     conv_rate               float   comment '转化率=正价课订单数/例子数(%)',

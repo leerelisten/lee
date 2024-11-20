@@ -13,7 +13,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_training_camp_dashboard
     intention_level     string COMMENT '意向等级 1无 2甲、3已、4丙',
     goods_name          string COMMENT '期次',
     created_at          string COMMENT '当前领课时间',
-    pay_num             float COMMENT '正价课订单数(个)',
+    pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
     department          string COMMENT '销售部门',
     user_group          string COMMENT '销售组',
