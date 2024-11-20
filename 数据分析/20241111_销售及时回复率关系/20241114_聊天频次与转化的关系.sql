@@ -19,8 +19,8 @@ WHERE m.sourcetype = 'juzi'        -- 条件1：消息来源为 juzi
   AND m.td_imbotid LIKE '1688%'    -- 销售微信ID以 '1688' 开头
   AND m.td_imcontactid LIKE '788%' -- 客户微信ID以 '788' 开头
 -- AND m.td_botuserid IN ('xiaotang7996') --限制有效销售企微账户
-  AND m.dt >= '2024-10-01'
-  AND m.dt <= '2024-11-10' --限制聊天时间范围
+  AND m.dt >= '2024-11-01'
+  AND m.dt <= '2024-11-19' --限制聊天时间范围
 ;
 
 drop table if exists talk1_1;
