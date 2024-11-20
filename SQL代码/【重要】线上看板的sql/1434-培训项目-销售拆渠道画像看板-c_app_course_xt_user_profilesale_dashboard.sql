@@ -547,12 +547,6 @@ SELECT d_date
      , pay_num
      , pay_sum
      , conv_rate
-     , CONCAT('wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,'
-                  , CASE
-                        WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-                        WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-                        WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-                        WHEN department = '销售X部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com' 
-                        ELSE '' END
+     , CONCAT('wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com'
               ) AS permission
 FROM c_app_course_xt_user_profilesale_dashboard_tmp
