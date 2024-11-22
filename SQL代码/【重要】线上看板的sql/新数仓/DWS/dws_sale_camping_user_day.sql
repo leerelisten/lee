@@ -61,8 +61,10 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     ifcome5        int COMMENT 'D5是否到课',
     ifok5          int COMMENT 'D5是否完课',
     wx_active      int COMMENT '是否主动加微',
-    collect_active int COMMENT '是否主动问卷'
-)COMMENT '训练营学员上课、购买正价课情况'
+    collect_active int COMMENT '是否主动问卷',
+    cac          float COMMENT '例子消耗',
+    cac_real     float COMMENT '例子实际消耗'
+) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
@@ -298,6 +300,55 @@ SELECT a.member_id
           0)                                                                 AS wx_active
      , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
           0)                                                                 AS collect_active
+     -- 人为定义非标等渠道的消耗
+     , CASE
+    -- 11.18日调整花螺定价
+           WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+               THEN 60
+    -- 11.12日调整KOL定价
+           WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
+    -- 11.04日调整非标版位定价
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos = 'KOL直播' THEN 100
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos = '花螺直播' THEN 80
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos = '达人KOC' THEN 60
+
+    -- 之前逻辑
+           WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+               THEN 50
+           WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
+           WHEN a.pos = '糖豆信息流' THEN 50
+           WHEN a.pos = '达人KOC' THEN 80
+           WHEN a.platform_name = '小糖私域' THEN 50
+           END                                                    AS cac
+     , CASE
+    -- 11.18日调整花螺定价
+           WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+               THEN 60
+    -- 11.12日调整KOL定价
+           WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
+    -- 11.04日调整非标版位定价
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos = 'KOL直播' THEN 100
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos = '花螺直播' THEN 80
+           WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                a.pos = '达人KOC' THEN 60
+
+    -- 之前逻辑
+           WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+               THEN 50
+           WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
+           WHEN a.pos = '糖豆信息流' THEN 50
+           WHEN a.pos = '达人KOC' THEN 80
+           WHEN a.platform_name = '小糖私域' THEN 50
+           END                                               AS cac_real
 FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'
