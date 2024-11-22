@@ -27,19 +27,19 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_xiaoe_periods_goods_day
 INSERT
     OVERWRITE
     TABLE dw.dws_xiaoe_periods_goods_day
-SELECT xe_id
-     , goods_name
-     , SUBSTR(goods_name, 2, 6)                                                    AS goods_name_period
-     , img_url_compressed
-     , sync_time
-     , sale_status
-     , is_deleted
-     , created_at
-     , resource_type
-     , xe_app_id
-     , price_high
-     , sale_at
-     , label_name
+SELECT t1.xe_id
+     , t1.goods_name
+     , SUBSTR(t1.goods_name, 2, 6)                                     AS goods_name_period
+     , t1.img_url_compressed
+     , t1.sync_time
+     , t1.sale_status
+     , t1.is_deleted
+     , t1.created_at
+     , t1.resource_type
+     , t1.xe_app_id
+     , t1.price_high
+     , t1.sale_at
+     , t1.label_name
      , CASE
            WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
            WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN '太极'
@@ -47,26 +47,37 @@ SELECT xe_id
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
            WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
            WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
-     , CASE
-           WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
-           WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN 0.25
-           WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN 1.0
-           WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
-           WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
-           WHEN TRIM(goods_name) RLIKE '系统课$|形韵课' THEN 1.0
-           WHEN TRIM(goods_name) RLIKE '试学课$' THEN 0.25
-           ELSE 0.0 END                                                            AS unit_pay_num
-     , CASE
-           WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
-           WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN 499
-           WHEN TRIM(goods_name) RLIKE '焕活养生|形韵课|瑜伽' THEN 1980
-           WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
-           WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
-           WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
-           ELSE 0 END                                                              AS unit_pay_sum
-FROM dw.tdlive_xiaoe_special
-WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
-  AND goods_name RLIKE '筑基|焕活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
-  AND is_deleted = 0
-  AND price_high > 19900;
+     , NVL(t3.order_coefficient,0)                                            as unit_pay_num
+     , NVL(t3.order_amount,0)                                                 as unit_pay_sum
 
+FROM (
+         SELECT *
+         FROM dw.tdlive_xiaoe_special
+         WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
+           AND goods_name RLIKE '筑基|焕活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
+           AND is_deleted = 0
+           AND price_high > 19900
+     ) t1
+         LEFT JOIN
+     (
+         SELECT id
+              , xe_app_id
+              , creator_id
+              , title
+              , resource_id
+              , created_at
+              , updated_at
+              , type
+         FROM dw.tdlive_xiaoe_class --班级表
+     ) t2
+     ON t1.xe_id = t2.resource_id
+         LEFT JOIN
+     (
+--              商品类型表
+         SELECT id
+              , order_coefficient --订单系数
+              , order_amount      --订单金额
+         FROM dw.tdlive_crm_product_types
+     ) t3
+     ON t2.type = t3.id
+;

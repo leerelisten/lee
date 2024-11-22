@@ -130,7 +130,7 @@ WITH cost AS
                         SUBSTR(a.goods_name, 4, 2),
                         SUBSTR(a.goods_name, 6, 2))
                 ELSE TO_DATE(a.created_at) END AS d_date
-     FROM dw.dwd_xt_user a
+     FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -179,25 +179,23 @@ WITH cost AS
              , a.member_status
              , a.sales_id
              , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
-             , IF(b.user_id IS NOT NULL, 1, 0)                                                  ifbuy
-             , NVL(b.pay_num, 0)                                                                pay_num
-             , NVL(b.pay_sum, 0)                                                                pay_sum
-             , IF(c.ifcome0 = 1, 1, 0)                                                          ifcome0
-             , IF(c.ifok0 = 1, 1, 0)                                                            ifok0
-             , IF(c.ifcome1 = 1, 1, 0)                                                          ifcome1
-             , IF(c.ifok1 = 1, 1, 0)                                                            ifok1
-             , IF(c.ifcome2 = 1, 1, 0)                                                          ifcome2
-             , IF(c.ifok2 = 1, 1, 0)                                                            ifok2
-             , IF(c.ifcome3 = 1, 1, 0)                                                          ifcome3
-             , IF(c.ifok3 = 1, 1, 0)                                                            ifok3
-             , IF(c.ifcome4 = 1, 1, 0)                                                          ifcome4
-             , IF(c.ifok4 = 1, 1, 0)                                                            ifok4
-             , IF(c.ifcome5 = 1, 1, 0)                                                          ifcome5
-             , IF(c.ifok5 = 1, 1, 0)                                                            ifok5
-             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-                  0)                                                                            wx_active
-             , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
-                  0)                                                                            collect_active
+             , a.ifbuy
+             , a.pay_num
+             , a.pay_sum
+             , a.ifcome0
+             , a.ifok0
+             , a.ifcome1
+             , a.ifok1
+             , a.ifcome2
+             , a.ifok2
+             , a.ifcome3
+             , a.ifok3
+             , a.ifcome4
+             , a.ifok4
+             , a.ifcome5
+             , a.ifok5
+             , a.wx_active
+             , a.collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
             -- 11.18日调整花螺定价
@@ -247,180 +245,13 @@ WITH cost AS
                    WHEN a.pos = '达人KOC' THEN 80
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac_real, 0) END                                               AS cac_real
-             , NVL(CASE
-                       -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
-                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                            b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) -
-                                            3 * 24 * 3600) < 79020
-                           , b.first_pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成21点57分
-                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 21.5
-                           , b.first_pay_num, 0) -- 改为直播结束后30分钟
-                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                           , b.first_pay_num, 0)
-                       WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 8.5
-                           , b.first_pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
-                       ELSE 0 END, 0)                                                        AS pay_num_D4
-             , NVL(CASE
-                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                            b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) -
-                                            3 * 24 * 3600) < 79020
-                           , b.first_pay_sum, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 21.5
-                           , b.first_pay_sum, 0)
-                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                           , b.first_pay_sum, 0)
-                       WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time >=
-                                   TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                     SUBSTR(a.goods_name, 4, 2),
-                                                     SUBSTR(a.goods_name, 6, 2)))
-                                       AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                             TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                                 CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                                 SUBSTR(a.goods_name, 4, 2),
-                                                                                 SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                            3 * 24) < 8.5
-                           , b.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
-                       ELSE 0 END, 0)                                                        AS pay_sum_D4
-
-             , IF(b.first_pay_time >=
-                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
-                                    SUBSTR(a.goods_name, 6, 2)))
-                      AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                SUBSTR(a.goods_name, 4, 2),
-                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 6 * 24) < 24
-            , b.first_pay_num, 0)                                                            AS pay_num_D7
-             , IF(b.first_pay_time >=
-                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
-                                    SUBSTR(a.goods_name, 6, 2)))
-                      AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                SUBSTR(a.goods_name, 4, 2),
-                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 6 * 24) < 24
-            , b.first_pay_sum, 0)                                                            AS pay_sum_D7
-
-             , IF(b.first_pay_time >=
-                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
-                                    SUBSTR(a.goods_name, 6, 2)))
-                      AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                SUBSTR(a.goods_name, 4, 2),
-                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
-            , b.first_pay_num, 0)                                                            AS pay_num_D14
-             , IF(b.first_pay_time >=
-                  TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
-                                    SUBSTR(a.goods_name, 6, 2)))
-                      AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                            TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                SUBSTR(a.goods_name, 4, 2),
-                                                                SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
-            , b.first_pay_sum, 0)                                                            AS pay_sum_D14
+             , a.pay_num_D4
+             , a.pay_sum_D4
+             , a.pay_num_D7
+             , a.pay_sum_D7
+             , a.pay_num_D14
+             , a.pay_sum_D14
         FROM users a
-                 LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b -- 最终转化数据
-                           ON a.xe_id = b.user_id
-                               AND a.special_id = b.owner_class
-            -- and a.cat = b.cat
-                 LEFT JOIN (SELECT id
-                                 , goods_id
-                                 , ifcome0
-                                 , ifok0
-                                 , ifcome1
-                                 , ifok1
-                                 , ifcome2
-                                 , ifok2
-                                 , ifcome3
-                                 , ifok3
-                                 , ifcome4
-                                 , ifok4
-                                 , ifcome5
-                                 , ifok5
-                            FROM da.da_course_user_class_records
-                            WHERE dt = '${datebuf}'
-                            GROUP BY id
-                                   , goods_id
-                                   , ifcome0
-                                   , ifok0
-                                   , ifcome1
-                                   , ifok1
-                                   , ifcome2
-                                   , ifok2
-                                   , ifcome3
-                                   , ifok3
-                                   , ifcome4
-                                   , ifok4
-                                   , ifcome5
-                                   , ifok5) c -- 上课数据
-                           ON c.id = a.member_id
-                               AND c.goods_id = a.special_id
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
                                AND d.d_date = a.d_date)
@@ -682,20 +513,20 @@ SELECT d_date
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
               CONCAT(
-                      'yinky@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,'
+                      'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,'
                   , CASE
                         WHEN platform_name = '抖音' AND pos = '头条直播付费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,'
+                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '头条直播免费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,'
+                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '本地推直播'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,'
+                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '头条信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '头条信息流(广州)'
-                            THEN 'tongjingxi@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,'
+                            THEN 'tongjingxi@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '本地推信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
                         WHEN platform_name = '抖音' AND pos = '千川直播'
                             THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mawenfei@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com'
                         WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）' --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫
@@ -705,39 +536,37 @@ SELECT d_date
                         WHEN platform_name = '腾讯' AND pos = '腾讯视频号直播免费流'
                             THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
                         WHEN platform_name = '腾讯' AND pos = '腾讯公众号'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
                         WHEN platform_name = '腾讯' AND pos = '腾讯朋友圈'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
                         WHEN platform_name = '腾讯' AND pos = '腾讯视频号信息流'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com'
+                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com'
                         WHEN platform_name = '腾讯' AND pos = '腾讯pcad'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
                         WHEN platform_name = '腾讯' AND pos = '腾讯视频号'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com,'
+                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
                         WHEN platform_name = '腾讯'
-                            THEN 'huqinglan@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com'
+                            THEN 'huqinglan@tangdou.com,tongjingxi@tangdou.com'
                         WHEN platform_name = '腾讯pcad' AND pos = '腾讯公众号'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com'
+                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
                         WHEN platform_name = '腾讯pcad' AND pos = '腾讯朋友圈'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com'
+                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
                         WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号信息流'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com'
+                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
                         WHEN platform_name = '腾讯pcad' AND pos = '腾讯pcad'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com'
+                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
                         WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,panlongna@tangdou.com,yangwenwen@tangdou.com'
+                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
                         WHEN platform_name = '腾讯公众号关注' AND pos IS NOT NULL
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com'
+                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com'
                         WHEN platform_name = '百度' AND pos = '百度搜索'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,wangyutian@tangdou.com'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com'
                         WHEN platform_name = '百度' AND pos = '百度信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,wangyutian@tangdou.com'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com'
                         WHEN platform_name = '快手' AND pos = '快手信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
                         WHEN platform_name = '快手' AND pos = '快手直播免费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-                        WHEN platform_name = '快手' AND pos = '快手直播付费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
+                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
                         WHEN platform_name = '快手' THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
                         WHEN platform_name = '非标' AND pos IS NOT NULL
                             THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,chenmingzhu@tangdou.com,'

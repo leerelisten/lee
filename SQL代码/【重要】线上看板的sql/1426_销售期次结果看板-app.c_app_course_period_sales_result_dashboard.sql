@@ -113,7 +113,7 @@ SELECT b.goods_name
      , roi_D5
      , roi_D6
      , conv_rate
-     , conv_rate * 19.80                        R_Squared
+     , conv_rate * 19.80                       R_Squared
      , NVL(pay_num_D4 / user_num, 0) * 100  AS conv_rate_d4
      , NVL(pay_num_D4 / user_num, 0) * 1980 AS R_Squared_d4
      , NVL(pay_num_D5 / user_num, 0) * 100  AS conv_rate_d5
@@ -135,7 +135,7 @@ FROM (SELECT *
 
 CREATE TEMPORARY TABLE sale_result AS
 SELECT b.*
-     , b.conv_rate * 19.80                                                         AS R_Squared
+     , b.conv_rate * 19.80                                                      AS R_Squared
      , ROW_NUMBER() OVER (PARTITION BY b.sales_name ORDER BY b.goods_name DESC) AS rank
 FROM this_period_result a
          LEFT JOIN
@@ -258,5 +258,6 @@ FROM department_result deprt
          LEFT JOIN last_5period_result last5
                    ON last.sales_name = last5.sales_name
 WHERE deprt.department != '其他'
-  -- 24.09.26 和汪娇沟通这两个人是AI测试，先剔除掉，后面在手动更改
-  AND this.sales_name NOT IN ('曹筱晨', '何永超');
+-- 24.09.26 和汪娇沟通这两个人是AI测试，先剔除掉，后面在手动更改
+-- 24.11.22删除筛选
+--   AND this.sales_name NOT IN ('曹筱晨', '何永超');
