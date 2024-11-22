@@ -581,7 +581,7 @@ SELECT d_date
      , pay_sum
      , conv_rate
      , CONCAT(
-        'huangr@tangdou.com,yinky@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+        'yinky@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
     , CASE
           WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
           WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
