@@ -42,12 +42,14 @@ SELECT xe_id
      , label_name
      , CASE
            WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
+           WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN '太极'
            WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
            WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
            WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
      , CASE
            WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 0.5, 1.0)
+           WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN 0.25
            WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN 1.0
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN 1.0
            WHEN TRIM(goods_name) LIKE '%变美%' THEN 1.0
@@ -56,6 +58,7 @@ SELECT xe_id
            ELSE 0.0 END                                                            AS unit_pay_num
      , CASE
            WHEN TRIM(goods_name) LIKE '%筑基%' THEN IF(TRIM(goods_name) LIKE '%21天%', 999, 1980)
+           WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN 499
            WHEN TRIM(goods_name) RLIKE '焕活养生|形韵课|瑜伽' THEN 1980
            WHEN TRIM(goods_name) LIKE '%变美%' THEN 1980
            WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980

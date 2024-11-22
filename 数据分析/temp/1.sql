@@ -1,21 +1,14 @@
-select *
-from dw.dwd_xt_user
-where dt = '2024-11-17'
-and h5_id in (722,265)
-and member_status = 1
-and sales_id > 0
-and trade_state in ('SUCCESS','PREPARE')
-and to_date(created_at) = '2024-11-17'
-;
+with t1 as (
+select department,replace(permission,'shuchang@tangdou.com','shuchang@tangdou.com,') as permission
+from app.c_app_course_period_sale_deliver_dashboard where dt='2024-11-18'
+group by department,permission
+)
+,t2 as(
+select department,email from t1
+lateral view explode(split(permission,',')) exploded_table as email
+)
 
-select *
-from dw.dwd_xt_user
-where dt = '2024-11-17'
-  and member_id in (2124406, 2100058)
-;
-
-select *
-from dw.tdlive_place_order_dt
-where dt = '2024-11-17'
-and member_id in (2124406, 2100058)
--- and to_date(created_at) = '2024-11-17'
+select email,department
+from t2
+where email is not null and email<>''
+-- group by email
