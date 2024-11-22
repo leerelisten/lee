@@ -682,7 +682,7 @@ SELECT d_date
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
               CONCAT(
-                      'zhangd@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,'
+                      'yinky@tangdou.com,zhangd@tangdou.com,huangr@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,wangying1@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,'
                   , CASE
                         WHEN platform_name = '抖音' AND pos = '头条直播付费流'
                             THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,huangyanjun@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,wangzy@tangdou.com,'

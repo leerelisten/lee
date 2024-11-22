@@ -251,6 +251,6 @@ SELECT goods_name
      , lv2_pay_sum - lv2_refund_sum                                         AS toatal_pay_sum
      , ROUND((lv2_pay_num - lv2_refund_num) / lv1_normal_user_num, 4) * 100 AS conv_rate
      , CONCAT(
-        'zhangy@tangdou.com,lijiahang@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com',
+        'yinky@tangdou.com,huangr@tangdou.com,zhangy@tangdou.com,lijiahang@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com',
         '')                                                                 AS permission
 FROM result;
