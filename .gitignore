@@ -17,3 +17,5 @@ SQL代码/.DS_Store
 .idea
 .idea/dataSources/870a124c-5a45-48b8-9377-07aceeaaa682.xml
 .idea/dataSources/870a124c-5a45-48b8-9377-07aceeaaa682.xml
+.idea/dataSources
+.gitignore
