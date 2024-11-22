@@ -19,6 +19,7 @@
 -- 9_品类x渠道x版位x价格x新链路x手机号x代理x账户
 -- 10_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划
 
+-- 建表思路：消耗和用户通过渠道版位等维度，最细到计划进行full join，按天统计例子数、加微、转化、到课等指标
 
 SET mapred.job.name="c_app_course_daily_ad_dashboard#${datebuf}";
 USE app;
@@ -263,6 +264,10 @@ WITH cost_api AS
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
+                      0))                                                                         AS cost
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
+                      0))                                                                         AS cost_real
         FROM dw.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
         AND (platform_name != '小糖私域' OR pos != '私域群活码')   -- 20241113 剔除私域群活码
@@ -289,8 +294,8 @@ WITH cost_api AS
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
           , COALESCE(a.advertiser_name, '')                        AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))     AS ad_id
-          , NVL(cost, 0)                                           AS cost
-          , NVL(cost_real, 0)                                      AS cost_real
+          , CASE WHEN b.platform_name IN ('非标','小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END AS cost
+          , CASE WHEN b.platform_name IN ('非标','小糖私域') THEN b.cost_real ELSE NVL(a.cost_real, 0) END AS cost_real
           , NVL(submit_num, 0)                                     AS submit_num
           , NVL(payment_num, 0)                                    AS payment_num
           , NVL(user_num, 0)                                       AS user_num
