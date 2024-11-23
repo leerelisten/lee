@@ -1,9 +1,6 @@
 -- 建表思路：基于place_order，匹配H5例子、账户-计划-素材、问卷
 
 
-
-
-
 DROP TEMPORARY FUNCTION IF EXISTS unicode2string;
 CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2String' USING JAR 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
 
@@ -556,7 +553,12 @@ WITH base_user AS
     (SELECT t0.*
           , t2.cost_id
           , CASE
-                WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
+                WHEN t2.cost_id IN (
+                    -- 24.11.23添加46500701
+                                    '46500701',
+                                    '46500712',
+                                    '49203184',
+                                    '46500718',
                                     '49187055',
                                     '49187063',
                                     '49187070',
@@ -566,7 +568,9 @@ WITH base_user AS
                                     '50841487') THEN 'ADQ账户不解析'
                 ELSE t2.cost_id END  cost_id2
           , CASE
-                WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
+                WHEN t2.cost_id IN ( -- 24.11.23添加46500701
+                                    '46500701',
+                                    '46500712', '49203184', '46500718',
                                     '49187055',
                                     '49187063',
                                     '49187070',
@@ -576,7 +580,8 @@ WITH base_user AS
                                     '50841487') THEN 'ADQ账户不解析'
                 ELSE t0.ad_id END    ad_id2
           , CASE
-                WHEN t2.cost_id IN ('46500712', '49203184', '46500718',
+                WHEN t2.cost_id IN ( -- 24.11.23添加46500701
+                                    '46500701', '46500712', '49203184', '46500718',
                                     '49187055',
                                     '49187063',
                                     '49187070',

@@ -115,7 +115,18 @@ WITH base AS
                       FROM dw.tdlive_dim_place_costname
                       WHERE dt = DATE_SUB(CURRENT_DATE, 1)) tmp
                 WHERE rnum = 1) t2
-               ON t1.advertiser_id = t2.cost_id)
+               ON t1.advertiser_id = t2.cost_id
+          -- 24.11.23  过滤ADQ账户，避免影响日报
+          WHERE t1.advertiser_id NOT IN (
+                                         '46500701',
+                                         '46500712', '49203184', '46500718',
+                                         '49187055',
+                                         '49187063',
+                                         '49187070',
+                                         '49187077',
+                                         '49187087',
+                                         '50841483',
+                                         '50841487'))
 
 INSERT
 OVERWRITE
