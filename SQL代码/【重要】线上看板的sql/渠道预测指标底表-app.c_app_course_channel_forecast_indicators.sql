@@ -183,6 +183,14 @@ WITH buycourse AS
           , NVL(b.pay_num, 0)                                                 pay_num
           , NVL(b.pay_sum, 0)                                                 pay_sum
           , CASE
+            -- 11.24日调整花螺40,kol直播60,达人koc40,其它 50
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                THEN 40
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                a.pos = '达人KOC' THEN 40
             -- 11.18日调整花螺定价
                 WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播' THEN 60
             -- 11.12日调整KOL定价
@@ -207,6 +215,14 @@ WITH buycourse AS
                 WHEN a.platform_name = '分销合作' THEN 50
                 ELSE NVL(c.cac, 0) END                                     AS cac
           , CASE
+            -- 11.24日调整花螺40,kol直播60,达人koc40,其它 50
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                THEN 40
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
+                WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                a.pos = '达人KOC' THEN 40
             -- 11.18日调整花螺定价
                 WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播' THEN 60
             -- 11.12日调整KOL定价
