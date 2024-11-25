@@ -700,6 +700,13 @@ dt = '${datebuf}'
 SELECT r1.*
      , CONCAT(
         'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com'
-    , ''
+    , CASE
+          WHEN  ((platform_name  = 'SDK聚合' and pos in ('ALL-汇总','')) or
+                 (platform_name  = '非标'and pos in
+                                           (
+                                            'ALL-汇总','KOL直播','TMK（外呼）','百度聚屏','百家号','达人KOC','大屏','地推','短信','花螺直播','其它','社群','私域'
+                                               )))
+         then 'panyijie@tangdou.com'
+         else '' end
     ) AS permission
 FROM r1;

@@ -146,3 +146,5 @@ group by CASE a.message_mood
     ;
 select * from tmp_conversations;
 
+
+

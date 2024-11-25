@@ -486,7 +486,7 @@ SELECT cat
      , platform_name
      , pos
      , price
-     --   ,h5_id
+       ,h5_id
      , cost_id2
      , SUM(CASE WHEN member_status = 1 THEN cac ELSE 0 END)               AS cost
      , SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END)          AS cost_real
@@ -529,7 +529,7 @@ GROUP BY cat
        , platform_name
        , pos
        , price
-       --   ,h5_id
+         ,h5_id
        , cost_id2
 ;
 
