@@ -346,7 +346,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '7_品类_期次x渠道x版位x价格x手机号x链路'
            WHEN 0 THEN '8_品类_期次x渠道x版位x价格x手机号x链路x账户'
     END                                      AS grouptype
-     , '太极基础'                            AS grouptype2
+     , '学习基础'                            AS grouptype2 --20241125 tangwenqi 修复瑜伽画像数据，由太极基础改为学习基础
      , cat
      , goods_name
      , platform_name
