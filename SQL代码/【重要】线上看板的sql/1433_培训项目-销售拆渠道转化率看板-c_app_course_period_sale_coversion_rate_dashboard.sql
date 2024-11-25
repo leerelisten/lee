@@ -29,6 +29,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_
     d_date              STRING COMMENT '日期',
     goods_name          STRING COMMENT '期次',
     grouptype           STRING COMMENT '分组类型',
+    cat                 string COMMENT '品类', --20241125新增品类
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     department          STRING COMMENT '部门',
@@ -499,6 +500,7 @@ WITH cost AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
              , goods_name
+             , cat
              , department
              , user_group
              , platform_name
@@ -590,6 +592,7 @@ WITH cost AS
         FROM user_info
         GROUP BY TO_DATE(created_at)
                , goods_name
+               , cat
                , department
                , user_group
                , platform_name
@@ -600,17 +603,18 @@ WITH cost AS
     (SELECT '${datebuf}'                                          AS d_date
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 31 THEN '1_期次'
-                WHEN GROUPING__ID = 15 THEN '2_期次x渠道'
-                WHEN GROUPING__ID = 7 THEN '3_期次x渠道x版位'
-                WHEN GROUPING__ID = 27 THEN '4_期次x部门'
-                WHEN GROUPING__ID = 25 THEN '5_期次x部门x组'
-                WHEN GROUPING__ID = 24 THEN '6_期次x部门x组x销售'
-                WHEN GROUPING__ID = 3 THEN '7_期次x渠道x版位X部门'
-                WHEN GROUPING__ID = 1 THEN '8_期次x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 0 THEN '9_期次x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 31 THEN '1_期次x品类'
+                WHEN GROUPING__ID = 15 THEN '2_期次x品类x渠道'
+                WHEN GROUPING__ID = 7 THEN ' 3_期次x品类x渠道x版位'
+                WHEN GROUPING__ID = 27 THEN '4_期次x品类x部门'
+                WHEN GROUPING__ID = 25 THEN '5_期次x品类x部门x组'
+                WHEN GROUPING__ID = 24 THEN '6_期次x品类x部门x组x销售'
+                WHEN GROUPING__ID = 3 THEN ' 7_期次x品类x渠道x版位X部门'
+                WHEN GROUPING__ID = 1 THEN ' 8_期次x品类x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 0 THEN ' 9_期次x品类x渠道x版位X部门X组X销售'
             END                                                   AS grouptype
           -- ,GROUPING__ID
+          , NVL(cat,'ALL-汇总')                                   AS cat        --20241125新增品类
           , NVL(platform_name, 'ALL-汇总')                        AS platform_name
           , NVL(pos, 'ALL-汇总')                                  AS pos
           , NVL(department, 'ALL-汇总')                           AS department
@@ -671,21 +675,22 @@ WITH cost AS
           , SUM(ifok5)                                            AS ifok5
      FROM mid
      GROUP BY goods_name
+            , cat
             , platform_name
             , pos
             , department
             , user_group
             , sales_name
          GROUPING SETS (
-            (goods_name)
-            , (goods_name, platform_name)
-            , (goods_name, platform_name, pos)
-            , (goods_name, department)
-            , (goods_name, department, user_group)
-            , (goods_name, department, user_group, sales_name)
-            , (goods_name, platform_name, pos, department)
-            , (goods_name, platform_name, pos, department, user_group)
-            , (goods_name, platform_name, pos, department, user_group, sales_name)
+             ( goods_name,cat)
+            , (goods_name,cat, platform_name)
+            , (goods_name,cat, platform_name, pos)
+            , (goods_name,cat, department)
+            , (goods_name,cat, department, user_group)
+            , (goods_name,cat, department, user_group, sales_name)
+            , (goods_name,cat, platform_name, pos, department)
+            , (goods_name,cat, platform_name, pos, department, user_group)
+            , (goods_name,cat, platform_name, pos, department, user_group, sales_name)
          ))
 
 
