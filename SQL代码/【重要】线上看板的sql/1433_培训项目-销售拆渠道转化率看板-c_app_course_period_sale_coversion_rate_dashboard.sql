@@ -703,7 +703,9 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT r1.*
-     , CONCAT(
+     ,CONCAT(
+        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,', ''), --20241126新增瑜伽权限
+       CONCAT(
         'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com'
     , CASE
           WHEN  ((platform_name  = 'SDK聚合' and pos in ('ALL-汇总','')) or
@@ -713,5 +715,5 @@ SELECT r1.*
                                                )))
          then 'panyijie@tangdou.com'
          else '' end
-    ) AS permission
+    )) AS permission
 FROM r1;

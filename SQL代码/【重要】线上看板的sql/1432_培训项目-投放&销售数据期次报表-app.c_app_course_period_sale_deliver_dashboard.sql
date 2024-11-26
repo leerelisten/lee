@@ -723,9 +723,10 @@ dt = '${datebuf}'
 )
 SELECT r1.*
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
-     , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
+     , CONCAT(IF(cat='瑜伽', 'luohao@tangdou.com,wangyating@tangdou.com,yangchen@tangdou.com,', ''),
               CONCAT(
                       'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com'
                   , ''
               )) AS permission
 FROM r1;
+
