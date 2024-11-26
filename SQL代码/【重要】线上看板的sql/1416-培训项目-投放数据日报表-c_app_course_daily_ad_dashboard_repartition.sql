@@ -166,8 +166,8 @@ SELECT d_date
               THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
           WHEN platform_name = '腾讯pcad' AND pos = '腾讯朋友圈'
               THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
-          WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号信息流'
-              THEN 'zhanghuijing@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
+          WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号信息流' --20241126 删除张惠晶腾讯视频信息流权限
+              THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
           WHEN platform_name = '腾讯pcad' AND pos = '腾讯pcad'
               THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
           WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号'

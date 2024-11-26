@@ -39,6 +39,13 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboa
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
+    wx_active_num       int COMMENT '主动加微例子数(个)',--调整位置20241126
+    collect_active_num  int COMMENT '主动填问卷例子数(个)',--调整位置20241126
+    payment_num         int COMMENT '支付成功例子数(个)',  --新增20241126
+    interest_num        int COMMENT '太极兴趣度例子数(个)',--新增20241126
+    influence_num       int COMMENT '太极紧迫度例子数(个)',--新增20241126
+    sex_num             int COMMENT '太极女性例子数(个)',--新增20241126
+    age_num             int COMMENT '太极50岁以上例子数(个)',--新增20241126
     pay_num_D4          float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
     pay_num_D4_24h      float COMMENT 'D4正价课订单数(单)(24H)',
@@ -78,8 +85,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboa
     ifok4_rate          float COMMENT 'D4完课率(%)',
     ifcome5_rate        float COMMENT 'D5到课率(%)',
     ifok5_rate          float COMMENT 'D5完课率(%)',
-    wx_active_num       int COMMENT '主动加微例子数(个)',
-    collect_active_num  int COMMENT '主动填问卷例子数(个)',
     ifcome0             int COMMENT '导学课到课例子数(个)',
     ifok0               int COMMENT '导学课完课例子数(个)',
     ifcome1             int COMMENT 'D1到课例子数(个)',
@@ -206,6 +211,10 @@ WITH cost AS
                   0)                                                                            wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
+             ,g.interest
+             ,g.influence
+             ,g.sex
+             ,g.age
              , CASE
             -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
                    WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
@@ -505,6 +514,22 @@ WITH cost AS
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
                                AND d.d_date = a.d_date
+                 LEFT JOIN (
+                     --20241126 康斌新增画像数据
+                        SELECT member_id
+                             , goods_name
+                             , IF(
+                                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                                    0)                                                                                                       interest --太极兴趣度例子数
+                             , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence  --太极紧迫度例子数
+                             , IF(sex = '女', 1, 0)                                                                      sex --女性例子数
+                             , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)         age --50岁以上例子数
+                        FROM app.c_app_course_xt_user_profile
+                        WHERE dt = '${datebuf}'
+                        AND goods_name RLIKE '太极'--限制太极
+                     )g
+                     ON a.member_id = g.member_id
+                       and a.goods_name = g.goods_name
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                              SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -525,7 +550,17 @@ WITH cost AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))                                                                         AS cost_real
              , COUNT(member_id)                                                                   AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num  --支付成功例子数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, interest,
+                      0))                                                                         AS interest_num --太极兴趣度例子数
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, influence,
+                      0))                                                                         AS influence_num --太极紧迫度例子数
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, sex,
+                      0))                                                                         AS sex_num --太极女性度例子数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, age,
+                      0))                                                                         AS age_num --太极50岁以上例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))                                                                    AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
@@ -639,6 +674,13 @@ WITH cost AS
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
+          , SUM(wx_active_num)                                    AS wx_active_num  --20241126调整位置
+          , SUM(collect_active_num)                               AS collect_active_num --20241126调整位置
+          , SUM(payment_num)                                      AS payment_num --支付成功例子数
+          , sum(interest_num)                                     AS interest_num --太极兴趣度例子数
+          , sum(influence_num)                                    AS influence_num --太极紧迫度例子数
+          , sum(sex_num)                                          AS sex_num  --太极女性例子数
+          , sum(age_num)                                          AS age_num  --太极50岁以上例子数
           , SUM(pay_num_D4)                                       AS pay_num_D4
           , SUM(pay_sum_D4)                                       AS pay_sum_D4
           , SUM(pay_num_D4_24h)                                   AS pay_num_D4_24h
@@ -678,8 +720,6 @@ WITH cost AS
           , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)              AS ifok4_rate
           , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)            AS ifcome5_rate
           , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)              AS ifok5_rate
-          , SUM(wx_active_num)                                    AS wx_active_num
-          , SUM(collect_active_num)                               AS collect_active_num
           , SUM(ifcome0)                                          AS ifcome0
           , SUM(ifok0)                                            AS ifok0
           , SUM(ifcome1)                                          AS ifcome1
@@ -725,8 +765,16 @@ SELECT r1.*
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT(IF(cat='瑜伽', 'luohao@tangdou.com,wangyating@tangdou.com,yangchen@tangdou.com,', ''),
               CONCAT(
-                      'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com'
-                  , ''
+                      'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,'
+                  , CASE
+                        WHEN  ((platform_name  = '百度' and pos in ('百度直播付费流')) or
+                               (platform_name  = '腾讯'and pos in
+                                                         (
+                                                          '腾讯视频号直播免费流','腾讯视频号直播付费流','视频号召回'
+                                                             )))
+                            then 'zhanghuijing@tangdou.com'
+                        else '' end
+
               )) AS permission
 FROM r1;
 

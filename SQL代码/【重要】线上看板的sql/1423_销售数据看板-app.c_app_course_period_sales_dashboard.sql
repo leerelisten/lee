@@ -113,21 +113,66 @@ WITH cost AS
      GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
-    (SELECT *
-          , CASE
-                WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
-                WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
-                WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
-                WHEN a.pos = '抖加' THEN '直播一组-抖加'
-                WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                ELSE a.cost_id END             AS cost_id2
-          , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推') THEN CONCAT_WS(
-                        '-',
-                        CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                        SUBSTR(a.goods_name, 4, 2),
-                        SUBSTR(a.goods_name, 6, 2))
-                ELSE TO_DATE(a.created_at) END AS d_date
+    (SELECT
+         a.member_id
+          ,a.cat
+          ,a.platform
+          ,a.platform_name
+          ,a.department
+          ,a.user_group
+          ,a.h5_id
+          ,a.p_source
+          ,a.pos
+          ,a.price
+          ,a.mobile
+          ,a.link_type_v1
+          ,a.link_type_v2
+          ,a.cost_id
+          ,a.cost_id2
+          ,a.ad_id
+          ,a.sucai_id
+          ,a.created_at
+          ,a.wx_rel_status
+          ,a.goods_name
+          ,a.xe_id
+          ,a.ifcollect
+          ,a.trade_state
+          ,a.member_status
+          ,a.sales_id
+          ,a.sales_name
+          ,a.ifbuy
+          ,a.first_pay_time
+          ,a.pay_num
+          ,a.pay_sum
+          ,a.pay_num_D4
+          ,a.pay_sum_D4
+          ,a.pay_num_D4_24h
+          ,a.pay_sum_D4_24h
+          ,a.pay_num_D5
+          ,a.pay_sum_D5
+          ,a.pay_num_D6
+          ,a.pay_sum_D6
+          ,a.pay_num_D7
+          ,a.pay_sum_D7
+          ,a.pay_num_D14
+          ,a.pay_sum_D14
+          ,a.ifcome0
+          ,a.ifok0
+          ,a.ifcome1
+          ,a.ifok1
+          ,a.ifcome2
+          ,a.ifok2
+          ,a.ifcome3
+          ,a.ifok3
+          ,a.ifcome4
+          ,a.ifok4
+          ,a.ifcome5
+          ,a.ifok5
+          ,a.wx_active
+          ,a.collect_active
+          ,a.cac
+          ,a.cac_real
+          ,a.d_date
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
