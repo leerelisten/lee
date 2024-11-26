@@ -581,6 +581,8 @@ SELECT d_date
      , pay_sum
      , conv_rate
      , CONCAT(
+        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,', ''), --20241126新增瑜伽权限
+       CONCAT(
         'yinky@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
     , CASE
           WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
@@ -588,5 +590,5 @@ SELECT d_date
           WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
           WHEN department = '销售X部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com'
           ELSE '' END
-       ) AS permission
+       )) AS permission
 FROM c_app_course_xt_user_profilesale_dashboard_tmp

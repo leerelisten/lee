@@ -534,7 +534,8 @@ SELECT d_date
      , ifcome5
      , ifok5
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
-     , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
+      --20241126新增瑜伽权限 罗昊 杨晨
+     , CONCAT(IF(cat='瑜伽', 'luohao@tangdou.com,wangyating@tangdou.com,yangchen@tangdou.com,', ''),
               CONCAT(
                       'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangchuyue@tangdou.com'
                   , CASE

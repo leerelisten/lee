@@ -645,6 +645,8 @@ SELECT d_date
      , pay_sum
      , conv_rate
      , CONCAT(
+        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,', ''), --20241126新增瑜伽权限
+       CONCAT(
         'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangxing@tangdou.com'
     , CASE
           WHEN platform_name = '抖音' AND pos = '头条直播付费流'
@@ -704,6 +706,6 @@ SELECT d_date
               THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
           WHEN platform_name = 'SDK聚合' AND pos IS NOT NULL
               THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
-          ELSE '' END)
+          ELSE '' END))
     AS permission
 FROM c_app_course_xt_user_profile_dashboard_tmp
