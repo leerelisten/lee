@@ -9,7 +9,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile_dashboard
     goods_name    string COMMENT '期次',
     platform_name string COMMENT '渠道',
     pos           string COMMENT '版位',
-    h5_id          int COMMENT 'h5_id',
+    h5_id         string COMMENT 'h5_id',
     price         string COMMENT '价格',
     mobile        string COMMENT '手机号',
     link_type_v2  string COMMENT '链路',
