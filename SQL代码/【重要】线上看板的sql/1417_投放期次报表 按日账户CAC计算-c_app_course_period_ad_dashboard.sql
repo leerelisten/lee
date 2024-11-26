@@ -176,6 +176,7 @@ WITH cost AS
           ,a.cac
           ,a.cac_real
           ,a.d_date
+          ,a.dt
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
