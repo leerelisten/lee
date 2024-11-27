@@ -1,0 +1,262 @@
+SET hive.exec.compress.output=true;
+SET mapred.output.compress=true;
+SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+
+
+-- 改用账户日CAC进行计算
+DROP TABLE cost;
+CREATE TEMPORARY TABLE cost AS
+    (SELECT platform       AS platform_name
+          , pos
+          , agent
+          , cost_id
+          , ad_id
+          , d_date
+          , SUM(cost)      AS cost
+          , SUM(cost_real) AS cost_real
+     FROM da.da_course_daily_cost_by_adid
+     WHERE dt = '2024-11-20'
+       AND cat = '太极'
+     GROUP BY platform
+            , pos
+            , agent
+            , cost_id
+            , ad_id
+            , d_date);
+
+
+DROP TABLE users;
+CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+    (SELECT *
+          , CASE
+                WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+                WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+                WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
+                WHEN a.pos = '抖加' THEN '直播一组-抖加'
+                WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                ELSE a.cost_id END             AS                           cost_id2
+          , CASE
+                WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+                WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+                WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
+                WHEN a.pos = '抖加' THEN '直播一组-抖加'
+                WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                ELSE a.ad_id END               AS                           ad_id2
+          , CASE
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推') THEN CONCAT_WS(
+                        '-',
+                        CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                        SUBSTR(a.goods_name, 4, 2),
+                        SUBSTR(a.goods_name, 6, 2))
+                ELSE TO_DATE(a.created_at) END AS                           d_date
+          , IF((platform_name = '腾讯' AND
+                pos IN ('腾讯视频号直播免费流', '视频号召回', '腾讯地推', '腾讯视频号视频免费流')) OR
+               (platform_name = '前端转介绍' AND pos = '前端转介绍'), 1, 0) is_natural
+     FROM dw.dwd_xt_user a
+     WHERE a.dt = '2024-11-20'
+       AND cat = '太极'
+       AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
+                          SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
+       AND a.created_at >= '2024-05-01'
+       AND a.goods_name NOT LIKE '%测试%'
+       AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
+    );
+
+
+DROP TABLE user_num;
+CREATE TEMPORARY TABLE user_num AS
+    (SELECT platform_name
+          , pos
+          , cost_id2
+          , ad_id2
+          , d_date
+          , COUNT(*) num
+     FROM users
+     WHERE dt = '2024-11-20'
+       AND member_status = 1
+       AND trade_state IN ('SUCCESS', 'PREPARE')
+       AND sales_id > 0
+     GROUP BY platform_name
+            , pos
+            , cost_id2
+            , ad_id2
+            , d_date);
+
+DROP TABLE cac;
+CREATE TEMPORARY TABLE cac AS
+    (SELECT a.platform_name
+          , a.pos
+          , agent
+          , a.cost_id
+          , a.ad_id
+          , a.d_date
+          , NVL(a.cost / NVL(b.num, 1), 0)      AS cac
+          , NVL(a.cost_real / NVL(b.num, 1), 0) AS cac_real
+     FROM cost a
+              LEFT JOIN user_num b
+                        ON a.platform_name = b.platform_name
+                            AND a.pos = b.pos
+                            AND a.cost_id = b.cost_id2
+                            AND a.ad_id = b.ad_id2
+                            AND a.d_date = b.d_date);
+
+
+DROP TABLE user_info;
+CREATE TEMPORARY TABLE user_info AS
+    ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
+        SELECT a.member_id                                   AS member_id
+             , d.platform_name                               AS platform_name
+             , d.pos                                         AS pos
+             , agent
+             , a.created_at
+             , a.wx_rel_status
+             , NVL(SUBSTR(a.goods_name, 2, 6), gd.good_name) AS goods_name
+             , a.xe_id
+             , a.ifcollect
+             , a.trade_state
+             , a.member_status
+             , a.sales_id
+             , d.cost_id                                     AS cost_id
+             , d.ad_id                                       AS ad_id
+             , a.is_natural
+             , IF(b.user_id IS NOT NULL, 1, 0)                  ifbuy
+             , NVL(b.pay_num, 0)                                pay_num
+             , NVL(b.pay_sum, 0)                                pay_sum
+             , IF(a.wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300,
+                  1,
+                  0)                                            wx_active
+             , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
+                  0)                                            collect_active
+             -- 人为定义非标等渠道的消耗
+             , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
+            -- 11.04日调整非标版位定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = 'KOL直播' THEN 100
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '花螺直播' THEN 80
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 60
+
+            -- 之前逻辑
+                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+                       THEN 50
+                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
+                   WHEN a.pos = '糖豆信息流' THEN 50
+                   WHEN a.pos = '达人KOC' THEN 80
+                   WHEN a.platform_name = '小糖私域' THEN 50
+                   ELSE NVL(d.cac, 0) END                    AS cac
+             , CASE
+            -- 11.18日调整花螺定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 60
+            -- 11.12日调整KOL定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
+            -- 11.04日调整非标版位定价
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = 'KOL直播' THEN 100
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '花螺直播' THEN 80
+                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 60
+
+            -- 之前逻辑
+                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
+                       THEN 50
+                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
+                   WHEN a.pos = '糖豆信息流' THEN 50
+                   WHEN a.pos = '达人KOC' THEN 80
+                   WHEN a.platform_name = '小糖私域' THEN 50
+                   ELSE NVL(d.cac_real, 0) END               AS cac_real
+        FROM cac d
+                 LEFT JOIN users a -- 消耗数据
+                           ON d.platform_name = a.platform_name
+                               AND d.pos = a.pos
+                               AND d.cost_id = a.cost_id2
+                               AND d.ad_id = a.ad_id2
+                               AND d.d_date = a.d_date
+                 LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '2024-11-20') b -- 最终转化数据
+                           ON a.xe_id = b.user_id
+                               AND a.special_id = b.owner_class
+                 LEFT JOIN
+             (SELECT SUBSTR(goods_name, 2, 6) AS good_name
+                   , DATE_FORMAT(
+                         FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(goods_name, 2, 6), 'yyMMdd')),
+                         'yyyy-MM-dd'
+                     )                           good_name_period
+              FROM dw.tdlive_xiaoe_special
+              WHERE goods_name LIKE '%2410%'
+                AND goods_name LIKE '%训练营%'
+                AND goods_name LIKE '%太极%'
+              GROUP BY SUBSTR(goods_name, 2, 6)) gd
+             ON DATEDIFF(gd.good_name_period, d.d_date) > 0 AND DATEDIFF(gd.good_name_period, d.d_date) <= 2);
+
+
+
+DROP TABLE temp.1417_by_adid;
+CREATE TEMPORARY TABLE temp.1417_by_adid AS
+    ( -- 按期次 投放属性聚合用户
+        SELECT goods_name
+             , platform_name
+             , pos
+             , agent
+             , cost_id
+             , ad_id
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
+                      IF(member_id IS NOT NULL, 0, cac)))                                         AS cost
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
+                      IF(member_id IS NOT NULL, 0, cac_real)))                                    AS cost_real
+             , COUNT(member_id)                                                                   AS submit_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
+             -- 统计自然流例子
+             --              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_natural,
+             --                       NULL))                                                                      AS natural_user_num   -- 例子数
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                        NULL))                                                                    AS user_num           -- 例子数
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                        wx_rel_status IN (2, 3, 4), member_id,
+                        NULL))                                                                    AS wx_num             -- 加微uv
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                        wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
+                        NULL))                                                                    AS wx_active_num      -- 主动加微uv
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
+                        member_id,
+                        NULL))                                                                    AS collect_num        -- 填问卷uv
+             , COUNT(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                collect_active = 1, member_id,
+                NULL))                                                                            AS collect_active_num -- 主动问卷uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
+                      0))                                                                         AS pay_user_num       -- 购买正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
+                      ifbuy,
+                      0))                                                                         AS pay999_user_num    -- 购买999正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
+                      ifbuy,
+                      0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
+                      0))                                                                         AS pay_num            -- 正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
+                      0))                                                                         AS pay_sum            -- 正价课GMV
+        FROM user_info
+        WHERE goods_name LIKE '%2410%'
+           OR TO_DATE(created_at) BETWEEN '2024-09-30' AND '2024-10-29'
+        GROUP BY goods_name
+               , platform_name
+               , pos
+               , agent
+               , cost_id
+               , ad_id);
+
+
+SELECT *
+FROM temp.1417_by_adid
