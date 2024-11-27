@@ -136,7 +136,9 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                                    'caoxiaochen@tangdou.com',
                                    'heyujia@tangdou.com'
                 )
-              AND dept.name NOT IN ('销售四部', '私域部门')) bbb
+              AND dept.name NOT IN ('销售四部', '私域部门')
+              AND sl.user_group != 0
+              AND sl.user_group IS NOT NULL) bbb
       GROUP BY SUBSTR(goods_name, 2, 4), department_name, group_name, email) aaa
 ORDER BY conv_rate
         DESC
