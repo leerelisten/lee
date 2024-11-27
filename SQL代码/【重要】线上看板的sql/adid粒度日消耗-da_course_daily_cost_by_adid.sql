@@ -75,7 +75,17 @@ WITH base AS
                , t2.full_version_name       AS advertiser_name
                , pay_count                  AS pay_count
                , convert_cnt                AS convert_cnt
-               , douyin_type
+               , CASE
+                    WHEN cdate >= '2024-10-12' 
+                        and cost_id IN (
+                                            '1799179576207372', '1803724956425216', '1803724878692378','1803724959689737', '1794472206435465'
+                                            ) 
+                    THEN '二类'
+                    when cdate >= '2024-11-26'
+                        and cost_id = '1803725157131419'
+                    THEN '二类'
+                 ELSE '其他'
+                       END                                                 AS douyin_type
           FROM (SELECT cdate         --抓取日期
                      , platform      --渠道
                      , advertiser_id --账户id
@@ -102,14 +112,6 @@ WITH base AS
                      , material_agent                                                      -- 素材代理
                      , ad_method                                                           -- 自投/代投
                      , full_version_name                                                   -- 完整名称
-                     , CASE
-                           WHEN cost_id IN (
-                                            '1799179576207372', '1803724956425216', '1803724878692378',
-                                            '1803724959689737', '1794472206435465'
-                               )
-                               THEN '二类'
-                           ELSE '其他'
-                       END                                                 AS douyin_type
                 FROM (SELECT *
                            , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
                       FROM dw.tdlive_dim_place_costname
