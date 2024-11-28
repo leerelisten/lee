@@ -25,8 +25,9 @@ WITH tmp1 AS (SELECT m.member_id
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
      FROM dw.dws_sale_camping_user_day
-     WHERE platform_name != '小糖私域'
-        OR pos != '私域群活码' -- 20241113 剔除私域群活码
+     WHERE dt = '${datebuf}'
+     and (platform_name != '小糖私域'
+        OR pos != '私域群活码') -- 20241113 剔除私域群活码
     )
    , user_num AS
     (SELECT cost_id2
