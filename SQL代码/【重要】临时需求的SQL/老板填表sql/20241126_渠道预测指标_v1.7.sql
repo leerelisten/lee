@@ -276,6 +276,3 @@ GROUP BY cat
        , h5_id
        , cost_id2
 ;
-;
-
-
