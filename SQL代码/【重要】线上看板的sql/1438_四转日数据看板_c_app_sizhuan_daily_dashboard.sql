@@ -140,6 +140,7 @@ select substr(title, 2, 7) as period,
 from order_all
 where type in (15,16)
   and goods_name rlike '同修共进'
+  and start_date<=to_date(pay_time)
 group by substr(title, 2, 7), owner_id,pay_date;
 
 -- 统计转15000线下订单数
