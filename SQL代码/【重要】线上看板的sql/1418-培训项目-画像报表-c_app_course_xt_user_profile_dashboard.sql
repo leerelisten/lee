@@ -645,7 +645,7 @@ SELECT d_date
      , pay_sum
      , conv_rate
      , CONCAT(
-        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,', ''), --20241126新增瑜伽权限
+        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,wangyating@tangdou.com,', ''), --20241126新增瑜伽权限
        CONCAT(
         'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangxing@tangdou.com,'
     , CASE
