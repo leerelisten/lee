@@ -73,8 +73,8 @@ WITH tmp1 AS (SELECT m.member_id
           , NVL(a.first_pay_time, '')                                            pay_time
           , NVL(a.pay_num, 0)                                                    pay_num
           , NVL(a.pay_sum, 0)                                                    pay_sum
-          , a.cac
-          , a.cac_real
+          , NVL(a.cac, c.cac)                                              AS    cac
+          , NVL(a.cac_real, c.cac_real)                                    AS    cac_real
           , 1                                                              AS    user_num
 
           , a.pay_num_D4
@@ -235,20 +235,20 @@ SELECT cat
      , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
      , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
      , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN nvl(user_num,0) ELSE 0 END), 0)         AS cac_real
+           SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS cac_real
      , SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END)         AS user_num
      , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END)       AS pay_num_D4
      , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END) /
            SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS conv_D4
      , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D4, 0) ELSE 0 END)       AS pay_sum_D4
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D4 ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END), 0)         AS roi_D4
+           SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi_D4
      , SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END)                  AS pay_num
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END) /
            SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)         AS conv
      , SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END)                  AS pay_sum
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END), 0)         AS roi
+           SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi
      , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)            AS wx_num            -- 老加微
      , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)                AS wx_active         -- 老主动加微
      , SUM(CASE WHEN member_status = 1 THEN ifcollect ELSE 0 END)                AS ifcollect
