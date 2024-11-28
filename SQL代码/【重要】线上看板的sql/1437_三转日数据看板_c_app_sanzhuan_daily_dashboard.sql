@@ -4,7 +4,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_sanzhuan_daily_dashboard
 (
     d_date              STRING COMMENT '数据日期',
     title               STRING COMMENT '期次',
-	name                STRING COMMENT '班主任昵称',
+    name                STRING COMMENT '班主任昵称',
     user_num               INT COMMENT '配额(个)',
     pay_date            STRING COMMENT '转化日期',
     pay_num1               INT COMMENT '炼神营_当日(单)',
@@ -13,10 +13,10 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_sanzhuan_daily_dashboard
     pay_all                INT COMMENT '单数_当日(单)',
     conv_rate_day        FLOAT COMMENT '转化率_当日(%)',
     gmv_day              FLOAT COMMENT 'GMV_当日(元)',
-	pay_all_rolling        INT COMMENT '总单数(单)',
+    pay_all_rolling        INT COMMENT '总单数(单)',
     conv_rate_rolling    FLOAT COMMENT '总转化率(%)',
     gmv_rolling          FLOAT COMMENT '总GMV(元)',
-	stu_num_rolling        INT COMMENT '学员数(个)',
+    stu_num_rolling        INT COMMENT '学员数(个)',
     pay_all_growth         INT COMMENT '当日单数环比增长(单)',
     conv_rate_day_growth FLOAT COMMENT '当日转化率环比增长(%)',
     gmv_day_growth       FLOAT COMMENT '当日GMV环比增长(元)'
@@ -75,7 +75,8 @@ from dw.tdlive_xiaoe_order_dt a
          left join dw.tdlive_xiaoe_special c
                    on a.resource_id = c.xe_id
 where a.dt = '${datebuf}'
-  and a.resource_type in ('6', '100006', '8', '41', '100008')
+  and a.resource_type in ( '8', '100008')
+  and a.order_state in (1,11)
   and a.xiaoe_order_type <> '开放API导入订单'
   and a.price > '0'
   and a.xe_app_id = 'appcafhwq5q8671'
@@ -135,51 +136,74 @@ select a.title                                              -- 期次
      , b.pay_num1*6580+b.pay_num2*21580+b.pay_num3*15000 as gmv_day--当日GMV
      , case when pay_date='补单' then NULL
             else sum(b.pay_num1+b.pay_num2*2+b.pay_num3) over (partition by a.title,a.name order by b.pay_date)
-       end as pay_all_rolling --总单数_滚动数据
+    end as pay_all_rolling --总单数_滚动数据
      , case when pay_date='补单' then NULL
             else sum(b.pay_num1+b.pay_num2*2+b.pay_num3) over (partition by a.title,a.name order by b.pay_date)
-       end/a.user_num*100 as conv_rate_rolling --总转化率_滚动数据
+           end/a.user_num*100 as conv_rate_rolling --总转化率_滚动数据
      , case when pay_date='补单' then NULL
             else sum(b.pay_num1*6580+b.pay_num2*21580+b.pay_num3*15000) over (partition by a.title,a.name order by b.pay_date)
-       end/a.user_num as gmv_rolling --总GMV_滚动数据
+           end/a.user_num as gmv_rolling --总GMV_滚动数据
      , case when pay_date='补单' then NULL
             else sum(b.pay_num1+b.pay_num2) over (partition by a.title,a.name order by b.pay_date)
-       end as stu_num_rolling --学员数_滚动数据
+    end as stu_num_rolling --学员数_滚动数据
      , case when pay_date='补单' or lag(b.pay_num1+b.pay_num2*2+b.pay_num3) over (partition by a.title,a.name order by b.pay_date) is null then null
             else b.pay_num1+b.pay_num2*2+b.pay_num3-lag(b.pay_num1+b.pay_num2*2+b.pay_num3) over (partition by a.title,a.name order by b.pay_date)
-       end as pay_all_growth --当日单数环比增长
+    end as pay_all_growth --当日单数环比增长
      , case when pay_date='补单' or lag(b.pay_num1+b.pay_num2*2+b.pay_num3) over (partition by a.title,a.name order by b.pay_date) is null then null
             else (b.pay_num1+b.pay_num2*2+b.pay_num3-lag(b.pay_num1+b.pay_num2*2+b.pay_num3) over (partition by a.title,a.name order by b.pay_date) )/user_num*100
-       end as conv_rate_day_growth  --当日转化率环比增长
+    end as conv_rate_day_growth  --当日转化率环比增长
      , case when pay_date='补单' or lag(b.pay_num1*6580+b.pay_num2*21580+b.pay_num3*15000) over (partition by a.title,a.name order by b.pay_date) is null then null
             else b.pay_num1*6580+b.pay_num2*21580+b.pay_num3*15000-lag(b.pay_num1*6580+b.pay_num2*21580+b.pay_num3*15000) over (partition by a.title,a.name order by b.pay_date)
-       end as gmv_day_growth --当日GMV环比增长
+    end as gmv_day_growth --当日GMV环比增长
 from users a
          left join orders b
-                   on a.title = b.title and a.class_sales_id = b.owner_id;
+                   on a.title = b.title and a.class_sales_id = b.owner_id
+union all
+select a.title                                              -- 期次
+     , a.name                                               -- 班主任
+     , a.user_num                                           --例子数
+     , '转化期内汇总' as pay_date                                           -- 支付日期
+     , sum(b.pay_num1) as pay_num1                                          --炼神营
+     , sum(b.pay_num2) as pay_num2                                        -- 炼神营+线下
+     , sum(b.pay_num3) as pay_num3                                        -- 补差价
+     , sum(b.pay_num1+b.pay_num2*2+b.pay_num3) as pay_all    --当日单数
+     , sum(b.pay_num1+b.pay_num2*2+b.pay_num3)/user_num*100  as conv_rate_day  --当日转化率
+     , sum(b.pay_num1*6580+b.pay_num2*21580+b.pay_num3*15000) as gmv_day--当日GMV
+     , CAST(NULL AS INT) as pay_all_rolling --总单数_滚动数据
+     , CAST(NULL AS FLOAT) as conv_rate_rolling --总转化率_滚动数据
+     , CAST(NULL AS FLOAT) as gmv_rolling --总GMV_滚动数据
+     , CAST(NULL AS INT) as stu_num_rolling --学员数_滚动数据
+     , CAST(NULL AS INT) as pay_all_growth --当日单数环比增长
+     , CAST(NULL AS FLOAT) as conv_rate_day_growth  --当日转化率环比增长
+     , CAST(NULL AS FLOAT) as gmv_day_growth --当日GMV环比增长
+from users a
+         left join orders b
+                   on a.title = b.title and a.class_sales_id = b.owner_id
+where b.pay_date<>'补单'
+group by a.title,a.name,a.user_num;
 
 -- 结果
 INSERT
     OVERWRITE
     TABLE app.c_app_sanzhuan_daily_dashboard
     PARTITION
-    (dt = '${datebuf}')
+(dt = '${datebuf}')
 select '${datebuf}' AS d_date
-	  ,title
-	  ,name
-	  ,user_num
-	  ,pay_date
-	  ,pay_num1
-	  ,pay_num2
-	  ,pay_num3
-	  ,pay_all
-	  ,conv_rate_day
-	  ,gmv_day
-	  ,pay_all_rolling
-	  ,conv_rate_rolling
-	  ,gmv_rolling
-	  ,stu_num_rolling
-	  ,pay_all_growth
-	  ,conv_rate_day_growth
-	  ,gmv_day_growth
+     ,title
+     ,name
+     ,user_num
+     ,pay_date
+     ,pay_num1
+     ,pay_num2
+     ,pay_num3
+     ,pay_all
+     ,conv_rate_day
+     ,gmv_day
+     ,pay_all_rolling
+     ,conv_rate_rolling
+     ,gmv_rolling
+     ,stu_num_rolling
+     ,pay_all_growth
+     ,conv_rate_day_growth
+     ,gmv_day_growth
 from detail;
