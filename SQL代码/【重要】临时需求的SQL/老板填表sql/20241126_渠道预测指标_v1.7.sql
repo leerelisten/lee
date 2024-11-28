@@ -232,37 +232,37 @@ SELECT cat
      , price
      , h5_id
      , cost_id2
-     , SUM(CASE WHEN member_status = 1 THEN cac ELSE 0 END)               AS cost
-     , SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END)          AS cost_real
-     , NVL(SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)  AS cac_real
-     , SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END)          AS user_num
-     , SUM(CASE WHEN member_status = 1 THEN pay_num_D4 ELSE 0 END)        AS pay_num_D4
-     , NVL(SUM(CASE WHEN member_status = 1 THEN pay_num_D4 ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)  AS conv_D4
-     , SUM(CASE WHEN member_status = 1 THEN pay_sum_D4 ELSE 0 END)        AS pay_sum_D4
+     , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
+     , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
+     , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
+           SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)         AS cac_real
+     , SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END)         AS user_num
+     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END)       AS pay_num_D4
+     , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END) /
+           SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS conv_D4
+     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D4, 0) ELSE 0 END)       AS pay_sum_D4
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D4 ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END), 0)  AS roi_D4
-     , SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END)           AS pay_num
+           SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END), 0)         AS roi_D4
+     , SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END)                  AS pay_num
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)  AS conv
-     , SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END)           AS pay_sum
+           SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)         AS conv
+     , SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END)                  AS pay_sum
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END), 0)  AS roi
-     , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)     AS wx_num            -- 老加微
-     , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)         AS wx_active         -- 老主动加微
-     , SUM(CASE WHEN member_status = 1 THEN ifcollect ELSE 0 END)         AS ifcollect
-     , SUM(CASE WHEN member_status = 1 THEN collect_active ELSE 0 END)    AS collect_active
-     , SUM(CASE WHEN member_status = 1 THEN interest ELSE 0 END)          AS interest
-     , SUM(CASE WHEN member_status = 1 THEN influence ELSE 0 END)         AS influence
-     , SUM(CASE WHEN member_status = 1 THEN sex ELSE 0 END)               AS sex
-     , SUM(CASE WHEN member_status = 1 THEN age ELSE 0 END)               AS age
+           SUM(CASE WHEN member_status = 1 THEN cac_real ELSE 0 END), 0)         AS roi
+     , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)            AS wx_num            -- 老加微
+     , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)                AS wx_active         -- 老主动加微
+     , SUM(CASE WHEN member_status = 1 THEN ifcollect ELSE 0 END)                AS ifcollect
+     , SUM(CASE WHEN member_status = 1 THEN collect_active ELSE 0 END)           AS collect_active
+     , SUM(CASE WHEN member_status = 1 THEN interest ELSE 0 END)                 AS interest
+     , SUM(CASE WHEN member_status = 1 THEN influence ELSE 0 END)                AS influence
+     , SUM(CASE WHEN member_status = 1 THEN sex ELSE 0 END)                      AS sex
+     , SUM(CASE WHEN member_status = 1 THEN age ELSE 0 END)                      AS age
 
 
-     , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END) AS wx_rel_status_new -- 新加微
-     , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)     AS wx_active_new     -- 新主动加微
+     , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END)        AS wx_rel_status_new -- 新加微
+     , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)            AS wx_active_new     -- 新主动加微
 
-     , SUM(exp_user_status)                                               AS exp_user_num      -- 支付成功
+     , SUM(exp_user_status)                                                      AS exp_user_num      -- 支付成功
 FROM mid
 WHERE SUBSTR(goods_name_period, 1, 6) >= '${start}'
   AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
@@ -275,6 +275,7 @@ GROUP BY cat
        , price
        , h5_id
        , cost_id2
+;
 ;
 
 
