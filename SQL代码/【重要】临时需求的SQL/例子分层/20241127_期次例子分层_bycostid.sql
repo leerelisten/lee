@@ -240,6 +240,115 @@ CREATE TEMPORARY TABLE temp.1417_by_costid AS
                , agent
                , cost_id);
 
+--
+-- SELECT *
+-- FROM temp.1417_by_costid
 
-SELECT *
-FROM temp.1417_by_costid
+
+with base_data as (
+    select
+
+
+        goods_name
+         , platform_name
+         , pos
+         , agent
+         , cost_id
+         , if (cost>0 and user_num=0 ,1,0 ) as is_waste --判断是否空耗
+         ,  cost
+         ,  cost_real
+         , submit_num
+         ,  payment_num
+         ,  user_num           -- 例子数
+         ,  wx_num             -- 加微uv
+         ,  wx_active_num      -- 主动加微uv
+         ,  collect_num        -- 填问卷uv
+         ,  collect_active_num -- 主动问卷uv
+         ,  pay_user_num       -- 购买正价课uv
+         ,  pay999_user_num    -- 购买999正价课uv
+         ,  pay1980_user_num   -- 购买1980正价课uv
+         ,  pay_num            -- 正价课订单数
+         ,  pay_sum            -- 正价课GMV
+    from  temp.1417_by_costid
+),
+     divide_equally_waster as (
+         --分摊空耗账户下的cost给账户下的其他计划
+         select t1.goods_name
+              , t1.platform_name                                                    --渠道
+              , t1.pos                                                              --版位
+              , t1.cost_id
+              , (round(t2.cost_waste / t3.cost_id_cnt, 2) + t1.cost)     as cost      --把空耗部分的cost 均摊到没空耗部分账户下的计划
+              , (round(t2.cost_real / t3.cost_id_cnt, 2) + t1.cost_real) as cost_real --  cost_real 均摊到没空耗部分账户下的计划
+
+         from (
+                  select *
+                  from base_data
+                  where is_waste = 0 -- 等于0 时为非空耗部分
+              ) t1
+                  left join
+              (
+                  --计算空耗部分的cost
+
+                  select goods_name
+                       , platform_name                --渠道
+                       , pos                          --版位
+                       , sum(cost)      as cost_waste ---计算每个版位下空耗部分的 消耗
+                       , sum(cost_real) as cost_real  ---计算每个版位下空耗部分的 真实消耗
+                  from base_data
+                  where is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
+                  group by goods_name
+                         , platform_name --渠道
+                         , pos           --版位
+              ) t2
+              on t1.goods_name = t2.goods_name
+                  and t1.platform_name = t2.platform_name
+                  and t1.pos = t2.pos
+                  left join
+              (
+
+                  -- 计算每个账户下有多少个计划
+                  select goods_name
+                       , platform_name --渠道
+                       , pos           --版位
+                       , count(distinct cost_id) as cost_id_cnt
+                  from base_data
+                  where is_waste = 0 -- 等于0 时为非空耗部分
+                  group by goods_name
+                         , platform_name --渠道
+                         , pos           --版位
+              ) t3
+              on t1.goods_name = t3.goods_name
+                  and t1.platform_name = t3.platform_name
+                  and t1.pos = t3.pos
+     )
+select
+
+    t1.goods_name
+     , t1.platform_name
+     , t1.pos
+     , t1.agent
+     , t1.cost_id
+     , NVL(t3.cost, t1.cost)             as cost      --计划消耗
+     , NVL(t3.cost_real, t1.cost_real)   as cost_real --真实消耗
+     , NVL(NVL(t3.cost_real, t1.cost_real) / user_num, 0)                AS cac
+     , t1.submit_num
+     , t1.payment_num
+     , t1.user_num           -- 例子数
+     , t1.wx_num             -- 加微uv
+     , t1.wx_active_num      -- 主动加微uv
+     , t1.collect_num        -- 填问卷uv
+     , t1.collect_active_num -- 主动问卷uv
+     , t1.pay_user_num       -- 购买正价课uv
+     , t1.pay999_user_num    -- 购买999正价课uv
+     , t1.pay1980_user_num   -- 购买1980正价课uv
+     , t1.pay_num            -- 正价课订单数
+     , t1.pay_sum            -- 正价课GMV
+     , t1.is_waste
+from base_data t1
+         left join divide_equally_waster t3 --空耗部分均摊消耗
+                   on   t1.goods_name = t3.goods_name
+                       and t1.platform_name = t3.platform_name
+                       and t1.pos = t3.pos
+                       and t1.cost_id = t3.cost_id
+;
+
