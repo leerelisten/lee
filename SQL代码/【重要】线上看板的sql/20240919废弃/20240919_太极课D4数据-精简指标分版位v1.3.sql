@@ -73,8 +73,12 @@ WITH buycourse AS
                ,case   when a.pos = '本地推直播' then '直播一组'
                        when a.pos = '腾讯视频号直播付费流' then '直播二组'
                        when a.pos = '千川直播' then '直播三组'
+                       WHEN a.pos = '抖加' THEN '直播一组-抖加'
+                       WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                       WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
+                       WHEN a.pos = '大屏'    THEN '非标-大屏'
                  else a.cost_id end as cost_id2
-               ,case   when a.pos in ('千川直播','腾讯视频号直播付费流','本地推直播') then concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))
+               ,case   when a.pos in ('千川直播','腾讯视频号直播付费流','本地推直播','抖加','小店随心推','脸书','大屏') then concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))
                  else to_date(a.created_at) end as d_date
        from dw.dwd_xt_user a
        where a.dt = '${datebuf}'
