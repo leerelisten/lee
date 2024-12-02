@@ -78,10 +78,11 @@ SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=16384;
-SET mapreduce.reduce.memory.mb=16384;
+SET mapreduce.map.memory.mb=24576; --20241202内存由16G调整到24G
+SET mapreduce.reduce.memory.mb=24576; --20241202内存由16G调整到24G
 -- set hive.execution.engine = tez;
-
+SET hive.exec.parallel=true;
+SET hive.exec.parallel.thread.number=12;
 -- 更新记录
 -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
 -- 20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
