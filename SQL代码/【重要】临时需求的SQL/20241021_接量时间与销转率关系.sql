@@ -16,9 +16,11 @@ WITH cost AS
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏'    THEN '非标-大屏'
                 ELSE a.cost_id END             AS cost_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推') THEN CONCAT_WS(
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','脸书','大屏') THEN CONCAT_WS(
                         '-',
                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                         SUBSTR(a.goods_name, 4, 2),

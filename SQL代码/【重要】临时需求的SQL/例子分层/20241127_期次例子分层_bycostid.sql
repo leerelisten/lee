@@ -33,9 +33,11 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏'    THEN '非标-大屏'
                 ELSE a.cost_id END             AS                           cost_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推') THEN CONCAT_WS(
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','脸书','大屏') THEN CONCAT_WS(
                         '-',
                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                         SUBSTR(a.goods_name, 4, 2),
@@ -116,6 +118,18 @@ CREATE TEMPORARY TABLE user_info AS
                   0)                                            collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
+                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+            --12.2日调整达人cac 50->45
+                   WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 45
+            -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 40
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 50
             -- 11.18日调整花螺定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
                        THEN 60
@@ -140,6 +154,18 @@ CREATE TEMPORARY TABLE user_info AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                    AS cac
              , CASE
+                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+            --12.2日调整达人cac 50->45
+                   WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 45
+            -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
+                       THEN 40
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
+                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
+                        a.pos = '达人KOC' THEN 50
             -- 11.18日调整花螺定价
                    WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
                        THEN 60

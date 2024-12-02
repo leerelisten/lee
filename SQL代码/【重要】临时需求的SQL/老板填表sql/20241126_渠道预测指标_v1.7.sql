@@ -64,6 +64,8 @@ WITH tmp1 AS (SELECT m.member_id
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
+                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏'    THEN '非标-大屏'
                 ELSE NVL(a.cost_id, '9999') END                            AS    cost_id2
           , a.sucai_id
           , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]', ''), '（')[0] AS    sales_name
@@ -163,7 +165,17 @@ WITH tmp1 AS (SELECT m.member_id
                               , IF(sex = '女', 1, 0)                                                                      sex
                               , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)         age
                          FROM app.c_app_course_xt_user_profile
-                         WHERE dt = '${datebuf}') g --问卷
+                         WHERE dt = '${datebuf}'
+                         group by
+                                  member_id
+                                , goods_name
+                                , IF(
+                                     taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                                     0)
+                                , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
+                                , IF(sex = '女', 1, 0)
+                                , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
+                  ) g --问卷
                         ON a.member_id = g.member_id
                             AND a.goods_name = g.goods_name
      WHERE a.dt = '${datebuf}'

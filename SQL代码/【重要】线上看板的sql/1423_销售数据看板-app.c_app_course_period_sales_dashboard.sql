@@ -243,70 +243,8 @@ WITH cost AS
              , a.ifok5
              , a.wx_active
              , a.collect_active
-             , CASE
-            -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
-                       THEN 40
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                        a.pos = '达人KOC' THEN 50
-            -- 11.18日调整花螺定价
-                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
-                       THEN 60
-            -- 11.12日调整KOL定价
-                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
-            -- 11.04日调整非标版位定价
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos = 'KOL直播' THEN 100
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos = '花螺直播' THEN 80
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos = '达人KOC' THEN 60
-
-            -- 之前逻辑
-                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
-                       THEN 50
-                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
-                   WHEN a.pos = '糖豆信息流' THEN 50
-                   WHEN a.pos = '达人KOC' THEN 80
-                   WHEN a.platform_name = '小糖私域' THEN 50
-                   ELSE NVL(d.cac, 0) END                                                    AS cac
-             , CASE
-            -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
-                       THEN 40
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
-                   WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                        a.pos = '达人KOC' THEN 50
-            -- 11.18日调整花螺定价
-                   WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播'
-                       THEN 60
-            -- 11.12日调整KOL定价
-                   WHEN TO_DATE(a.created_at) >= '2024-11-12' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 80
-            -- 11.04日调整非标版位定价
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 50
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos = 'KOL直播' THEN 100
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos = '花螺直播' THEN 80
-                   WHEN TO_DATE(a.created_at) >= '2024-11-04' AND a.platform_name = '非标' AND
-                        a.pos = '达人KOC' THEN 60
-
-            -- 之前逻辑
-                   WHEN a.platform_name = '非标' AND a.pos NOT IN ('花螺直播', 'KOL直播', '糖豆信息流', '达人KOC')
-                       THEN 50
-                   WHEN a.pos IN ('花螺直播', 'KOL直播') THEN IF(TO_DATE(a.created_at) >= '2024-10-16', 100, 120)
-                   WHEN a.pos = '糖豆信息流' THEN 50
-                   WHEN a.pos = '达人KOC' THEN 80
-                   WHEN a.platform_name = '小糖私域' THEN 50
-                   ELSE NVL(d.cac_real, 0) END                                               AS cac_real
+             , coalesce(a.cac,d.cac,0) as cac
+             , coalesce(a.cac_real,d.cac_real,0) as cac_real
              ,  a.pay_num_D4
              ,  a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
