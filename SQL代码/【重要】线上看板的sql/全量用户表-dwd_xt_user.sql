@@ -83,7 +83,7 @@ SET mapreduce.reduce.memory.mb=8196;
 set mapred.map.tasks =20;
 -- set hive.execution.engine = tez;
 SET hive.exec.parallel=true;
-SET hive.exec.parallel.thread.number=12;
+-- SET hive.exec.parallel.thread.number=12;
 -- 更新记录
 -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
 -- 20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
