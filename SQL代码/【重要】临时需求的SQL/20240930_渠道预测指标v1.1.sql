@@ -76,8 +76,9 @@ WITH buycourse AS
                        WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
                        WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
                        WHEN a.pos = '大屏'    THEN '非标-大屏'
+                       WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
                  else a.cost_id end as cost_id2
-               ,case   when a.pos in ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','大屏','脸书') then concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))
+               ,case   when a.pos in ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','大屏','脸书','千川直播（虚拟）') then concat_ws('-',concat('20',substr(a.goods_name,2,2)),substr(a.goods_name,4,2),substr(a.goods_name,6,2))
                  else to_date(a.created_at) end as d_date
 			--    ,to_date(a.created_at) as d_date -- 如果消耗为空用这个
        from dw.dwd_xt_user a
