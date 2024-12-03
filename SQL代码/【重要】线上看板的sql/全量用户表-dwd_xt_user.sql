@@ -505,6 +505,14 @@ WITH base_user AS
           , t1.ad_id
           , t1.tx_sucai_id
           , t1.baidu_sucai_id
+          , t3.promotionid
+          , t3.ad_id as report_link_ad_id
+          , t3.wx_aid
+          , t3.weixinadinfo
+          , t3.aid
+          , t3.mastplanid
+          , t3.baidu_adid
+          , t3.adgroup_id
      FROM base_user_add_adid t1
               LEFT JOIN
           (SELECT h5_id
@@ -549,48 +557,65 @@ WITH base_user AS
                                     ON h5.link_type = lt.full_name
                  WHERE TO_DATE(updated_at) <= '${datebuf}') tt
            WHERE row_1 = 1) t2
-          ON t1.h5_id = t2.h5_id)
+          ON t1.h5_id = t2.h5_id
+              --关联训练营订单表（解析账号）
+              LEFT JOIN
+          (
+              SELECT
+                  *
+              FROM dw.dwd_tdlive_place_order
+              WHERE dt = '${datebuf}'
+          )t3
+          on t1.openid = t3.openid
+    )
    -- 24.10.16新增几个不解析的账号
    , mid_v3 AS -- 合并并补充账户id
     (SELECT t0.*
           , t2.cost_id
           , CASE
                 WHEN t2.cost_id IN (
+                    --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
                     -- 24.11.23添加46500701
-                                    '46500701',
-                                    '46500712',
-                                    '49203184',
-                                    '46500718',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087',
-                                    '50841483',
-                                    '50841487') THEN 'ADQ账户不解析'
+                                    '46500712','46500718',
+                                    '46500701','51842463',
+                                    '51842455','49203184',
+                                    '50841483','50841487',
+                                    '51829940','51829945',
+                                    '51829951','51829957',
+                                    '51829964','49187055',
+                                    '49187063','49187070',
+                                    '49187077','49187087'
+                    ) THEN 'ADQ账户不解析'
                 ELSE t2.cost_id END  cost_id2
           , CASE
-                WHEN t2.cost_id IN ( -- 24.11.23添加46500701
-                                    '46500701',
-                                    '46500712', '49203184', '46500718',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087',
-                                    '50841483',
-                                    '50841487') THEN 'ADQ账户不解析'
+                WHEN t2.cost_id IN (
+                    --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+                    -- 24.11.23添加46500701
+                                    '46500712','46500718',
+                                    '46500701','51842463',
+                                    '51842455','49203184',
+                                    '50841483','50841487',
+                                    '51829940','51829945',
+                                    '51829951','51829957',
+                                    '51829964','49187055',
+                                    '49187063','49187070',
+                                    '49187077','49187087'
+                    ) THEN 'ADQ账户不解析'
                 ELSE t0.ad_id END    ad_id2
           , CASE
-                WHEN t2.cost_id IN ( -- 24.11.23添加46500701
-                                    '46500701', '46500712', '49203184', '46500718',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087',
-                                    '50841483',
-                                    '50841487') THEN 'ADQ账户不解析'
+                WHEN t2.cost_id IN (
+                    --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+                    -- 24.11.23添加46500701
+                                    '46500712','46500718',
+                                    '46500701','51842463',
+                                    '51842455','49203184',
+                                    '50841483','50841487',
+                                    '51829940','51829945',
+                                    '51829951','51829957',
+                                    '51829964','49187055',
+                                    '49187063','49187070',
+                                    '49187077','49187087'
+                    ) THEN 'ADQ账户不解析'
                 ELSE t0.sucai_id END sucai_id2
      FROM (SELECT t1.id
                 , t1.member_id
@@ -636,27 +661,24 @@ WITH base_user AS
                       WHEN t1.platform = 'douyin' AND t1.report_link LIKE '%promotionid%'
                           THEN
                           CASE
-                              WHEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19) RLIKE '^\\d+$'
-                                  AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19)) =
-                                      19 --19位数字
-                                  THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19)
+                              WHEN t1.promotionid RLIKE '^\\d+$'
+                                  AND LENGTH(t1.promotionid) = 19 --19位数字
+                                  THEN t1.promotionid
                               ELSE
                                   CASE
                                       WHEN t1.report_link LIKE '%adid%'
-                                          AND
-                                           SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16) RLIKE '^\\d+$'
-                                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)) =
-                                              16 --16位数字
-                                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)
+                                          AND t1.report_link_ad_id RLIKE '^\\d+$'
+                                          AND LENGTH(t1.report_link_ad_id) = 16 --16位数字
+                                          THEN t1.report_link_ad_id
                                       END
                               END
              --解析抖音非直播渠道下的投放计划ID情况A
 
                       WHEN t1.platform = 'douyin'
                           AND t1.report_link LIKE '%adid%'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)) = 16
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)
+                          AND t1.report_link_ad_id RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.report_link_ad_id) = 16
+                          THEN t1.report_link_ad_id
              --解析抖音非直播渠道下的投放计划ID情况B
 
                       WHEN t1.platform = 'douyin' --20240702新增抖音直播
@@ -677,45 +699,45 @@ WITH base_user AS
                           THEN t4.adid
              --20240912 抖音直播支付,信息流加微，取信息流加微的回传链接解析
                       WHEN t1.platform = 'wx'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 11) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 11)) = 11
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 11)
+                          AND t1.wx_aid RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.wx_aid) = 11
+                          THEN t1.wx_aid
              --解析腾讯渠道下投放计划ID情况A
 
                       WHEN t1.platform = 'wx' --20230908兼容10位
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10)) = 10
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10)
+                          AND t1.wx_aid RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.wx_aid) = 10
+                          THEN t1.wx_aid
              --解析腾讯渠道下投放计划ID情况B
 
                       WHEN t1.platform = 'wx'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)) = 11
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)
+                          AND t1.weixinadinfo RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.weixinadinfo) = 11
+                          THEN t1.weixinadinfo
              --20240822解析腾讯渠道下投放计划ID情况D
 
                       WHEN t1.platform = 'wxmini'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11)) = 11
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11)
+                          AND t1.weixinadinfo RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.weixinadinfo) = 11
+                          THEN t1.weixinadinfo
              --解析腾讯渠道下投放计划ID情况E
 
                       WHEN t1.platform = 'wxmini' --20230908兼容10位
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 10) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 10)) = 10
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 10)
+                          AND t1.weixinadinfo RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.weixinadinfo) = 10
+                          THEN t1.weixinadinfo
              --解析腾讯渠道下投放计划ID情况F
 
                       WHEN t1.platform = 'kuaishou' --20231221新增快手
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'aid') + 4, 10) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'aid') + 4, 10)) = 10
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'aid') + 4, 10)
+                          AND t1.aid RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.aid) = 10
+                          THEN t1.aid
              --解析快手渠道下投放计划ID情况
 
                       WHEN t1.platform = 'oppo' --20240315新增oppo
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9)) = 9
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9)
+                          AND t1.mastplanid RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.mastplanid) = 9
+                          THEN t1.mastplanid
              --解析oppo渠道下投放计划ID情况
 
                       WHEN t1.platform = 'wxpcad' THEN t1.ad_id
@@ -725,11 +747,9 @@ WITH base_user AS
                           THEN CASE
                                    WHEN t1.ad_id IS NULL
                                        AND
-                                        LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11, 9)) = 9
-                                       AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11, 9) RLIKE
-                                           '^\\d+$'--数字
-                                       THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11,
-                                                   9) --20240821新增百度规则:使用宏参数解析
+                                        LENGTH(t1.baidu_adid) = 9
+                                       AND t1.baidu_adid RLIKE '^\\d+$'--数字
+                                       THEN t1.baidu_adid --20240821新增百度规则:使用宏参数解析
                                    WHEN t1.ad_id RLIKE '^\\d+$'
                                        AND LENGTH(t1.ad_id) = 9 --数字
                                        THEN t1.ad_id END
@@ -737,9 +757,9 @@ WITH base_user AS
              --当渠道为“百度”时直接返回已经从“click”中关联得到的投放计划id,未解析clickid的尝试
 
                       WHEN t1.platform = 'wxmp'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)) = 11
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)
+                          AND t1.adgroup_id RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.adgroup_id) = 11
+                          THEN t1.adgroup_id
              --20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
 
                       ELSE 'other'
@@ -774,14 +794,14 @@ WITH base_user AS
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
-           -- from (
-           -- 	SELECT  *
-           -- 	FROM mid_v1
-           -- 	UNION ALL
-           -- 	SELECT  *
-           -- 	FROM mid_v2
-           -- 	) t1
-           -- 20240902 全部使用线上维表
+                -- from (
+                -- 	SELECT  *
+                -- 	FROM mid_v1
+                -- 	UNION ALL
+                -- 	SELECT  *
+                -- 	FROM mid_v2
+                -- 	) t1
+                -- 20240902 全部使用线上维表
            FROM mid_v2 t1
                     LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
                               ON t1.member_id = t3.member_id
