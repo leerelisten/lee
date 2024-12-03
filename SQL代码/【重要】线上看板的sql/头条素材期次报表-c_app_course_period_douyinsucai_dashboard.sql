@@ -137,7 +137,7 @@ WITH cost AS
           ,a.d_date
           ,a.dt
      FROM dw.dws_sale_camping_user_day a
-     WHERE a.dt = '2024-12-01'
+     WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
@@ -152,7 +152,7 @@ WITH cost AS
           , d_date
           , COUNT(*) num
      FROM users
-     WHERE dt = '2024-12-01'
+     WHERE dt = '${datebuf}'
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
@@ -319,7 +319,7 @@ INSERT
 (
     dt = '${datebuf}'
 )
-SELECT '2024-12-01'                                          AS d_date
+SELECT '${datebuf}'                                          AS d_date
      , goods_name
      , cat
      , platform_name
