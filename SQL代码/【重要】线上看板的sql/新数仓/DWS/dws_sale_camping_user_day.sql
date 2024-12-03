@@ -101,6 +101,7 @@ SELECT a.member_id
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
            WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
            WHEN a.pos = '大屏'    THEN '非标-大屏'
+           WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            ELSE NVL(a.cost_id, '9999') END                                           AS cost_id2
      , a.ad_id
      , a.sucai_id
@@ -396,7 +397,7 @@ SELECT a.member_id
     END                                                                              AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑
      , CASE
-           WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','大屏','脸书') THEN CONCAT_WS(
+           WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','大屏','脸书','千川直播（虚拟）') THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                    SUBSTR(a.goods_name, 4, 2),

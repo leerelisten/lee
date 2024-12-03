@@ -66,6 +66,7 @@ WITH tmp1 AS (SELECT m.member_id
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
                 WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
                 WHEN a.pos = '大屏'    THEN '非标-大屏'
+                WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
                 ELSE NVL(a.cost_id, '9999') END                            AS    cost_id2
           , a.sucai_id
           , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]', ''), '（')[0] AS    sales_name
