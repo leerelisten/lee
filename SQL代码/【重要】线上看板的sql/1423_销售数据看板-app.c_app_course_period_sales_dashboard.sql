@@ -43,6 +43,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     roi_D6              float COMMENT 'D6ROI',
     pay_num_D7          float COMMENT 'D7正价课订单数(单)',
     pay_sum_D7          float COMMENT 'D7正价课GMV(元)',
+    pay_num_D8          float COMMENT 'D8正价课订单数(单)',
+    pay_sum_D8          float COMMENT 'D8正价课GMV(元)',
     pay_num_D14         float COMMENT 'D14正价课订单数(单)',
     pay_sum_D14         float COMMENT 'D14正价课GMV(元)',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
@@ -113,67 +115,68 @@ WITH cost AS
      GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
-    (SELECT
-         a.member_id
-          ,a.cat
-          ,a.platform
-          ,a.platform_name
-          ,a.department
-          ,a.user_group
-          ,a.h5_id
-          ,a.p_source
-          ,a.pos
-          ,a.price
-          ,a.mobile
-          ,a.link_type_v1
-          ,a.link_type_v2
-          ,a.cost_id
-          ,a.cost_id2
-          ,a.ad_id
-          ,a.sucai_id
-          ,a.created_at
-          ,a.wx_rel_status
-          ,a.goods_name
-          ,a.xe_id
-          ,a.ifcollect
-          ,a.trade_state
-          ,a.member_status
-          ,a.sales_id
-          ,a.sales_name
-          ,a.ifbuy
-          ,a.first_pay_time
-          ,a.pay_num
-          ,a.pay_sum
-          ,a.pay_num_D4
-          ,a.pay_sum_D4
-          ,a.pay_num_D4_24h
-          ,a.pay_sum_D4_24h
-          ,a.pay_num_D5
-          ,a.pay_sum_D5
-          ,a.pay_num_D6
-          ,a.pay_sum_D6
-          ,a.pay_num_D7
-          ,a.pay_sum_D7
-          ,a.pay_num_D14
-          ,a.pay_sum_D14
-          ,a.ifcome0
-          ,a.ifok0
-          ,a.ifcome1
-          ,a.ifok1
-          ,a.ifcome2
-          ,a.ifok2
-          ,a.ifcome3
-          ,a.ifok3
-          ,a.ifcome4
-          ,a.ifok4
-          ,a.ifcome5
-          ,a.ifok5
-          ,a.wx_active
-          ,a.collect_active
-          ,a.cac
-          ,a.cac_real
-          ,a.d_date
-          ,a.dt
+    (SELECT a.member_id
+          , a.cat
+          , a.platform
+          , a.platform_name
+          , a.department
+          , a.user_group
+          , a.h5_id
+          , a.p_source
+          , a.pos
+          , a.price
+          , a.mobile
+          , a.link_type_v1
+          , a.link_type_v2
+          , a.cost_id
+          , a.cost_id2
+          , a.ad_id
+          , a.sucai_id
+          , a.created_at
+          , a.wx_rel_status
+          , a.goods_name
+          , a.xe_id
+          , a.ifcollect
+          , a.trade_state
+          , a.member_status
+          , a.sales_id
+          , a.sales_name
+          , a.ifbuy
+          , a.first_pay_time
+          , a.pay_num
+          , a.pay_sum
+          , a.pay_num_D4
+          , a.pay_sum_D4
+          , a.pay_num_D4_24h
+          , a.pay_sum_D4_24h
+          , a.pay_num_D5
+          , a.pay_sum_D5
+          , a.pay_num_D6
+          , a.pay_sum_D6
+          , a.pay_num_D7
+          , a.pay_sum_D7
+          , a.pay_num_D8
+          , a.pay_sum_D8
+          , a.pay_num_D14
+          , a.pay_sum_D14
+          , a.ifcome0
+          , a.ifok0
+          , a.ifcome1
+          , a.ifok1
+          , a.ifcome2
+          , a.ifok2
+          , a.ifcome3
+          , a.ifok3
+          , a.ifcome4
+          , a.ifok4
+          , a.ifcome5
+          , a.ifok5
+          , a.wx_active
+          , a.collect_active
+          , a.cac
+          , a.cac_real
+          , a.d_date
+          , a.dt
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -243,26 +246,27 @@ WITH cost AS
              , a.ifok5
              , a.wx_active
              , a.collect_active
-             , coalesce(a.cac,d.cac,0) as cac
-             , coalesce(a.cac_real,d.cac_real,0) as cac_real
-             ,  a.pay_num_D4
-             ,  a.pay_sum_D4
+             , COALESCE(a.cac, d.cac, 0)                                                     AS cac
+             , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , a.pay_num_D4
+             , a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
-             ,  a.pay_num_D4_24h
-             ,  a.pay_sum_D4_24h
-             ,  a.pay_num_D5
-             ,  a.pay_sum_D5
-             ,  a.pay_num_D6
-             ,  a.pay_sum_D6
-             ,  a.pay_num_D7
-             ,  a.pay_sum_D7
-             ,  a.pay_num_D14
-             ,  a.pay_sum_D14
+             , a.pay_num_D4_24h
+             , a.pay_sum_D4_24h
+             , a.pay_num_D5
+             , a.pay_sum_D5
+             , a.pay_num_D6
+             , a.pay_sum_D6
+             , a.pay_num_D7
+             , a.pay_sum_D7
+             , a.pay_num_D8
+             , a.pay_sum_D8
+             , a.pay_num_D14
+             , a.pay_sum_D14
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
-                               AND d.d_date = a.d_date
-       )
+                               AND d.d_date = a.d_date)
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
@@ -328,6 +332,10 @@ WITH cost AS
                       0))                                                                         AS pay_num_D7         -- D7正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
                       0))                                                                         AS pay_sum_D7         -- D7正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
+                      0))                                                                         AS pay_num_D8         -- D8正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
+                      0))                                                                         AS pay_sum_D8         -- D8正价课GMV
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
                       0))                                                                         AS pay_num_D14        -- D14正价课订单数
@@ -397,6 +405,8 @@ WITH cost AS
           , NVL(SUM(pay_sum_D6) / SUM(cost_real), 0)              AS roi_D6
           , SUM(pay_num_D7)                                       AS pay_num_D7
           , SUM(pay_sum_D7)                                       AS pay_sum_D7
+          , SUM(pay_num_D8)                                       AS pay_num_D8
+          , SUM(pay_sum_D8)                                       AS pay_sum_D8
           , SUM(pay_num_D14)                                      AS pay_num_D14
           , SUM(pay_sum_D14)                                      AS pay_sum_D14
           , SUM(pay_user_num)                                     AS pay_user_num
