@@ -20,8 +20,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_buy_course_day
 CREATE TEMPORARY TABLE effective_order AS
 SELECT *
 FROM dw.tdlive_xiaoe_order_dt
-WHERE dt = '${datebuf}'
-  AND TO_DATE(pay_time) <= '${datebuf}'
+WHERE dt = '2024-12-02'
+  AND TO_DATE(pay_time) <= '2024-12-02'
   AND resource_type IN (8, 100008)
   AND order_state IN (1, 10, 11)
   AND xiaoe_order_type != '开放API导入订单'
@@ -64,7 +64,7 @@ FROM (SELECT od.user_id
 WHERE rnum = 1;
 
 
-INSERT OVERWRITE TABLE dw.dws_sale_buy_course_day PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dw.dws_sale_buy_course_day PARTITION (dt = '2024-12-02')
 SELECT tb.user_id
      , tb.owner_class
      , tb.pay_num
