@@ -8,14 +8,31 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
            , group_name
            , email
            , SUM(IFNULL(pay_num, 0)) / SUM(IFNULL(user_num, 0) * IFNULL(goal_conversion_rate, 0)) * 10000 AS conv_rate
-      FROM (SELECT dept.name                                                  AS department_name
-                 , grp.name                                                   AS group_name
-                 , IF(ps.email IS NULL OR ps.email = '', ps2.email, ps.email) AS email
+      FROM (SELECT dept.name AS department_name
+                 , grp.name  AS group_name
+                 , ps.email  AS email
                  , b.goods_name
                  , detail.pay_num
                  , a.user_num
                  , b.goal_conversion_rate
-            FROM tdlive.place_sales sl
+            FROM (SELECT id
+                       , email
+                       , user_group
+                       , department
+                       , IF(level = 4, id, IFNULL(IFNULL(lv1, lv2), lv3)) AS leader_id
+                  FROM (SELECT *
+                             , IF(SUBSTRING_INDEX(privilege_level, ',', 1) = 0, NULL,
+                                  SUBSTRING_INDEX(privilege_level, ',', 1)) AS                        lv1
+                             , IF(SUBSTRING_INDEX(SUBSTRING_INDEX(privilege_level, ',', 2), ',', -1) = 0, NULL,
+                                  SUBSTRING_INDEX(SUBSTRING_INDEX(privilege_level, ',', 2), ',', -1)) lv2
+                             , IF(SUBSTRING_INDEX(privilege_level, ',', -1) = 0, NULL,
+                                  SUBSTRING_INDEX(privilege_level, ',', -1))                          lv3
+                        FROM tdlive.place_sales) a) sl
+                     LEFT JOIN
+                 (SELECT id, email
+                  FROM tdlive.place_sales
+                  WHERE email != '') ps
+                 ON sl.leader_id = ps.id
                      LEFT JOIN
                  (SELECT po.special_id, po.sales_id, COUNT(1) AS user_num
                   FROM (SELECT special_id, sales_id, h5_id
@@ -115,20 +132,6 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                                  WHERE parentid = 0
                                    AND id IN (400, 500, 800)) dept
                                 ON sl.department = dept.id
-                     LEFT JOIN
-                 (SELECT user_group, MAX(email) AS email
-                  FROM tdlive.place_sales
-                  WHERE level = 4
-                    AND email != ''
-                  GROUP BY user_group) ps
-                 ON sl.user_group = ps.user_group
-                     LEFT JOIN
-                 (SELECT user_group, MAX(email) AS email
-                  FROM tdlive.place_sales
-                  WHERE level >= 5
-                    AND email != ''
-                  GROUP BY user_group) ps2
-                 ON sl.user_group = ps2.user_group
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id
             WHERE sl.email NOT IN (
@@ -136,7 +139,7 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                                           
                                    'caoxiaochen@tangdou.com',
                                    'heyujia@tangdou.com'
                 )
-              AND dept.name NOT IN ('销售四部', '私域部门')
+              AND dept.name NOT IN ('销售X部', '私域部门')
               AND sl.user_group != 0
               AND sl.user_group IS NOT NULL) bbb
       GROUP BY SUBSTR(goods_name, 2, 4), department_name, group_name, email) aaa
