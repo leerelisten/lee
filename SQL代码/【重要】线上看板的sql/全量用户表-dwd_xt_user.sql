@@ -80,10 +80,11 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8196;
 SET mapreduce.reduce.memory.mb=8196;
-set mapred.map.tasks =20;
 -- set hive.execution.engine = tez;
 SET hive.exec.parallel=true;
--- SET hive.exec.parallel.thread.number=12;
+set mapred.map.tasks =20;
+-- set mapred.reduce.tasks = 10;
+SET hive.exec.parallel.thread.number=12;
 -- 更新记录
 -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
 -- 20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
@@ -556,41 +557,48 @@ WITH base_user AS
           , t2.cost_id
           , CASE
                 WHEN t2.cost_id IN (
+                    --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
                     -- 24.11.23添加46500701
-                                    '46500701',
-                                    '46500712',
-                                    '49203184',
-                                    '46500718',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087',
-                                    '50841483',
-                                    '50841487') THEN 'ADQ账户不解析'
+                                    '46500712','46500718',
+                                    '46500701','51842463',
+                                    '51842455','49203184',
+                                    '50841483','50841487',
+                                    '51829940','51829945',
+                                    '51829951','51829957',
+                                    '51829964','49187055',
+                                    '49187063','49187070',
+                                    '49187077','49187087'
+                                   ) THEN 'ADQ账户不解析'
                 ELSE t2.cost_id END  cost_id2
           , CASE
-                WHEN t2.cost_id IN ( -- 24.11.23添加46500701
-                                    '46500701',
-                                    '46500712', '49203184', '46500718',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087',
-                                    '50841483',
-                                    '50841487') THEN 'ADQ账户不解析'
+                WHEN t2.cost_id IN (
+                    --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+                    -- 24.11.23添加46500701
+                                    '46500712','46500718',
+                                    '46500701','51842463',
+                                    '51842455','49203184',
+                                    '50841483','50841487',
+                                    '51829940','51829945',
+                                    '51829951','51829957',
+                                    '51829964','49187055',
+                                    '49187063','49187070',
+                                    '49187077','49187087'
+                                   ) THEN 'ADQ账户不解析'
                 ELSE t0.ad_id END    ad_id2
           , CASE
-                WHEN t2.cost_id IN ( -- 24.11.23添加46500701
-                                    '46500701', '46500712', '49203184', '46500718',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087',
-                                    '50841483',
-                                    '50841487') THEN 'ADQ账户不解析'
+                WHEN t2.cost_id IN (
+                    --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+                    -- 24.11.23添加46500701
+                                    '46500712','46500718',
+                                    '46500701','51842463',
+                                    '51842455','49203184',
+                                    '50841483','50841487',
+                                    '51829940','51829945',
+                                    '51829951','51829957',
+                                    '51829964','49187055',
+                                    '49187063','49187070',
+                                    '49187077','49187087'
+                                   ) THEN 'ADQ账户不解析'
                 ELSE t0.sucai_id END sucai_id2
      FROM (SELECT t1.id
                 , t1.member_id
@@ -774,14 +782,14 @@ WITH base_user AS
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
-           -- from (
-           -- 	SELECT  *
-           -- 	FROM mid_v1
-           -- 	UNION ALL
-           -- 	SELECT  *
-           -- 	FROM mid_v2
-           -- 	) t1
-           -- 20240902 全部使用线上维表
+                -- from (
+                -- 	SELECT  *
+                -- 	FROM mid_v1
+                -- 	UNION ALL
+                -- 	SELECT  *
+                -- 	FROM mid_v2
+                -- 	) t1
+                -- 20240902 全部使用线上维表
            FROM mid_v2 t1
                     LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
                               ON t1.member_id = t3.member_id
