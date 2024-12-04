@@ -267,115 +267,229 @@ CREATE TEMPORARY TABLE temp.1417_by_costid AS
                , agent
                , cost_id);
 
---
--- SELECT *
--- FROM temp.1417_by_costid
 
-
-with base_data as (
-    select
-
-
-        goods_name
-         , platform_name
-         , pos
-         , agent
-         , cost_id
-         , if (cost>0 and user_num=0 ,1,0 ) as is_waste --判断是否空耗
-         ,  cost
-         ,  cost_real
-         , submit_num
-         ,  payment_num
-         ,  user_num           -- 例子数
-         ,  wx_num             -- 加微uv
-         ,  wx_active_num      -- 主动加微uv
-         ,  collect_num        -- 填问卷uv
-         ,  collect_active_num -- 主动问卷uv
-         ,  pay_user_num       -- 购买正价课uv
-         ,  pay999_user_num    -- 购买999正价课uv
-         ,  pay1980_user_num   -- 购买1980正价课uv
-         ,  pay_num            -- 正价课订单数
-         ,  pay_sum            -- 正价课GMV
-    from  temp.1417_by_costid
-),
-     divide_equally_waster as (
-         --分摊空耗账户下的cost给账户下的其他计划
-         select t1.goods_name
-              , t1.platform_name                                                    --渠道
-              , t1.pos                                                              --版位
-              , t1.cost_id
-              , (round(t2.cost_waste / t3.cost_id_cnt, 2) + t1.cost)     as cost      --把空耗部分的cost 均摊到没空耗部分账户下的计划
-              , (round(t2.cost_real / t3.cost_id_cnt, 2) + t1.cost_real) as cost_real --  cost_real 均摊到没空耗部分账户下的计划
-
-         from (
-                  select *
-                  from base_data
-                  where is_waste = 0 -- 等于0 时为非空耗部分
-              ) t1
-                  left join
-              (
-                  --计算空耗部分的cost
-
-                  select goods_name
-                       , platform_name                --渠道
-                       , pos                          --版位
-                       , sum(cost)      as cost_waste ---计算每个版位下空耗部分的 消耗
-                       , sum(cost_real) as cost_real  ---计算每个版位下空耗部分的 真实消耗
-                  from base_data
-                  where is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
-                  group by goods_name
-                         , platform_name --渠道
-                         , pos           --版位
-              ) t2
-              on t1.goods_name = t2.goods_name
-                  and t1.platform_name = t2.platform_name
-                  and t1.pos = t2.pos
-                  left join
-              (
-
-                  -- 计算每个账户下有多少个计划
-                  select goods_name
-                       , platform_name --渠道
-                       , pos           --版位
-                       , count(distinct cost_id) as cost_id_cnt
-                  from base_data
-                  where is_waste = 0 -- 等于0 时为非空耗部分
-                  group by goods_name
-                         , platform_name --渠道
-                         , pos           --版位
-              ) t3
-              on t1.goods_name = t3.goods_name
-                  and t1.platform_name = t3.platform_name
-                  and t1.pos = t3.pos
-     )
-select
-
-    t1.goods_name
-     , t1.platform_name
-     , t1.pos
-     , t1.agent
-     , t1.cost_id
-     , NVL(t3.cost, t1.cost)             as cost      --计划消耗
-     , NVL(t3.cost_real, t1.cost_real)   as cost_real --真实消耗
-     , NVL(NVL(t3.cost_real, t1.cost_real) / user_num, 0)                AS cac
-     , t1.submit_num
-     , t1.payment_num
-     , t1.user_num           -- 例子数
-     , t1.wx_num             -- 加微uv
-     , t1.wx_active_num      -- 主动加微uv
-     , t1.collect_num        -- 填问卷uv
-     , t1.collect_active_num -- 主动问卷uv
-     , t1.pay_user_num       -- 购买正价课uv
-     , t1.pay999_user_num    -- 购买999正价课uv
-     , t1.pay1980_user_num   -- 购买1980正价课uv
-     , t1.pay_num            -- 正价课订单数
-     , t1.pay_sum            -- 正价课GMV
-     , t1.is_waste
-from base_data t1
-         left join divide_equally_waster t3 --空耗部分均摊消耗
-                   on   t1.goods_name = t3.goods_name
-                       and t1.platform_name = t3.platform_name
-                       and t1.pos = t3.pos
-                       and t1.cost_id = t3.cost_id
+--基表
+DROP TABLE base_data;
+CREATE TEMPORARY TABLE base_data AS
+SELECT goods_name
+     , platform_name
+     , pos
+     , agent
+     , cost_id
+     , IF(cost > 0 AND user_num = 0, 1, 0) AS is_waste --判断是否空耗
+     , cost
+     , cost_real
+     , submit_num
+     , payment_num
+     , user_num                                        -- 例子数
+     , wx_num                                          -- 加微uv
+     , wx_active_num                                   -- 主动加微uv
+     , collect_num                                     -- 填问卷uv
+     , collect_active_num                              -- 主动问卷uv
+     , pay_user_num                                    -- 购买正价课uv
+     , pay999_user_num                                 -- 购买999正价课uv
+     , pay1980_user_num                                -- 购买1980正价课uv
+     , pay_num                                         -- 正价课订单数
+     , pay_sum                                         -- 正价课GMV
+FROM temp.1417_by_costid --基表
 ;
 
+-- 第一种情况按账户消耗比例分摊
+DROP TABLE divide_equally_waster;
+CREATE TEMPORARY TABLE divide_equally_waster AS
+    --按权重去分配空耗（能匹配上的数据）
+SELECT t1.goods_name
+     , t1.platform_name
+     , t1.pos
+     , t1.cost_id
+     , (((NVL(t1.cost_waste, 0) / t3.cost_waste) * NVL(t4.cost_waste, 0)) + t1.cost_waste) AS cost
+     , (((NVL(t1.cost_real, 0) / t3.cost_real) * NVL(t4.cost_real, 0)) + t1.cost_real)     AS cost_real
+FROM (
+         --非空耗账户消耗计算
+         SELECT goods_name
+              , platform_name           --渠道
+              , pos                     --版位
+              , cost_id
+              , cost      AS cost_waste ---计算每个账户下空耗部分的 消耗
+              , cost_real AS cost_real  ---计算每个账户下空耗部分的 真实消耗
+         FROM base_data
+         WHERE is_waste = 0 -- 等于0 时为非空耗部分
+     ) t1
+         LEFT JOIN
+     (
+         --非空耗版位消耗计算
+         SELECT goods_name
+              , platform_name                --渠道
+              , pos                          --版位
+              , SUM(cost)      AS cost_waste ---计算每个版位下空耗部分的 消耗
+              , SUM(cost_real) AS cost_real  ---计算每个版位下空耗部分的 真实消耗
+         FROM base_data
+         WHERE is_waste = 0 -- 等于0 时为非空耗部分
+         GROUP BY goods_name
+                , platform_name --渠道
+                , pos --版位
+     ) t3
+     ON t1.goods_name = t3.goods_name
+         AND t1.platform_name = t3.platform_name
+         AND t1.pos = t3.pos
+         LEFT JOIN
+     (
+         --空耗数据
+         SELECT goods_name
+              , platform_name                --渠道
+              , pos                          --版位
+              , SUM(cost)      AS cost_waste ---计算每个版位下空耗部分的 消耗
+              , SUM(cost_real) AS cost_real  ---计算每个版位下空耗部分的 真实消耗
+         FROM base_data
+         WHERE is_waste = 1 -- 等于1 时为空耗部分
+         GROUP BY goods_name
+                , platform_name --渠道
+                , pos --版位
+     ) t4
+     ON t1.goods_name = t4.goods_name
+         AND t1.platform_name = t4.platform_name
+         AND t1.pos = t4.pos
+;
+
+-- 单独取出渠道版位都为空耗的数据
+DROP TABLE no_pos_waste;
+CREATE TEMPORARY TABLE no_pos_waste AS
+SELECT t1.goods_name
+     , t1.platform_name
+--      ,t1.pos
+     , SUM(t1.cost)      AS cost      ---计算每个版位下空耗部分的 消耗
+     , SUM(t1.cost_real) AS cost_real ---计算每个版位下空耗部分的 真实消耗
+FROM (
+         SELECT *
+         FROM base_data
+         WHERE is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
+     ) t1
+         LEFT JOIN
+     (
+         SELECT *
+         FROM base_data
+         WHERE is_waste = 0 -- 等于0 时为非空耗部分
+     ) t2
+     ON t1.goods_name = t2.goods_name
+         AND t1.platform_name = t2.platform_name
+         AND t1.pos = t2.pos
+WHERE t2.goods_name IS NULL
+  AND t2.platform_name IS NULL
+  AND t2.pos IS NULL
+GROUP BY t1.goods_name
+       , t1.platform_name
+;
+
+
+--    第二种情况，当某个版位下账户都为空耗时 按版位消耗比例均摊
+DROP TABLE divide_equally_waster_v2;
+CREATE TEMPORARY TABLE divide_equally_waster_v2 AS
+SELECT t1.goods_name
+     , t1.platform_name
+     , t1.pos
+     , ((t2.xishu_cost * NVL(t4.cost, 0)) + t1.cost)                AS cost
+     , ((t2.xishu_cost_real * NVL(t4.cost_real, 0)) + t1.cost_real) AS cost_real
+FROM (
+         --基表 聚合到版位结果
+         SELECT goods_name
+              , platform_name
+              , pos
+              , SUM(cost)      AS cost
+              , SUM(cost_real) AS cost_real
+         FROM divide_equally_waster
+         GROUP BY goods_name
+                , platform_name
+                , pos
+     ) t1
+         LEFT JOIN
+     (
+         --计算版位加权系数
+         SELECT t2.goods_name
+              , t2.platform_name
+              , t2.pos
+              , (NVL(t2.cost, 0) / t3.cost)           AS xishu_cost
+              , (NVL(t2.cost_real, 0) / t3.cost_real) AS xishu_cost_real
+
+         FROM (
+                  --计算每个版位的消耗
+                  SELECT goods_name
+                       , platform_name
+                       , pos
+                       , SUM(cost)      AS cost
+                       , SUM(cost_real) AS cost_real
+                  FROM divide_equally_waster
+                  GROUP BY goods_name
+                         , platform_name
+                         , pos
+              ) t2
+                  LEFT JOIN
+              (
+                  --计算每个渠道下的消耗
+                  SELECT goods_name
+                       , platform_name
+                       , SUM(COST)      AS COST
+                       , SUM(cost_real) AS cost_real
+                  FROM divide_equally_waster
+                  GROUP BY goods_name
+                         , platform_name
+              ) t3
+              ON t2.goods_name = t3.goods_name
+                  AND t2.platform_name = t3.platform_name
+     ) t2
+     ON t1.goods_name = t2.goods_name
+         AND t1.platform_name = t2.platform_name
+         AND t1.pos = t2.pos
+         LEFT JOIN no_pos_waste t4
+                   ON t1.platform_name = t4.platform_name
+                       AND t1.goods_name = t4.goods_name
+;
+
+WITH row_data AS (
+    SELECT goods_name
+         , platform_name
+         , pos
+         , is_waste
+         , SUM(cost)               AS cost
+         , SUM(cost_real)          AS cost_real
+         , SUM(submit_num)         AS submit_num
+         , SUM(payment_num)        AS payment_num
+         , SUM(user_num)           AS user_num
+         , SUM(wx_num)             AS wx_num
+         , SUM(wx_active_num)      AS wx_active_num
+         , SUM(collect_num)        AS collect_num
+         , SUM(collect_active_num) AS collect_active_num
+         , SUM(pay_user_num)       AS pay_user_num
+         , SUM(pay999_user_num)    AS pay999_user_num
+         , SUM(pay1980_user_num)   AS pay1980_user_num
+         , SUM(pay_num)            AS pay_num
+         , SUM(pay_sum)            AS pay_sum
+    FROM base_data
+    WHERE is_waste = 0
+    GROUP BY goods_name
+           , platform_name
+           , pos
+           , is_waste
+)
+SELECT t1.goods_name,
+       t1.platform_name,
+       t1.pos,
+       is_waste,
+       NVL(t2.cost, t1.cost)           AS cost,
+       NVL(t2.cost_real, t1.cost_real) AS cost_real,
+       submit_num,
+       payment_num,
+       user_num,
+       wx_num,
+       wx_active_num,
+       collect_num,
+       collect_active_num,
+       pay_user_num,
+       pay999_user_num,
+       pay1980_user_num,
+       pay_num,
+       pay_sum
+FROM row_data t1
+         LEFT JOIN divide_equally_waster_v2 t2
+                   ON t1.goods_name = t2.goods_name
+                       AND t1.platform_name = t2.platform_name
+                       AND t1.pos = t2.pos
