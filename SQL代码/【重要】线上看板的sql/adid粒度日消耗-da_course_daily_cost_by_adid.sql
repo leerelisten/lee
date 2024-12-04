@@ -76,16 +76,17 @@ WITH base AS
                , pay_count                  AS pay_count
                , convert_cnt                AS convert_cnt
                , CASE
-                    WHEN cdate >= '2024-10-12' 
-                        and cost_id IN (
-                                            '1799179576207372', '1803724956425216', '1803724878692378','1803724959689737', '1794472206435465'
-                                            ) 
-                    THEN '二类'
-                    when cdate >= '2024-11-26'
-                        and cost_id = '1803725157131419'
-                    THEN '二类'
-                 ELSE '其他'
-                       END                                                 AS douyin_type
+                     WHEN cdate >= '2024-10-12'
+                         AND cost_id IN (
+                                         '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
+                                         '1794472206435465'
+                             )
+                         THEN '二类'
+                     WHEN cdate >= '2024-11-26'
+                         AND cost_id = '1803725157131419'
+                         THEN '二类'
+                     ELSE '其他'
+                 END                        AS douyin_type
           FROM (SELECT cdate         --抓取日期
                      , platform      --渠道
                      , advertiser_id --账户id
@@ -122,17 +123,16 @@ WITH base AS
           WHERE t1.advertiser_id NOT IN (
               --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
               -- 24.11.23添加46500701
-                                         '46500712','46500718',
-                                         '46500701','51842463',
-                                         '51842455','49203184',
-                                         '50841483','50841487',
-                                         '51829940','51829945',
-                                         '51829951','51829957',
-                                         '51829964','49187055',
-                                         '49187063','49187070',
-                                         '49187077','49187087'
-
-                                        ))
+                                         '46500712', '46500718',
+                                         '46500701', '51842463',
+                                         '51842455', '49203184',
+                                         '50841483', '50841487',
+                                         '51829940', '51829945',
+                                         '51829951', '51829957',
+                                         '51829964', '49187055',
+                                         '49187063', '49187070',
+                                         '49187077', '49187087'
+              ))
 
 INSERT
 OVERWRITE
@@ -144,7 +144,9 @@ dt = '${datebuf}'
 )
 SELECT dt
      , cat
-     , CASE WHEN platform = '腾讯pcad' THEN '腾讯' ELSE platform END             AS platform
+     , CASE
+           WHEN platform = '腾讯pcad' THEN '腾讯'
+           ELSE IF(platform = '' OR platform IS NULL, '其他', platform) END      AS platform
      , price
      , CASE
            WHEN mobile IN ('收集手机号', '收号', '有号', '授号', '小程序授权手机号') THEN '有手机号'
@@ -156,7 +158,7 @@ SELECT dt
            WHEN link_type_v2 = '新一键' THEN '新一键授权'
            WHEN link_type_v2 = '获客' THEN '获客助手'
            ELSE link_type_v2 END                                                 AS link_type_v2
-     , pos
+     , IF(pos = '' OR pos IS NULL, '其他', pos)                                  AS pos
      , operation_agent
      , advertiser_name
      , costid                                                                    AS cost_id
