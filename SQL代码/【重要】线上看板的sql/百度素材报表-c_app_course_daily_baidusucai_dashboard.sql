@@ -448,11 +448,11 @@ WITH base AS
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                             AS d_date
           , COALESCE(a.cat, '无')                                    AS cat
-          , COALESCE(a.platform, '无')                               AS platform_name
+          , COALESCE(a.platform, '其他')                             AS platform_name
           , COALESCE(a.price, '无')                                  AS price
           , COALESCE(a.link_type_v2, '无')                           AS link_type_v2
           , COALESCE(a.mobile, '无')                                 AS mobile
-          , COALESCE(a.pos, '无')                                    AS pos
+          , COALESCE(a.pos, '其他')                                  AS pos
           , COALESCE(a.agent, '无')                                  AS agent
           , CONCAT('id_', COALESCE(a.cost_id, 'other'))              AS cost_id
           , COALESCE(a.advertiser_name, '')                          AS cost_name
