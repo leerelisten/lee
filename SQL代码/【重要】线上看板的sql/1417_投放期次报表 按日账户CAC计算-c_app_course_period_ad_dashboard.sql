@@ -583,3 +583,6 @@ SELECT d_date
                         ELSE '' END))
     AS permission
 FROM c_app_course_period_ad_dashboard;
+
+
+DFS -touchz /dw/app/c_app_course_period_ad_dashboard/dt=${datebuf}/_SUCCESS;
