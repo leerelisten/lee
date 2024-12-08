@@ -483,3 +483,5 @@ SELECT r1.*
                         ELSE '' END
               )) AS permission
 FROM r1;
+
+DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;

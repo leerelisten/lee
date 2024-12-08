@@ -988,3 +988,4 @@ FROM mid_v4
 -- and to_date(created_at) <= '2024-07-31'
 --and to_date(created_at) >= '2024-08-20'
 ;
+DFS -touchz /olap/db/dwd_xt_user/dt=${datebuf}/_SUCCESS;

@@ -558,3 +558,5 @@ FROM (SELECT *
                    ON c.id = a.member_id
                        AND c.goods_id = a.special_id
 ;
+
+DFS -touchz /olap/db/dws_sale_camping_user_day/dt=${datebuf}/_SUCCESS;
