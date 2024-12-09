@@ -187,6 +187,11 @@ SELECT d_date
               THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
           WHEN platform_name = 'SDK聚合' AND pos IS NOT NULL
               THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
+        --20241209增加王丽红权限
+          WHEN  ((platform_name  = '腾讯' and pos in ('腾讯pcad','腾讯公众号','腾讯朋友圈','腾讯视频号信息流','腾讯视频号直播付费流','腾讯视频号直播免费流')) or
+                 (platform_name  = '腾讯公众号关注'and pos in
+                                           ('ALL-汇总','腾讯视频号' )))
+            THEN 'wanglihong@tangdou.com,'
           ELSE '' END
 
          ))
