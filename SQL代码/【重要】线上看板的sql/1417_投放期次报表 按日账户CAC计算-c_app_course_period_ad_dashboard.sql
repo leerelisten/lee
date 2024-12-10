@@ -521,7 +521,7 @@ SELECT d_date
       --20241126新增瑜伽权限 罗昊 杨晨
      , CONCAT(IF(cat='瑜伽', 'luohao@tangdou.com,wangyating@tangdou.com,yangchen@tangdou.com,', ''),
               CONCAT(
-                      'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangchuyue@tangdou.com,wangxing@tangdou.com,'
+                      'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangchuyue@tangdou.com,wangxing@tangdou.com,sunxiaomeng@tangdou.com,'
                   , CASE
                         WHEN platform_name = '抖音' AND pos = '头条直播付费流'
                             THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
