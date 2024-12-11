@@ -308,6 +308,103 @@ SELECT a.member_id
               AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                                                         SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 7 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D8
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 7 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D8
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 8 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D9
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 8 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D9
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 9 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D10
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 9 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D10
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 10 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D11
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 10 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D11
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 11 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D12
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 11 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D12
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 12 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D13
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
+                                                        SUBSTR(a.goods_name, 6, 2))))) / 3600 - 12 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D13
+
+     , IF(b.first_pay_time >=
+          TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)), SUBSTR(a.goods_name, 4, 2),
+                            SUBSTR(a.goods_name, 6, 2)))
+              AND ((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                    TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-', CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
+                                                        SUBSTR(a.goods_name, 4, 2),
                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 - 13 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D14
      , IF(b.first_pay_time >=
@@ -336,6 +433,8 @@ SELECT a.member_id
           0)                                                                         AS collect_active
      -- 人为定义非标等渠道的消耗
      , CASE
+    --20241205小糖私域CAC 50-->45
+           WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
            WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
     --12.2日调整达人cac 50->45
            WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
@@ -372,6 +471,8 @@ SELECT a.member_id
            WHEN a.platform_name = '小糖私域' THEN 50
     END                                                                              AS cac
      , CASE
+    --20241205小糖私域CAC 50-->45
+           WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
            WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
     --12.2日调整达人cac 50->45
            WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
@@ -457,3 +558,5 @@ FROM (SELECT *
                    ON c.id = a.member_id
                        AND c.goods_id = a.special_id
 ;
+
+DFS -touchz /olap/db/dws_sale_camping_user_day/dt=${datebuf}/_SUCCESS;

@@ -186,6 +186,8 @@ WITH buycourse AS
           , NVL(b.pay_num, 0)                                                 pay_num
           , NVL(b.pay_sum, 0)                                                 pay_sum
           , CASE
+            --20241205小糖私域CAC 50-->45
+                WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
                 WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                 WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
@@ -222,6 +224,8 @@ WITH buycourse AS
                 WHEN a.platform_name = '分销合作' THEN 50
                 ELSE NVL(c.cac, 0) END                                     AS cac
           , CASE
+            --20241205小糖私域CAC 50-->45
+                WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
                 WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                 WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND

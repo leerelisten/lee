@@ -72,291 +72,31 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
-WITH base AS
-    (SELECT t1.cdate              AS dt
-          , t2.d_cat              AS cat
-          , t2.d_platform         AS platform
-          , t2.price              AS price
-          , t2.collect_phone_type AS mobile
-          , t2.link_type_v1
-          , t2.link_type_v2
-          , t2.d_pos              AS pos
-          , t2.open_agent         as open_agent
-          , t2.operation_agent    AS operation_agent
-          , t2.material_agent     as material_agent
-          , t1.advertiser_id      AS costid
-          , t1.promotion_id       AS adid
-          , t1.material_id        AS sucaiid
-          , t1.material_name      AS sucainame
-          , t1.cost
-          , t1.show_cnt           AS dv
-          , t1.click_cnt          AS ck
-          , t2.ad_method          AS type
-          , t2.full_version_name  AS advertiser_name
-          , pay_count             AS pay_count
-          , convert_cnt           AS convert_cnt
-		  , douyin_type
-     FROM (SELECT cdate         --抓取日期
-                , platform      --渠道
-                , advertiser_id --账户id
-                , promotion_id  --计划id
-                , material_id   -- 素材id
-                , material_name -- 素材名称
-                , cost          --账户消耗
-                , show_cnt      --曝光pv
-                , click_cnt     --点击pv
-                , pay_count     --付费(支付1元)pv
-                , convert_cnt   --转化(加微)pv
-           FROM dw.hd2016_marketing_report_material --api抓取的原始数据
-           WHERE cdate >= '2024-06-29'
-             AND material_name <> '--' --过滤这个是基于什么原因不明确，先沿用之前的
-          ) t1
-              LEFT JOIN
-          (SELECT cost_id                                                             -- 账户id
-                , d_cat                                                               -- 品类
-                , d_platform                                                          -- 渠道
-                , price                                                               -- 价格
-                , collect_phone_type                                                  -- 手机手机号类型
-                , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
-                , d_linktype                                          AS link_type_v2
-                , d_pos                                                               -- 版位
-                ,open_agent                                                          -- 开户代理
-                , operation_agent                                                     -- 运营代理
-                , material_agent                                                      -- 素材代理
-                , ad_method                                                           -- 自投/代投
-                , full_version_name                                                   -- 完整名称
-				, case when cost_id in (
-                                         '1799179576207372'
-                                        ,'1803724956425216'
-                                        ,'1803724878692378'
-                                        ,'1803724959689737'
-                                        ,'1794472206435465'
-                                        )
-                            then '二类'
-                        else '其他'
-                        end  as douyin_type
-           FROM (SELECT *
-                      , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-                 FROM dw.tdlive_dim_place_costname
-                 WHERE dt = DATE_SUB(CURRENT_DATE, 1)) tmp
-           WHERE rnum = 1) t2
-          ON t1.advertiser_id = t2.cost_id)
-
-   , cost_by_sucaiid AS (SELECT dt AS     d_date
-                              , cat
-                              , platform
-                              , price
-                              , mobile
-                              , link_type_v1
-                              , link_type_v2
-                              , pos
-                              , operation_agent
-                              , advertiser_name
-                              , costid
-                              , adid
-                              , sucaiid -- 20240815
-                              , sucainame
-                              , type
-                              , cost
-                              , case when dt <= '2024-10-13' then
-								-- 20241013前数据不再调整
-										CASE
-												-- 20240222调整
-											WHEN costid = '30999549'
-												THEN 0 --20240527快手该账户实际消耗为0
-											WHEN platform = '抖音' AND pos = '头条信息流' AND costid IN ('1780084400875661', '1783239915216971')
-												THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02), NVL(cost, 0) / (1 + 0.045))
-											WHEN platform = '抖音' AND type = '自投'
-												THEN CASE
-															WHEN dt < '2024-01-01' THEN NVL(cost, 0) / (1 + 0.07)
-															ELSE CASE
-																	WHEN NVL(cat, '') = '太极' AND (operation_agent LIKE '%创彩%' OR operation_agent LIKE '%迈科%')
-																		THEN NVL(cost, 0) / (1 + 0.02)
-																--20240513新增
-																	WHEN operation_agent LIKE '%创研%'
-																		THEN NVL(cost, 0) / (1 + 0.045)
-																	ELSE NVL(cost, 0) / (1 + 0.06)
-																END
-												END
-												--20240308调整
-											WHEN platform = '腾讯' AND type = '代投' AND operation_agent LIKE '%京雅%'
-												THEN NVL(cost, 0) / (1 + 0.04)
-											WHEN platform = '腾讯' AND type = '自投' AND operation_agent LIKE '%京雅%'
-												THEN NVL(cost, 0) / (1 + 0.05)
-											WHEN platform = '抖音' AND type = '代投' AND operation_agent LIKE '%万韬%'
-												THEN NVL(cost, 0) / (1 + 0.03) --20240522新增 代投新代理
-											WHEN platform = '抖音' AND type = '代投'
-												THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.03), NVL(cost, 0) / (1 + 0.02))
-											WHEN platform = '腾讯' AND type = '自投'
-												THEN CASE
-															WHEN dt < '2023-09-10'
-																THEN NVL(cost, 0) / (1 + 0.12)
-															WHEN dt < '2024-06-01'
-																THEN NVL(cost, 0) / (1 + 0.1)
-															ELSE NVL(cost, 0) / (1 + 0.08)
-												END --20240627腾讯自投返点自240601起改为8%(不含京雅自投，京雅只提供素材不开户)
-											WHEN platform = '腾讯' AND type = '代投'
-												THEN IF(dt < '2023-09-10', NVL(cost, 0) / (1 + 0.06),
-														IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.04)))
-											WHEN platform = '快手' AND type = '自投'
-												THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.1), NVL(cost, 0) / (1 + 0.08))
-											WHEN platform = '快手' AND type = '代投'
-												THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
-														IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.02)))
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%新慧%'
-												THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%新慧%'
-												THEN NVL(cost, 0) / (1 + 0.2)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%君子%'
-												THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%君子%'
-												THEN NVL(cost, 0) / (1 + 0.2)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%海河%'
-												THEN NVL(cost, 0) / (1 + 0.5)
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%海河%'
-												THEN NVL(cost, 0) / (1 + 0.3)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%一周%'
-												THEN NVL(cost, 0) / (1 + 0.5)
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%一周%'
-												THEN NVL(cost, 0) / (1 + 0.3)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%鑫鼎润宏%'
-												THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%鑫鼎润宏%'
-												THEN NVL(cost, 0) / (1 + 0.3)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%星选%'
-												THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%星选%'
-												THEN NVL(cost, 0) / (1 + 0.2)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%赢宝%'
-												THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%赢宝%'
-												THEN NVL(cost, 0) / (1 + 0.2)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%掌聚%'
-												THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
-											WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%掌聚%'
-												THEN NVL(cost, 0) / (1 + 0.25)
-											WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%原生泸州%'
-												THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
-											WHEN platform = '百度' AND pos = '百度信息流' AND (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
-												THEN CASE
-															WHEN type = '代投'
-																THEN NVL(cost, 0) / (1 + 0.35)
-															WHEN type = '自投'
-																THEN NVL(cost, 0) / (1 + 0.41)
-												END
-											WHEN platform = '百度' AND pos = '百度搜索' AND (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
-												THEN CASE
-															WHEN type = '代投'
-																THEN NVL(cost, 0) / (1 + 0.26)
-															WHEN type = '自投'
-																THEN NVL(cost, 0) / (1 + 0.32)
-												END
-											WHEN platform = '百度' AND pos = '百度信息流'
-												THEN NVL(cost, 0) / (1 + 0.4)
-											WHEN platform = '百度' AND pos = '百度搜索'
-												THEN NVL(cost, 0) / (1 + 0.25)
-											WHEN platform = '百度' AND pos = '百度直播付费流'
-												THEN NVL(cost, 0) / (1 + 0.35)
-											WHEN platform IN ('oppp', 'vivo') AND type = '代投'
-												THEN NVL(cost, 0) / (1 + 0.12)
-											WHEN platform = '喜马拉雅' AND type = '代投'
-												THEN NVL(cost, 0) / (1 + 0.12) ---20240328 喜马拉雅渠道可以抓取到消耗，新增对应的渠道以及版位以及返点定义
-											WHEN platform = '腾讯公众号关注' AND type = '自投'
-												THEN NVL(cost, 0) / (1 + 0.03)
-											WHEN platform = '腾讯公众号关注' AND type = '代投'
-												THEN NVL(cost, 0) / (1 + 0.08) -- 20240813 新增腾讯公众号关注的返点
-											ELSE NVL(cost, 0)
-										end
-									when dt >= '2024-10-14' then
-									-- 20241014后数据以当天和杨雯文确认的媒体政策为准
-										case
-											-- 本地推未接入消耗
-											-- when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
-											--    then nvl(cost, 0) / (1 + 0.02)
-											-- when platform = '抖音' and pos = '本地推' and open_agent rlike '成都易视创新' and type = '自投'
-											--    then nvl(cost, 0) / (1 + 0.02)
-											when platform = '抖音' and pos = '千川直播' and open_agent rlike '创研' and type = '自投'
-												then nvl(cost, 0) / (1 + 0.00)
-											when platform = '抖音' and pos = '千川直播' and open_agent rlike '速及' and type = '自投'
-												then nvl(cost, 0) / (1 + 0.01)
-											when platform = '抖音' and pos = '头条直播付费流' and open_agent rlike '云漾' and type = '代投'
-												then nvl(cost, 0) / (1 + 0.02)
-											when platform = '抖音' and pos in ('头条直播付费流','头条信息流','头条信息流(广州)')
-													and open_agent = '鲸鱼' and type = '代投'
-												then  case when douyin_type = '二类' then nvl(cost, 0) / (1 + 0.02)
-															else nvl(cost, 0) / (1 + 0.01) end
-											when platform = '抖音' and pos in ('头条直播付费流','头条信息流','头条信息流(广州)')
-													and open_agent = '创研' and type = '自投'
-												then  case when douyin_type = '二类' then nvl(cost, 0) / (1 + 0.045)
-															else nvl(cost, 0) / (1 + 0.015) end
-											when platform = '抖音' and pos in ('头条直播付费流','头条信息流','头条信息流(广州)')
-													and open_agent = '速及' and type = '自投'
-												then  case when douyin_type = '二类' then nvl(cost, 0) / (1 + 0.06)
-															else nvl(cost, 0) / (1 + 0.035) end
-											when platform = '快手' and open_agent rlike '速及' and type = '代投'
-												then nvl(cost, 0) / (1 + 0.02)
-											when platform = '快手' and open_agent rlike '微盟' and type = '代投'
-												then nvl(cost, 0) / (1 + 0.05)
-											when platform = '快手' and open_agent rlike '微盟' and type = '自投'
-												then nvl(cost, 0) / (1 + 0.08)
-											when platform = '腾讯' and open_agent rlike '微盟' and type = '自投'
-												then nvl(cost, 0) / (1 + 0.08)
-											when platform = '腾讯' and open_agent rlike '微盟' and type = '代投'
-												then nvl(cost, 0) / (1 + 0.03)
-											when platform = '腾讯' and open_agent rlike '京雅' and material_agent rlike '京雅' and type = '代投'
-												then nvl(cost, 0) / (1 + 0.05)
-											when platform = '腾讯' and open_agent rlike '京雅' and material_agent not rlike '京雅' and type = '代投'
-												then nvl(cost, 0) / (1 + 0.08)
-											when platform = '百度' and type = '代投' and pos = '百度搜索'
-												then nvl(cost, 0) / (1 + 0.26)
-											when platform = '百度' and type = '自投' and pos = '百度搜索'
-												then nvl(cost, 0) / (1 + 0.35)
-											when platform = '百度' and type = '代投' and pos = '百度信息流'
-												then nvl(cost, 0) / (1 + 0.32)
-											when platform = '百度' and type = '自投' and pos = '百度信息流'
-												then nvl(cost, 0) / (1 + 0.41)
-											else nvl(cost, 0)
-										end
-								END AS cost_real
-                              , dv AS     show_cnt
-                              , ck AS     click_cnt
-                              , pay_count pay_cnt
-                              , convert_cnt
-                         FROM base)
-
-   , cost_api AS
-    (SELECT d_date                                                                                    -- 投放日期
-          , cat                                                                                       -- 品类
-          , CASE WHEN platform = '腾讯pcad' THEN '腾讯' ELSE platform END             AS platform-- 渠道
-          , price                                                                                     -- 价格
-          , CASE
-                WHEN mobile IN ('收集手机号', '收号', '有号', '授号', '小程序授权手机号') THEN '有手机号'
-                WHEN mobile IN ('无', '无号', '无手机号') THEN '无手机号'
-                ELSE '无手机号' END                                                   AS mobile-- 收集手机号
-          , CASE
-                WHEN link_type_v2 = '小程序' THEN '小程序加微'
-                WHEN link_type_v2 = '新一键' THEN '新一键授权'
-                WHEN link_type_v2 = '获客' THEN '获客助手'
-                ELSE link_type_v2 END                                                 AS link_type_v2 -- 链路类型(新),获客助手等
-          , pos                                                                                       -- 版位
-          , costid                                                                    AS cost_id      -- 账户id
-          , advertiser_name                                                                           -- 账户名称
-          , CONCAT_WS('-', SPLIT(advertiser_name, '-')[1], SPLIT(advertiser_name, '-')[2],
-                      SPLIT(advertiser_name, '-')[3], SPLIT(advertiser_name, '-')[4]) AS agent
-          , adid                                                                      AS ad_id        -- 计划id
-          , sucaiid                                                                   AS sucai_id     -- 素材id
-          , sucainame                                                                 AS sucai_name   -- 素材名称
-          , cost                                                                                      -- 账面消耗
-          , cost_real                                                                                 -- 实际消耗
-     FROM cost_by_sucaiid
-     WHERE d_date >= '2024-06-29'
---     and dt >= '2024-06-29'
-        --and d_date >= '2024-06-29'
---     and d_date >= '2024-07-06'
+WITH cost_api AS
+    (
+        SELECT d_date
+             , cat
+             , platform
+             , price
+             , mobile
+             , link_type_v2
+             , pos
+             , cost_id
+             , advertiser_name
+             , agent
+             , ad_id
+             , sucai_id
+             , sucai_name
+             , cost
+             , cost_real
+        FROM da.da_course_daily_cost_by_sucaiid
+        WHERE dt = '${datebuf}'
+        AND d_date <= '${datebuf}'
     )
+
    , mid AS
     ( -- 按日+sucaiid维度聚合用户
-        SELECT TO_DATE(created_at)                                               AS d_date
+        SELECT TO_DATE(created_at)                                                                AS d_date
              --     ,cat
              --     ,platform
              --     ,platform_name
@@ -367,54 +107,55 @@ WITH base AS
              , cost_id
              , ad_id
              , sucai_id
-             , COUNT(member_id)                                                  AS submit_num
+             , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
-                        NULL))                                                   AS user_num           -- 例子数
+                        NULL))                                                                    AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
                         wx_rel_status IN (2, 3, 4), member_id,
-                        NULL))                                                   AS wx_num             -- 加微uv
+                        NULL))                                                                    AS wx_num             -- 加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
                         wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
-                        NULL))                                                   AS wx_active_num      -- 主动加微uv
+                        NULL))                                                                    AS wx_active_num      -- 主动加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                         member_id,
-                        NULL))                                                   AS collect_num        -- 填问卷uv
+                        NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
                 member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
                 collect_active = 1, member_id,
-                NULL))                                                           AS collect_active_num -- 主动问卷uv
+                NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
-                      0))                                                        AS pay_user_num       -- 购买正价课uv
+                      0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
-                      0))                                                        AS pay_num            -- 正价课订单数
+                      0))                                                                         AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
-                      0))                                                        AS pay_sum            -- 正价课GMV
+                      0))                                                                         AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
-                      0))                                                        AS ifcome0            -- 导学课到课
+                      0))                                                                         AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
-                      0))                                                        AS ifok0              -- 导学课完课
+                      0))                                                                         AS ifok0              -- 导学课完课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome1,
-                      0))                                                        AS ifcome1            -- D1到课
+                      0))                                                                         AS ifcome1            -- D1到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok1,
-                      0))                                                        AS ifok1              -- D1完课
+                      0))                                                                         AS ifok1              -- D1完课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome2,
-                      0))                                                        AS ifcome2
+                      0))                                                                         AS ifcome2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok2,
-                      0))                                                        AS ifok2
+                      0))                                                                         AS ifok2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome3,
-                      0))                                                        AS ifcome3
+                      0))                                                                         AS ifcome3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok3,
-                      0))                                                        AS ifok3
+                      0))                                                                         AS ifok3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome4,
-                      0))                                                        AS ifcome4
+                      0))                                                                         AS ifcome4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok4,
-                      0))                                                        AS ifok4
+                      0))                                                                         AS ifok4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
-                      0))                                                        AS ifcome5
+                      0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
-                      0))                                                        AS ifok5
-        FROM dw.dws_sale_camping_user_day where dt='${datebuf}'
+                      0))                                                                         AS ifok5
+        FROM dw.dws_sale_camping_user_day
+        where dt = '${datebuf}'
         GROUP BY TO_DATE(created_at)
                --     ,cat
                --     ,platform
@@ -504,8 +245,8 @@ WITH base AS
                      , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
                      , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
                      , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
-                     , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)             AS wx_rate
-                     , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)      AS wx_active_rate
+                     , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate
+                     , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
                      , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
                      , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
                      , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
@@ -561,6 +302,6 @@ dt = '${datebuf}'
 )
 SELECT *
 FROM result
-WHERE pos in ('头条信息流','头条信息流(广州)');
+WHERE pos in ('头条信息流', '头条信息流(广州)');
 
 DFS -touchz /dw/app/c_app_course_daily_sucai_dashboard/dt=${datebuf}/_SUCCESS;
