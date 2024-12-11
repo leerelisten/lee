@@ -694,9 +694,9 @@ SELECT d_date
           WHEN platform_name = '腾讯公众号关注' AND pos IS NOT NULL
               THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,wanglihong@tangdou.com,'
           WHEN platform_name = '百度' AND pos = '百度搜索'
-              THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com'
+              THEN 'wangbaiping@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com'
           WHEN platform_name = '百度' AND pos = '百度信息流'
-              THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com'
+              THEN 'wangbaiping@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com'
           WHEN platform_name = '快手' AND pos = '快手信息流'
               THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
           WHEN platform_name = '快手' AND pos = '快手直播免费流'
