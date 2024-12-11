@@ -35,8 +35,8 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
-                WHEN a.pos = '大屏'    THEN '非标-大屏'
+                WHEN a.pos = '脸书' THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏' THEN '非标-大屏'
                 ELSE a.cost_id END             AS                           cost_id2
           , CASE
                 WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
@@ -44,11 +44,12 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
-                WHEN a.pos = '大屏'    THEN '非标-大屏'
+                WHEN a.pos = '脸书' THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏' THEN '非标-大屏'
                 ELSE a.ad_id END               AS                           ad_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','脸书','大屏') THEN CONCAT_WS(
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '脸书', '大屏')
+                    THEN CONCAT_WS(
                         '-',
                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                         SUBSTR(a.goods_name, 4, 2),
@@ -134,9 +135,11 @@ CREATE TEMPORARY TABLE user_info AS
                   0)                                            collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
+            --20241211小糖私域CAC 45-->30
+                   WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
             --20241205小糖私域CAC 50-->45
-                   WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+                   WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                    WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                         a.pos = '达人KOC' THEN 45
@@ -172,9 +175,11 @@ CREATE TEMPORARY TABLE user_info AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                    AS cac
              , CASE
+            --20241211小糖私域CAC 45-->30
+                   WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
             --20241205小糖私域CAC 50-->45
-                   WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+                   WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                    WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                         a.pos = '达人KOC' THEN 45
@@ -293,119 +298,108 @@ CREATE TEMPORARY TABLE temp.1417_by_adid AS
 -- SELECT *
 -- FROM temp.1417_by_adid
 
-with base_data as (
-    select
+WITH base_data AS (SELECT goods_name
+                        , platform_name
+                        , pos
+                        , agent
+                        , cost_id
+                        , ad_id
+                        , IF(cost > 0 AND user_num = 0, 1, 0) AS is_waste --判断是否空耗
+                        , cost
+                        , cost_real
+                        , submit_num
+                        , payment_num
+                        , user_num                                        -- 例子数
+                        , wx_num                                          -- 加微uv
+                        , wx_active_num                                   -- 主动加微uv
+                        , collect_num                                     -- 填问卷uv
+                        , collect_active_num                              -- 主动问卷uv
+                        , pay_user_num                                    -- 购买正价课uv
+                        , pay999_user_num                                 -- 购买999正价课uv
+                        , pay1980_user_num                                -- 购买1980正价课uv
+                        , pay_num                                         -- 正价课订单数
+                        , pay_sum                                         -- 正价课GMV
+                   FROM temp.1417_by_adid)
+   , divide_equally_waster AS (
+    --分摊空耗账户下的cost给账户下的其他计划
+    SELECT t1.goods_name
+         , t1.platform_name                                                    --渠道
+         , t1.pos                                                              --版位
+         , t1.cost_id
+         , t1.ad_id
+         , (ROUND(t2.cost_waste / t3.ad_id_cnt, 2) + t1.cost)     AS cost      --把空耗部分的cost 均摊到没空耗部分账户下的计划
+         , (ROUND(t2.cost_real / t3.ad_id_cnt, 2) + t1.cost_real) AS cost_real --  cost_real 均摊到没空耗部分账户下的计划
 
+    FROM (SELECT *
+          FROM base_data
+          WHERE is_waste = 0 -- 等于0 时为非空耗部分
+         ) t1
+             LEFT JOIN
+         (
+             --计算空耗部分的cost
 
-        goods_name
-         , platform_name
-         , pos
-         , agent
-         , cost_id
-         , ad_id
-         , if (cost>0 and user_num=0 ,1,0 ) as is_waste --判断是否空耗
-         ,  cost
-         ,  cost_real
-         , submit_num
-         ,  payment_num
-         ,  user_num           -- 例子数
-         ,  wx_num             -- 加微uv
-         ,  wx_active_num      -- 主动加微uv
-         ,  collect_num        -- 填问卷uv
-         ,  collect_active_num -- 主动问卷uv
-         ,  pay_user_num       -- 购买正价课uv
-         ,  pay999_user_num    -- 购买999正价课uv
-         ,  pay1980_user_num   -- 购买1980正价课uv
-         ,  pay_num            -- 正价课订单数
-         ,  pay_sum            -- 正价课GMV
-    from  temp.1417_by_adid
-),
-     divide_equally_waster as (
-         --分摊空耗账户下的cost给账户下的其他计划
-         select t1.goods_name
-              , t1.platform_name                                                    --渠道
-              , t1.pos                                                              --版位
-              , t1.cost_id
-              , t1.ad_id
-              , (round(t2.cost_waste / t3.ad_id_cnt, 2) + t1.cost)     as cost      --把空耗部分的cost 均摊到没空耗部分账户下的计划
-              , (round(t2.cost_real / t3.ad_id_cnt, 2) + t1.cost_real) as cost_real --  cost_real 均摊到没空耗部分账户下的计划
+             SELECT goods_name
+                  , platform_name                --渠道
+                  , pos                          --版位
+                  , cost_id
+                  , SUM(cost)      AS cost_waste ---计算每个账户下空耗部分的 消耗
+                  , SUM(cost_real) AS cost_real  ---计算每个账户下空耗部分的 真实消耗
+             FROM base_data
+             WHERE is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
+             GROUP BY goods_name
+                    , platform_name --渠道
+                    , pos           --版位
+                    , cost_id) t2
+         ON t1.goods_name = t2.goods_name
+             AND t1.platform_name = t2.platform_name
+             AND t1.pos = t2.pos
+             AND t1.cost_id = t2.cost_id
+             LEFT JOIN
+         (
 
-         from (
-                  select *
-                  from base_data
-                  where is_waste = 0 -- 等于0 时为非空耗部分
-              ) t1
-                  left join
-              (
-                  --计算空耗部分的cost
-
-                  select goods_name
-                       , platform_name                --渠道
-                       , pos                          --版位
-                       , cost_id
-                       , sum(cost)      as cost_waste ---计算每个账户下空耗部分的 消耗
-                       , sum(cost_real) as cost_real  ---计算每个账户下空耗部分的 真实消耗
-                  from base_data
-                  where is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
-                  group by goods_name
-                         , platform_name --渠道
-                         , pos           --版位
-                         , cost_id
-              ) t2
-              on t1.goods_name = t2.goods_name
-                  and t1.platform_name = t2.platform_name
-                  and t1.pos = t2.pos
-                  and t1.cost_id = t2.cost_id
-                  left join
-              (
-
-                  -- 计算每个账户下有多少个计划
-                  select goods_name
-                       , platform_name --渠道
-                       , pos           --版位
-                       , cost_id
-                       , count(distinct ad_id) as ad_id_cnt
-                  from base_data
-                  where is_waste = 0 -- 等于0 时为非空耗部分
-                  group by goods_name
-                         , platform_name --渠道
-                         , pos           --版位
-                         , cost_id
-              ) t3
-              on t1.goods_name = t3.goods_name
-                  and t1.platform_name = t3.platform_name
-                  and t1.pos = t3.pos
-                  and t1.cost_id = t3.cost_id
-     )
-select
-
-    t1.goods_name
+             -- 计算每个账户下有多少个计划
+             SELECT goods_name
+                  , platform_name --渠道
+                  , pos           --版位
+                  , cost_id
+                  , COUNT(DISTINCT ad_id) AS ad_id_cnt
+             FROM base_data
+             WHERE is_waste = 0 -- 等于0 时为非空耗部分
+             GROUP BY goods_name
+                    , platform_name --渠道
+                    , pos           --版位
+                    , cost_id) t3
+         ON t1.goods_name = t3.goods_name
+             AND t1.platform_name = t3.platform_name
+             AND t1.pos = t3.pos
+             AND t1.cost_id = t3.cost_id)
+SELECT t1.goods_name
      , t1.platform_name
      , t1.pos
      , t1.agent
      , t1.cost_id
      , t1.ad_id
-     , NVL(t3.cost, t1.cost)             as cost      --计划消耗
-     , NVL(t3.cost_real, t1.cost_real)   as cost_real --真实消耗
-     , NVL(NVL(t3.cost_real, t1.cost_real) / user_num, 0)                AS cac
+     , NVL(t3.cost, t1.cost)                              AS cost      --计划消耗
+     , NVL(t3.cost_real, t1.cost_real)                    AS cost_real --真实消耗
+     , NVL(NVL(t3.cost_real, t1.cost_real) / user_num, 0) AS cac
      , t1.submit_num
      , t1.payment_num
-     , t1.user_num           -- 例子数
-     , t1.wx_num             -- 加微uv
-     , t1.wx_active_num      -- 主动加微uv
-     , t1.collect_num        -- 填问卷uv
-     , t1.collect_active_num -- 主动问卷uv
-     , t1.pay_user_num       -- 购买正价课uv
-     , t1.pay999_user_num    -- 购买999正价课uv
-     , t1.pay1980_user_num   -- 购买1980正价课uv
-     , t1.pay_num            -- 正价课订单数
-     , t1.pay_sum            -- 正价课GMV
-     , t1.is_waste           --是否空耗
-from base_data t1
-         left join divide_equally_waster t3 --空耗部分均摊消耗
-                   on   t1.goods_name = t3.goods_name
-                       and t1.platform_name = t3.platform_name
-                       and t1.pos = t3.pos
-                       and t1.cost_id = t3.cost_id
-                       and t1.ad_id = t3.ad_id
+     , t1.user_num                                                     -- 例子数
+     , t1.wx_num                                                       -- 加微uv
+     , t1.wx_active_num                                                -- 主动加微uv
+     , t1.collect_num                                                  -- 填问卷uv
+     , t1.collect_active_num                                           -- 主动问卷uv
+     , t1.pay_user_num                                                 -- 购买正价课uv
+     , t1.pay999_user_num                                              -- 购买999正价课uv
+     , t1.pay1980_user_num                                             -- 购买1980正价课uv
+     , t1.pay_num                                                      -- 正价课订单数
+     , t1.pay_sum                                                      -- 正价课GMV
+     , t1.is_waste                                                     --是否空耗
+FROM base_data t1
+         LEFT JOIN divide_equally_waster t3 --空耗部分均摊消耗
+                   ON t1.goods_name = t3.goods_name
+                       AND t1.platform_name = t3.platform_name
+                       AND t1.pos = t3.pos
+                       AND t1.cost_id = t3.cost_id
+                       AND t1.ad_id = t3.ad_id
 ;

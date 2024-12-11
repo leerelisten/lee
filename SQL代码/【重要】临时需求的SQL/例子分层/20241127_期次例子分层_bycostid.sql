@@ -33,12 +33,13 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
-                WHEN a.pos = '大屏'    THEN '非标-大屏'
+                WHEN a.pos = '脸书' THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏' THEN '非标-大屏'
                 WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
                 ELSE a.cost_id END             AS                           cost_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','脸书','大屏','千川直播（虚拟）') THEN CONCAT_WS(
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '脸书', '大屏',
+                               '千川直播（虚拟）') THEN CONCAT_WS(
                         '-',
                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                         SUBSTR(a.goods_name, 4, 2),
@@ -119,9 +120,11 @@ CREATE TEMPORARY TABLE user_info AS
                   0)                                            collect_active
              -- 人为定义非标等渠道的消耗
              , CASE
+            --20241211小糖私域CAC 45-->30
+                   WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
             --20241205小糖私域CAC 50-->45
-                   WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+                   WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                    WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                         a.pos = '达人KOC' THEN 45
@@ -157,9 +160,11 @@ CREATE TEMPORARY TABLE user_info AS
                    WHEN a.platform_name = '小糖私域' THEN 50
                    ELSE NVL(d.cac, 0) END                    AS cac
              , CASE
+            --20241211小糖私域CAC 45-->30
+                   WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
             --20241205小糖私域CAC 50-->45
-                   WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+                   WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+                   WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                    WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                         a.pos = '达人KOC' THEN 45
@@ -363,16 +368,14 @@ SELECT t1.goods_name
 --      ,t1.pos
      , SUM(t1.cost)      AS cost      ---计算每个版位下空耗部分的 消耗
      , SUM(t1.cost_real) AS cost_real ---计算每个版位下空耗部分的 真实消耗
-FROM (
-         SELECT *
-         FROM base_data
-         WHERE is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
+FROM (SELECT *
+      FROM base_data
+      WHERE is_waste = 1 -- 等于1 时为空耗部分（有消耗没例子）
      ) t1
          LEFT JOIN
-     (
-         SELECT *
-         FROM base_data
-         WHERE is_waste = 0 -- 等于0 时为非空耗部分
+     (SELECT *
+      FROM base_data
+      WHERE is_waste = 0 -- 等于0 时为非空耗部分
      ) t2
      ON t1.goods_name = t2.goods_name
          AND t1.platform_name = t2.platform_name
@@ -403,8 +406,7 @@ FROM (
          FROM divide_equally_waster
          GROUP BY goods_name
                 , platform_name
-                , pos
-     ) t1
+                , pos) t1
          LEFT JOIN
      (
          --计算版位加权系数
@@ -424,8 +426,7 @@ FROM (
                   FROM divide_equally_waster
                   GROUP BY goods_name
                          , platform_name
-                         , pos
-              ) t2
+                         , pos) t2
                   LEFT JOIN
               (
                   --计算每个渠道下的消耗
@@ -435,11 +436,9 @@ FROM (
                        , SUM(cost_real) AS cost_real
                   FROM divide_equally_waster
                   GROUP BY goods_name
-                         , platform_name
-              ) t3
+                         , platform_name) t3
               ON t2.goods_name = t3.goods_name
-                  AND t2.platform_name = t3.platform_name
-     ) t2
+                  AND t2.platform_name = t3.platform_name) t2
      ON t1.goods_name = t2.goods_name
          AND t1.platform_name = t2.platform_name
          AND t1.pos = t2.pos
@@ -448,50 +447,48 @@ FROM (
                        AND t1.goods_name = t4.goods_name
 ;
 
-WITH row_data AS (
-    SELECT goods_name
-         , platform_name
-         , pos
-         , is_waste
-         , SUM(cost)               AS cost
-         , SUM(cost_real)          AS cost_real
-         , SUM(submit_num)         AS submit_num
-         , SUM(payment_num)        AS payment_num
-         , SUM(user_num)           AS user_num
-         , SUM(wx_num)             AS wx_num
-         , SUM(wx_active_num)      AS wx_active_num
-         , SUM(collect_num)        AS collect_num
-         , SUM(collect_active_num) AS collect_active_num
-         , SUM(pay_user_num)       AS pay_user_num
-         , SUM(pay999_user_num)    AS pay999_user_num
-         , SUM(pay1980_user_num)   AS pay1980_user_num
-         , SUM(pay_num)            AS pay_num
-         , SUM(pay_sum)            AS pay_sum
-    FROM base_data
-    WHERE is_waste = 0
-    GROUP BY goods_name
-           , platform_name
-           , pos
-           , is_waste
-)
-SELECT t1.goods_name,
-       t1.platform_name,
-       t1.pos,
-       is_waste,
-       NVL(t2.cost, t1.cost)           AS cost,
-       NVL(t2.cost_real, t1.cost_real) AS cost_real,
-       submit_num,
-       payment_num,
-       user_num,
-       wx_num,
-       wx_active_num,
-       collect_num,
-       collect_active_num,
-       pay_user_num,
-       pay999_user_num,
-       pay1980_user_num,
-       pay_num,
-       pay_sum
+WITH row_data AS (SELECT goods_name
+                       , platform_name
+                       , pos
+                       , is_waste
+                       , SUM(cost)               AS cost
+                       , SUM(cost_real)          AS cost_real
+                       , SUM(submit_num)         AS submit_num
+                       , SUM(payment_num)        AS payment_num
+                       , SUM(user_num)           AS user_num
+                       , SUM(wx_num)             AS wx_num
+                       , SUM(wx_active_num)      AS wx_active_num
+                       , SUM(collect_num)        AS collect_num
+                       , SUM(collect_active_num) AS collect_active_num
+                       , SUM(pay_user_num)       AS pay_user_num
+                       , SUM(pay999_user_num)    AS pay999_user_num
+                       , SUM(pay1980_user_num)   AS pay1980_user_num
+                       , SUM(pay_num)            AS pay_num
+                       , SUM(pay_sum)            AS pay_sum
+                  FROM base_data
+                  WHERE is_waste = 0
+                  GROUP BY goods_name
+                         , platform_name
+                         , pos
+                         , is_waste)
+SELECT t1.goods_name
+     , t1.platform_name
+     , t1.pos
+     , is_waste
+     , NVL(t2.cost, t1.cost)           AS cost
+     , NVL(t2.cost_real, t1.cost_real) AS cost_real
+     , submit_num
+     , payment_num
+     , user_num
+     , wx_num
+     , wx_active_num
+     , collect_num
+     , collect_active_num
+     , pay_user_num
+     , pay999_user_num
+     , pay1980_user_num
+     , pay_num
+     , pay_sum
 FROM row_data t1
          LEFT JOIN divide_equally_waster_v2 t2
                    ON t1.goods_name = t2.goods_name

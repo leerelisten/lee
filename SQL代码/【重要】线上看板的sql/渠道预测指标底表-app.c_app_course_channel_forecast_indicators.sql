@@ -128,12 +128,13 @@ WITH buycourse AS
                 WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
                 WHEN a.pos = '抖加' THEN '直播一组-抖加'
                 WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
-                WHEN a.pos = '大屏'    THEN '非标-大屏'
+                WHEN a.pos = '脸书' THEN '海外投放组-脸书'
+                WHEN a.pos = '大屏' THEN '非标-大屏'
                 WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
                 ELSE a.cost_id END             AS cost_id2
           , CASE
-                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','脸书','大屏','千川直播（虚拟）') THEN CONCAT_WS(
+                WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '脸书', '大屏',
+                               '千川直播（虚拟）') THEN CONCAT_WS(
                         '-',
                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                         SUBSTR(a.goods_name, 4, 2),
@@ -186,20 +187,22 @@ WITH buycourse AS
           , NVL(b.pay_num, 0)                                                 pay_num
           , NVL(b.pay_sum, 0)                                                 pay_sum
           , CASE
+            --20241211小糖私域CAC 45-->30
+                WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
             --20241205小糖私域CAC 50-->45
-                WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-                WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+                WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+                WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                 WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                      a.pos = '达人KOC' THEN 45
             -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
+                     a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
-                THEN 40
+                    THEN 40
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                a.pos = '达人KOC' THEN 50
+                     a.pos = '达人KOC' THEN 50
             -- 11.18日调整花螺定价
                 WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播' THEN 60
             -- 11.12日调整KOL定价
@@ -224,20 +227,22 @@ WITH buycourse AS
                 WHEN a.platform_name = '分销合作' THEN 50
                 ELSE NVL(c.cac, 0) END                                     AS cac
           , CASE
+            --20241211小糖私域CAC 45-->30
+                WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
             --20241205小糖私域CAC 50-->45
-                WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-                WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+                WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+                WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
             --12.2日调整达人cac 50->45
                 WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                      a.pos = '达人KOC' THEN 45
             -- 11.24日调整花螺40,kol直播60,达人koc50,其它40
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
+                     a.pos NOT IN ('KOL直播', '花螺直播', '达人KOC') THEN 40
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = '花螺直播'
-                THEN 40
+                    THEN 40
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND a.pos = 'KOL直播' THEN 60
                 WHEN TO_DATE(a.created_at) >= '2024-11-24' AND a.platform_name = '非标' AND
-                a.pos = '达人KOC' THEN 50
+                     a.pos = '达人KOC' THEN 50
             -- 11.18日调整花螺定价
                 WHEN TO_DATE(a.created_at) >= '2024-11-18' AND a.platform_name = '非标' AND a.pos = '花螺直播' THEN 60
             -- 11.12日调整KOL定价
@@ -476,17 +481,16 @@ WITH buycourse AS
                               , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)         age
                          FROM app.c_app_course_xt_user_profile
                          WHERE dt = '${datebuf}'
-                         group by
-                             member_id
+                         GROUP BY member_id
                                 , goods_name
                                 , IF(
-                                     taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                                     0)
-                              , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
-                              , IF(sex = '女', 1, 0)
-                              , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
-
-                  ) g --问卷
+                                 taiji_interest IN
+                                 ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                                 0)
+                                , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
+                                , IF(sex = '女', 1, 0)
+                                , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1,
+                                     0)) g --问卷
                         ON a.member_id = g.member_id
                             AND a.goods_name = g.goods_name
      WHERE a.dt = '${datebuf}'

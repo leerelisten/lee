@@ -111,8 +111,8 @@ SELECT a.member_id
            WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-           WHEN a.pos = '脸书'    THEN '海外投放组-脸书'
-           WHEN a.pos = '大屏'    THEN '非标-大屏'
+           WHEN a.pos = '脸书' THEN '海外投放组-脸书'
+           WHEN a.pos = '大屏' THEN '非标-大屏'
            WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            ELSE NVL(a.cost_id, '9999') END                                           AS cost_id2
      , a.ad_id
@@ -433,9 +433,11 @@ SELECT a.member_id
           0)                                                                         AS collect_active
      -- 人为定义非标等渠道的消耗
      , CASE
+    --20241211小糖私域CAC 45-->30
+           WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
     --20241205小糖私域CAC 50-->45
-           WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-           WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+           WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+           WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
     --12.2日调整达人cac 50->45
            WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                 a.pos = '达人KOC' THEN 45
@@ -471,9 +473,11 @@ SELECT a.member_id
            WHEN a.platform_name = '小糖私域' THEN 50
     END                                                                              AS cac
      , CASE
+    --20241211小糖私域CAC 45-->30
+           WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
     --20241205小糖私域CAC 50-->45
-           WHEN TO_DATE(a.created_at) >= '2024-12-05' and a.platform_name = '小糖私域' THEN 45
-           WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL  --20241202剔除所有大屏
+           WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
+           WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
     --12.2日调整达人cac 50->45
            WHEN TO_DATE(a.created_at) >= '2024-12-02' AND a.platform_name = '非标' AND
                 a.pos = '达人KOC' THEN 45
@@ -510,7 +514,8 @@ SELECT a.member_id
     END                                                                              AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑
      , CASE
-           WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推','大屏','脸书','千川直播（虚拟）') THEN CONCAT_WS(
+           WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏', '脸书',
+                          '千川直播（虚拟）') THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                    SUBSTR(a.goods_name, 4, 2),
