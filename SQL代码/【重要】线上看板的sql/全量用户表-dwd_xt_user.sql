@@ -27,7 +27,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     report_link         string COMMENT '回传链接',
     openid              string COMMENT '支付小程序的openid',
     unionid             string COMMENT '微信unionid',
-    ex_userid           string COMMENT '外部联系人账号',
     phone               string COMMENT '手机号',
     sales_id            int COMMENT '销售id',
     sales_name          string COMMENT '销售姓名',
@@ -211,7 +210,6 @@ WITH base_user AS
              , t1.form_type
              , t1.openid
              , t1.unionid
-             , t4.ex_userid
              , t1.phone
              , t1.sales_id
              , t1.sales_name
@@ -240,8 +238,8 @@ WITH base_user AS
                    ELSE IF(t3.ex_unionid IS NOT NULL, t3.wx_rel_status, 1) END AS wx_rel_status
              , COALESCE(t11.created_at,t2.created_at, t3.created_at, '')                      AS wx_add_time
         FROM base_user t1
-            left join chage_id t11
-            on t1.unionid=t11.ex_unionid and t1.special_id=t11.special_id
+                 left join chage_id t11
+                           on t1.unionid=t11.ex_unionid and t1.special_id=t11.special_id
                  LEFT JOIN (SELECT ex_unionid
                                  , userid
                                  , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
@@ -259,23 +257,7 @@ WITH base_user AS
                             WHERE ex_unionid IS NOT NULL
                               AND ex_unionid <> ''
                             GROUP BY ex_unionid) t3
-                           ON t1.unionid = t3.ex_unionid
-            LEFT JOIN
-             (
-                 SELECT
-                        ex_unionid
-                      , ex_userid
-                 FROM dw.tdlive_place_contact
-                 WHERE ex_unionid IS NOT NULL
-                   AND ex_unionid <> ''
-                 GROUP BY   ex_unionid
-                        , ex_userid
-             )t4
-        on t1.unionid = t4.ex_unionid
-
-        )
-
-
+                           ON t1.unionid = t3.ex_unionid)
 
    , base_user_add_adid AS
     ( -- 补充百度、抖音的计划id，腾讯的计划id和素材id
@@ -291,7 +273,6 @@ WITH base_user AS
              , form_type
              , openid
              , unionid
-             ,ex_userid
              , phone
              , sales_id
              , sales_name
@@ -336,7 +317,6 @@ WITH base_user AS
              , form_type
              , openid
              , unionid
-             , ex_userid
              , phone
              , sales_id
              , sales_name
@@ -513,7 +493,6 @@ WITH base_user AS
           , t1.report_link
           , t1.openid
           , t1.unionid
-          , t1.ex_userid
           , t1.phone
           , t1.sales_id
           , t1.sales_name
@@ -651,7 +630,6 @@ WITH base_user AS
                 , t1.report_link
                 , t1.openid
                 , t1.unionid
-                , t1.ex_userid
                 , t1.phone
                 , t1.sales_id
                 , t1.sales_name
@@ -826,14 +804,14 @@ WITH base_user AS
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
-           -- from (
-           -- 	SELECT  *
-           -- 	FROM mid_v1
-           -- 	UNION ALL
-           -- 	SELECT  *
-           -- 	FROM mid_v2
-           -- 	) t1
-           -- 20240902 全部使用线上维表
+                -- from (
+                -- 	SELECT  *
+                -- 	FROM mid_v1
+                -- 	UNION ALL
+                -- 	SELECT  *
+                -- 	FROM mid_v2
+                -- 	) t1
+                -- 20240902 全部使用线上维表
            FROM mid_v2 t1
                     LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
                               ON t1.member_id = t3.member_id
@@ -990,7 +968,6 @@ SELECT member_id
      , report_link
      , openid
      , unionid
-     , ex_userid
      , phone
      , sales_id
      , sales_name
