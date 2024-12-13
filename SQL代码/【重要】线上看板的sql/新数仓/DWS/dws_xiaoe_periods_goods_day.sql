@@ -53,7 +53,7 @@ SELECT t1.xe_id
 FROM (
          SELECT *
          FROM dw.tdlive_xiaoe_special
-         WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
+         WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享'
            AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
            AND is_deleted = 0
            AND price_high > 19900
