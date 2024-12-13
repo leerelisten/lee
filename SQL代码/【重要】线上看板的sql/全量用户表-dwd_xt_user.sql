@@ -27,6 +27,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     report_link         string COMMENT '回传链接',
     openid              string COMMENT '支付小程序的openid',
     unionid             string COMMENT '微信unionid',
+    ex_userid           string COMMENT '外部联系人账号',
     phone               string COMMENT '手机号',
     sales_id            int COMMENT '销售id',
     sales_name          string COMMENT '销售姓名',
@@ -210,6 +211,7 @@ WITH base_user AS
              , t1.form_type
              , t1.openid
              , t1.unionid
+             , t4.ex_userid
              , t1.phone
              , t1.sales_id
              , t1.sales_name
@@ -257,7 +259,23 @@ WITH base_user AS
                             WHERE ex_unionid IS NOT NULL
                               AND ex_unionid <> ''
                             GROUP BY ex_unionid) t3
-                           ON t1.unionid = t3.ex_unionid)
+                           ON t1.unionid = t3.ex_unionid
+            LEFT JOIN
+             (
+                 SELECT
+                        ex_unionid
+                      , ex_userid
+                 FROM dw.tdlive_place_contact
+                 WHERE ex_unionid IS NOT NULL
+                   AND ex_unionid <> ''
+                 GROUP BY   ex_unionid
+                        , ex_userid
+             )t4
+        on t1.unionid = t4.ex_unionid
+
+        )
+
+
 
    , base_user_add_adid AS
     ( -- 补充百度、抖音的计划id，腾讯的计划id和素材id
@@ -273,6 +291,7 @@ WITH base_user AS
              , form_type
              , openid
              , unionid
+             ,ex_userid
              , phone
              , sales_id
              , sales_name
@@ -317,6 +336,7 @@ WITH base_user AS
              , form_type
              , openid
              , unionid
+             , ex_userid
              , phone
              , sales_id
              , sales_name
@@ -493,6 +513,7 @@ WITH base_user AS
           , t1.report_link
           , t1.openid
           , t1.unionid
+          , t1.ex_userid
           , t1.phone
           , t1.sales_id
           , t1.sales_name
@@ -630,6 +651,7 @@ WITH base_user AS
                 , t1.report_link
                 , t1.openid
                 , t1.unionid
+                , t1.ex_userid
                 , t1.phone
                 , t1.sales_id
                 , t1.sales_name
@@ -968,6 +990,7 @@ SELECT member_id
      , report_link
      , openid
      , unionid
+     , ex_userid
      , phone
      , sales_id
      , sales_name
