@@ -97,6 +97,26 @@ SET hive.exec.parallel.thread.number=12;
 -- 腾讯账户计划解析办法可能需要调整qz_gdt|gdt_vid,先和click表中的clickid关联,然后再和click表中report_link中的request_id|impression_id关联
 
 
+CREATE TEMPORARY TABLE chage_id AS
+SELECT a.ex_unionid
+     --, a.sales_id
+     , a.special_id
+     , MIN(b.created_at) AS created_at
+FROM (SELECT ex_unionid, member_id, special_id, sales_id FROM dw.dws_place_order_firstsale) a
+         LEFT JOIN
+     dw.tdlive_place_sales c
+     ON a.sales_id = c.id
+         LEFT JOIN
+     (SELECT *
+      FROM dw.tdlive_place_contact
+      WHERE ex_unionid IS NOT NULL
+        AND ex_unionid <> '') b
+     ON a.ex_unionid = b.ex_unionid
+         AND c.corp_userid = b.userid
+GROUP BY a.ex_unionid
+       --, a.sales_id
+       , a.special_id;
+
 WITH base_user AS
     (SELECT t1.id
           , t1.member_id
@@ -216,8 +236,10 @@ WITH base_user AS
              , CASE
                    WHEN TO_DATE(t1.created_at) >= '2024-08-05' THEN t1.wx_rel_status -- 20240912 汤文奇 修改两套逻辑分割时间为0805
                    ELSE IF(t3.ex_unionid IS NOT NULL, t3.wx_rel_status, 1) END AS wx_rel_status
-             , COALESCE(t2.created_at, t3.created_at, '')                      AS wx_add_time
+             , COALESCE(t11.created_at,t2.created_at, t3.created_at, '')                      AS wx_add_time
         FROM base_user t1
+            left join chage_id t11
+            on t1.unionid=t11.ex_unionid and t1.special_id=t11.special_id
                  LEFT JOIN (SELECT ex_unionid
                                  , userid
                                  , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
