@@ -18,6 +18,8 @@ FROM (
                   FROM tdlive.xiaoe_order
                   WHERE order_state IN (1, 10, 11) #订单成功的
                     AND xiaoe_order_type != '开放API导入订单'
+                    AND resource_type IN (8, 100008)
+                    AND price > 0
               ) t1
                   LEFT JOIN
               (
