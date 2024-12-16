@@ -53,6 +53,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
     roi_D7              float COMMENT 'D7ROI',
+    roi_D8              float COMMENT 'D8ROI',
     roi_D14             float COMMENT 'D14ROI',
     roi                 float COMMENT 'ROI',
     conv_rate           float COMMENT '转化率(%)',
@@ -415,6 +416,7 @@ WITH cost AS
           , SUM(pay_num)                                          AS pay_num
           , SUM(pay_sum)                                          AS pay_sum
           , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)              AS roi_D7
+          , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)              AS roi_D8
           , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)             AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
