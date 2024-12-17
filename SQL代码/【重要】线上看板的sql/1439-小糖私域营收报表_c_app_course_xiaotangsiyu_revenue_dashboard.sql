@@ -254,7 +254,8 @@ GROUP BY CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE
        (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
        , h5_id, title, pos, course)
-       , ()
+       , (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                 DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
     )
 
 UNION ALL
@@ -277,7 +278,7 @@ GROUP BY CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)) -- 按月份分组
        , course
     GROUPING SETS (
        (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), h5_id, title, pos, course)
-       , ()
+       , (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)))
     )
 ;
 
