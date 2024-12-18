@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS dw.dwd_place_order_change_sale_records
 (
     kafka_offset    bigint COMMENT 'kafka的offset',
@@ -70,8 +69,3 @@ FROM (SELECT kafka_offset
       FROM place_order) tt
          LATERAL VIEW OUTER EXPLODE(SPLIT(data, '\\|')) data1 AS json_str_data
          LATERAL VIEW OUTER EXPLODE(SPLIT(old, '\\|')) data2 AS json_str_old;
-
-INSERT OVERWRITE TABLE dw.dwd_place_order_change_sale_records PARTITION (dt = '${datebuf}')
-SELECT DISTINCT *
-FROM dw.dwd_place_order_change_sale_records
-WHERE dt = '${datebuf}'
