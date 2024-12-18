@@ -236,10 +236,10 @@ WITH base_user AS
              , CASE
                    WHEN TO_DATE(t1.created_at) >= '2024-08-05' THEN t1.wx_rel_status -- 20240912 汤文奇 修改两套逻辑分割时间为0805
                    ELSE IF(t3.ex_unionid IS NOT NULL, t3.wx_rel_status, 1) END AS wx_rel_status
-             , COALESCE(t11.created_at,t2.created_at, t3.created_at, '')                      AS wx_add_time
+             , COALESCE(t11.created_at, t2.created_at, t3.created_at, '')      AS wx_add_time
         FROM base_user t1
-                 left join chage_id t11
-                           on t1.unionid=t11.ex_unionid and t1.special_id=t11.special_id
+                 LEFT JOIN chage_id t11
+                           ON t1.unionid = t11.ex_unionid AND t1.special_id = t11.special_id
                  LEFT JOIN (SELECT ex_unionid
                                  , userid
                                  , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
@@ -596,30 +596,64 @@ WITH base_user AS
                 WHEN t2.cost_id IN (
                     --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
                     -- 24.11.23添加46500701
-                                    '46500712', '46500718',
-                                    '46500701', '51842463',
-                                    '51842455', '49203184',
-                                    '50841483', '50841487',
-                                    '51829940', '51829945',
-                                    '51829951', '51829957',
-                                    '51829964', '49187055',
-                                    '49187063', '49187070',
-                                    '49187077', '49187087'
+                    -- 24.12.18 张惠晶：一颗豆子主体不能用了，更换成乐岁精彩
+                                    '46500712',
+                                    '46500718',
+                                    '46500701',
+                                    '51842463',
+                                    '51842455',
+                                    '49203184',
+                                    '50841483',
+                                    '50841487',
+                                    '51829940',
+                                    '51829945',
+                                    '51829951',
+                                    '51829957',
+                                    '51829964',
+                                    '51240623',
+                                    '51240618',
+                                    '49187018',
+                                    '49187023',
+                                    '49187033',
+                                    '49187044',
+                                    '49187048',
+                                    '49187055',
+                                    '49187063',
+                                    '49187070',
+                                    '49187077',
+                                    '49187087'
                     ) THEN 'ADQ账户不解析'
                 ELSE t0.ad_id END    ad_id2
           , CASE
                 WHEN t2.cost_id IN (
                     --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
                     -- 24.11.23添加46500701
-                                    '46500712', '46500718',
-                                    '46500701', '51842463',
-                                    '51842455', '49203184',
-                                    '50841483', '50841487',
-                                    '51829940', '51829945',
-                                    '51829951', '51829957',
-                                    '51829964', '49187055',
-                                    '49187063', '49187070',
-                                    '49187077', '49187087'
+                    -- 24.12.18 张惠晶：一颗豆子主体不能用了，更换成乐岁精彩
+                                    '46500712',
+                                    '46500718',
+                                    '46500701',
+                                    '51842463',
+                                    '51842455',
+                                    '49203184',
+                                    '50841483',
+                                    '50841487',
+                                    '51829940',
+                                    '51829945',
+                                    '51829951',
+                                    '51829957',
+                                    '51829964',
+                                    '51240623',
+                                    '51240618',
+                                    '49187018',
+                                    '49187023',
+                                    '49187033',
+                                    '49187044',
+                                    '49187048',
+                                    '49187055',
+                                    '49187063',
+                                    '49187070',
+                                    '49187077',
+                                    '49187087'
                     ) THEN 'ADQ账户不解析'
                 ELSE t0.sucai_id END sucai_id2
      FROM (SELECT t1.id
@@ -804,14 +838,14 @@ WITH base_user AS
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
-                -- from (
-                -- 	SELECT  *
-                -- 	FROM mid_v1
-                -- 	UNION ALL
-                -- 	SELECT  *
-                -- 	FROM mid_v2
-                -- 	) t1
-                -- 20240902 全部使用线上维表
+           -- from (
+           -- 	SELECT  *
+           -- 	FROM mid_v1
+           -- 	UNION ALL
+           -- 	SELECT  *
+           -- 	FROM mid_v2
+           -- 	) t1
+           -- 20240902 全部使用线上维表
            FROM mid_v2 t1
                     LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
                               ON t1.member_id = t3.member_id
