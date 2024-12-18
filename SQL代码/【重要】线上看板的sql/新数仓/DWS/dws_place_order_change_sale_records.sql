@@ -1,4 +1,3 @@
-drop table dw.dws_place_order_change_sale_records;
 CREATE TABLE IF NOT EXISTS dw.dws_place_order_change_sale_records
 (
     table_name   string COMMENT '变更表名',
