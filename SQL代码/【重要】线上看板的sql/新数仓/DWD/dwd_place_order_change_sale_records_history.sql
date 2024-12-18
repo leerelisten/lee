@@ -1,5 +1,7 @@
 -- 从ES抽取的历史数据变更记录，最新数据在中
 
+show create table dw.dwd_place_order_change_sale_records_history;
+
 DROP TABLE dw.dwd_place_order_change_sale_records_history;
 
 CREATE TEMPORARY TABLE json_parse AS
