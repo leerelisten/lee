@@ -99,7 +99,7 @@ WITH base AS
                 FROM dw.hd2016_marketing_report --api抓取的原始数据
                    -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
                ) t1
-                   LEFT JOIN
+          LEFT JOIN
                (SELECT cost_id                                                             -- 账户id
                      , d_cat                                                               -- 品类
                      , d_platform                                                          -- 渠道
@@ -117,8 +117,9 @@ WITH base AS
                            , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
                       FROM dw.tdlive_dim_place_costname
                       WHERE dt = DATE_SUB(CURRENT_DATE, 1)) tmp
-                WHERE rnum = 1) t2
-               ON t1.advertiser_id = t2.cost_id
+                WHERE rnum = 1
+                ) t2
+          ON t1.advertiser_id = t2.cost_id
           -- 24.11.23  过滤ADQ账户，避免影响日报
           WHERE t1.advertiser_id NOT IN (
               --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
