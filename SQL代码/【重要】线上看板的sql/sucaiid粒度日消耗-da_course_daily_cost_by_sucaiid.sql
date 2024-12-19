@@ -24,7 +24,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS da.da_course_daily_cost_by_sucaiid
     show_cnt        int COMMENT '曝光量pv',
     click_cnt       int COMMENT '点击量pv',
     pay_cnt         int COMMENT '付费(支付1元)量pv',
-    convert_cnt     int COMMENT '转化(加微)量pv'
+    convert_cnt     int COMMENT '转化(加微)量pv',
+    json_data       string COMMENT 'josn格式详细数据'
 )
     COMMENT '培训主题数仓-投放属性-素材id粒度消耗数据'
     PARTITIONED BY (dt STRING)
@@ -81,7 +82,7 @@ WITH base AS
                          THEN '二类'
                      ELSE '其他'
                  END                   AS douyin_type
-
+               , t1.json_data
           FROM (SELECT cdate         --抓取日期
                      , platform      --渠道
                      , advertiser_id --账户id
@@ -94,6 +95,7 @@ WITH base AS
                      , click_cnt     --点击pv
                      , pay_count     --付费(支付1元)pv
                      , convert_cnt   --转化(加微)pv
+                     , json_data
                 FROM dw.hd2016_marketing_report_material --api抓取的原始数据
                 WHERE cdate >= '2024-06-29'
                   AND material_name <> '--' --过滤这个是基于什么原因不明确，先沿用之前的
@@ -338,6 +340,7 @@ SELECT dt                                                                       
      , ck                                                                        AS click_cnt
      , pay_count                                                                    pay_cnt
      , convert_cnt
+     , json_data
 FROM base
 WHERE dt >= '2024-06-29'
 
