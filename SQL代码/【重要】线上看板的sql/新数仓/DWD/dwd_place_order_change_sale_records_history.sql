@@ -1,6 +1,8 @@
 -- 从ES抽取的历史数据变更记录，最新数据在中
+-- 由于是历史数据，故只跑一次，不上线
 
-show create table dw.dwd_place_order_change_sale_records_history;
+
+SHOW CREATE TABLE dw.dwd_place_order_change_sale_records_history;
 
 DROP TABLE dw.dwd_place_order_change_sale_records_history;
 
@@ -21,7 +23,10 @@ FROM dw.ods_es_db_tdlive_history;
 -- INSERT OVERWRITE TABLE dw.dwd_place_order_change_sale_records_history
 CREATE TABLE dw.dwd_place_order_change_sale_records_history AS
 SELECT table_name
-     , table_type
+     , CASE table_type
+           WHEN 'insert' THEN 'INSERT'
+           WHEN 'update' THEN 'UPDATE'
+    END AS table_type
      , updated_at
      , old_fields
      , id

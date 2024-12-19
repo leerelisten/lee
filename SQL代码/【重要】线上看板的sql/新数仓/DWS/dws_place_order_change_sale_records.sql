@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS dw.dws_place_order_change_sale_records
     updated_time string COMMENT '更新时间',
     id           bigint COMMENT 'mysql表的主键id字段',
     member_id    bigint COMMENT 'member_id',
-    special_id   bigint COMMENT '期次ID',
+    special_id   string COMMENT '期次ID',
     sales_id     INT COMMENT '新sales_id',
     department   int COMMENT '新部门',
     user_group   int COMMENT '新组'
@@ -24,11 +24,14 @@ SELECT DISTINCT table_name
               , id
               , member_id
               , special_id
-              , sales_id
-              , department
-              , user_group
+              , IF(sales_id = 0, NULL, sales_id)     AS sales_id
+              , IF(department = 0, NULL, department) AS department
+              , IF(user_group = 0, NULL, user_group) AS user_group
 FROM (SELECT table_name
-           , table_type
+           , CASE table_type
+                 WHEN 'insert' THEN 'INSERT'
+                 WHEN 'update' THEN 'UPDATE'
+        END AS table_type
            , updated_at
            , id
            , member_id
