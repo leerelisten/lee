@@ -80,6 +80,9 @@ WITH base AS
                      when cdate >= '2024-11-26'
                          and cost_id = '1803725157131419'
                          THEN '二类'
+                     when cdate >= '2024-12-21'
+                         and cost_id = '1810685219322185'
+                         then '二类'
                      ELSE '其他'
                  END                   AS douyin_type
                , t1.json_data
