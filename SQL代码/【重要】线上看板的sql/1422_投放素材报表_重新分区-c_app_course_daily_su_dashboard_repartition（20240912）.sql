@@ -54,7 +54,31 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
     ifcome4                 int     comment 'D4到课例子数(个)',
     ifok4                   int     comment 'D4完课例子数(个)',
     ifcome5                 int     comment 'D5到课例子数(个)',
-    ifok5                   int     comment 'D5完课例子数(个)'
+    ifok5                   int     comment 'D5完课例子数(个)',
+    show_cnt   float COMMENT '曝光量(次)',
+    click_cnt   float COMMENT '点击量(次)',
+    cpc_platform   float COMMENT '平均点击单价(元/次)',
+    ctr   float COMMENT '点击率(%)',
+    convert_cnt   float COMMENT '转化数(个)',
+    conversion_rate   float COMMENT '转化率(%)',
+    conversion_cost   float COMMENT '转化成本(元/次)',
+    game_pay_count   float COMMENT '付费次数(次)',
+    game_pay_cost   float COMMENT '付费成本(元/次)',
+    customer_effective   float COMMENT '有效获客(次)',
+    customer_effective_cost   float COMMENT '有效获客成本(加微成本)(元/次)',
+    total_play   float COMMENT '播放数(次)',
+    valid_play   float COMMENT '有效播放数(次)',
+    valid_play_cost   float COMMENT '有效播放成本(元/次)',
+    valid_play_rate   float COMMENT '有效播放率(%)',
+    play_duration_3s   float COMMENT '3秒播放数(次)',
+    play_duration_3s_rate   float COMMENT '3秒播放率(%)',
+    play_25_feed_break   float COMMENT '25%进度播放数(次)',
+    play_50_feed_break   float COMMENT '50%进度播放数(次)',
+    play_75_feed_break   float COMMENT '75%进度播放数(次)',
+    play_100_feed_break   float COMMENT '99%进度播放数(次)',
+    average_play_time_per_play   float COMMENT '平均单次播放时长(s/次)',
+    completePlayCount   float COMMENT '播放完成数(次)',
+    play_over_rate   float COMMENT '完播率(%)'
 )
     COMMENT '培训主题数仓-投放素材报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -126,6 +150,30 @@ SELECT   d_date
 		,ifok4
 		,ifcome5
 		,ifok5
+        ,show_cnt
+        ,click_cnt
+        ,cpc_platform
+        ,ctr
+        ,convert_cnt
+        ,conversion_rate
+        ,conversion_cost
+        ,game_pay_count
+        ,game_pay_cost
+        ,customer_effective
+        ,customer_effective_cost
+        ,total_play
+        ,valid_play
+        ,valid_play_cost
+        ,valid_play_rate
+        ,play_duration_3s
+        ,play_duration_3s_rate
+        ,play_25_feed_break
+        ,play_50_feed_break
+        ,play_75_feed_break
+        ,play_100_feed_break
+        ,average_play_time_per_play
+        ,completePlayCount
+        ,play_over_rate
         ,d_date AS dt
 FROM app.c_app_course_daily_sucai_dashboard
 WHERE dt = '${datebuf}'

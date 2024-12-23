@@ -54,7 +54,24 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard_repartiti
     ifcome4                 int     comment 'D4到课例子数(个)',
     ifok4                   int     comment 'D4完课例子数(个)',
     ifcome5                 int     comment 'D5到课例子数(个)',
-    ifok5                   int     comment 'D5完课例子数(个)'
+    ifok5                   int     comment 'D5完课例子数(个)',
+    impression          float COMMENT '展现(次)',
+    click               float COMMENT '点击(次)',
+    ctr                 float COMMENT '点击率(%)',
+    cpc                 float COMMENT '平均点击价格(元/次)',
+    ocpcTargetTrans     float COMMENT '目标转化量(次)',
+    ocpcTargetTransCPC  float COMMENT '目标转化成本(元/次)',
+    completePlayCount   float COMMENT '播放完成数(次)',
+    completePlayCost    float COMMENT '播放完成成本(元/次)',
+    completePlayRatio   float COMMENT '播放完成率(%)',
+    playCount1          float COMMENT '播放至25%及以上的次数(次)',
+    playCount2          float COMMENT '播放至50%及以上的次数(次)',
+    playCount3          float COMMENT '播放至75%及以上的次数(次)',
+    playCount4          float COMMENT '播放至100%的次数(次)',
+    avgPlayTime         float COMMENT '平均播放时长(s/次)',
+    manualPlayCount     float COMMENT '主动播放数(次)',
+    autoPlayCount       float COMMENT '自动播放数(次)',
+    effectivePlayCount  float COMMENT '有效播放数(次)'
 )
     COMMENT '培训主题数仓-百度素材报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -126,6 +143,23 @@ SELECT   d_date
 		,ifok4
 		,ifcome5
 		,ifok5
+        ,impression
+        ,click
+        ,ctr
+        ,cpc
+        ,ocpcTargetTrans
+        ,ocpcTargetTransCPC
+        ,completePlayCount
+        ,completePlayCost
+        ,completePlayRatio
+        ,playCount1
+        ,playCount2
+        ,playCount3
+        ,playCount4
+        ,avgPlayTime
+        ,manualPlayCount
+        ,autoPlayCount
+        ,effectivePlayCount
         ,d_date AS dt
 FROM app.c_app_course_daily_baidusucai_dashboard
 WHERE dt = '${datebuf}'

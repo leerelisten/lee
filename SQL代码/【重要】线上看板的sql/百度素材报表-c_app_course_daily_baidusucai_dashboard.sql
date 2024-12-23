@@ -56,7 +56,24 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard
     ifcome4             int COMMENT 'D4到课例子数(个)',
     ifok4               int COMMENT 'D4完课例子数(个)',
     ifcome5             int COMMENT 'D5到课例子数(个)',
-    ifok5               int COMMENT 'D5完课例子数(个)'
+    ifok5               int COMMENT 'D5完课例子数(个)',
+    impression          float COMMENT '展现(次)',
+    click               float COMMENT '点击(次)',
+    ctr                 float COMMENT '点击率(%)',
+    cpc                 float COMMENT '平均点击价格(元/次)',
+    ocpcTargetTrans     float COMMENT '目标转化量(次)',
+    ocpcTargetTransCPC  float COMMENT '目标转化成本(元/次)',
+    completePlayCount   float COMMENT '播放完成数(次)',
+    completePlayCost    float COMMENT '播放完成成本(元/次)',
+    completePlayRatio   float COMMENT '播放完成率(%)',
+    playCount1          float COMMENT '播放至25%及以上的次数(次)',
+    playCount2          float COMMENT '播放至50%及以上的次数(次)',
+    playCount3          float COMMENT '播放至75%及以上的次数(次)',
+    playCount4          float COMMENT '播放至100%的次数(次)',
+    avgPlayTime         float COMMENT '平均播放时长(s/次)',
+    manualPlayCount     float COMMENT '主动播放数(次)',
+    autoPlayCount       float COMMENT '自动播放数(次)',
+    effectivePlayCount  float COMMENT '有效播放数(次)'
 )
     COMMENT '培训主题数仓-百度素材日报表'
     PARTITIONED BY (dt STRING)
@@ -89,6 +106,23 @@ WITH cost_api AS
              , sucai_name
              , cost
              , cost_real
+             , get_json_object(json_data,'$.impression') as impression --展现
+             , get_json_object(json_data,'$.click') as click --点击
+             , get_json_object(json_data,'$.ctr') as ctr --点击率
+             , get_json_object(json_data,'$.cpc') as cpc --平均点击价格
+             , get_json_object(json_data,'$.ocpcTargetTrans') as ocpcTargetTrans --目标转化量
+             , get_json_object(json_data,'$.ocpcTargetTransCPC') as ocpcTargetTransCPC --目标转化成本
+             , get_json_object(json_data,'$.completePlayCount') as completePlayCount --播放完成数
+             , get_json_object(json_data,'$.completePlayCost') as completePlayCost --播放完成成本
+             , get_json_object(json_data,'$.completePlayRatio') as completePlayRatio --播放完成率
+             , get_json_object(json_data,'$.playCount1') as playCount1 --播放至25%及以上的次数
+             , get_json_object(json_data,'$.playCount2') as playCount2 --播放至50%及以上的次数
+             , get_json_object(json_data,'$.playCount3') as playCount3 --播放至75%及以上的次数
+             , get_json_object(json_data,'$.playCount4') as playCount4 --播放至100%的次数
+             , get_json_object(json_data,'$.avgPlayTime') as avgPlayTime --平均播放时长
+             , get_json_object(json_data,'$.manualPlayCount') as manualPlayCount --主动播放数
+             , get_json_object(json_data,'$.autoPlayCount') as autoPlayCount --自动播放数
+             , get_json_object(json_data,'$.effectivePlayCount') as effectivePlayCount --有效播放数
         FROM da.da_course_daily_cost_by_sucaiid
         WHERE dt = '${datebuf}'
         AND d_date <= '${datebuf}'
@@ -170,43 +204,81 @@ WITH cost_api AS
                , sucai_id)
 --关联消耗和聚合的用户数
    , r1 AS
-    (SELECT COALESCE(a.d_date, b.d_date)                             AS d_date
-          , COALESCE(a.cat, '无')                                    AS cat
-          , COALESCE(a.platform, '其他')                             AS platform_name
-          , COALESCE(a.price, '无')                                  AS price
-          , COALESCE(a.link_type_v2, '无')                           AS link_type_v2
-          , COALESCE(a.mobile, '无')                                 AS mobile
-          , COALESCE(a.pos, '其他')                                  AS pos
-          , COALESCE(a.agent, '无')                                  AS agent
-          , CONCAT('id_', COALESCE(a.cost_id, 'other'))              AS cost_id
-          , COALESCE(a.advertiser_name, '')                          AS cost_name
-          , CONCAT('id_', COALESCE(a.ad_id, 'other'))                AS ad_id
+    (SELECT COALESCE(a.d_date, b.d_date)                            AS d_date
+          , COALESCE(a.cat, '无')                                   AS cat
+          , COALESCE(a.platform, '无')                              AS platform_name
+          , COALESCE(a.pos, '无')                                   AS pos
+          , COALESCE(a.price, '无')                                 AS price
+          , COALESCE(a.link_type_v2, '无')                          AS link_type_v2
+          , COALESCE(a.mobile, '无')                                AS mobile
+          , COALESCE(a.agent, '无')                                 AS agent
+          , CONCAT('id_', COALESCE(a.cost_id, 'other'))             AS cost_id
+          , CONCAT('id_', COALESCE(a.ad_id, 'other'))               AS ad_id
           , CONCAT('id_', COALESCE(a.sucai_id, b.sucai_id, 'other')) AS sucai_id
-          , COALESCE(a.sucai_name, '无')                             AS sucai_name
-          , NVL(cost, 0)                                             AS cost
-          , NVL(cost_real, 0)                                        AS cost_real
-          , NVL(submit_num, 0)                                       AS submit_num
-          , NVL(payment_num, 0)                                      AS payment_num
-          , NVL(user_num, 0)                                         AS user_num
-          , NVL(wx_num, 0)                                           AS wx_num
-          , NVL(wx_active_num, 0)                                    AS wx_active_num
-          , NVL(collect_num, 0)                                      AS collect_num
-          , NVL(collect_active_num, 0)                               AS collect_active_num
-          , NVL(pay_user_num, 0)                                     AS pay_user_num
-          , NVL(pay_num, 0)                                          AS pay_num
-          , NVL(pay_sum, 0)                                          AS pay_sum
-          , NVL(ifcome0, 0)                                          AS ifcome0
-          , NVL(ifok0, 0)                                            AS ifok0
-          , NVL(ifcome1, 0)                                          AS ifcome1
-          , NVL(ifok1, 0)                                            AS ifok1
-          , NVL(ifcome2, 0)                                          AS ifcome2
-          , NVL(ifok2, 0)                                            AS ifok2
-          , NVL(ifcome3, 0)                                          AS ifcome3
-          , NVL(ifok3, 0)                                            AS ifok3
-          , NVL(ifcome4, 0)                                          AS ifcome4
-          , NVL(ifok4, 0)                                            AS ifok4
-          , NVL(ifcome5, 0)                                          AS ifcome5
-          , NVL(ifok5, 0)                                            AS ifok5
+          , COALESCE(a.sucai_name, '无')                            AS sucai_name
+          --, a.sucai_type
+          , NVL(cost, 0)                                            AS cost
+          , NVL(cost_real, 0)                                       AS cost_real
+          , NVL(submit_num, 0)                                      AS submit_num
+          , NVL(payment_num, 0)                                     AS payment_num
+          , NVL(user_num, 0)                                        AS user_num
+          , NVL(wx_num, 0)                                          AS wx_num
+          --, NVL(wx_active_num, 0)                                   AS wx_active_num
+          , NVL(collect_num, 0)                                     AS collect_num
+          --, NVL(collect_active_num, 0)                              AS collect_active_num
+          , NVL(pay_user_num, 0)                                    AS pay_user_num
+          , NVL(pay_num, 0)                                         AS pay_num
+          , NVL(pay_sum, 0)                                         AS pay_sum
+          , NVL(pay_sum / cost_real, 0)                             AS roi
+          , NVL(pay_num / user_num * 100, 0)            AS conv_rate
+          , NVL(cost_real / user_num, 0)                AS cac
+          , NVL(wx_num / payment_num * 100, 0)          AS wx_rate
+          , NVL(wx_active_num / payment_num * 100, 0)   AS wx_active_rate
+          , NVL(collect_num / user_num * 100, 0)        AS collect_rate
+          , NVL(collect_active_num / user_num * 100, 0) AS collect_active_rate
+          , NVL(ifcome0 / user_num * 100, 0)               ifcome0_rate
+          , NVL(ifok0 / user_num * 100, 0)                 ifok0_rate
+          , NVL(ifcome1 / user_num * 100, 0)               ifcome1_rate
+          , NVL(ifok1 / user_num * 100, 0)                 ifok1_rate
+          , NVL(ifcome2 / user_num * 100, 0)               ifcome2_rate
+          , NVL(ifok2 / user_num * 100, 0)                 ifok2_rate
+          , NVL(ifcome3 / user_num * 100, 0)               ifcome3_rate
+          , NVL(ifok3 / user_num * 100, 0)                 ifok3_rate
+          , NVL(ifcome4 / user_num * 100, 0)               ifcome4_rate
+          , NVL(ifok4 / user_num * 100, 0)                 ifok4_rate
+          , NVL(ifcome5 / user_num * 100, 0)               ifcome5_rate
+          , NVL(ifok5 / user_num * 100, 0)                 ifok5_rate
+          , NVL(wx_active_num,0)                                    AS wx_active_num
+          , NVL(collect_active_num,0)                               AS collect_active_num
+          , NVL(ifcome0, 0)                                         AS ifcome0
+          , NVL(ifok0, 0)                                           AS ifok0
+          , NVL(ifcome1, 0)                                         AS ifcome1
+          , NVL(ifok1, 0)                                           AS ifok1
+          , NVL(ifcome2, 0)                                         AS ifcome2
+          , NVL(ifok2, 0)                                           AS ifok2
+          , NVL(ifcome3, 0)                                         AS ifcome3
+          , NVL(ifok3, 0)                                           AS ifok3
+          , NVL(ifcome4, 0)                                         AS ifcome4
+          , NVL(ifok4, 0)                                           AS ifok4
+          , NVL(ifcome5, 0)                                         AS ifcome5
+          , NVL(ifok5, 0)                                           AS ifok5
+          , NVL(impression, 0) as impression--展现
+          , NVL(click, 0) as click--点击
+          , NVL(ctr, 0) as ctr--点击率
+          , NVL(cpc, 0) as cpc--平均点击价格
+          , NVL(ocpcTargetTrans, 0) as ocpcTargetTrans--目标转化量
+          , NVL(ocpcTargetTransCPC, 0) as ocpcTargetTransCPC--目标转化成本
+          , NVL(completePlayCount, 0) as completePlayCount--播放完成数
+          , NVL(completePlayCost, 0) as completePlayCost--播放完成成本
+          , NVL(completePlayRatio, 0) as completePlayRatio--播放完成率
+          , NVL(playCount1, 0) as playCount1--播放至25%及以上的次数
+          , NVL(playCount2, 0) as playCount2--播放至50%及以上的次数
+          , NVL(playCount3, 0) as playCount3--播放至75%及以上的次数
+          , NVL(playCount4, 0) as playCount4--播放至100%的次数
+          , NVL(avgPlayTime, 0) as avgPlayTime--平均播放时长
+          , NVL(manualPlayCount, 0) as manualPlayCount--主动播放数
+          , NVL(autoPlayCount, 0) as autoPlayCount--自动播放数
+          , NVL(effectivePlayCount, 0) as effectivePlayCount--有效播放数
      FROM cost_api a
               LEFT JOIN mid b
                         ON a.d_date = b.d_date
@@ -220,7 +292,7 @@ WITH cost_api AS
                             AND a.ad_id = b.ad_id
                             AND a.sucai_id = b.sucai_id)
 
-   , result AS (SELECT d_date
+ /*  , result AS (SELECT d_date
                      --,'11_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划x素材' as grouptype
                      , cat
                      , platform_name
@@ -292,7 +364,7 @@ WITH cost_api AS
                        , ad_id
                        , sucai_id
                        , sucai_name)
-
+*/
 INSERT
 OVERWRITE
 TABLE
@@ -302,7 +374,7 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT *
-FROM result
+FROM r1
 WHERE pos IN ('百度搜索', '百度信息流');
 
 DFS -touchz /dw/app/c_app_course_daily_baidusucai_dashboard/dt=${datebuf}/_SUCCESS;

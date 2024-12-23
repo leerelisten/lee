@@ -55,7 +55,26 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_tencentsucai_dashboard_reparti
     ifcome4                 int     comment 'D4到课例子数(个)',
     ifok4                   int     comment 'D4完课例子数(个)',
     ifcome5                 int     comment 'D5到课例子数(个)',
-    ifok5                   int     comment 'D5完课例子数(个)'
+    ifok5                   int     comment 'D5完课例子数(个)',
+    view_count          float COMMENT '曝光次数(次)',
+    valid_click_count   float COMMENT '点击次数(次)',
+    conversions_count   float COMMENT '目标转化量(次)',
+    conversions_rate    float COMMENT '目标转化率(%)',
+    conversions_cost    float COMMENT '目标转化成本(元/次)',
+    video_outer_play_count     float COMMENT '有效播放数(次)',
+    video_outer_play_rate      float COMMENT '有效播放率(%)',
+    video_outer_play_cost      float COMMENT '有效播放成本(元/次)',
+    video_outer_play_time_count   float COMMENT '平均有效播放时长(S/次)',
+    video_outer_play10_count      float COMMENT '10%进度播放次数(次)',
+    video_outer_play25_count      float COMMENT '25%进度播放次数(次)',
+    video_outer_play50_count      float COMMENT '50%进度播放次数(次)',
+    video_outer_play75_count      float COMMENT '75%进度播放次数(次)',
+    video_outer_play90_count      float COMMENT '90%进度播放次数(次)',
+    video_outer_play95_count      float COMMENT '95%进度播放次数(次)',
+    video_outer_play100_count     float COMMENT '100%进度播放次数(次)',
+    video_outer_play3s_count      float COMMENT '3s播放完成次数(次)',
+    video_outer_play5s_count      float COMMENT '5s播放完成次数(次)',
+    video_outer_play7s_count      float COMMENT '7s播放完成次数(次)'
 )
     COMMENT '培训主题数仓-腾讯素材报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -128,6 +147,25 @@ SELECT   d_date
 		,ifok4
 		,ifcome5
 		,ifok5
+        ,view_count
+        ,valid_click_count
+        ,conversions_count
+        ,conversions_rate
+        ,conversions_cost
+        ,video_outer_play_count
+        ,video_outer_play_rate
+        ,video_outer_play_cost
+        ,video_outer_play_time_count
+        ,video_outer_play10_count
+        ,video_outer_play25_count
+        ,video_outer_play50_count
+        ,video_outer_play75_count
+        ,video_outer_play90_count
+        ,video_outer_play95_count
+        ,video_outer_play100_count
+        ,video_outer_play3s_count
+        ,video_outer_play5s_count
+        ,video_outer_play7s_count
         ,d_date AS dt
 FROM app.c_app_course_daily_tencentsucai_dashboard
 WHERE dt = '${datebuf}'

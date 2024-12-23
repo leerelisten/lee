@@ -57,7 +57,26 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_tencentsucai_dashboar
     ifcome4             int COMMENT 'D4到课例子数(个)',
     ifok4               int COMMENT 'D4完课例子数(个)',
     ifcome5             int COMMENT 'D5到课例子数(个)',
-    ifok5               int COMMENT 'D5完课例子数(个)'
+    ifok5               int COMMENT 'D5完课例子数(个)',
+    view_count          float COMMENT '曝光次数(次)',
+    valid_click_count   float COMMENT '点击次数(次)',
+    conversions_count   float COMMENT '目标转化量(次)',
+    conversions_rate    float COMMENT '目标转化率(%)',
+    conversions_cost    float COMMENT '目标转化成本(元/次)',
+    video_outer_play_count     float COMMENT '有效播放数(次)',
+    video_outer_play_rate      float COMMENT '有效播放率(%)',
+    video_outer_play_cost      float COMMENT '有效播放成本(元/次)',
+    video_outer_play_time_count   float COMMENT '平均有效播放时长(S/次)',
+    video_outer_play10_count      float COMMENT '10%进度播放次数(次)',
+    video_outer_play25_count      float COMMENT '25%进度播放次数(次)',
+    video_outer_play50_count      float COMMENT '50%进度播放次数(次)',
+    video_outer_play75_count      float COMMENT '75%进度播放次数(次)',
+    video_outer_play90_count      float COMMENT '90%进度播放次数(次)',
+    video_outer_play95_count      float COMMENT '95%进度播放次数(次)',
+    video_outer_play100_count     float COMMENT '100%进度播放次数(次)',
+    video_outer_play3s_count      float COMMENT '3s播放完成次数(次)',
+    video_outer_play5s_count      float COMMENT '5s播放完成次数(次)',
+    video_outer_play7s_count      float COMMENT '7s播放完成次数(次)'
 )
     COMMENT '培训主题数仓-腾讯素材日报表'
     PARTITIONED BY (dt STRING)
@@ -91,6 +110,25 @@ WITH cost_api AS
              , cost
              , cost_real
              , sucai_type
+             , get_json_object(json_data,'$.view_count') as view_count--曝光次数
+             , get_json_object(json_data,'$.valid_click_count') as valid_click_count --点击次数
+             , get_json_object(json_data,'$.conversions_count') as conversions_count --目标转化量
+             , get_json_object(json_data,'$.conversions_rate') as conversions_rate --目标转化率
+             , get_json_object(json_data,'$.conversions_cost') as conversions_cost--目标转化成本
+             , get_json_object(json_data,'$.video_outer_play_count') as video_outer_play_count--有效播放数
+             , get_json_object(json_data,'$.video_outer_play_rate') as video_outer_play_rate--有效播放率
+             , get_json_object(json_data,'$.video_outer_play_cost') as video_outer_play_cost--有效播放成本
+             , get_json_object(json_data,'$.video_outer_play_time_count') as video_outer_play_time_count--平均有效播放时长
+             , get_json_object(json_data,'$.video_outer_play10_count') as video_outer_play10_count--10%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play25_count') as video_outer_play25_count--25%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play50_count') as video_outer_play50_count--50%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play75_count') as video_outer_play75_count--75%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play90_count') as video_outer_play90_count--90%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play95_count') as video_outer_play95_count--95%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play100_count') as video_outer_play100_count--100%进度播放次数
+             , get_json_object(json_data,'$.video_outer_play3s_count') as video_outer_play3s_count--3s播放完成次数
+             , get_json_object(json_data,'$.video_outer_play5s_count') as video_outer_play5s_count--5s播放完成次数
+             , get_json_object(json_data,'$.video_outer_play7s_count') as video_outer_play7s_count--7s播放完成次数
         FROM da.da_course_daily_cost_by_sucaiid
         WHERE dt = '${datebuf}'
           AND d_date <= '${datebuf}'
@@ -291,13 +329,12 @@ WITH cost_api AS
     (SELECT COALESCE(a.d_date, b.d_date)                            AS d_date
           , COALESCE(a.cat, '无')                                   AS cat
           , COALESCE(a.platform, '无')                              AS platform_name
+          , COALESCE(a.pos, '无')                                   AS pos
           , COALESCE(a.price, '无')                                 AS price
           , COALESCE(a.link_type_v2, '无')                          AS link_type_v2
           , COALESCE(a.mobile, '无')                                AS mobile
-          , COALESCE(a.pos, '无')                                   AS pos
           , COALESCE(a.agent, '无')                                 AS agent
           , CONCAT('id_', COALESCE(a.cost_id, 'other'))             AS cost_id
-          , COALESCE(a.advertiser_name, '')                         AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, 'other'))               AS ad_id
           , CONCAT('id_', COALESCE(a.sucai_id, b.sucaiid, 'other')) AS sucai_id
           , COALESCE(a.sucai_name, '无')                            AS sucai_name
@@ -308,12 +345,33 @@ WITH cost_api AS
           , NVL(payment_num, 0)                                     AS payment_num
           , NVL(user_num, 0)                                        AS user_num
           , NVL(wx_num, 0)                                          AS wx_num
-          , NVL(wx_active_num, 0)                                   AS wx_active_num
+          --, NVL(wx_active_num, 0)                                   AS wx_active_num
           , NVL(collect_num, 0)                                     AS collect_num
-          , NVL(collect_active_num, 0)                              AS collect_active_num
+          --, NVL(collect_active_num, 0)                              AS collect_active_num
           , NVL(pay_user_num, 0)                                    AS pay_user_num
           , NVL(pay_num, 0)                                         AS pay_num
           , NVL(pay_sum, 0)                                         AS pay_sum
+          , NVL(pay_sum / cost_real, 0)                             AS roi
+          , NVL(pay_num / user_num * 100, 0)            AS conv_rate
+          , NVL(cost_real / user_num, 0)                AS cac
+          , NVL(wx_num / payment_num * 100, 0)          AS wx_rate
+          , NVL(wx_active_num / payment_num * 100, 0)   AS wx_active_rate
+          , NVL(collect_num / user_num * 100, 0)        AS collect_rate
+          , NVL(collect_active_num / user_num * 100, 0) AS collect_active_rate
+          , NVL(ifcome0 / user_num * 100, 0)               ifcome0_rate
+          , NVL(ifok0 / user_num * 100, 0)                 ifok0_rate
+          , NVL(ifcome1 / user_num * 100, 0)               ifcome1_rate
+          , NVL(ifok1 / user_num * 100, 0)                 ifok1_rate
+          , NVL(ifcome2 / user_num * 100, 0)               ifcome2_rate
+          , NVL(ifok2 / user_num * 100, 0)                 ifok2_rate
+          , NVL(ifcome3 / user_num * 100, 0)               ifcome3_rate
+          , NVL(ifok3 / user_num * 100, 0)                 ifok3_rate
+          , NVL(ifcome4 / user_num * 100, 0)               ifcome4_rate
+          , NVL(ifok4 / user_num * 100, 0)                 ifok4_rate
+          , NVL(ifcome5 / user_num * 100, 0)               ifcome5_rate
+          , NVL(ifok5 / user_num * 100, 0)                 ifok5_rate
+          , NVL(wx_active_num,0)                                    AS wx_active_num
+          , NVL(collect_active_num,0)                               AS collect_active_num
           , NVL(ifcome0, 0)                                         AS ifcome0
           , NVL(ifok0, 0)                                           AS ifok0
           , NVL(ifcome1, 0)                                         AS ifcome1
@@ -326,6 +384,25 @@ WITH cost_api AS
           , NVL(ifok4, 0)                                           AS ifok4
           , NVL(ifcome5, 0)                                         AS ifcome5
           , NVL(ifok5, 0)                                           AS ifok5
+          , NVL(view_count, 0) as view_count--曝光次数
+          , NVL(valid_click_count, 0) as valid_click_count --点击次数
+          , NVL(conversions_count, 0) as conversions_count --目标转化量
+          , NVL(conversions_rate, 0) as conversions_rate --目标转化率
+          , NVL(conversions_cost, 0) as conversions_cost--目标转化成本
+          , NVL(video_outer_play_count, 0) as video_outer_play_count--有效播放数
+          , NVL(video_outer_play_rate, 0) as video_outer_play_rate--有效播放率
+          , NVL(video_outer_play_cost, 0) as video_outer_play_cost--有效播放成本
+          , NVL(video_outer_play_time_count, 0) as video_outer_play_time_count--平均有效播放时长
+          , NVL(video_outer_play10_count, 0) as video_outer_play10_count--10%进度播放次数
+          , NVL(video_outer_play25_count, 0) as video_outer_play25_count--25%进度播放次数
+          , NVL(video_outer_play50_count, 0) as video_outer_play50_count--50%进度播放次数
+          , NVL(video_outer_play75_count, 0) as video_outer_play75_count--75%进度播放次数
+          , NVL(video_outer_play90_count, 0) as video_outer_play90_count--90%进度播放次数
+          , NVL(video_outer_play95_count, 0) as video_outer_play95_count--95%进度播放次数
+          , NVL(video_outer_play100_count, 0) as video_outer_play100_count--100%进度播放次数
+          , NVL(video_outer_play3s_count, 0) as video_outer_play3s_count--3s播放完成次数
+          , NVL(video_outer_play5s_count, 0) as video_outer_play5s_count--5s播放完成次数
+          , NVL(video_outer_play7s_count, 0) as video_outer_play7s_count--7s播放完成次数
      FROM cost_api a
               LEFT JOIN mid b
                         ON a.d_date = b.d_date
@@ -339,7 +416,7 @@ WITH cost_api AS
                             AND a.ad_id = b.ad_id
                             AND a.sucai_id = b.sucaiid)
 
-   , result AS (SELECT d_date
+   /*, result AS (SELECT d_date
                      --,'11_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划x素材' as grouptype
                      , cat
                      , platform_name
@@ -412,7 +489,7 @@ WITH cost_api AS
                        , ad_id
                        , sucai_id
                        , sucai_name
-                       , sucai_type)
+                       , sucai_type)*/
 
 INSERT
 OVERWRITE
@@ -423,7 +500,7 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT *
-FROM result
+FROM r1
 WHERE platform_name IN ('腾讯');
 
 DFS -touchz /dw/app/c_app_course_daily_tencentsucai_dashboard/dt=${datebuf}/_SUCCESS;
