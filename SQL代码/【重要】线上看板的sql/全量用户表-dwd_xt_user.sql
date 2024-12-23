@@ -1,8 +1,6 @@
 -- 建表思路：基于place_order，匹配H5例子、账户-计划-素材、问卷
 
 
-DROP TEMPORARY FUNCTION IF EXISTS unicode2string;
-CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2String' USING JAR 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
 
 SET mapred.job.name="dwd_xt_user#${datebuf}";
 USE dw;
