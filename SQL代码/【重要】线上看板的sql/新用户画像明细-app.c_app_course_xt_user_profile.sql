@@ -1,6 +1,3 @@
-DROP TEMPORARY FUNCTION IF EXISTS unicode2string;
-CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2String' USING JAR 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
-
 SET mapred.job.name="c_app_course_xt_user_profile#${datebuf}";
 USE app;
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
