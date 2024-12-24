@@ -28,7 +28,7 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 set hive.strict.checks.cartesian.product=false;
-
+SET hive.mapred.mode=nonstrict;
 -- 班级信息加日期打标
 DROP TABLE xiaoe_class;
 CREATE TEMPORARY TABLE xiaoe_class AS
