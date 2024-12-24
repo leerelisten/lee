@@ -4,13 +4,12 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_base_data_center
 (
     d_date               string COMMENT '日期',
     type                 string COMMENT '类型',
-    full_name            string COMMENT '原始名称',
-    long_name            string COMMENT '完整展示名称',
-    short_name           string COMMENT '缩略展示名称',
+    full_name            string COMMENT 'CRM名称',
+    long_name            string COMMENT '中文名称',
+    short_name           string COMMENT '缩写名称',
     parent_platform      string COMMENT '版位归属渠道',
     remark               string COMMENT '备注',
-    create_time          string COMMENT '创建时间',
-    updated_at           string COMMENT '更新时间'
+    create_time          string COMMENT '创建时间'
 )
     COMMENT '培训主题数仓-小糖乐学数据中心'
     PARTITIONED BY (dt STRING)
@@ -41,7 +40,6 @@ SELECT  '${datebuf}' as d_date
        ,coalesce(b.long_name,'')                                            AS parent_platform
        ,'' as remark
        ,a.create_time
-       ,a.updated_at
 FROM dw.tdlive_place_config a
 LEFT JOIN dw.tdlive_place_config b
 ON a.parent_name = b.full_name
