@@ -26,7 +26,7 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 SET hive.execution.engine = tez;
-INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_revenue_dashboard PARTITION(dt = '${datebuf}')
+INSERT OVERWRITE TABLE app.c_app_course_base_data_center PARTITION(dt = '${datebuf}')
 SELECT  '${datebuf}' as d_date
           ,CASE WHEN a.type = 'agent' THEN '代理'
              WHEN a.type = 'category' THEN '品类'
