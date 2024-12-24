@@ -27,7 +27,7 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
-
+set hive.strict.checks.cartesian.product=false;
 
 -- 班级信息加日期打标
 DROP TABLE xiaoe_class;
@@ -79,6 +79,7 @@ where a.dt = '${datebuf}'
   and a.xiaoe_order_type <> '开放API导入订单'
   and a.price > '0'
   and a.xe_app_id = 'appcafhwq5q8671';
+
 
 
 --每一期次对应的全部订单数据
