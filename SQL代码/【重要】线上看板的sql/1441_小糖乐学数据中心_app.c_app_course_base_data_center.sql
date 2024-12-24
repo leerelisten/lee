@@ -45,3 +45,4 @@ SELECT  '${datebuf}' as d_date
 FROM dw.tdlive_place_config a
 LEFT JOIN dw.tdlive_place_config b
 ON a.parent_name = b.full_name
+where a.type not in ('area')
