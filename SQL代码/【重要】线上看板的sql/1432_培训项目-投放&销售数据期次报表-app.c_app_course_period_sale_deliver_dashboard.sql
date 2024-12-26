@@ -16,7 +16,7 @@
 -- 7_期次x渠道x版位X部门
 -- 8_期次x渠道x版位X部门X组
 -- 9_期次x渠道x版位X部门X组X销售
-
+-- 10_期次x渠道x版位X部门X组X销售X账户
 
 -- 已按照期次报表兼容人工导入的消耗
 
@@ -34,6 +34,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboa
     department          STRING COMMENT '部门',
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
+    cost_id             string COMMENT '账户', --20241225新增到账户维度
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
     user_num            int COMMENT '例子数(个)',
@@ -115,7 +116,6 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
-
 
 -- 用账户日CAC进行计算
 WITH cost AS
@@ -208,7 +208,7 @@ WITH cost AS
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-     -- and to_date(created_at) >= '2024-07-01'
+       -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
    , cac AS
@@ -242,7 +242,7 @@ WITH cost AS
              , a.department
              , a.user_group
              , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]号|[0-9]', ''), '（')[0]        AS sales_name
-             , a.cost_id2
+             , a.cost_id2   AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
              , a.ifbuy
              , a.pay_num
              , a.pay_sum
@@ -286,31 +286,31 @@ WITH cost AS
                            ON d.cost_id = a.cost_id2
                                AND d.d_date = a.d_date
                  LEFT JOIN (
-                     --20241126 康斌新增画像数据 添加去重
-                        SELECT member_id
-                             , goods_name
-                             , IF(
-                                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                                    0)                                                                                                       interest --太极兴趣度例子数
-                             , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence  --太极紧迫度例子数
-                             , IF(sex = '女', 1, 0)                                                                      sex --女性例子数
-                             , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)         age --50岁以上例子数
-                        FROM app.c_app_course_xt_user_profile
-                        WHERE dt = '${datebuf}'
-                        AND goods_name RLIKE '太极'--限制太极
-                        group by
-                                member_id
-                               , goods_name
-                               , IF(
-                                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                                    0)
-                             , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
-                             , IF(sex = '女', 1, 0)
-                             , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
-                     )g
-                     ON a.member_id = g.member_id
-                       and a.goods_name = g.goods_name
-       )
+            --20241126 康斌新增画像数据 添加去重
+            SELECT member_id
+                 , goods_name
+                 , IF(
+                        taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                        0)                                                                                                       interest --太极兴趣度例子数
+                 , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence  --太极紧迫度例子数
+                 , IF(sex = '女', 1, 0)                                                                      sex --女性例子数
+                 , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)         age --50岁以上例子数
+            FROM app.c_app_course_xt_user_profile
+            WHERE dt = '${datebuf}'
+              AND goods_name RLIKE '太极'--限制太极
+            group by
+                member_id
+                   , goods_name
+                   , IF(
+                        taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                        0)
+                   , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
+                   , IF(sex = '女', 1, 0)
+                   , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
+        )g
+                           ON a.member_id = g.member_id
+                               and a.goods_name = g.goods_name
+    )
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
@@ -321,6 +321,7 @@ WITH cost AS
              , platform_name
              , pos
              , sales_name
+             , CONCAT('id_', cost_id)                                                             AS cost_id  --新增到账户维度
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -349,9 +350,9 @@ WITH cost AS
                         member_id,
                         NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                collect_active = 1, member_id,
-                NULL))                                                                            AS collect_active_num -- 主动问卷uv
+                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                        collect_active = 1, member_id,
+                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
@@ -426,21 +427,24 @@ WITH cost AS
                , user_group
                , platform_name
                , pos
-               , sales_name)
+               , sales_name
+               ,CONCAT('id_', cost_id)
+    )
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 31 THEN '1_期次x品类'
-                WHEN GROUPING__ID = 15 THEN '2_期次x品类x渠道'
-                WHEN GROUPING__ID = 7 THEN  '3_期次x品类x渠道x版位'
-                WHEN GROUPING__ID = 27 THEN '4_期次x品类x部门'
-                WHEN GROUPING__ID = 25 THEN '5_期次x品类x部门x组'
-                WHEN GROUPING__ID = 24 THEN '6_期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 3 THEN  '7_期次x品类x渠道x版位X部门'
-                WHEN GROUPING__ID = 1 THEN  '8_期次x品类x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 0 THEN  '9_期次x品类x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 63 THEN '1_期次x品类'
+                WHEN GROUPING__ID = 31 THEN '2_期次x品类x渠道'
+                WHEN GROUPING__ID = 15 THEN '3_期次x品类x渠道x版位'
+                WHEN GROUPING__ID = 55 THEN '4_期次x品类x部门'
+                WHEN GROUPING__ID = 51 THEN '5_期次x品类x部门x组'
+                WHEN GROUPING__ID = 49 THEN '6_期次x品类x部门x组x销售'
+                WHEN GROUPING__ID = 7 THEN  '7_期次x品类x渠道x版位X部门'
+                WHEN GROUPING__ID = 3 THEN  '8_期次x品类x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 1 THEN  '9_期次x品类x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 0 THEN  '10_期次x品类x渠道x版位X部门X组X销售X账户'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(cat,'ALL-汇总')                                   AS cat        --20241125新增品类
@@ -449,6 +453,7 @@ WITH cost AS
           , NVL(department, 'ALL-汇总')                           AS department
           , NVL(user_group, 'ALL-汇总')                           AS user_group
           , NVL(sales_name, 'ALL-汇总')                           AS sales_name
+          , NVL(cost_id, 'ALL-汇总')                              AS cost_id
           , SUM(cost)                                             AS cost
           , SUM(cost_real)                                        AS cost_real
           , SUM(user_num)                                         AS user_num
@@ -523,8 +528,9 @@ WITH cost AS
             , department
             , user_group
             , sales_name
+            , cost_id
          GROUPING SETS (
-              (goods_name,cat)
+            (goods_name,cat)
             , (goods_name,cat,platform_name)
             , (goods_name,cat,platform_name, pos)
             , (goods_name,cat,department)
@@ -533,8 +539,8 @@ WITH cost AS
             , (goods_name,cat,platform_name, pos, department)
             , (goods_name,cat,platform_name, pos, department, user_group)
             , (goods_name,cat,platform_name, pos, department, user_group, sales_name)
+            , (goods_name,cat,platform_name, pos, department, user_group, sales_name,cost_id)
          ))
-
 
 INSERT
 OVERWRITE
@@ -558,6 +564,8 @@ SELECT r1.*
                             then 'zhanghuijing@tangdou.com'
                         else '' end
 
-              )) AS permission
+                  )) AS permission
 FROM r1;
+;
+
 
