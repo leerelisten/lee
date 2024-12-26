@@ -22,6 +22,9 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_tencentsucai_dashboar
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
+    pay_num_D4          float COMMENT 'D4正价课订单数(单)',
+    pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
+    roi_D4              float COMMENT 'D4ROI',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
@@ -130,127 +133,10 @@ WITH cost_api AS
              , get_json_object(json_data,'$.video_outer_play5s_count') as video_outer_play5s_count--5s播放完成次数
              , get_json_object(json_data,'$.video_outer_play7s_count') as video_outer_play7s_count--7s播放完成次数
         FROM da.da_course_daily_cost_by_sucaiid
-        WHERE dt = '${datebuf}'
-          AND d_date <= '${datebuf}'
-    )
-   , buycourse AS
-    ( -- 用户+归属期次对应的订单数和金额，不考虑退费
-        SELECT a.user_id
-             , a.owner_class
-             -- ,b.cat -- 20240821去掉人为定义的品类
-             , SUM(pay_num) pay_num
-             , SUM(pay_sum) pay_sum
-        FROM dw.tdlive_xiaoe_order_dt a
-                 JOIN
-             (
-                 select
-                     xe_id
-                      ,unit_pay_num as pay_num
-                      ,unit_pay_sum as pay_sum
-                 from dw.dws_xiaoe_periods_goods_day
-             ) b
-             ON a.resource_id = b.xe_id
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(a.pay_time) <= '${datebuf}'
-          AND a.resource_type IN (8, 100008)
-          AND a.order_state IN (1, 10, 11)
-          AND a.price > 0
-          AND a.xiaoe_order_type != '开放API导入订单'
-          AND b.xe_id IS NOT NULL
-        GROUP BY a.user_id
-               , a.owner_class
-        --  ,b.cat
-    )
-   , user_info AS
-    ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
-        SELECT a.member_id
-             , a.cat
-             , a.platform
-             , a.platform_name
-             , a.h5_id
-             , a.p_source
-             , a.pos
-             , a.price
-             , a.mobile
-             , a.link_type_v1
-             , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
-             , a.cost_id
-             , a.ad_id
-             , a.sucai_id
-             , a.created_at
-             , a.wx_rel_status
-             , a.goods_name
-             , a.xe_id
-             , a.ifcollect
-             , a.trade_state
-             , a.member_status
-             , a.sales_id
-             , IF(b.user_id IS NOT NULL, 1, 0)                                                  ifbuy
-             , NVL(b.pay_num, 0)                                                                pay_num
-             , NVL(b.pay_sum, 0)                                                                pay_sum
-             , IF(c.ifcome0 = 1, 1, 0)                                                          ifcome0
-             , IF(c.ifok0 = 1, 1, 0)                                                            ifok0
-             , IF(c.ifcome1 = 1, 1, 0)                                                          ifcome1
-             , IF(c.ifok1 = 1, 1, 0)                                                            ifok1
-             , IF(c.ifcome2 = 1, 1, 0)                                                          ifcome2
-             , IF(c.ifok2 = 1, 1, 0)                                                            ifok2
-             , IF(c.ifcome3 = 1, 1, 0)                                                          ifcome3
-             , IF(c.ifok3 = 1, 1, 0)                                                            ifok3
-             , IF(c.ifcome4 = 1, 1, 0)                                                          ifcome4
-             , IF(c.ifok4 = 1, 1, 0)                                                            ifok4
-             , IF(c.ifcome5 = 1, 1, 0)                                                          ifcome5
-             , IF(c.ifok5 = 1, 1, 0)                                                            ifok5
-             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-                  0)                                                                            wx_active
-             , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
-                  0)                                                                            collect_active
-        FROM dw.dwd_xt_user a
-                 LEFT JOIN buycourse b
-                           ON a.xe_id = b.user_id
-                               AND a.special_id = b.owner_class
-                 LEFT JOIN (SELECT id
-                                 , goods_id
-                                 , ifcome0
-                                 , ifok0
-                                 , ifcome1
-                                 , ifok1
-                                 , ifcome2
-                                 , ifok2
-                                 , ifcome3
-                                 , ifok3
-                                 , ifcome4
-                                 , ifok4
-                                 , ifcome5
-                                 , ifok5
-                            FROM da.da_course_user_class_records
-                            WHERE dt = '${datebuf}'
-                            GROUP BY id
-                                   , goods_id
-                                   , ifcome0
-                                   , ifok0
-                                   , ifcome1
-                                   , ifok1
-                                   , ifcome2
-                                   , ifok2
-                                   , ifcome3
-                                   , ifok3
-                                   , ifcome4
-                                   , ifok4
-                                   , ifcome5
-                                   , ifok5) c
-                           ON c.id = a.member_id
-                               AND c.goods_id = a.special_id
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(a.created_at) <= '${datebuf}'
-          --11.13日新增剔除小糖私域-私域群活码链路
-          AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码')
---     and to_date(created_at) >= '2024-07-06'
-    )
--- 腾讯渠道素材id有多个，将素材id炸开
-   , user_info1 AS
-    (SELECT *
-     FROM user_info
-              LATERAL VIEW EXPLODE(SPLIT(sucai_id, ',')) exploded_sucaiids AS sucaiid)
+        WHERE dt = '2024-12-24'
+          AND d_date <= '2024-12-24')
+
+
    , mid AS
     ( -- 按日+sucaiid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
@@ -263,7 +149,7 @@ WITH cost_api AS
              --     ,pos
              , cost_id
              , ad_id
-             , sucaiid
+             , sucai_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
@@ -287,6 +173,10 @@ WITH cost_api AS
                       0))                                                                         AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
+                      0))                                                                         AS pay_num_D4         -- D4正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
+                      0))                                                                         AS pay_sum_D4         -- D4正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
                       0))                                                                         AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
@@ -311,7 +201,8 @@ WITH cost_api AS
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
-        FROM user_info1
+        FROM dw.dws_sale_camping_user_day
+        where dt = '2024-12-24'
         GROUP BY TO_DATE(created_at)
                --     ,cat
                --     ,platform
@@ -322,7 +213,50 @@ WITH cost_api AS
                --     ,pos
                , cost_id
                , ad_id
-               , sucaiid)
+               , sucai_id)
+   -- 腾讯渠道素材id有多个，将素材id炸开
+   , mid1 AS
+    (SELECT *
+     FROM mid
+              LATERAL VIEW EXPLODE(SPLIT(sucai_id, ',')) exploded_sucaiids AS sucaiid)
+
+   -- 炸开后会有重复维度，再聚合处理下
+   , mid2 AS
+    (
+        SELECT d_date
+             , cost_id
+             , ad_id
+             , sucaiid
+             , sum(submit_num) AS submit_num
+             , sum(payment_num) AS payment_num
+             , sum(user_num) AS user_num        -- 例子数
+             , sum(wx_num) AS wx_num           -- 加微uv
+             , sum(wx_active_num) AS wx_active_num      -- 主动加微uv
+             , sum(collect_num) AS collect_num        -- 填问卷uv
+             , sum(collect_active_num) AS collect_active_num-- 主动问卷uv
+             , sum(pay_user_num) AS pay_user_num     -- 购买正价课uv
+             , sum(pay_num) AS pay_num            -- 正价课订单数
+             , sum(pay_sum) AS pay_sum          -- 正价课GMV
+             , sum(pay_num_d4) AS pay_num_d4            -- 正价课订单数
+             , sum(pay_sum_d4) AS pay_sum_d4          -- 正价课GMV
+             , sum(ifcome0) AS ifcome0          -- 导学课到课
+             , sum(ifok0) AS ifok0               -- 导学课完课
+             , sum(ifcome1) AS ifcome1           -- D1到课
+             , sum(ifok1) AS ifok1             -- D1完课
+             , sum(ifcome2) AS ifcome2
+             , sum(ifok2) AS ifok2
+             , sum(ifcome3) AS ifcome3
+             , sum(ifok3) AS ifok3
+             , sum(ifcome4) AS ifcome4
+             , sum(ifok4) AS ifok4
+             , sum(ifcome5) AS ifcome5
+             , sum(ifok5) AS ifok5
+        FROM mid1
+        GROUP BY d_date
+               , cost_id
+               , ad_id
+               , sucaiid
+    )
 
 --关联消耗和聚合的用户数
    , r1 AS
@@ -348,6 +282,9 @@ WITH cost_api AS
           --, NVL(wx_active_num, 0)                                   AS wx_active_num
           , NVL(collect_num, 0)                                     AS collect_num
           --, NVL(collect_active_num, 0)                              AS collect_active_num
+          , NVL(pay_num_D4, 0)                                       AS pay_num_D4
+          , NVL(pay_sum_D4, 0)                                       AS pay_sum_D4
+          , NVL(pay_sum_D4 / cost_real, 0)                           AS roi_D4
           , NVL(pay_user_num, 0)                                    AS pay_user_num
           , NVL(pay_num, 0)                                         AS pay_num
           , NVL(pay_sum, 0)                                         AS pay_sum
@@ -404,7 +341,7 @@ WITH cost_api AS
           , NVL(video_outer_play5s_count, 0) as video_outer_play5s_count--5s播放完成次数
           , NVL(video_outer_play7s_count, 0) as video_outer_play7s_count--7s播放完成次数
      FROM cost_api a
-              LEFT JOIN mid b
+              LEFT JOIN mid2 b
                         ON a.d_date = b.d_date
                             -- and a.cat = b.cat
 -- and a.platform = b.platform_name
@@ -415,82 +352,6 @@ WITH cost_api AS
                             AND a.cost_id = b.cost_id
                             AND a.ad_id = b.ad_id
                             AND a.sucai_id = b.sucaiid)
-
-   /*, result AS (SELECT d_date
-                     --,'11_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划x素材' as grouptype
-                     , cat
-                     , platform_name
-                     , pos
-                     , price
-                     , link_type_v2
-                     , mobile
-                     , agent
-                     , cost_id
-                     , ad_id
-                     , sucai_id
-                     , sucai_name
-                     , sucai_type
-                     , SUM(cost)                                             AS cost
-                     , SUM(cost_real)                                        AS cost_real
-                     , SUM(submit_num)                                       AS submit_num
-                     , SUM(payment_num)                                      AS payment_num
-                     , SUM(user_num)                                         AS user_num
-                     , SUM(wx_num)                                           AS wx_num
-                     , SUM(collect_num)                                      AS collect_num
-                     , SUM(pay_user_num)                                     AS pay_user_num
-                     , SUM(pay_num)                                          AS pay_num
-                     , SUM(pay_sum)                                          AS pay_sum
-                     , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
-                     , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
-                     , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
-                     , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate
-                     , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
-                     , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
-                     , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
-                     , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
-                     , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
-                     , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
-                     , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
-                     , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
-                     , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
-                     , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
-                     , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
-                     , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
-                     , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
-                     , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
-                     , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
-                     , SUM(wx_active_num)                                    AS wx_active_num
-                     , SUM(collect_active_num)                               AS collect_active_num
-                     , SUM(ifcome0)                                          AS ifcome0
-                     , SUM(ifok0)                                            AS ifok0
-                     , SUM(ifcome1)                                          AS ifcome1
-                     , SUM(ifok1)                                            AS ifok1
-                     , SUM(ifcome2)                                          AS ifcome2
-                     , SUM(ifok2)                                            AS ifok2
-                     , SUM(ifcome3)                                          AS ifcome3
-                     , SUM(ifok3)                                            AS ifok3
-                     , SUM(ifcome4)                                          AS ifcome4
-                     , SUM(ifok4)                                            AS ifok4
-                     , SUM(ifcome5)                                          AS ifcome5
-                     , SUM(ifok5)                                            AS ifok5
-                FROM r1
-                -- where cat is not null
--- and cat <> '无'
-
-                GROUP BY d_date
-                       , cat
-                       , platform_name
-                       , pos
-                       , price
-                       , link_type_v2
-                       , mobile
-                       , agent
-                       , cost_id
-                       , ad_id
-                       , sucai_id
-                       , sucai_name
-                       , sucai_type)*/
-
 INSERT
 OVERWRITE
 TABLE
@@ -501,7 +362,7 @@ dt = '${datebuf}'
 )
 SELECT *
 FROM r1
-WHERE platform_name IN ('腾讯');
+WHERE platform_name IN ('腾讯') and pos in ('腾讯公众号','腾讯朋友圈','腾讯视频号信息流');
 
 DFS -touchz /dw/app/c_app_course_daily_tencentsucai_dashboard/dt=${datebuf}/_SUCCESS;
 
