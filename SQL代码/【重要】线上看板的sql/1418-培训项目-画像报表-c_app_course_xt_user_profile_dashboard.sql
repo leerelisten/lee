@@ -657,11 +657,11 @@ SELECT d_date
           WHEN platform_name = '抖音' AND pos = '本地推直播'
               THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
           WHEN platform_name = '抖音' AND pos = '头条信息流'
-              THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
+              THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,'
           WHEN platform_name = '抖音' AND pos = '头条信息流(广州)'
               THEN 'tongjingxi@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com'
           WHEN platform_name = '抖音' AND pos = '本地推信息流'
-              THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,'
+              THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,'
           WHEN platform_name = '抖音' AND pos = '千川直播'
               THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mawenfei@tangdou.com'
           WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）' --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫

@@ -1,6 +1,6 @@
 #!/bin/bash
 source /etc/profile
-path="/data/liyifei/ad_daily_warning"
+path="/data/project/bigdata-project/独立程序代码/告警/消耗告警"
 today=$(date +"%Y-%m-%d")
 today_period=$(date +"%y%m%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
@@ -88,19 +88,21 @@ echo "$(current_datetime)    开始程序!">>$log_file
 echo "$(current_datetime)    日志文件路径：$log_file">>$log_file
 echo "$(current_datetime)    开始进行期次消耗检测，检测1417期次报表是否刷新">$log_file
 
-##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
-has_data=0
-has_data=`check_impala_table_data_count "app.c_app_course_period_ad_dashboard"`
 
-if [ $has_data -eq 0 ]; then
-    #没数据,给数据组发送告警退出程序
-    warning="【分业务线-期次消耗推送告警】$(current_datetime)   1417-投放期次报表未刷新，未给消耗leader群发送告警，请查看！！"
-    echo "$warning">>$log_file
-    send_warning "text" $bigdata_access_key "$warning"
-    exit -1
-else
-    echo "$(current_datetime)    1417-投放期次报表已刷新，开始分版位导出消耗数据">>$log_file
-fi
+#迁移到新集群之后使用海豚调度，不用检测这一步
+##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
+# has_data=0
+# has_data=`check_impala_table_data_count "app.c_app_course_period_ad_dashboard"`
+#
+# if [ $has_data -eq 0 ]; then
+#     #没数据,给数据组发送告警退出程序
+#     warning="【分业务线-期次消耗推送告警】$(current_datetime)   1417-投放期次报表未刷新，未给消耗leader群发送告警，请查看！！"
+#     echo "$warning">>$log_file
+#     send_warning "text" $bigdata_access_key "$warning"
+#     exit -1
+# else
+#     echo "$(current_datetime)    1417-投放期次报表已刷新，开始分版位导出消耗数据">>$log_file
+# fi
 
 
 #发送失败告警数量
@@ -200,6 +202,11 @@ done <"$webhook_config"
 
 wait
 
+
+
+##如果失败文件不存在，则退出程序
+if [ ! -f $process_result ]; then
+    return 0
 
 ###计算是否全部发送成功，否则告警
 fail_sent=0

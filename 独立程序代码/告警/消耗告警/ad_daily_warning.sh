@@ -1,6 +1,6 @@
 #!/bin/bash
 source /etc/profile
-path="/data/liyifei/ad_daily_warning"
+path="/data/project/bigdata-project/独立程序代码/告警/消耗告警"
 today=$(date +"%Y-%m-%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
@@ -84,19 +84,21 @@ echo "$(current_datetime)    中间文件路径：$output_file">>$log_file
 
 echo "$(current_datetime)    开始进行日消耗检测，检测1416报表是否刷新">>$log_file
 
-##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
-has_data=0
-has_data=`check_impala_table_data_count "app.c_app_course_daily_ad_dashboard_repartition"`
 
-if [ $has_data -eq 0 ]; then
-    #没数据,给数据组发送告警退出程序
-    warning="【日消耗推送告警】$(current_datetime)   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
-    echo "$warning">>$log_file
-    send_warning "text" "$warning"
-    return -1
-fi
-
-echo "$(current_datetime)    1416-投放日报表已刷新，开始导出消耗数据">>$log_file
+#迁移到新集群之后使用海豚调度，不用检测这一步
+# ##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
+# has_data=0
+# has_data=`check_impala_table_data_count "app.c_app_course_daily_ad_dashboard_repartition"`
+#
+# if [ $has_data -eq 0 ]; then
+#     #没数据,给数据组发送告警退出程序
+#     warning="【日消耗推送告警】$(current_datetime)   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
+#     echo "$warning">>$log_file
+#     send_warning "text" "$warning"
+#     return -1
+# fi
+#
+# echo "$(current_datetime)    1416-投放日报表已刷新，开始导出消耗数据">>$log_file
 
 
 # Hive查询并获取结果
