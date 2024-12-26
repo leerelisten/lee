@@ -43,7 +43,7 @@ send_warning(){
     text_type=$1
     warning=$2
 
-    warning_result=`curl "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=0041832e-d10f-41e6-94e3-bec9f1337aaa" \
+    warning_result=`curl "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=b2e494f2-62c3-4a8e-90cb-04d1324fcf26" \
            -H 'Content-Type: application/json' \
            -d "{\"msgtype\":\"$text_type\",\"$text_type\": {\"content\":\"$warning\"}}"`
     if [[ $warning_result == *'errcode":0'* ]]; then
@@ -84,19 +84,21 @@ echo "$(current_datetime)    中间文件路径：$output_file">>$log_file
 
 echo "$(current_datetime)    开始进行日消耗检测，检测1416报表是否刷新">>$log_file
 
-##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
-has_data=0
-has_data=`check_impala_table_data_count "app.c_app_course_daily_ad_dashboard_repartition"`
 
-if [ $has_data -eq 0 ]; then
-    #没数据,给数据组发送告警退出程序
-    warning="【日消耗推送告警】$(current_datetime)   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
-    echo "$warning">>$log_file
-    send_warning "text" "$warning"
-    return -1
-fi
-
-echo "$(current_datetime)    1416-投放日报表已刷新，开始导出消耗数据">>$log_file
+#迁移到新集群之后使用海豚调度，不用检测这一步
+# ##判断是否有数据，有数据给投放群发送通报，没数据给数据组发送告警。
+# has_data=0
+# has_data=`check_impala_table_data_count "app.c_app_course_daily_ad_dashboard_repartition"`
+#
+# if [ $has_data -eq 0 ]; then
+#     #没数据,给数据组发送告警退出程序
+#     warning="【日消耗推送告警】$(current_datetime)   1416-投放日报表未刷新，未给消耗leader群发送告警，请查看！！"
+#     echo "$warning">>$log_file
+#     send_warning "text" "$warning"
+#     return -1
+# fi
+#
+# echo "$(current_datetime)    1416-投放日报表已刷新，开始导出消耗数据">>$log_file
 
 
 # Hive查询并获取结果
@@ -137,9 +139,9 @@ if [ $line_cnt -gt 0 ];then
 
     #有数据
     echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
-    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
-       -H 'Content-Type: application/json' \
-       -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
+#     curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
+#        -H 'Content-Type: application/json' \
+#        -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 
     if [ $? -eq 0 ];then
         echo "$(current_datetime)    发送告警到leader群成功">>$log_file
