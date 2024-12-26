@@ -1,6 +1,6 @@
 #!/bin/bash
 source /etc/profile
-path="/data/liyifei/ad_daily_warning"
+path="/data/project/bigdata-project/独立程序代码/告警/消耗告警"
 today=$(date +"%Y-%m-%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
