@@ -4,8 +4,8 @@ path="/data/project/bigdata-project/独立程序代码/告警/消耗告警"
 today=$(date +"%Y-%m-%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
-bigdata_access_key="b2e494f2-62c3-4a8e-90cb-04d1324fcf26"
-webhook_config="$path""/config/webhook.conf_bak"
+bigdata_access_key="0041832e-d10f-41e6-94e3-bec9f1337aaa"
+webhook_config="$path""/config/webhook.conf"
 log_file=$path"/log/log_daily_part_$today.log"
 process_result="$path""/mid/process_result/daily_part_process_result_$today.txt"
 
@@ -198,6 +198,12 @@ while IFS='|' read -r name key;do
 done <"$webhook_config"
 
 wait
+
+
+##如果失败文件不存在，则退出程序
+if [ ! -f $process_result ]; then
+    return 0
+
 
 ###计算是否全部发送成功，否则告警
 fail_sent=0

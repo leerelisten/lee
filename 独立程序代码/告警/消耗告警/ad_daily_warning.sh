@@ -43,7 +43,7 @@ send_warning(){
     text_type=$1
     warning=$2
 
-    warning_result=`curl "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=b2e494f2-62c3-4a8e-90cb-04d1324fcf26" \
+    warning_result=`curl "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=0041832e-d10f-41e6-94e3-bec9f1337aaa" \
            -H 'Content-Type: application/json' \
            -d "{\"msgtype\":\"$text_type\",\"$text_type\": {\"content\":\"$warning\"}}"`
     if [[ $warning_result == *'errcode":0'* ]]; then
@@ -139,9 +139,9 @@ if [ $line_cnt -gt 0 ];then
 
     #有数据
     echo "$(current_datetime)    告警内容是：$markdown_content">>$log_file
-#     curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
-#        -H 'Content-Type: application/json' \
-#        -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
+    curl 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=20021acd-3ca1-4887-bb15-691b84108a9a' \
+       -H 'Content-Type: application/json' \
+       -d "{\"msgtype\":\"markdown\",\"markdown\": {\"content\":\"$markdown_content\"}}"
 
     if [ $? -eq 0 ];then
         echo "$(current_datetime)    发送告警到leader群成功">>$log_file

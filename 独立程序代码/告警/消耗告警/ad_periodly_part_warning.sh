@@ -5,9 +5,9 @@ today=$(date +"%Y-%m-%d")
 today_period=$(date +"%y%m%d")
 yesterday=$(date -d "yesterday" +"%Y-%m-%d")
 
-bigdata_access_key="b2e494f2-62c3-4a8e-90cb-04d1324fcf26"
+bigdata_access_key="0041832e-d10f-41e6-94e3-bec9f1337aaa"
 
-webhook_config="$path""/config/webhook.conf_bak"
+webhook_config="$path""/config/webhook.conf"
 log_file=$path"/log/log_periodly_part_$today.log"
 process_result="$path""/mid/process_result/periodly_part_process_result_$today.txt"
 
@@ -202,6 +202,11 @@ done <"$webhook_config"
 
 wait
 
+
+
+##如果失败文件不存在，则退出程序
+if [ ! -f $process_result ]; then
+    return 0
 
 ###计算是否全部发送成功，否则告警
 fail_sent=0
