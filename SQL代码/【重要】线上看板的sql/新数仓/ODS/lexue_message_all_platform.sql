@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS dw.lexue_message_all_platform_row_data
     LOCATION '/olap/db/lexue_message_all_platform_row_data';
 
 
-LOAD DATA INPATH '/lexue/message_all_platform/${datebuf}/*' OVERWRITE INTO TABLE dw.lexue_message_all_platform_row_data PARTITION (dt = '${datebuf}');
+LOAD DATA INPATH '/lexue/message_all_platform_bak/${datebuf}/*' OVERWRITE INTO TABLE dw.lexue_message_all_platform_row_data PARTITION (dt = '${datebuf}');
 
 
 INSERT OVERWRITE TABLE dw.lexue_message_all_platform PARTITION (dt = '${datebuf}')
