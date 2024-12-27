@@ -22,6 +22,9 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_douyinsucai_dashboar
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
+    pay_num_D4          float COMMENT 'D4正价课订单数(单)',
+    pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
+    roi_D4              float COMMENT 'D4ROI',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
@@ -120,6 +123,8 @@ WITH cost AS
           ,a.ifbuy
           ,a.pay_num
           ,a.pay_sum
+          ,a.pay_num_D4
+          ,a.pay_sum_D4
           ,a.ifcome0
           ,a.ifok0
           ,a.ifcome1
@@ -200,6 +205,8 @@ WITH cost AS
              , a.ifbuy
              , a.pay_num
              , a.pay_sum
+             , a.pay_num_D4
+             , a.pay_sum_D4
              , a.ifcome0
              , a.ifok0
              , a.ifcome1
@@ -271,7 +278,10 @@ WITH cost AS
                       0))                                                                         AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
-
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
+                      0))                                                                         AS pay_num_D4         -- D4正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
+                      0))                                                                         AS pay_sum_D4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
                       0))                                                                         AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
@@ -339,6 +349,9 @@ SELECT '${datebuf}'                                          AS d_date
      , user_num
      , wx_num
      , collect_num
+     , pay_num_D4
+     , pay_sum_D4
+     , NVL(pay_sum_D4 / cost_real, 0)                 AS roi_D4
      , pay_user_num
      , pay_num
      , pay_sum
