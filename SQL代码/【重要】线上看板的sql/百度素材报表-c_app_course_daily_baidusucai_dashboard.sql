@@ -233,6 +233,9 @@ WITH cost_api AS
           --, NVL(wx_active_num, 0)                                   AS wx_active_num
           , NVL(collect_num, 0)                                     AS collect_num
           --, NVL(collect_active_num, 0)                              AS collect_active_num
+          , NVL(pay_num_D4, 0)                                       AS pay_num_D4
+          , NVL(pay_sum_D4, 0)                                       AS pay_sum_D4
+          , NVL(pay_sum_D4 / cost_real, 0)                           AS roi_D4
           , NVL(pay_user_num, 0)                                    AS pay_user_num
           , NVL(pay_num, 0)                                         AS pay_num
           , NVL(pay_sum, 0)                                         AS pay_sum
