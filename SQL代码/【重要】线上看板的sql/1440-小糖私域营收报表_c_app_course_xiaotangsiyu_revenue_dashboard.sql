@@ -215,13 +215,19 @@ SELECT *
 FROM mid
 ;
 
---合并数据
+
 DROP TABLE merge_data;
 CREATE TEMPORARY TABLE merge_data AS
-SELECT a.*,
-       NVL(rd.refund_sum, 0) AS refund_sum
+SELECT NVL(a.d_date, rd.d_date) AS d_date
+     , NVL(a.pos, rd.pos)       AS pos
+     , NVL(a.h5_id, rd.h5_id)   AS h5_id
+     , NVL(a.title, rd.title)   AS title
+     , NVL(a.course, rd.course) AS course
+     , NVL(pay_num, 0)          AS pay_num
+     , NVL(pay_sum, 0)          AS pay_sum
+     , NVL(rd.refund_sum, 0)    AS refund_sum
 FROM pay_data a
-         LEFT JOIN refund_data rd ON a.title = rd.title
+         FULL JOIN refund_data rd ON a.title = rd.title
     AND a.d_date = rd.d_date
     AND a.pos = rd.pos
     AND a.course = rd.course
