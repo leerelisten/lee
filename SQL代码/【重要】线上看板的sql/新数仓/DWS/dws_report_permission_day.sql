@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
-    LOCATION '/olap/db/dwd_report_permission_day';
+    LOCATION '/olap/db/dws_report_permission_day';
+
 
 
 -- 分渠道版位权限part1：列转行
