@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_tencentsucai_dashboard_reparti
     user_num                int     comment '例子数(个)',
     wx_num                  int     comment '加微例子数(个)',
     collect_num             int     comment '填问卷例子数(个)',
+    pay_num_D4              float   comment 'D4正价课订单数(单)',
+    pay_sum_D4              float   comment 'D4正价课GMV(元)',
+    roi_D4                  float   comment 'D4ROI',
     pay_user_num            int     comment '购买正价课例子数(个)',
     pay_num                 float   comment '正价课订单数(单)',
     pay_sum                 float   comment '正价课GMV(元)',
@@ -111,6 +114,9 @@ SELECT   d_date
 		,user_num
 		,wx_num
 		,collect_num
+        ,pay_num_D4
+        ,pay_sum_D4
+        ,roi_D4
 		,pay_user_num
 		,pay_num
 		,pay_sum
