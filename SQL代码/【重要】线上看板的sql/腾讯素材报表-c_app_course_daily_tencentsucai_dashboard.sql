@@ -133,8 +133,8 @@ WITH cost_api AS
              , get_json_object(json_data,'$.video_outer_play5s_count') as video_outer_play5s_count--5s播放完成次数
              , get_json_object(json_data,'$.video_outer_play7s_count') as video_outer_play7s_count--7s播放完成次数
         FROM da.da_course_daily_cost_by_sucaiid
-        WHERE dt = '2024-12-24'
-          AND d_date <= '2024-12-24')
+        WHERE dt = '${datebuf}'
+          AND d_date <= '${datebuf}')
 
 
    , mid AS
@@ -202,7 +202,7 @@ WITH cost_api AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
         FROM dw.dws_sale_camping_user_day
-        where dt = '2024-12-24'
+        where dt = '${datebuf}'
         GROUP BY TO_DATE(created_at)
                --     ,cat
                --     ,platform
