@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
     LOCATION '/olap/db/dws_report_permission_day';
 
 
-
 -- 分渠道版位权限part1：列转行
 DROP TABLE permission_by_platformpos_1;
 CREATE TEMPORARY TABLE permission_by_platformpos_1 AS
@@ -100,13 +99,22 @@ GROUP BY report_id
        , cat;
 
 
--- 全部权限
-DROP TABLE permission_all;
-CREATE TEMPORARY TABLE permission_all AS
+-- 4.全部权限part1：筛选全部权限
+DROP TABLE permission_all_1;
+CREATE TEMPORARY TABLE permission_all_1 AS
 SELECT report_id
      , email AS emails
 FROM dwd.dwd_report_permission_day
 WHERE all_permission = 1;
+
+
+-- 4.全部权限part2：行转列
+DROP TABLE permission_all_2;
+CREATE TEMPORARY TABLE permission_all_2 AS
+SELECT report_id
+     , CONCAT_WS(',', COLLECT_SET(email)) AS emails
+FROM permission_by_cat_1
+GROUP BY report_id;
 
 
 -- 汇总统计
@@ -149,4 +157,4 @@ SELECT report_id
      , CAST(NULL AS string) AS department
      , CAST(NULL AS string) AS cat
      , emails
-FROM permission_all;
+FROM permission_all_2;
