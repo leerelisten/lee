@@ -119,7 +119,7 @@ DROP TABLE permission_all_2;
 CREATE TEMPORARY TABLE permission_all_2 AS
 SELECT report_id
      , CONCAT_WS(',', COLLECT_SET(email)) AS emails
-FROM permission_by_cat_1
+FROM permission_all_1
 GROUP BY report_id;
 
 
