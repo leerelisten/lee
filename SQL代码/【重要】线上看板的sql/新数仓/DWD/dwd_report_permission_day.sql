@@ -46,14 +46,14 @@ SELECT id
      , platform_name
      , pos
      , IF(platform_pos = '', NULL, platform_pos)           AS platform_pos
-     , IF(department = '', NULL, department)           AS department
-     , IF(`group` = '', NULL, `group`)           AS `group`
+     , IF(department = '', NULL, department)               AS department
+     , IF(`group` = '', NULL, `group`)                     AS `group`
      , IF(`agent_name` = '', NULL, `agent_name`)           AS `agent_name`
      , create_time
      , creator_name
      , update_time
      , updater_name
-FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY email ORDER BY update_time DESC) AS rn
+FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY report_id,email ORDER BY update_time DESC) AS rn
       FROM ods.ods_report_permission_day
       WHERE dt = '${datebuf}') a
 WHERE a.rn = 1;
