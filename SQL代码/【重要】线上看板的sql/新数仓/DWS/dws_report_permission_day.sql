@@ -17,6 +17,12 @@ CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
     LOCATION '/olap/db/dws_report_permission_day';
 
 
+ALTER TABLE dws.dws_report_permission_day
+    DROP IF EXISTS PARTITION (dt = '${datebuf}');
+ALTER TABLE dws.dws_report_permission_day
+    ADD IF NOT EXISTS PARTITION (dt = '${datebuf}');
+
+
 -- 分渠道版位权限part1：列转行
 DROP TABLE permission_by_platformpos_1;
 CREATE TEMPORARY TABLE permission_by_platformpos_1 AS
