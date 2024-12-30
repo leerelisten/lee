@@ -1,7 +1,6 @@
 -- 建表思路：基于place_order，匹配H5例子、账户-计划-素材、问卷
 
 
-
 SET mapred.job.name="dwd_xt_user#${datebuf}";
 USE dw;
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
@@ -547,7 +546,9 @@ WITH base_user AS
                             WHEN platform_section = '腾讯视频号直播' THEN '腾讯视频号直播免费流'
                             WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui')
                                 THEN '腾讯视频号信息流'
-                            ELSE platform_section END                                                    platform_section -- 20240808 腾讯公众号关注渠道的腾讯视频号不做映射处理，与肖傲确认，和腾讯渠道下面的腾讯视频号是两码事
+                   -- 24.12.30 数据标准化暂时添加到此
+                            ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',
+                                    platform_section) END                                                platform_section -- 20240808 腾讯公众号关注渠道的腾讯视频号不做映射处理，与肖傲确认，和腾讯渠道下面的腾讯视频号是两码事
                       , CONCAT(CAST(CASE
                                         WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                         ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元',
