@@ -1,13 +1,13 @@
 CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
 (
-    `report_id`      bigint COMMENT '报表id',
-    `all_permission` varchar(100) COMMENT '权限类型',
-    `platform_name`  string COMMENT '权限-渠道',
-    `pos`            string COMMENT '权限-版位',
-    `platform_pos`   string COMMENT '权限-渠道_版位',
-    `department`     string COMMENT '权限-部门',
-    `cat`            string COMMENT '权限-品类',
-    `emails`         string COMMENT 'emails'
+    `report_id`       bigint COMMENT '报表id',
+    `permission_type` varchar(100) COMMENT '权限类型',
+    `platform_name`   string COMMENT '权限-渠道',
+    `pos`             string COMMENT '权限-版位',
+    `platform_pos`    string COMMENT '权限-渠道_版位',
+    `department`      string COMMENT '权限-部门',
+    `cat`             string COMMENT '权限-品类',
+    `emails`          string COMMENT 'emails'
 )
     COMMENT 'DWS层BI权限表'
     PARTITIONED BY (dt STRING)
