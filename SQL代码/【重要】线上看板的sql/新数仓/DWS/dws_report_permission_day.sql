@@ -109,7 +109,7 @@ GROUP BY report_id
 DROP TABLE permission_all_1;
 CREATE TEMPORARY TABLE permission_all_1 AS
 SELECT report_id
-     , email AS emails
+     , email
 FROM dwd.dwd_report_permission_day
 WHERE all_permission = 1;
 
