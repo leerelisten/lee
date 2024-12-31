@@ -537,4 +537,4 @@ FROM r1 a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1433'
                       AND permission_type = 'cat') ct
-                   ON a.cat = ct.cat;;
+                   ON a.cat = ct.cat;
