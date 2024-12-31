@@ -108,67 +108,66 @@ WITH cost AS
      GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
-    (SELECT
-         a.member_id
-          ,a.cat
-          ,a.platform
-          ,a.platform_name
-          ,a.department
-          ,a.user_group
-          ,a.h5_id
-          ,a.p_source
-          ,a.pos
-          ,a.price
-          ,a.mobile
-          ,a.link_type_v1
-          ,a.link_type_v2
-          ,a.cost_id
-          ,a.cost_id2
-          ,a.ad_id
-          ,a.sucai_id
-          ,a.created_at
-          ,a.wx_rel_status
-          ,a.goods_name
-          ,a.xe_id
-          ,a.ifcollect
-          ,a.trade_state
-          ,a.member_status
-          ,a.sales_id
-          ,a.sales_name
-          ,a.ifbuy
-          ,a.first_pay_time
-          ,a.pay_num
-          ,a.pay_sum
-          ,a.pay_num_D4
-          ,a.pay_sum_D4
-          ,a.pay_num_D4_24h
-          ,a.pay_sum_D4_24h
-          ,a.pay_num_D5
-          ,a.pay_sum_D5
-          ,a.pay_num_D6
-          ,a.pay_sum_D6
-          ,a.pay_num_D7
-          ,a.pay_sum_D7
-          ,a.pay_num_D14
-          ,a.pay_sum_D14
-          ,a.ifcome0
-          ,a.ifok0
-          ,a.ifcome1
-          ,a.ifok1
-          ,a.ifcome2
-          ,a.ifok2
-          ,a.ifcome3
-          ,a.ifok3
-          ,a.ifcome4
-          ,a.ifok4
-          ,a.ifcome5
-          ,a.ifok5
-          ,a.wx_active
-          ,a.collect_active
-          ,a.cac
-          ,a.cac_real
-          ,a.d_date
-          ,a.dt
+    (SELECT a.member_id
+          , a.cat
+          , a.platform
+          , a.platform_name
+          , a.department
+          , a.user_group
+          , a.h5_id
+          , a.p_source
+          , a.pos
+          , a.price
+          , a.mobile
+          , a.link_type_v1
+          , a.link_type_v2
+          , a.cost_id
+          , a.cost_id2
+          , a.ad_id
+          , a.sucai_id
+          , a.created_at
+          , a.wx_rel_status
+          , a.goods_name
+          , a.xe_id
+          , a.ifcollect
+          , a.trade_state
+          , a.member_status
+          , a.sales_id
+          , a.sales_name
+          , a.ifbuy
+          , a.first_pay_time
+          , a.pay_num
+          , a.pay_sum
+          , a.pay_num_D4
+          , a.pay_sum_D4
+          , a.pay_num_D4_24h
+          , a.pay_sum_D4_24h
+          , a.pay_num_D5
+          , a.pay_sum_D5
+          , a.pay_num_D6
+          , a.pay_sum_D6
+          , a.pay_num_D7
+          , a.pay_sum_D7
+          , a.pay_num_D14
+          , a.pay_sum_D14
+          , a.ifcome0
+          , a.ifok0
+          , a.ifcome1
+          , a.ifok1
+          , a.ifcome2
+          , a.ifok2
+          , a.ifcome3
+          , a.ifok3
+          , a.ifcome4
+          , a.ifok4
+          , a.ifcome5
+          , a.ifok5
+          , a.wx_active
+          , a.collect_active
+          , a.cac
+          , a.cac_real
+          , a.d_date
+          , a.dt
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -238,27 +237,26 @@ WITH cost AS
              , a.ifok5
              , a.wx_active
              , a.collect_active
-             , coalesce(a.cac,d.cac,0) as cac
-             , coalesce(a.cac_real,d.cac_real,0) as cac_real
-             ,  a.pay_num_D4
-             ,  a.pay_sum_D4
+             , COALESCE(a.cac, d.cac, 0)                                                     AS cac
+             , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , a.pay_num_D4
+             , a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
-             ,  a.pay_num_D4_24h
-             ,  a.pay_sum_D4_24h
-             ,  a.pay_num_D5
-             ,  a.pay_sum_D5
-             ,  a.pay_num_D6
-             ,  a.pay_sum_D6
-             ,  a.pay_num_D7
-             ,  a.pay_sum_D7
-             ,  a.pay_num_D14
-             ,  a.pay_sum_D14
+             , a.pay_num_D4_24h
+             , a.pay_sum_D4_24h
+             , a.pay_num_D5
+             , a.pay_sum_D5
+             , a.pay_num_D6
+             , a.pay_sum_D6
+             , a.pay_num_D7
+             , a.pay_sum_D7
+             , a.pay_num_D14
+             , a.pay_sum_D14
         FROM users a
 
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
-                               AND d.d_date = a.d_date
-      )
+                               AND d.d_date = a.d_date)
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
@@ -377,7 +375,7 @@ WITH cost AS
                 WHEN GROUPING__ID = 0 THEN ' 9_期次x品类x渠道x版位X部门X组X销售'
             END                                                   AS grouptype
           -- ,GROUPING__ID
-          , NVL(cat,'ALL-汇总')                                   AS cat        --20241125新增品类
+          , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
           , NVL(platform_name, 'ALL-汇总')                        AS platform_name
           , NVL(pos, 'ALL-汇总')                                  AS pos
           , NVL(department, 'ALL-汇总')                           AS department
@@ -445,15 +443,15 @@ WITH cost AS
             , user_group
             , sales_name
          GROUPING SETS (
-             ( goods_name,cat)
-            , (goods_name,cat, platform_name)
-            , (goods_name,cat, platform_name, pos)
-            , (goods_name,cat, department)
-            , (goods_name,cat, department, user_group)
-            , (goods_name,cat, department, user_group, sales_name)
-            , (goods_name,cat, platform_name, pos, department)
-            , (goods_name,cat, platform_name, pos, department, user_group)
-            , (goods_name,cat, platform_name, pos, department, user_group, sales_name)
+            ( goods_name, cat)
+            , (goods_name, cat, platform_name)
+            , (goods_name, cat, platform_name, pos)
+            , (goods_name, cat, department)
+            , (goods_name, cat, department, user_group)
+            , (goods_name, cat, department, user_group, sales_name)
+            , (goods_name, cat, platform_name, pos, department)
+            , (goods_name, cat, platform_name, pos, department, user_group)
+            , (goods_name, cat, platform_name, pos, department, user_group, sales_name)
          ))
 
 
@@ -465,18 +463,78 @@ PARTITION
 (
 dt = '${datebuf}'
 )
-SELECT r1.*
-     ,CONCAT(
-        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,wangyating@tangdou.com,', ''), --20241126新增瑜伽权限
-       CONCAT(
-        'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,chenghr@tangdou.com,wangzy@tangdou.com,zhangyonggui@tangdou.com,'
-    , CASE
-          WHEN  ((platform_name  = 'SDK聚合' and pos in ('ALL-汇总','其他')) or
-                 (platform_name  = '非标'and pos in
-                                           (
-                                            'ALL-汇总','KOL直播','TMK（外呼）','百度聚屏','百家号','达人KOC','大屏','地推','短信','花螺直播','其它','社群','私域','其他'
-                                               )))
-         then 'panyijie@tangdou.com'
-         else '' end
-    )) AS permission
-FROM r1;
+SELECT a.d_date
+     , a.goods_name
+     , a.grouptype
+     , a.cat
+     , a.platform_name
+     , a.pos
+     , a.department
+     , a.user_group
+     , a.sales_name
+     , a.user_num
+     , a.wx_num
+     , a.collect_num
+     , a.pay_num_D4
+     , a.pay_num_D4_24h
+     , a.pay_num_D5
+     , a.pay_num_D6
+     , a.pay_num_D7
+     , a.pay_num_D14
+     , a.pay_user_num
+     , a.pay_num
+     , a.conv_rate_D4
+     , a.conv_rate_D7
+     , a.conv_rate_D14
+     , a.conv_rate
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.ifcome0_rate
+     , a.ifok0_rate
+     , a.ifcome1_rate
+     , a.ifok1_rate
+     , a.ifcome2_rate
+     , a.ifok2_rate
+     , a.ifcome3_rate
+     , a.ifok3_rate
+     , a.ifcome4_rate
+     , a.ifok4_rate
+     , a.ifcome5_rate
+     , a.ifok5_rate
+     , a.wx_active_num
+     , a.collect_active_num
+     , a.ifcome0
+     , a.ifok0
+     , a.ifcome1
+     , a.ifok1
+     , a.ifcome2
+     , a.ifok2
+     , a.ifcome3
+     , a.ifok3
+     , a.ifcome4
+     , a.ifok4
+     , a.ifcome5
+     , a.ifok5
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails) AS permission
+FROM r1 a
+         LEFT JOIN (SELECT emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1433'
+                      AND permission_type = 'all') all_p
+                   ON 1 = 1
+         LEFT JOIN (SELECT platform_name, pos, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1433'
+                      AND permission_type = 'plat_pos') pp
+                   ON a.platform_name = pp.platform_name
+                       AND a.pos = pp.pos
+         LEFT JOIN (SELECT cat, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1433'
+                      AND permission_type = 'cat') ct
+                   ON a.cat = ct.cat;;

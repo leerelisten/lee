@@ -20,6 +20,7 @@ USE app;
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
 (
     d_date              STRING COMMENT '日期',
+    cat                 STRING COMMENT '品类',
     goods_name          STRING COMMENT '期次',
     grouptype           STRING COMMENT '分组类型',
     department          STRING COMMENT '部门',
@@ -271,6 +272,7 @@ WITH cost AS
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
+             , cat
              , goods_name
              , department
              , user_group
@@ -370,6 +372,7 @@ WITH cost AS
                       0))                                                                         AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
+               , cat
                , goods_name
                , department
                , user_group
@@ -377,6 +380,7 @@ WITH cost AS
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
+          , cat
           , goods_name
           , CASE GROUPING__ID
                 WHEN 7 THEN '1_期次'
@@ -452,7 +456,7 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY goods_name
+     GROUP BY cat, goods_name
             , department
             , user_group
             , sales_name
@@ -472,18 +476,96 @@ PARTITION
 (
 dt = '${datebuf}'
 )
-SELECT r1.*
-     -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
-     , CONCAT(IF(goods_name LIKE '%瑜伽%', 'luohao@tangdou.com,wangyating@tangdou.com,', ''),
-              CONCAT(
-                      'zhangy@tangdou.com,zhangd@tangdou.com,yinky@tangdou.com,wangjiao@tangdou.com,like1@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,'
-                  , CASE
-                        WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-                        WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-                        WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-                        WHEN department = '销售X部' THEN 'wangzy@tangdou.com' --24.10.25改为销售X部
-                        ELSE '' END
-              )) AS permission
-FROM r1;
+SELECT a.d_date
+     , a.cat
+     , a.goods_name
+     , a.grouptype
+     , a.department
+     , a.user_group
+     , a.sales_name
+     , a.cost
+     , a.cost_real
+     , a.user_num
+     , a.wx_num
+     , a.collect_num
+     , a.pay_num_D4
+     , a.pay_sum_D4
+     , a.pay_num_D4_24h
+     , a.pay_sum_D4_24h
+     , a.pay_num_D5
+     , a.pay_sum_D5
+     , a.pay_num_D6
+     , a.pay_sum_D6
+     , a.roi_D4
+     , a.roi_D5
+     , a.roi_D6
+     , a.pay_num_D7
+     , a.pay_sum_D7
+     , a.pay_num_D8
+     , a.pay_sum_D8
+     , a.pay_num_D14
+     , a.pay_sum_D14
+     , a.pay_user_num
+     , a.pay999_user_num
+     , a.pay1980_user_num
+     , a.pay_num
+     , a.pay_sum
+     , a.roi_D7
+     , a.roi_D8
+     , a.roi_D14
+     , a.roi
+     , a.conv_rate
+     , a.cac
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.ifcome0_rate
+     , a.ifok0_rate
+     , a.ifcome1_rate
+     , a.ifok1_rate
+     , a.ifcome2_rate
+     , a.ifok2_rate
+     , a.ifcome3_rate
+     , a.ifok3_rate
+     , a.ifcome4_rate
+     , a.ifok4_rate
+     , a.ifcome5_rate
+     , a.ifok5_rate
+     , a.wx_active_num
+     , a.collect_active_num
+     , a.ifcome0
+     , a.ifok0
+     , a.ifcome1
+     , a.ifok1
+     , a.ifcome2
+     , a.ifok2
+     , a.ifcome3
+     , a.ifok3
+     , a.ifcome4
+     , a.ifok4
+     , a.ifcome5
+     , a.ifok5
+     , CONCAT_WS(',', all_p.emails, dept.emails, ct.emails) AS permission
+FROM r1 a
+         LEFT JOIN (SELECT emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423'
+                      AND permission_type = 'all') all_p
+                   ON 1 = 1
+         LEFT JOIN (SELECT department, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423'
+                      AND permission_type = 'department') dept
+                   ON a.department = dept.platform_name
+    -- TODO 1423没有cat字段
+         LEFT JOIN (SELECT cat, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423'
+                      AND permission_type = 'cat') ct
+                   ON a.cat = ct.cat;
 
 DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;

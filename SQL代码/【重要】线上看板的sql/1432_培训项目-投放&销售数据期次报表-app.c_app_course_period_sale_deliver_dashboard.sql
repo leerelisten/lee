@@ -28,13 +28,13 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboa
     d_date              STRING COMMENT '日期',
     goods_name          STRING COMMENT '期次',
     grouptype           STRING COMMENT '分组类型',
-    cat                 string COMMENT '品类', --20241125新增品类
+    cat                 string COMMENT '品类',               --20241125新增品类
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     department          STRING COMMENT '部门',
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
-    cost_id             string COMMENT '账户', --20241225新增到账户维度
+    cost_id             string COMMENT '账户',               --20241225新增到账户维度
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
     user_num            int COMMENT '例子数(个)',
@@ -42,7 +42,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboa
     collect_num         int COMMENT '填问卷例子数(个)',
     wx_active_num       int COMMENT '主动加微例子数(个)',--调整位置20241126
     collect_active_num  int COMMENT '主动填问卷例子数(个)',--调整位置20241126
-    payment_num         int COMMENT '支付成功例子数(个)',  --新增20241126
+    payment_num         int COMMENT '支付成功例子数(个)',    --新增20241126
     interest_num        int COMMENT '太极兴趣度例子数(个)',--新增20241126
     influence_num       int COMMENT '太极紧迫度例子数(个)',--新增20241126
     sex_num             int COMMENT '太极女性例子数(个)',--新增20241126
@@ -128,69 +128,68 @@ WITH cost AS
      GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
-    (SELECT
-         a.member_id
-          ,a.cat
-          ,a.platform
-          ,a.platform_name
-          ,a.department
-          ,a.user_group
-          ,a.h5_id
-          ,a.p_source
-          ,a.pos
-          ,a.price
-          ,a.mobile
-          ,a.link_type_v1
-          ,a.link_type_v2
-          ,a.cost_id
-          ,a.cost_id2
-          ,a.ad_id
-          ,a.sucai_id
-          ,a.created_at
-          ,a.wx_rel_status
-          ,a.goods_name
-          ,a.xe_id
-          ,a.ifcollect
-          ,a.trade_state
-          ,a.member_status
-          ,a.sales_id
-          ,a.sales_name
-          ,a.ifbuy
-          ,a.first_pay_time
-          ,a.pay_num
-          ,a.pay_sum
-          ,a.pay_num_D4
-          ,a.pay_sum_D4
-          ,a.pay_num_D4_24h
-          ,a.pay_sum_D4_24h
-          ,a.pay_num_D5
-          ,a.pay_sum_D5
-          ,a.pay_num_D6
-          ,a.pay_sum_D6
-          ,a.pay_num_D7
-          ,a.pay_sum_D7
-          ,a.pay_num_D8
-          ,a.pay_sum_D8
-          ,a.pay_num_D14
-          ,a.pay_sum_D14
-          ,a.ifcome0
-          ,a.ifok0
-          ,a.ifcome1
-          ,a.ifok1
-          ,a.ifcome2
-          ,a.ifok2
-          ,a.ifcome3
-          ,a.ifok3
-          ,a.ifcome4
-          ,a.ifok4
-          ,a.ifcome5
-          ,a.ifok5
-          ,a.wx_active
-          ,a.collect_active
-          ,a.cac
-          ,a.cac_real
-          ,a.d_date
-          ,a.dt
+    (SELECT a.member_id
+          , a.cat
+          , a.platform
+          , a.platform_name
+          , a.department
+          , a.user_group
+          , a.h5_id
+          , a.p_source
+          , a.pos
+          , a.price
+          , a.mobile
+          , a.link_type_v1
+          , a.link_type_v2
+          , a.cost_id
+          , a.cost_id2
+          , a.ad_id
+          , a.sucai_id
+          , a.created_at
+          , a.wx_rel_status
+          , a.goods_name
+          , a.xe_id
+          , a.ifcollect
+          , a.trade_state
+          , a.member_status
+          , a.sales_id
+          , a.sales_name
+          , a.ifbuy
+          , a.first_pay_time
+          , a.pay_num
+          , a.pay_sum
+          , a.pay_num_D4
+          , a.pay_sum_D4
+          , a.pay_num_D4_24h
+          , a.pay_sum_D4_24h
+          , a.pay_num_D5
+          , a.pay_sum_D5
+          , a.pay_num_D6
+          , a.pay_sum_D6
+          , a.pay_num_D7
+          , a.pay_sum_D7
+          , a.pay_num_D8
+          , a.pay_sum_D8
+          , a.pay_num_D14
+          , a.pay_sum_D14
+          , a.ifcome0
+          , a.ifok0
+          , a.ifcome1
+          , a.ifok1
+          , a.ifcome2
+          , a.ifok2
+          , a.ifcome3
+          , a.ifok3
+          , a.ifcome4
+          , a.ifok4
+          , a.ifcome5
+          , a.ifok5
+          , a.wx_active
+          , a.collect_active
+          , a.cac
+          , a.cac_real
+          , a.d_date
+          , a.dt
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -208,7 +207,7 @@ WITH cost AS
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-       -- and to_date(created_at) >= '2024-07-01'
+     -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
    , cac AS
@@ -242,7 +241,7 @@ WITH cost AS
              , a.department
              , a.user_group
              , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]号|[0-9]', ''), '（')[0]        AS sales_name
-             , a.cost_id2   AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
+             , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
              , a.ifbuy
              , a.pay_num
              , a.pay_sum
@@ -264,23 +263,23 @@ WITH cost AS
              , g.influence
              , g.sex
              , g.age
-             , coalesce(a.cac,d.cac,0) as cac
-             , coalesce(a.cac_real,d.cac_real,0) as cac_real
-             ,  a.pay_num_D4
-             ,  a.pay_sum_D4
+             , COALESCE(a.cac, d.cac, 0)                                                     AS cac
+             , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , a.pay_num_D4
+             , a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
-             ,  a.pay_num_D4_24h
-             ,  a.pay_sum_D4_24h
-             ,  a.pay_num_D5
-             ,  a.pay_sum_D5
-             ,  a.pay_num_D6
-             ,  a.pay_sum_D6
-             ,  a.pay_num_D7
-             ,  a.pay_sum_D7
-             ,  a.pay_num_D8
-             ,  a.pay_sum_D8
-             ,  a.pay_num_D14
-             ,  a.pay_sum_D14
+             , a.pay_num_D4_24h
+             , a.pay_sum_D4_24h
+             , a.pay_num_D5
+             , a.pay_sum_D5
+             , a.pay_num_D6
+             , a.pay_sum_D6
+             , a.pay_num_D7
+             , a.pay_sum_D7
+             , a.pay_num_D8
+             , a.pay_sum_D8
+             , a.pay_num_D14
+             , a.pay_sum_D14
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -290,30 +289,28 @@ WITH cost AS
             SELECT member_id
                  , goods_name
                  , IF(
-                        taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                        0)                                                                                                       interest --太极兴趣度例子数
-                 , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence  --太极紧迫度例子数
-                 , IF(sex = '女', 1, 0)                                                                      sex --女性例子数
-                 , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)         age --50岁以上例子数
+                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                    0)                                                                                       interest  --太极兴趣度例子数
+                 , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence --太极紧迫度例子数
+                 , IF(sex = '女', 1, 0)                                                                      sex       --女性例子数
+                 , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1,
+                      0)                                                                                     age       --50岁以上例子数
             FROM app.c_app_course_xt_user_profile
             WHERE dt = '${datebuf}'
               AND goods_name RLIKE '太极'--限制太极
-            group by
-                member_id
+            GROUP BY member_id
                    , goods_name
                    , IF(
-                        taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                        0)
+                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                    0)
                    , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
                    , IF(sex = '女', 1, 0)
-                   , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
-        )g
+                   , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)) g
                            ON a.member_id = g.member_id
-                               and a.goods_name = g.goods_name
-    )
+                               AND a.goods_name = g.goods_name)
    , mid AS
     ( -- 按期次+投放属性聚合用户
-        SELECT TO_DATE(created_at)                                                                AS d_date
+        SELECT TO_DATE(created_at)    AS d_date
              , goods_name
              , cat
              , department
@@ -321,104 +318,105 @@ WITH cost AS
              , platform_name
              , pos
              , sales_name
-             , CONCAT('id_', cost_id)                                                             AS cost_id  --新增到账户维度
+             , CONCAT('id_', cost_id) AS cost_id            --新增到账户维度
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
-                      0))                                                                         AS cost
+                      0))             AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
-                      0))                                                                         AS cost_real
-             , COUNT(member_id)                                                                   AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num  --支付成功例子数
+                      0))             AS cost_real
+             , COUNT(member_id)       AS submit_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                        NULL))        AS payment_num        --支付成功例子数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, interest,
-                      0))                                                                         AS interest_num --太极兴趣度例子数
+                      0))             AS interest_num       --太极兴趣度例子数
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, influence,
-                      0))                                                                         AS influence_num --太极紧迫度例子数
+                      0))             AS influence_num      --太极紧迫度例子数
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, sex,
-                      0))                                                                         AS sex_num --太极女性度例子数
+                      0))             AS sex_num            --太极女性度例子数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, age,
-                      0))                                                                         AS age_num --太极50岁以上例子数
+                      0))             AS age_num            --太极50岁以上例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
-                        NULL))                                                                    AS user_num           -- 例子数
+                        NULL))        AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
                         wx_rel_status IN (2, 3, 4), member_id,
-                        NULL))                                                                    AS wx_num             -- 加微uv
+                        NULL))        AS wx_num             -- 加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
                         wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
-                        NULL))                                                                    AS wx_active_num      -- 主动加微uv
+                        NULL))        AS wx_active_num      -- 主动加微uv
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                         member_id,
-                        NULL))                                                                    AS collect_num        -- 填问卷uv
+                        NULL))        AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                        collect_active = 1, member_id,
-                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                collect_active = 1, member_id,
+                NULL))                AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
-                      0))                                                                         AS pay_user_num       -- 购买正价课uv
+                      0))             AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
-                      0))                                                                         AS pay_num            -- 正价课订单数
+                      0))             AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
-                      0))                                                                         AS pay_sum            -- 正价课GMV
+                      0))             AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
-                      0))                                                                         AS pay_num_D4         -- 正价课订单数
+                      0))             AS pay_num_D4         -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
-                      0))                                                                         AS pay_sum_D4         -- 正价课GMV
+                      0))             AS pay_sum_D4         -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4_24h,
-                      0))                                                                         AS pay_num_D4_24h     -- 截止到D4的24点点正价课订单数
+                      0))             AS pay_num_D4_24h     -- 截止到D4的24点点正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4_24h,
-                      0))                                                                         AS pay_sum_D4_24h     -- 截止到D4的24点点正价课GMV
+                      0))             AS pay_sum_D4_24h     -- 截止到D4的24点点正价课GMV
 
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D5,
-                      0))                                                                         AS pay_num_D5         -- D5正价课订单数
+                      0))             AS pay_num_D5         -- D5正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D5,
-                      0))                                                                         AS pay_sum_D5         -- D5正价课GMV
+                      0))             AS pay_sum_D5         -- D5正价课GMV
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D6,
-                      0))                                                                         AS pay_num_D6         -- D6正价课订单数
+                      0))             AS pay_num_D6         -- D6正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D6,
-                      0))                                                                         AS pay_sum_D6         -- D6正价课GMV
+                      0))             AS pay_sum_D6         -- D6正价课GMV
 
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
-                      0))                                                                         AS pay_num_D7         -- D7正价课订单数
+                      0))             AS pay_num_D7         -- D7正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
-                      0))                                                                         AS pay_sum_D7         -- D7正价课GMV
+                      0))             AS pay_sum_D7         -- D7正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
-                      0))                                                                         AS pay_num_D8         -- D8正价课订单数
+                      0))             AS pay_num_D8         -- D8正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
-                      0))                                                                         AS pay_sum_D8         -- D8正价课GMV
+                      0))             AS pay_sum_D8         -- D8正价课GMV
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
-                      0))                                                                         AS pay_num_D14        -- D14正价课订单数
+                      0))             AS pay_num_D14        -- D14正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
-                      0))                                                                         AS pay_sum_D14        -- D14正价课GMV
+                      0))             AS pay_sum_D14        -- D14正价课GMV
 
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
-                      0))                                                                         AS ifcome0            -- 导学课到课
+                      0))             AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
-                      0))                                                                         AS ifok0              -- 导学课完课
+                      0))             AS ifok0              -- 导学课完课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome1,
-                      0))                                                                         AS ifcome1            -- D1到课
+                      0))             AS ifcome1            -- D1到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok1,
-                      0))                                                                         AS ifok1              -- D1完课
+                      0))             AS ifok1              -- D1完课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome2,
-                      0))                                                                         AS ifcome2
+                      0))             AS ifcome2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok2,
-                      0))                                                                         AS ifok2
+                      0))             AS ifok2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome3,
-                      0))                                                                         AS ifcome3
+                      0))             AS ifcome3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok3,
-                      0))                                                                         AS ifok3
+                      0))             AS ifok3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome4,
-                      0))                                                                         AS ifcome4
+                      0))             AS ifcome4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok4,
-                      0))                                                                         AS ifok4
+                      0))             AS ifok4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
-                      0))                                                                         AS ifcome5
+                      0))             AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
-                      0))                                                                         AS ifok5
+                      0))             AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
                , goods_name
@@ -428,8 +426,7 @@ WITH cost AS
                , platform_name
                , pos
                , sales_name
-               ,CONCAT('id_', cost_id)
-    )
+               , CONCAT('id_', cost_id))
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
@@ -441,13 +438,13 @@ WITH cost AS
                 WHEN GROUPING__ID = 55 THEN '4_期次x品类x部门'
                 WHEN GROUPING__ID = 51 THEN '5_期次x品类x部门x组'
                 WHEN GROUPING__ID = 49 THEN '6_期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 7 THEN  '7_期次x品类x渠道x版位X部门'
-                WHEN GROUPING__ID = 3 THEN  '8_期次x品类x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 1 THEN  '9_期次x品类x渠道x版位X部门X组X销售'
-                WHEN GROUPING__ID = 0 THEN  '10_期次x品类x渠道x版位X部门X组X销售X账户'
+                WHEN GROUPING__ID = 7 THEN '7_期次x品类x渠道x版位X部门'
+                WHEN GROUPING__ID = 3 THEN '8_期次x品类x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 1 THEN '9_期次x品类x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 0 THEN '10_期次x品类x渠道x版位X部门X组X销售X账户'
             END                                                   AS grouptype
           -- ,GROUPING__ID
-          , NVL(cat,'ALL-汇总')                                   AS cat        --20241125新增品类
+          , NVL(cat, 'ALL-汇总')                                  AS cat                --20241125新增品类
           , NVL(platform_name, 'ALL-汇总')                        AS platform_name
           , NVL(pos, 'ALL-汇总')                                  AS pos
           , NVL(department, 'ALL-汇总')                           AS department
@@ -459,13 +456,13 @@ WITH cost AS
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
-          , SUM(wx_active_num)                                    AS wx_active_num  --20241126调整位置
+          , SUM(wx_active_num)                                    AS wx_active_num      --20241126调整位置
           , SUM(collect_active_num)                               AS collect_active_num --20241126调整位置
-          , SUM(payment_num)                                      AS payment_num --支付成功例子数
-          , sum(interest_num)                                     AS interest_num --太极兴趣度例子数
-          , sum(influence_num)                                    AS influence_num --太极紧迫度例子数
-          , sum(sex_num)                                          AS sex_num  --太极女性例子数
-          , sum(age_num)                                          AS age_num  --太极50岁以上例子数
+          , SUM(payment_num)                                      AS payment_num        --支付成功例子数
+          , SUM(interest_num)                                     AS interest_num       --太极兴趣度例子数
+          , SUM(influence_num)                                    AS influence_num      --太极紧迫度例子数
+          , SUM(sex_num)                                          AS sex_num            --太极女性例子数
+          , SUM(age_num)                                          AS age_num            --太极50岁以上例子数
           , SUM(pay_num_D4)                                       AS pay_num_D4
           , SUM(pay_sum_D4)                                       AS pay_sum_D4
           , SUM(pay_num_D4_24h)                                   AS pay_num_D4_24h
@@ -530,16 +527,16 @@ WITH cost AS
             , sales_name
             , cost_id
          GROUPING SETS (
-            (goods_name,cat)
-            , (goods_name,cat,platform_name)
-            , (goods_name,cat,platform_name, pos)
-            , (goods_name,cat,department)
-            , (goods_name,cat,department, user_group)
-            , (goods_name,cat,department, user_group, sales_name)
-            , (goods_name,cat,platform_name, pos, department)
-            , (goods_name,cat,platform_name, pos, department, user_group)
-            , (goods_name,cat,platform_name, pos, department, user_group, sales_name)
-            , (goods_name,cat,platform_name, pos, department, user_group, sales_name,cost_id)
+            (goods_name, cat)
+            , (goods_name, cat, platform_name)
+            , (goods_name, cat, platform_name, pos)
+            , (goods_name, cat, department)
+            , (goods_name, cat, department, user_group)
+            , (goods_name, cat, department, user_group, sales_name)
+            , (goods_name, cat, platform_name, pos, department)
+            , (goods_name, cat, platform_name, pos, department, user_group)
+            , (goods_name, cat, platform_name, pos, department, user_group, sales_name)
+            , (goods_name, cat, platform_name, pos, department, user_group, sales_name, cost_id)
          ))
 
 INSERT
@@ -550,22 +547,101 @@ PARTITION
 (
 dt = '${datebuf}'
 )
-SELECT r1.*
+SELECT a.d_date
+     , a.goods_name
+     , a.grouptype
+     , a.cat
+     , a.platform_name
+     , a.pos
+     , a.department
+     , a.user_group
+     , a.sales_name
+     , a.cost_id
+     , a.cost
+     , a.cost_real
+     , a.user_num
+     , a.wx_num
+     , a.collect_num
+     , a.wx_active_num
+     , a.collect_active_num
+     , a.payment_num
+     , a.interest_num
+     , a.influence_num
+     , a.sex_num
+     , a.age_num
+     , a.pay_num_D4
+     , a.pay_sum_D4
+     , a.pay_num_D4_24h
+     , a.pay_sum_D4_24h
+     , a.pay_num_D5
+     , a.pay_sum_D5
+     , a.pay_num_D6
+     , a.pay_sum_D6
+     , a.roi_D4
+     , a.roi_D5
+     , a.roi_D6
+     , a.pay_num_D7
+     , a.pay_sum_D7
+     , a.pay_num_D8
+     , a.pay_sum_D8
+     , a.pay_num_D14
+     , a.pay_sum_D14
+     , a.pay_user_num
+     , a.pay_num
+     , a.pay_sum
+     , a.roi_D7
+     , a.roi_D8
+     , a.roi_D14
+     , a.roi
+     , a.conv_rate
+     , a.cac
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.ifcome0_rate
+     , a.ifok0_rate
+     , a.ifcome1_rate
+     , a.ifok1_rate
+     , a.ifcome2_rate
+     , a.ifok2_rate
+     , a.ifcome3_rate
+     , a.ifok3_rate
+     , a.ifcome4_rate
+     , a.ifok4_rate
+     , a.ifcome5_rate
+     , a.ifok5_rate
+     , a.ifcome0
+     , a.ifok0
+     , a.ifcome1
+     , a.ifok1
+     , a.ifcome2
+     , a.ifok2
+     , a.ifcome3
+     , a.ifok3
+     , a.ifcome4
+     , a.ifok4
+     , a.ifcome5
+     , a.ifok5
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
-     , CONCAT(IF(cat='瑜伽', 'luohao@tangdou.com,wangyating@tangdou.com,yangchen@tangdou.com,', ''),
-              CONCAT(
-                      'yinky@tangdou.com,zhangy@tangdou.com,zhangd@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,'
-                  , CASE
-                        WHEN  ((platform_name  = '百度' and pos in ('百度直播付费流')) or
-                               (platform_name  = '腾讯'and pos in
-                                                         (
-                                                          '腾讯视频号直播免费流','腾讯视频号直播付费流','视频号召回'
-                                                             )))
-                            then 'zhanghuijing@tangdou.com'
-                        else '' end
-
-                  )) AS permission
-FROM r1;
-;
-
-
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails) AS permission
+FROM r1 a
+         LEFT JOIN (SELECT emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1432'
+                      AND permission_type = 'all') all_p
+                   ON 1 = 1
+         LEFT JOIN (SELECT platform_name, pos, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1432'
+                      AND permission_type = 'plat_pos') pp
+                   ON a.platform_name = pp.platform_name
+                       AND a.pos = pp.pos
+         LEFT JOIN (SELECT cat, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1432'
+                      AND permission_type = 'cat') ct
+                   ON a.cat = ct.cat;
