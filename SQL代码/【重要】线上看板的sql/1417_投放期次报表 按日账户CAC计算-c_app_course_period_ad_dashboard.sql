@@ -116,67 +116,66 @@ WITH cost AS
      GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
-    (SELECT
-           a.member_id
-          ,a.cat
-          ,a.platform
-          ,a.platform_name
-          ,a.department
-          ,a.user_group
-          ,a.h5_id
-          ,a.p_source
-          ,a.pos
-          ,a.price
-          ,a.mobile
-          ,a.link_type_v1
-          ,a.link_type_v2
-          ,a.cost_id
-          ,a.cost_id2
-          ,a.ad_id
-          ,a.sucai_id
-          ,a.created_at
-          ,a.wx_rel_status
-          ,a.goods_name
-          ,a.xe_id
-          ,a.ifcollect
-          ,a.trade_state
-          ,a.member_status
-          ,a.sales_id
-          ,a.sales_name
-          ,a.ifbuy
-          ,a.first_pay_time
-          ,a.pay_num
-          ,a.pay_sum
-          ,a.pay_num_D4
-          ,a.pay_sum_D4
-          ,a.pay_num_D4_24h
-          ,a.pay_sum_D4_24h
-          ,a.pay_num_D5
-          ,a.pay_sum_D5
-          ,a.pay_num_D6
-          ,a.pay_sum_D6
-          ,a.pay_num_D7
-          ,a.pay_sum_D7
-          ,a.pay_num_D14
-          ,a.pay_sum_D14
-          ,a.ifcome0
-          ,a.ifok0
-          ,a.ifcome1
-          ,a.ifok1
-          ,a.ifcome2
-          ,a.ifok2
-          ,a.ifcome3
-          ,a.ifok3
-          ,a.ifcome4
-          ,a.ifok4
-          ,a.ifcome5
-          ,a.ifok5
-          ,a.wx_active
-          ,a.collect_active
-          ,a.cac
-          ,a.cac_real
-          ,a.d_date
-          ,a.dt
+    (SELECT a.member_id
+          , a.cat
+          , a.platform
+          , a.platform_name
+          , a.department
+          , a.user_group
+          , a.h5_id
+          , a.p_source
+          , a.pos
+          , a.price
+          , a.mobile
+          , a.link_type_v1
+          , a.link_type_v2
+          , a.cost_id
+          , a.cost_id2
+          , a.ad_id
+          , a.sucai_id
+          , a.created_at
+          , a.wx_rel_status
+          , a.goods_name
+          , a.xe_id
+          , a.ifcollect
+          , a.trade_state
+          , a.member_status
+          , a.sales_id
+          , a.sales_name
+          , a.ifbuy
+          , a.first_pay_time
+          , a.pay_num
+          , a.pay_sum
+          , a.pay_num_D4
+          , a.pay_sum_D4
+          , a.pay_num_D4_24h
+          , a.pay_sum_D4_24h
+          , a.pay_num_D5
+          , a.pay_sum_D5
+          , a.pay_num_D6
+          , a.pay_sum_D6
+          , a.pay_num_D7
+          , a.pay_sum_D7
+          , a.pay_num_D14
+          , a.pay_sum_D14
+          , a.ifcome0
+          , a.ifok0
+          , a.ifcome1
+          , a.ifok1
+          , a.ifcome2
+          , a.ifok2
+          , a.ifcome3
+          , a.ifok3
+          , a.ifcome4
+          , a.ifok4
+          , a.ifcome5
+          , a.ifok5
+          , a.wx_active
+          , a.collect_active
+          , a.cac
+          , a.cac_real
+          , a.d_date
+          , a.dt
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -244,8 +243,8 @@ WITH cost AS
              , a.wx_active
              , a.collect_active
              -- 人为定义非标等渠道的消耗
-             , coalesce(a.cac,d.cac,0) as cac
-             , coalesce(a.cac_real,d.cac_real,0) as cac_real
+             , COALESCE(a.cac, d.cac, 0)                                                     AS cac
+             , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
              , a.pay_num_D4
              , a.pay_sum_D4
              , a.pay_num_D7
@@ -356,12 +355,12 @@ WITH cost AS
                 WHEN 31 THEN '2_期次x品类x渠道'
                 WHEN 15 THEN '3_期次x品类x渠道x版位'
                 WHEN 55 THEN '4_期次x品类x价格'
-                WHEN 7 THEN  '5_期次x品类x渠道x版位x价格'
-                WHEN 3 THEN  '6_期次x品类x渠道x版位x价格x新链路'
-                WHEN 1 THEN  '7_期次x品类x渠道x版位x价格x新链路x手机号'
-                WHEN 0 THEN  '8_期次x品类x渠道x版位x价格x新链路x手机号x账户'
+                WHEN 7 THEN '5_期次x品类x渠道x版位x价格'
+                WHEN 3 THEN '6_期次x品类x渠道x版位x价格x新链路'
+                WHEN 1 THEN '7_期次x品类x渠道x版位x价格x新链路x手机号'
+                WHEN 0 THEN '8_期次x品类x渠道x版位x价格x新链路x手机号x账户'
             END                                                   AS grouptype
-           ,NVL(cat,'ALL-汇总')                                   AS cat        --20241125新增品类
+          , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
           -- ,GROUPING__ID
           , NVL(platform_name, 'ALL-汇总')                        AS platform_name
           , NVL(pos, 'ALL-汇总')                                  AS pos
@@ -424,9 +423,8 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY
-             goods_name
-            ,  cat
+     GROUP BY goods_name
+            , cat
             , platform_name
             , pos
             , price
@@ -434,14 +432,14 @@ WITH cost AS
             , mobile
             , cost_id
          GROUPING SETS (
-             (goods_name,cat)
-            , (goods_name,cat, platform_name)
-            , (goods_name,cat, platform_name, pos)
-            , (goods_name,cat, price)
-            , (goods_name,cat, platform_name, pos, price)
-            , (goods_name,cat, platform_name, pos, price, link_type_v2)
-            , (goods_name,cat, platform_name, pos, price, link_type_v2, mobile)
-            , (goods_name,cat, platform_name, pos, price, link_type_v2, mobile, cost_id)
+            (goods_name, cat)
+            , (goods_name, cat, platform_name)
+            , (goods_name, cat, platform_name, pos)
+            , (goods_name, cat, price)
+            , (goods_name, cat, platform_name, pos, price)
+            , (goods_name, cat, platform_name, pos, price, link_type_v2)
+            , (goods_name, cat, platform_name, pos, price, link_type_v2, mobile)
+            , (goods_name, cat, platform_name, pos, price, link_type_v2, mobile, cost_id)
          ))
 
 
@@ -453,136 +451,92 @@ PARTITION
 (
 dt = '${datebuf}'
 )
-SELECT d_date
-     , goods_name
-     , grouptype
-     , cat
-     , platform_name
-     , pos
-     , price
-     , link_type_v2
-     , mobile
-     , cost_id
-     , cost
-     , cost_real
-     , submit_num
-     , payment_num
-     , user_num
-     , wx_num
-     , collect_num
-     , pay_num_d4
-     , pay_sum_d4
-     , roi_d4
-     , pay_num_D7
-     , pay_sum_D7
-     , pay_num_D14
-     , pay_sum_D14
-     , pay_user_num
-     , pay999_user_num
-     , pay1980_user_num
-     , pay_num
-     , pay_sum
-     , roi_D7
-     , roi_D14
-     , roi
-     , conv_rate
-     , cac
-     , wx_rate
-     , wx_active_rate
-     , collect_rate
-     , collect_active_rate
-     , ifcome0_rate
-     , ifok0_rate
-     , ifcome1_rate
-     , ifok1_rate
-     , ifcome2_rate
-     , ifok2_rate
-     , ifcome3_rate
-     , ifok3_rate
-     , ifcome4_rate
-     , ifok4_rate
-     , ifcome5_rate
-     , ifok5_rate
-     , wx_active_num
-     , collect_active_num
-     , ifcome0
-     , ifok0
-     , ifcome1
-     , ifok1
-     , ifcome2
-     , ifok2
-     , ifcome3
-     , ifok3
-     , ifcome4
-     , ifok4
-     , ifcome5
-     , ifok5
-     -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
-      --20241126新增瑜伽权限 罗昊 杨晨
-     , CONCAT(IF(cat='瑜伽', 'luohao@tangdou.com,wangyating@tangdou.com,yangchen@tangdou.com,', ''),
-              CONCAT(
-                      'yinky@tangdou.com,zhangd@tangdou.com,zhengm@tangdou.com,zhout@tangdou.com,xieliang@tangdou.com,lihuaqi@tangdou.com,wangdonglei@tangdou.com,tangwenqi@tangdou.com,zhangy@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangchuyue@tangdou.com,wangxing@tangdou.com,sunxiaomeng@tangdou.com,'
-                  , CASE
-                        WHEN platform_name = '抖音' AND pos = '头条直播付费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
-                        WHEN platform_name = '抖音' AND pos = '头条直播免费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
-                        WHEN platform_name = '抖音' AND pos = '本地推直播'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,'
-                        WHEN platform_name = '抖音' AND pos = '头条信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,'
-                        WHEN platform_name = '抖音' AND pos = '头条信息流(广州)'
-                            THEN 'tongjingxi@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,'
-                        WHEN platform_name = '抖音' AND pos = '本地推信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,gannanxiao@tangdou.com,wangqi@tangdou.com,lihaixu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,'
-                        WHEN platform_name = '抖音' AND pos = '千川直播'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mawenfei@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com'
-                        WHEN platform_name = '抖音' AND pos = '千川直播（虚拟）' --康斌 20241115 新增千川直播（虚拟） 增加马源非 付鑫
-                            THEN 'mayuanfei@tangdou.com,fuxin@tangdou.com'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯视频号直播付费流'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯视频号直播免费流'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯公众号'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯朋友圈'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯视频号信息流' --20241126删除张惠晶视频号信息流权限
-                            THEN 'huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯pcad'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '腾讯' AND pos = '腾讯视频号'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,miaoqishen@tangdou.com,gaocan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-                        WHEN platform_name = '腾讯'
-                            THEN 'huqinglan@tangdou.com,tongjingxi@tangdou.com'
-                        WHEN platform_name = '腾讯pcad' AND pos = '腾讯公众号'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
-                        WHEN platform_name = '腾讯pcad' AND pos = '腾讯朋友圈'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
-                        WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号信息流'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
-                        WHEN platform_name = '腾讯pcad' AND pos = '腾讯pcad'
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
-                        WHEN platform_name = '腾讯pcad' AND pos = '腾讯视频号'
-                            THEN 'zhanghuijing@tangdou.com,huangtingwei@tangdou.com,chenmingzhu@tangdou.com,xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com'
-                        WHEN platform_name = '腾讯公众号关注' AND pos IS NOT NULL
-                            THEN 'xiaoao@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,huqinglan@tangdou.com,tongjingxi@tangdou.com,wanglihong@tangdou.com,'
-                        WHEN platform_name = '百度' AND pos = '百度搜索'
-                            THEN 'wangbaiping@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,yuanjunjun@tangdou.com,'
-                        WHEN platform_name = '百度' AND pos = '百度信息流'
-                            THEN 'wangbaiping@tangdou.com,xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,wangyutian@tangdou.com,yuanjunjun@tangdou.com,'
-                        WHEN platform_name = '快手' AND pos = '快手信息流'
-                            THEN 'xiaoao@tangdou.com,huqinglan@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,tongjingxi@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-                        WHEN platform_name = '快手' AND pos = '快手直播免费流'
-                            THEN 'yangyang@tangdou.com,chenfeng@tangdou.com,zhangwenwen@tangdou.com,xiaoao@tangdou.com,wuchong@tangdou.com,guoxuxin@tangdou.com,wangxuebing@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,mayuanfei@tangdou.com,shipuyu@tangdou.com,caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-                        WHEN platform_name = '快手' THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,'
-                        WHEN platform_name = '非标' AND pos IS NOT NULL
-                            THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,chenmingzhu@tangdou.com,'
-                        WHEN platform_name = 'SDK聚合' AND pos IS NOT NULL
-                            THEN 'caizhenglin@tangdou.com,yangwenwen@tangdou.com,panyijie@tangdou.com,'
-                        ELSE '' END))
-    AS permission
-FROM c_app_course_period_ad_dashboard;
+SELECT a.d_date
+     , a.goods_name
+     , a.grouptype
+     , a.cat
+     , a.platform_name
+     , a.pos
+     , a.price
+     , a.link_type_v2
+     , a.mobile
+     , a.cost_id
+     , a.cost
+     , a.cost_real
+     , a.submit_num
+     , a.payment_num
+     , a.user_num
+     , a.wx_num
+     , a.collect_num
+     , a.pay_num_d4
+     , a.pay_sum_d4
+     , a.roi_d4
+     , a.pay_num_D7
+     , a.pay_sum_D7
+     , a.pay_num_D14
+     , a.pay_sum_D14
+     , a.pay_user_num
+     , a.pay999_user_num
+     , a.pay1980_user_num
+     , a.pay_num
+     , a.pay_sum
+     , a.roi_D7
+     , a.roi_D14
+     , a.roi
+     , a.conv_rate
+     , a.cac
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.ifcome0_rate
+     , a.ifok0_rate
+     , a.ifcome1_rate
+     , a.ifok1_rate
+     , a.ifcome2_rate
+     , a.ifok2_rate
+     , a.ifcome3_rate
+     , a.ifok3_rate
+     , a.ifcome4_rate
+     , a.ifok4_rate
+     , a.ifcome5_rate
+     , a.ifok5_rate
+     , a.wx_active_num
+     , a.collect_active_num
+     , a.ifcome0
+     , a.ifok0
+     , a.ifcome1
+     , a.ifok1
+     , a.ifcome2
+     , a.ifok2
+     , a.ifcome3
+     , a.ifok3
+     , a.ifcome4
+     , a.ifok4
+     , a.ifcome5
+     , a.ifok5
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails) AS permission
+FROM c_app_course_period_ad_dashboard a
+         -- 24.12.30修改自动化权限代码
+         LEFT JOIN (SELECT emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1417'
+                      AND permission_type = 'all') all_p
+                   ON 1 = 1
+         LEFT JOIN (SELECT platform_name, pos, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1417'
+                      AND permission_type = 'plat_pos') pp
+                   ON a.platform_name = pp.platform_name
+                       AND a.pos = pp.pos
+         LEFT JOIN (SELECT cat, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1417'
+                      AND permission_type = 'cat') ct
+                   ON a.cat = ct.cat;
 
 
 DFS -touchz /dw/app/c_app_course_period_ad_dashboard/dt=${datebuf}/_SUCCESS;
