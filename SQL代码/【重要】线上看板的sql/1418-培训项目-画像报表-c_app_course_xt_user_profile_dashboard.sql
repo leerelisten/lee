@@ -656,7 +656,7 @@ FROM c_app_course_xt_user_profile_dashboard_tmp a
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1418'
-                      AND permission_type = 'plat_pos') pp
+                      AND permission_type = 'platform_pos') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
          LEFT JOIN (SELECT cat, emails

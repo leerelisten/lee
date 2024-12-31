@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition_temp
+CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
 (
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组类型',
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition_temp
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_daily_ad_dashboard_repartition_temp';
+    LOCATION '/dw/app/c_app_course_daily_ad_dashboard_repartition';
 
 SET hive.exec.dynamic.partition = true;
 SET hive.exec.dynamic.partition.mode = nonstrict;
@@ -70,7 +70,7 @@ SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
 
-INSERT OVERWRITE TABLE app.c_app_course_daily_ad_dashboard_repartition_temp PARTITION (dt)
+INSERT OVERWRITE TABLE app.c_app_course_daily_ad_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
      , a.grouptype
      , a.cat
@@ -126,9 +126,12 @@ SELECT a.d_date
      , a.ifcome5
      , a.ifok5
      , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails) AS permission
-     , a.d_date                                             AS dt
-FROM app.c_app_course_daily_ad_dashboard a
-    -- 24.12.30修改自动化权限代码
+     , a.d_date                                           AS dt
+FROM (SELECT *
+      FROM app.c_app_course_daily_ad_dashboard
+      WHERE dt = '${datebuf}'
+        AND d_date >= '2024-05-01') a
+         -- 24.12.30修改自动化权限代码
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
@@ -139,7 +142,7 @@ FROM app.c_app_course_daily_ad_dashboard a
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
-                      AND permission_type = 'plat_pos') pp
+                      AND permission_type = 'platform_pos') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
          LEFT JOIN (SELECT cat, emails
@@ -147,6 +150,4 @@ FROM app.c_app_course_daily_ad_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
                       AND permission_type = 'cat') ct
-                   ON a.cat = ct.cat
-WHERE dt = '${datebuf}'
-  AND d_date >= '2024-05-01'
+                   ON a.cat = ct.cat;
