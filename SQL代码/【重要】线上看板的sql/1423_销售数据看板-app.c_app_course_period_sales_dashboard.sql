@@ -559,7 +559,7 @@ FROM r1 a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'
                       AND permission_type = 'department') dept
-                   ON a.department = dept.platform_name
+                   ON a.department = dept.department
     -- TODO 1423没有cat字段
          LEFT JOIN (SELECT cat, emails
                     FROM dws.dws_report_permission_day
