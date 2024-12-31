@@ -96,7 +96,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_period_sales_dashboard';
+    LOCATION '/dw/app/c_app_course_period_sales_dashboard_new';
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -383,10 +383,10 @@ WITH cost AS
           , cat
           , goods_name
           , CASE GROUPING__ID
-                WHEN 7 THEN '1_期次'
-                WHEN 3 THEN '2_期次x部门'
-                WHEN 1 THEN '3_期次x部门x组'
-                WHEN 0 THEN '4_期次x部门x组x销售'
+                WHEN 7 THEN '1_品类X期次'
+                WHEN 3 THEN '2_品类X期次x部门'
+                WHEN 1 THEN '3_品类X期次x部门x组'
+                WHEN 0 THEN '4_品类X期次x部门x组x销售'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(department, 'ALL-汇总')                           AS department
@@ -456,15 +456,16 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY cat, goods_name
+     GROUP BY cat
+            , goods_name
             , department
             , user_group
             , sales_name
          GROUPING SETS (
-            (goods_name)
-            , (goods_name, department)
-            , (goods_name, department, user_group)
-            , (goods_name, department, user_group, sales_name)
+              (cat,goods_name)
+            , (cat,goods_name, department)
+            , (cat,goods_name, department, user_group)
+            , (cat,goods_name, department, user_group, sales_name)
          ))
 
 
