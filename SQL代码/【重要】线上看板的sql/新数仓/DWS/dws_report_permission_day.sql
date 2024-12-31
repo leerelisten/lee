@@ -33,7 +33,8 @@ SELECT report_id
      , TRIM(plat_pos) AS plat_pos
 FROM (SELECT *
       FROM dwd.dwd_report_permission_day
-      WHERE all_permission != 1
+      WHERE dt = '${datebuf}'
+        AND all_permission != 1
         AND platform_pos IS NOT NULL) a
          LATERAL VIEW EXPLODE(SPLIT(platform_pos, ',')) exploded_table AS plat_pos;
 
@@ -60,7 +61,8 @@ SELECT report_id
      , TRIM(dept) AS dept
 FROM (SELECT *
       FROM dwd.dwd_report_permission_day
-      WHERE all_permission != 1
+      WHERE dt = '${datebuf}'
+        AND all_permission != 1
         AND department IS NOT NULL) a
          LATERAL VIEW EXPLODE(SPLIT(department, ',')) exploded_table AS dept;
 
@@ -89,7 +91,8 @@ SELECT report_id
      , TRIM(part_cat) AS cat
 FROM (SELECT *
       FROM dwd.dwd_report_permission_day
-      WHERE all_permission != 1
+      WHERE dt = '${datebuf}'
+        AND all_permission != 1
         AND cat IS NOT NULL) a
          LATERAL VIEW EXPLODE(SPLIT(cat, ',')) exploded_table AS part_cat;
 
@@ -111,7 +114,8 @@ CREATE TEMPORARY TABLE permission_all_1 AS
 SELECT report_id
      , email
 FROM dwd.dwd_report_permission_day
-WHERE all_permission = 1;
+WHERE dt = '${datebuf}'
+  AND all_permission = 1;
 
 
 -- 4.全部权限part2：行转列
@@ -121,6 +125,7 @@ SELECT report_id
      , CONCAT_WS(',', COLLECT_SET(email)) AS emails
 FROM permission_all_1
 GROUP BY report_id;
+
 
 
 -- 汇总统计
