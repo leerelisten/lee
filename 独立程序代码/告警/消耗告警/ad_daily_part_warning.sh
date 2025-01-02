@@ -228,3 +228,5 @@ if [ $fail_sent -gt 0 ];then
 fi
 
 echo "$(current_datetime)    程序结束！">>$log_file
+
+
