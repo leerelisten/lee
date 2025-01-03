@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_collect_day
     `updator_id` bigint COMMENT '更新人',
     `type`       int COMMENT '问卷类型1-普通问卷/2-效果问卷/3-用户协议）',
     `eff_url`    string COMMENT '效果问卷h5地址/用户协议关联产品ID',
-    `category`   varchar(16) COMMENT '品类\;1:古典舞',
+    `category`   varchar(16) COMMENT '品类  1:古典舞',
     `goods_type` varchar(16) COMMENT '商品类型',
     `can_update` int COMMENT '是否支持修改（1-支持/2-不支持）',
     `is_login`   int COMMENT '是否需要登录1-需要/2-不需要）'
