@@ -383,10 +383,10 @@ WITH cost AS
           , cat
           , goods_name
           , CASE GROUPING__ID
-                WHEN 7 THEN '1_品类X期次'
-                WHEN 3 THEN '2_品类X期次x部门'
-                WHEN 1 THEN '3_品类X期次x部门x组'
-                WHEN 0 THEN '4_品类X期次x部门x组x销售'
+                WHEN 7 THEN '1_品类x期次'
+                WHEN 3 THEN '2_品类x期次x部门'
+                WHEN 1 THEN '3_品类x期次x部门x组'
+                WHEN 0 THEN '4_品类x期次x部门x组x销售'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(department, 'ALL-汇总')                           AS department

@@ -64,8 +64,9 @@ SELECT goods_name
 FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
       FROM app.c_app_course_period_sales_dashboard
       WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
-        AND goods_name LIKE '%太极%'
-        AND grouptype = '2_期次x部门'
+--         AND goods_name LIKE '%太极%'
+        AND cat = '太极'
+        AND grouptype = '2_品类x期次x部门'
         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
         AND user_num >= 30
         AND cost_real > 0) a
@@ -85,7 +86,8 @@ SELECT b.goods_name
 FROM (SELECT *
       FROM app.c_app_course_period_sales_dashboard
       WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
-        AND grouptype = '2_期次x部门') a
+        AND cat = '太极'
+        AND grouptype = '2_品类x期次x部门') a
          INNER JOIN
      recent_period b
      ON a.goods_name = b.goods_name;
@@ -122,8 +124,9 @@ FROM (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
-              AND grouptype = '4_期次x部门x组x销售'
-              AND goods_name LIKE '%太极%'
+              AND grouptype = '4_品类x期次x部门x组x销售'
+--               AND goods_name LIKE '%太极%'
+              AND cat = '太极'
               AND user_num >= 30
               AND cost_real > 0) aa
       WHERE rn = 1) a
@@ -143,8 +146,9 @@ FROM this_period_result a
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
-              AND goods_name LIKE '%太极%'
-              AND grouptype = '4_期次x部门x组x销售'
+--               AND goods_name LIKE '%太极%'
+              AND cat = '太极'
+              AND grouptype = '4_品类x期次x部门x组x销售'
               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
               AND user_num >= 30
               AND cost_real > 0) aa
