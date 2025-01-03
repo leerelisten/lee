@@ -203,7 +203,7 @@ wait
 ##如果失败文件不存在，则退出程序
 if [ ! -f $process_result ]; then
     return 0
-
+fi
 
 ###计算是否全部发送成功，否则告警
 fail_sent=0
