@@ -20,20 +20,16 @@ CREATE TABLE dwd.dwd_crm_vip_change_account_record
     updated_at             string COMMENT '更新时间'
 )
     COMMENT '换号记录表dwd层'
-    ROW FORMAT SERDE
-        'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
-        WITH SERDEPROPERTIES (
-        'field.delim' = '',
-        'serialization.format' = '')
-    STORED AS INPUTFORMAT
-        'org.apache.hadoop.mapred.TextInputFormat'
-        OUTPUTFORMAT
-            'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+    PARTITIONED BY (
+        dt string COMMENT '分区日期')
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY '\001'
+    STORED AS orcfile;
 ;
 
 
 
-insert OVERWRITE  TABLE dwd.dwd_crm_vip_change_account_record
+insert OVERWRITE  TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt ='${datebuf}')
 SELECT id
      , IF(xe_app_id = '', NULL, xe_app_id)                           AS xe_app_id
      , xiaoe_vip_member_id
