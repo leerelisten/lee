@@ -1,5 +1,5 @@
 
-CREATE TABLE dwd.dwd_crm_vip_change_account_record
+CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
 (
     id                     bigint COMMENT '自增Id',
     xe_app_id              string COMMENT '业务ID',
