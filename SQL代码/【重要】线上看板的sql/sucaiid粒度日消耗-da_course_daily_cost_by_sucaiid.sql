@@ -71,25 +71,28 @@ WITH base AS
                , pay_count             AS pay_count
                , convert_cnt           AS convert_cnt
                , CASE
-                     WHEN cdate >= '2024-10-12'
-                         and cost_id IN (
-                                         '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
-                                         '1794472206435465'
-                             )
-                         THEN '二类'
-                     when cdate >= '2024-11-26'
-                         and cost_id = '1803725157131419'
-                         THEN '二类'
-                     when cdate >= '2024-12-21'
-                         and cost_id = '1810685219322185'
-                         then '二类'
-                     when cdate >= '2024-12-25'
-                         and cost_id = '1810685220529177'
-                         then '二类'
-                     when cdate >= '2025-01-07'
-                         and cost_id = '1795114277996554'
-                         then '二类'
-                     ELSE '其他'
+                    WHEN cdate >= '2024-10-12'
+                        and cost_id IN (
+                                        '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
+                                        '1794472206435465'
+                            )
+                        THEN '二类'
+                    when cdate >= '2024-11-26'
+                        and cost_id = '1803725157131419'
+                        THEN '二类'
+                    when cdate >= '2024-12-21'
+                        and cost_id = '1810685219322185'
+                        then '二类'
+                    when cdate >= '2024-12-25'
+                        and cost_id = '1810685220529177'
+                        then '二类'
+                    when cdate >= '2025-01-07'
+                        and cost_id = '1795114277996554'
+                        then '二类'
+                    when cdate >= '2025-01-09'
+                        and cost_id = '1806697066208361'
+                        then '二类'
+                    ELSE '其他'
                  END                   AS douyin_type
                , t1.json_data
           FROM (SELECT cdate         --抓取日期
