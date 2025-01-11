@@ -50,6 +50,63 @@ SET mapreduce.reduce.memory.mb=8192;
 
 
 
+--20250110  添加处理换号后数据
+DROP TABLE IF EXISTS different_phase;
+CREATE TEMPORARY TABLE different_phase AS
+--把换号号对应的期次不同的数据拿出来
+SELECT a.relate_member_id, -- 新会员ID
+       a.from_xiaoe_user_id,
+       a.special_id,
+       b.xiaoe_order_resource_id
+FROM (
+         SELECT relate_member_id, -- 新会员ID
+                xiaoe_member_id,  -- 老会员ID
+                from_xiaoe_user_id,
+                special_id
+         FROM dwd.dwd_crm_vip_change_account_record -- 换号表
+         WHERE dt = '${datebuf}'
+           AND reason NOT LIKE '%%测试'
+     ) a
+         LEFT JOIN
+     (
+         SELECT class_sales_id  -- 班主任id
+              , xiaoe_member_id -- 用户id
+              , xiaoe_order_resource_id
+              , class_id        -- 班级id
+         FROM dw.tdlive_xiaoe_vip_member
+     ) b
+     ON a.relate_member_id = b.xiaoe_member_id
+WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
+;
+
+
+--拼接上换号前后都相同的期次 找出换号后对应的期次
+DROP TABLE IF EXISTS change_account_data;
+CREATE TEMPORARY TABLE change_account_data AS
+SELECT relate_member_id
+     , from_xiaoe_user_id
+     , xiaoe_order_resource_id AS special_id
+FROM different_phase
+
+UNION ALL
+SELECT a.relate_member_id, -- 新会员ID
+       a.from_xiaoe_user_id,
+       a.special_id
+FROM (
+         SELECT relate_member_id, -- 新会员ID
+                xiaoe_member_id,  -- 老会员ID
+                from_xiaoe_user_id,
+                special_id
+         FROM dwd.dwd_crm_vip_change_account_record -- 换号表
+         WHERE dt = '${datebuf}'
+           AND reason NOT LIKE '%%测试'
+     ) a
+         LEFT JOIN different_phase b
+                   ON a.relate_member_id = b.relate_member_id
+WHERE b.relate_member_id IS NULL
+;
+
+
 -- 例子1
 -- 正常+延期+正常换号:vip_member里不会生成新纪录
 DROP TABLE IF EXISTS normal_member;
@@ -97,7 +154,15 @@ FROM (SELECT od.user_id
          -- 正常订单关联vip_member，获取班主任信息。
          LEFT JOIN dw.tdlive_xiaoe_vip_member vm
                    ON normal_user.member_id = vm.xiaoe_member_id AND
-                      normal_user.resource_id = vm.xiaoe_order_resource_id;
+                      normal_user.resource_id = vm.xiaoe_order_resource_id
+--     排除掉换号后member_id  例子跟订单逻辑保持一致保留换号前做关联
+         left join change_account_data hh
+                   ON normal_user.member_id = hh.relate_member_id
+                       and normal_user.resource_id = hh.special_id
+WHERE hh.relate_member_id IS NULL
+  and hh.special_id  is null
+;
+
 
 
 
@@ -179,13 +244,40 @@ FROM (SELECT *
                    ON ps.user_group = grp.id
     -- 2 购买炼气学员
          LEFT JOIN
-     (SELECT *
-      FROM dw.tdlive_xiaoe_order_dt
-      WHERE dt = '${datebuf}'
-        AND resource_type IN (8, 100008)
-        AND order_state IN (1, 10, 11)
-        AND xiaoe_order_type != '开放API导入订单'
-        AND price > 0) od
+     (
+         SELECT
+             DISTINCT CASE
+                          WHEN hh.relate_member_id IS NOT NULL THEN hh.special_id
+                          ELSE a.owner_class END AS owner_class,
+                      CASE
+                          WHEN hh.relate_member_id IS NOT NULL THEN hh.from_xiaoe_user_id
+                          ELSE a.user_id
+                          END                                                                            AS user_id,
+                      a.pay_time,
+                      a.price,
+                      a.resource_id,
+                      a.refund_created_at,
+                      a.refund_money
+         FROM (
+                  SELECT *
+                  FROM dw.tdlive_xiaoe_order_dt -- 订单表
+                  WHERE dt = '${datebuf}'
+                    AND resource_type IN (8, 100008)
+                    AND order_state IN (1, 10, 11)
+                    AND xiaoe_order_type != '开放API导入订单'
+                    AND price > 0
+              ) a
+                  LEFT JOIN dw.tdlive_xiaoe_member b
+                            ON a.user_id = b.xe_id
+                  LEFT JOIN (
+             SELECT relate_member_id, -- 新会员ID
+                    from_xiaoe_user_id,
+                    special_id
+             FROM change_account_data --换号数据
+         ) hh
+                            ON b.id = hh.relate_member_id
+                                and a.owner_class = hh.special_id
+    ) od
      ON nm.special_id = od.owner_class
          AND nm.user_id = od.user_id
 WHERE nm.user_id IS NOT NULL;
