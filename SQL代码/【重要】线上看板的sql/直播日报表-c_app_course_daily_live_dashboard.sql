@@ -300,7 +300,7 @@ WITH cost_api AS
                           , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
                           , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
                           , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
-                          , NVL(SUM(ifok2) / SUM(user_num * 100), 0)                 ifok2_rate
+                          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
                           , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
                           , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
                           , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
