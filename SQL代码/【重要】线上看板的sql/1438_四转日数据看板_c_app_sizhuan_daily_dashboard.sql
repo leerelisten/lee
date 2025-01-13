@@ -50,7 +50,7 @@ FROM (
                 special_id
          FROM dwd.dwd_crm_vip_change_account_record -- 换号表
          WHERE dt = '${datebuf}'
-           AND reason NOT LIKE '%%测试'
+           AND reason NOT LIKE '%测试%'
      ) a
          LEFT JOIN
      (
@@ -84,7 +84,7 @@ FROM (
                 special_id
          FROM dwd.dwd_crm_vip_change_account_record -- 换号表
          WHERE dt = '${datebuf}'
-           AND reason NOT LIKE '%%测试'
+           AND reason NOT LIKE '%测试%'
      ) a
          LEFT JOIN different_phase b
                    ON a.relate_member_id = b.relate_member_id
