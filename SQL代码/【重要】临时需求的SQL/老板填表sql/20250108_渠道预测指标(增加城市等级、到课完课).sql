@@ -1,5 +1,3 @@
-
---较1.8 版本 新增城市等级 D7ROI GMV  到课数 完课数等
 SET hive.execution.engine = tez;
 WITH tmp1 AS (SELECT m.member_id
               FROM dw.tdlive_xiaoe_special_member_relation m
@@ -126,7 +124,7 @@ WITH tmp1 AS (SELECT m.member_id
           , NVL(g.influence, 0)                                                  influence
           , NVL(g.sex, 0)                                                        sex
           , NVL(g.age, 0)                                                        age
-          , g.city_level
+          , NVL(g.city, 0)                                                       city
           , a.d_date
      FROM (SELECT *
            FROM dw.dws_sale_camping_user_day
@@ -162,24 +160,24 @@ WITH tmp1 AS (SELECT m.member_id
                         ON a.unionid = f.ex_unionid
               LEFT JOIN (SELECT member_id
                               , goods_name
-                              , city_level
                               , IF(
                      taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
                      0)                                                                                       interest
                               , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)          influence
                               , IF(sex = '女', 1, 0)                                                       sex
                               , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0) age
+							  , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0) city
                          FROM app.c_app_course_xt_user_profile
                          WHERE dt = '${datebuf}'
                          GROUP BY member_id
                                 , goods_name
-                                , city_level
                                 , IF(
                                      taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
                                      0)
                                 , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
                                 , IF(sex = '女', 1, 0)
                                 , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
+								, IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)
      ) g --问卷
                         ON a.member_id = g.member_id
                             AND a.goods_name = g.goods_name
@@ -189,7 +187,8 @@ WITH tmp1 AS (SELECT m.member_id
        AND a.sales_id > 0
        AND SUBSTR(a.goods_name, 2, 6) >= '${start}'
        AND SUBSTR(a.goods_name, 2, 6) <= '${end}'
-       AND a.goods_name RLIKE '太极')
+       AND a.goods_name RLIKE '太极'
+	 )
    , old_user_30 AS (
     SELECT member_id AS oldid
          , goods_name
@@ -231,14 +230,12 @@ WITH tmp1 AS (SELECT m.member_id
 
 
 SELECT cat
-     , a.goods_name
      , goods_name_period
      , platform_name
      , pos
      , price
      , h5_id
      , cost_id2
-     , city_level
      , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
      , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
      , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
@@ -272,6 +269,8 @@ SELECT cat
      , SUM(CASE WHEN member_status = 1 THEN influence ELSE 0 END)                AS influence
      , SUM(CASE WHEN member_status = 1 THEN sex ELSE 0 END)                      AS sex
      , SUM(CASE WHEN member_status = 1 THEN age ELSE 0 END)                      AS age
+
+	 , SUM(CASE WHEN member_status = 1 THEN city ELSE 0 END)                     AS city
      , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END)        AS wx_rel_status_new -- 新加微
      , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)            AS wx_active_new     -- 新主动加微
      , SUM(exp_user_status)                                                      AS exp_user_num      -- 支付成功
@@ -299,13 +298,11 @@ WHERE SUBSTR(goods_name_period, 1, 6) >= '${start}'
   AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
   AND pos IN ('腾讯视频号直播免费流', '腾讯视频号直播付费流', '视频号召回')
 --   AND price = '5元'
-GROUP BY cat
-       , a.goods_name
-       , goods_name_period
-       , platform_name
-       , pos
-       , price
-       , h5_id
-       , cost_id2
-       , city_level
+GROUP BY  cat
+     , goods_name_period
+     , platform_name
+     , pos
+     , price
+     , h5_id
+     , cost_id2
 ;
