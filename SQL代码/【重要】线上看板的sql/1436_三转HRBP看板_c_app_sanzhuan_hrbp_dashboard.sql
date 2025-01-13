@@ -29,6 +29,66 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 set hive.strict.checks.cartesian.product=false;
 SET hive.mapred.mode=nonstrict;
+
+
+
+--20250110  添加处理换号后数据
+DROP TABLE IF EXISTS different_phase;
+CREATE TEMPORARY TABLE different_phase AS
+--把换号号对应的期次不同的数据拿出来
+SELECT a.relate_member_id, -- 新会员ID
+       a.from_xiaoe_user_id,
+       a.special_id,
+       b.xiaoe_order_resource_id
+FROM (
+         SELECT relate_member_id, -- 新会员ID
+                xiaoe_member_id,  -- 老会员ID
+                from_xiaoe_user_id,
+                special_id
+         FROM dwd.dwd_crm_vip_change_account_record -- 换号表
+         WHERE dt = '${datebuf}'
+           AND reason NOT LIKE '%测试%'
+     ) a
+         LEFT JOIN
+     (
+         SELECT class_sales_id  -- 班主任id
+              , xiaoe_member_id -- 用户id
+              , xiaoe_order_resource_id
+              , class_id        -- 班级id
+         FROM dw.tdlive_xiaoe_vip_member
+     ) b
+     ON a.relate_member_id = b.xiaoe_member_id
+WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
+;
+
+
+--拼接上换号前后都相同的期次 找出换号后对应的期次
+DROP TABLE IF EXISTS change_account_data;
+CREATE TEMPORARY TABLE change_account_data AS
+SELECT relate_member_id
+     , from_xiaoe_user_id
+     , xiaoe_order_resource_id AS special_id
+FROM different_phase
+
+UNION ALL
+SELECT a.relate_member_id, -- 新会员ID
+       a.from_xiaoe_user_id,
+       a.special_id
+FROM (
+         SELECT relate_member_id, -- 新会员ID
+                xiaoe_member_id,  -- 老会员ID
+                from_xiaoe_user_id,
+                special_id
+         FROM dwd.dwd_crm_vip_change_account_record -- 换号表
+         WHERE dt = '${datebuf}'
+           AND reason NOT LIKE '%测试%'
+     ) a
+         LEFT JOIN different_phase b
+                   ON a.relate_member_id = b.relate_member_id
+WHERE b.relate_member_id IS NULL
+;
+
+
 -- 班级信息加日期打标
 DROP TABLE xiaoe_class;
 CREATE TEMPORARY TABLE xiaoe_class AS
@@ -53,13 +113,25 @@ where type = 13 -- 42天炼气
 -- 学员信息
 DROP TABLE vip_member;
 CREATE TEMPORARY TABLE vip_member AS
-select class_sales_id  -- 班主任id
-     , xiaoe_member_id -- 用户id
-     , xiaoe_order_resource_id
-     , class_id        -- 班级id
-from dw.tdlive_xiaoe_vip_member
-where order_state = 1 -- 订单状态成功
-  and delay_status = 0;
+SELECT a.class_sales_id  -- 班主任id
+     , a.xiaoe_member_id -- 用户id
+     , a.xiaoe_order_resource_id
+     , a.class_id        -- 班级id
+FROM (
+         SELECT class_sales_id  -- 班主任id
+              , xiaoe_member_id -- 用户id
+              , xiaoe_order_resource_id
+              , class_id        -- 班级id
+         FROM dw.tdlive_xiaoe_vip_member
+         WHERE order_state = 1 -- 订单状态成功
+           AND delay_status = 0
+     ) a
+         LEFT JOIN change_account_data b --关联换号数据 排除掉换号后对应的例子 保留换号前例子
+                   ON a.xiaoe_member_id = b.relate_member_id
+                       AND a.xiaoe_order_resource_id = b.special_id
+WHERE b.relate_member_id IS NULL
+  AND b.special_id IS NULL
+;
 -- 延期状态正常
 --and xiaoe_order_resource_id = 'p_66b1e4b0e4b0d84dbbf5ec41';
 
