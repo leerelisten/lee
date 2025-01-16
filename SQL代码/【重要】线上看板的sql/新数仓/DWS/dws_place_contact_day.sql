@@ -1,4 +1,4 @@
-CREATE EXTERNAL TABLE dws.dws_place_contact_day
+CREATE TABLE IF NOT EXISTS dws.dws_place_contact_day
 (
     `id`                 int COMMENT 'ID自增',
     `userid`             string COMMENT '内部客服帐号',
