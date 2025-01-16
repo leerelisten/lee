@@ -98,7 +98,7 @@ SELECT a.member_id
      , a.user_group
      , a.h5_id
      , a.p_source
-     , a.pos
+     , CASE WHEN a.cat = '瑜伽' and  a.pos = '腾讯视频号直播付费流' then '腾讯视频号直播付费流（瑜伽）' else a.pos end as pos  --20250116 添加区分太极和瑜伽
      , a.price
      , a.mobile
      , a.link_type_v1
@@ -107,7 +107,7 @@ SELECT a.member_id
      -- 25.11.26 lyf合并cost_id2逻辑
      , CASE
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
-           WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+           WHEN a.cat = '太极' and  a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
            WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
@@ -115,6 +115,7 @@ SELECT a.member_id
            WHEN a.pos = '大屏' THEN '非标-大屏'
            WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            WHEN a.pos in ('抖音信息流下载','腾讯信息流下载','快手信息流下载') THEN '非标-太极APP'
+           when  cat = '瑜伽' and  a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            ELSE NVL(a.cost_id, '9999') END                                           AS cost_id2
      , a.ad_id
      , a.sucai_id
