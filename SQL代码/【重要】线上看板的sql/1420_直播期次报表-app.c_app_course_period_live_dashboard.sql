@@ -72,7 +72,6 @@ SET hive.execution.engine = tez;
 WITH cost AS
     (SELECT cost_id
           , ad_id
-          --,sucaiid        AS sucai_id
           , CONCAT_WS('-', SPLIT(advertiser_name, '-')[1], SPLIT(advertiser_name, '-')[2],
                       SPLIT(advertiser_name, '-')[3], SPLIT(advertiser_name, '-')[4]) AS agent
           , d_date
@@ -82,21 +81,89 @@ WITH cost AS
      WHERE dt = '${datebuf}'
      GROUP BY cost_id
             , ad_id
-            --,sucaiid
             , advertiser_name
             , d_date)
+   ,user_data as (
+    SELECT a.member_id
+         , a.cat
+         , a.platform
+         , a.platform_name
+         , a.department
+         , a.user_group
+         , a.h5_id
+         , a.p_source
+         , a.pos
+         , a.price
+         , a.mobile
+         , a.link_type_v1
+         , a.link_type_v2
+         , a.cost_id
+         , a.cost_id2
+         , a.ad_id
+         , a.sucai_id
+         , a.created_at
+         , a.wx_rel_status
+         , a.goods_name
+         , a.xe_id
+         , a.ifcollect
+         , a.trade_state
+         , a.member_status
+         , a.sales_id
+         , a.sales_name
+         , a.ifbuy
+         , a.first_pay_time
+         , a.pay_num
+         , a.pay_sum
+         , a.pay_num_D4
+         , a.pay_sum_D4
+         , a.pay_num_D4_24h
+         , a.pay_sum_D4_24h
+         , a.pay_num_D5
+         , a.pay_sum_D5
+         , a.pay_num_D6
+         , a.pay_sum_D6
+         , a.pay_num_D7
+         , a.pay_sum_D7
+         , a.pay_num_D14
+         , a.pay_sum_D14
+         , a.ifcome0
+         , a.ifok0
+         , a.ifcome1
+         , a.ifok1
+         , a.ifcome2
+         , a.ifok2
+         , a.ifcome3
+         , a.ifok3
+         , a.ifcome4
+         , a.ifok4
+         , a.ifcome5
+         , a.ifok5
+         , a.wx_active
+         , a.collect_active
+         , a.cac
+         , a.cac_real
+         , a.d_date
+         , a.dt
+    FROM dw.dws_sale_camping_user_day a
+    WHERE a.dt = '${datebuf}'
+      AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
+                         SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
+      AND a.created_at >= '2024-05-01'
+      AND a.goods_name NOT LIKE '%测试%'
+      AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
+
+)
    , user_num AS
-    (SELECT cost_id
+    (SELECT cost_id2
           , ad_id
           , TO_DATE(created_at) AS d_date
           , COUNT(*)               num
-     FROM dw.dwd_xt_user
-     WHERE dt = '${datebuf}'
-       AND member_status = 1
+     FROM user_data
+     where member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-     -- and to_date(created_at) >= '2024-07-01'
-     GROUP BY cost_id
+       -- and to_date(created_at) >= '2024-07-01'
+     GROUP BY cost_id2
             , ad_id
             --,sucai_id
             , TO_DATE(created_at))
@@ -109,56 +176,7 @@ WITH cost AS
           , NVL(a.cost_real / b.num, 0) AS cac_real
      FROM cost a
               LEFT JOIN user_num b
-                        ON a.cost_id = b.cost_id AND a.ad_id = b.ad_id AND a.d_date = b.d_date)
-   , buycourse AS
-    ( -- 用户+归属期次对应的订单数和金额，不考虑退费
-        SELECT a.user_id
-             , a.owner_class
-             --,b.cat
-             , MIN(a.pay_time) pay_time -- 如果同一期支付多次 只取首次支付成功时间
-             , SUM(pay_num)    pay_num
-             , SUM(pay_sum)    pay_sum
-        FROM dw.tdlive_xiaoe_order_dt a
-                 LEFT JOIN
-             (SELECT xe_id
-                   , unit_pay_num AS pay_num
-                   , unit_pay_sum AS pay_sum
-              FROM dw.dws_xiaoe_periods_goods_day) b
-             ON a.resource_id = b.xe_id
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(a.pay_time) <= '${datebuf}'
-          AND a.resource_type IN (8, 100008)
-          AND a.order_state IN (1, 10, 11)
-          AND a.xiaoe_order_type != '开放API导入订单'
-          AND b.xe_id IS NOT NULL
-        GROUP BY a.user_id
-               , a.owner_class
-        --,b.cat
-    )
-   , buycourse_d4 AS
-    ( -- 用于计算D4ROI相关数据
-        SELECT a.user_id
-             , a.owner_class
-             --    ,b.cat -- 不使用自定义的品类，只使用用户小鹅通id+专栏id
-             , a.pay_time
-             , b.pay_num
-             , b.pay_sum
-             , ROW_NUMBER() OVER (PARTITION BY a.user_id,a.owner_class ORDER BY a.pay_time ASC) AS rnum -- 如果同一期支付多次 只取首次支付成功时间
-        FROM dw.tdlive_xiaoe_order_dt a
-                 JOIN
-             (SELECT xe_id
-                   , unit_pay_num AS pay_num
-                   , unit_pay_sum AS pay_sum
-              FROM dw.dws_xiaoe_periods_goods_day) b
-             ON a.resource_id = b.xe_id
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(a.pay_time) <= '${datebuf}'
-          -- AND to_date(a.pay_time) >= '2024-07-01'
-          AND a.resource_type IN (8, 100008)
-          AND a.order_state IN (1, 10, 11)
-          AND a.price > 0
-          AND a.xiaoe_order_type != '开放API导入订单'
-          AND b.xe_id IS NOT NULL)
+                        ON a.cost_id = b.cost_id2 AND a.ad_id = b.ad_id AND a.d_date = b.d_date)
    , user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
@@ -172,7 +190,7 @@ WITH cost AS
              , a.mobile
              , a.link_type_v1
              , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
-             , a.cost_id
+             , a.cost_id2 as cost_id
              , d.agent
              , a.ad_id
              --,a.sucai_id
@@ -184,180 +202,32 @@ WITH cost AS
              , a.trade_state
              , a.member_status
              , a.sales_id
-             , IF(b.user_id IS NOT NULL, 1, 0)                                                  ifbuy
-             , NVL(b.pay_num, 0)                                                                pay_num
-             , NVL(b.pay_sum, 0)                                                                pay_sum
-             , IF(c.ifcome0 = 1, 1, 0)                                                          ifcome0
-             , IF(c.ifok0 = 1, 1, 0)                                                            ifok0
-             , IF(c.ifcome1 = 1, 1, 0)                                                          ifcome1
-             , IF(c.ifok1 = 1, 1, 0)                                                            ifok1
-             , IF(c.ifwork1 = 1, 1, 0)                                                          ifwork1
-             , IF(c.ifcome2 = 1, 1, 0)                                                          ifcome2
-             , IF(c.ifok2 = 1, 1, 0)                                                            ifok2
-             , IF(c.ifwork2 = 1, 1, 0)                                                          ifwork2
-             , IF(c.ifcome3 = 1, 1, 0)                                                          ifcome3
-             , IF(c.ifok3 = 1, 1, 0)                                                            ifok3
-             , IF(c.ifwork3 = 1, 1, 0)                                                          ifwork3
-             , IF(c.ifcome4 = 1, 1, 0)                                                          ifcome4
-             , IF(c.ifok4 = 1, 1, 0)                                                            ifok4
-             , IF(c.ifwork4 = 1, 1, 0)                                                          ifwork4
-             , IF(c.ifcome5 = 1, 1, 0)                                                          ifcome5
-             , IF(c.ifok5 = 1, 1, 0)                                                            ifok5
-             , IF(c.ifwork5 = 1, 1, 0)                                                          ifwork5
-             , IF(c.ifcome6 = 1, 1, 0)                                                          ifcome6
-             , IF(c.ifok6 = 1, 1, 0)                                                            ifok6
-             , IF(c.ifwork6 = 1, 1, 0)                                                          ifwork6
-             , IF(c.ifcome7 = 1, 1, 0)                                                          ifcome7
-             , IF(c.ifok7 = 1, 1, 0)                                                            ifok7
-             , IF(c.ifwork7 = 1, 1, 0)                                                          ifwork7
-             , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-                  0)                                                                            wx_active
-             , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
-                  0)                                                                            collect_active
-             , NVL(d.cac, 0)                                                                    cac
-             , NVL(d.cac_real, 0)                                                               cac_real
-             , NVL(CASE
-                       -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
-                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                            e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) -
-                                    3 * 24 * 3600) < 79020
-                           , e.pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                    3 * 24) < 21.5
-                           , e.pay_num, 0) -- 改为直播结束后30分钟
-                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                    3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                           , e.pay_num, 0)
-                       WHEN a.goods_name RLIKE '晨课' AND e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                    3 * 24) < 8.5
-                           , e.pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
-                       ELSE 0 END, 0)                                                        AS pay_num_D4
-             , NVL(CASE
-                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                            e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) -
-                                    3 * 24 * 3600) < 79020
-                           , e.pay_sum, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                    3 * 24) < 21.5
-                           , e.pay_sum, 0)
-                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                    3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 21 + 5 / 6)
-                           , e.pay_sum, 0)
-                       WHEN a.goods_name RLIKE '晨课' AND e.pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(e.pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(CONCAT_WS('-',
-                                                                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                                                                         SUBSTR(a.goods_name, 4, 2),
-                                                                         SUBSTR(a.goods_name, 6, 2))))) / 3600 -
-                                    3 * 24) < 8.5
-                           , e.pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
-                       ELSE 0 END, 0)                                                        AS pay_sum_D4
-        FROM dw.dwd_xt_user a
-                 LEFT JOIN buycourse b
-                           ON a.xe_id = b.user_id
-                               AND a.special_id = b.owner_class
-                 LEFT JOIN (SELECT id
-                                 , goods_id
-                                 , ifcome0
-                                 , ifok0
-                                 , ifcome1
-                                 , ifok1
-                                 , ifwork1
-                                 , ifcome2
-                                 , ifok2
-                                 , ifwork2
-                                 , ifcome3
-                                 , ifok3
-                                 , ifwork3
-                                 , ifcome4
-                                 , ifok4
-                                 , ifwork4
-                                 , ifcome5
-                                 , ifok5
-                                 , ifwork5
-                                 , ifcome6
-                                 , ifok6
-                                 , ifwork6
-                                 , ifcome7
-                                 , ifok7
-                                 , ifwork7
-                            FROM da.da_course_user_class_records
-                            WHERE dt = '${datebuf}'
-                            GROUP BY id
-                                   , goods_id
-                                   , ifcome0
-                                   , ifok0
-                                   , ifcome1
-                                   , ifok1
-                                   , ifwork1
-                                   , ifcome2
-                                   , ifok2
-                                   , ifwork2
-                                   , ifcome3
-                                   , ifok3
-                                   , ifwork3
-                                   , ifcome4
-                                   , ifok4
-                                   , ifwork4
-                                   , ifcome5
-                                   , ifok5
-                                   , ifwork5
-                                   , ifcome6
-                                   , ifok6
-                                   , ifwork6
-                                   , ifcome7
-                                   , ifok7
-                                   , ifwork7) c
-                           ON c.id = a.member_id
-                               AND c.goods_id = a.special_id
-                 LEFT JOIN cac d
-                           ON d.cost_id = a.cost_id AND d.ad_id = a.ad_id
-                               AND d.d_date = TO_DATE(a.created_at)
-                 LEFT JOIN (SELECT *
-                            FROM buycourse_d4
-                            WHERE rnum = 1) e -- d4转化数据
-                           ON a.xe_id = e.user_id
-                               AND a.special_id = e.owner_class
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
-                             SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
-          AND a.created_at >= '2024-05-01'
-          AND a.goods_name NOT LIKE '%测试%')
+             , a.ifbuy
+             , a.pay_num
+             , a.pay_sum
+             , a.ifcome0
+             , a.ifok0
+             , a.ifcome1
+             , a.ifok1
+             , a.ifcome2
+             , a.ifok2
+             , a.ifcome3
+             , a.ifok3
+             , a.ifcome4
+             , a.ifok4
+             , a.ifcome5
+             , a.ifok5
+             , a.wx_active
+             , a.collect_active
+             , NVL(d.cac, 0)                                                                    cac --因为只有直播,无手工判断cac
+             , NVL(d.cac_real, 0)                                                               cac_real --因为只有直播,无手工录入cac
+             ,a.pay_num_D4
+             ,a.pay_sum_D4
+        FROM  user_data a
+                  LEFT JOIN cac d
+                            ON d.cost_id = a.cost_id AND d.ad_id = a.ad_id
+                                AND d.d_date = TO_DATE(a.created_at)
+    )
    , olduser AS
     (SELECT member_id AS oldid
           , goods_name
@@ -390,7 +260,8 @@ WITH cost AS
              AND trade_state IN ('SUCCESS', 'PREPARE')
              AND sales_id > 0) t
      WHERE timediff <= 30 * 24 * 3600
-     GROUP BY member_id, goods_name)
+     GROUP BY member_id, goods_name
+    )
 
    , mid AS
     ( -- 按期次+投放属性聚合用户
@@ -426,9 +297,9 @@ WITH cost AS
                         member_id,
                         NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                collect_active = 1, member_id,
-                NULL))                                                                            AS collect_active_num -- 主动问卷uv
+                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                        collect_active = 1, member_id,
+                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
@@ -447,44 +318,22 @@ WITH cost AS
                       0))                                                                         AS ifcome1            -- D1到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok1,
                       0))                                                                         AS ifok1              -- D1完课
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork1,
-                      0))                                                                         AS ifwork1            -- D1作业
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome2,
                       0))                                                                         AS ifcome2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok2,
                       0))                                                                         AS ifok2
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork2,
-                      0))                                                                         AS ifwork2
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome3,
                       0))                                                                         AS ifcome3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok3,
                       0))                                                                         AS ifok3
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork3,
-                      0))                                                                         AS ifwork3
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome4,
                       0))                                                                         AS ifcome4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok4,
                       0))                                                                         AS ifok4
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork4,
-                      0))                                                                         AS ifwork4
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork5,
-                      0))                                                                         AS ifwork5
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome6,
-                      0))                                                                         AS ifcome6
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok6,
-                      0))                                                                         AS ifok6
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork6,
-                      0))                                                                         AS ifwork6
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome7,
-                      0))                                                                         AS ifcome7
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok7,
-                      0))                                                                         AS ifok7
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifwork7,
-                      0))                                                                         AS ifwork7
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
                         NULL))                                                                    AS olduser_num        -- 老用户例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
@@ -553,25 +402,14 @@ WITH cost AS
                           , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
                           , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
                           , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
-                          , NVL(SUM(ifwork1) / SUM(user_num) * 100, 0)               ifwork1_rate
                           , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
                           , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
-                          , NVL(SUM(ifwork2) / SUM(user_num) * 100, 0)               ifwork2_rate
                           , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
                           , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
-                          , NVL(SUM(ifwork3) / SUM(user_num) * 100, 0)               ifwork3_rate
                           , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
                           , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
-                          , NVL(SUM(ifwork4) / SUM(user_num) * 100, 0)               ifwork4_rate
                           , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
                           , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
-                          , NVL(SUM(ifwork5) / SUM(user_num) * 100, 0)               ifwork5_rate
-                          , NVL(SUM(ifcome6) / SUM(user_num) * 100, 0)               ifcome6_rate
-                          , NVL(SUM(ifok6) / SUM(user_num) * 100, 0)                 ifok6_rate
-                          , NVL(SUM(ifwork6) / SUM(user_num) * 100, 0)               ifwork6_rate
-                          , NVL(SUM(ifcome7) / SUM(user_num) * 100, 0)               ifcome7_rate
-                          , NVL(SUM(ifok7) / SUM(user_num) * 100, 0)                 ifok7_rate
-                          , NVL(SUM(ifwork7) / SUM(user_num) * 100, 0)               ifwork7_rate
                           , SUM(wx_active_num)                                    AS wx_active_num
                           , SUM(collect_active_num)                               AS collect_active_num
                           , SUM(ifcome0)                                          AS ifcome0
@@ -586,10 +424,6 @@ WITH cost AS
                           , SUM(ifok4)                                            AS ifok4
                           , SUM(ifcome5)                                          AS ifcome5
                           , SUM(ifok5)                                            AS ifok5
-                          , SUM(ifcome6)                                          AS ifcome6
-                          , SUM(ifok6)                                            AS ifok6
-                          , SUM(ifcome7)                                          AS ifcome7
-                          , SUM(ifok7)                                            AS ifok7
                           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
                           , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
                      FROM mid

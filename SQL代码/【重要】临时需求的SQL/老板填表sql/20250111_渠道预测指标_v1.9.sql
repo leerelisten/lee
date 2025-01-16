@@ -58,16 +58,7 @@ WITH tmp1 AS (SELECT m.member_id
           , a.mobile
           , a.link_type_v2
           , a.h5_id
-          , CASE
-                WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
-                WHEN a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
-                WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
-                WHEN a.pos = '抖加' THEN '直播一组-抖加'
-                WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-                WHEN a.pos = '脸书' THEN '海外投放组-脸书'
-                WHEN a.pos = '大屏' THEN '非标-大屏'
-                WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
-                ELSE NVL(a.cost_id, '9999') END                            AS    cost_id2
+          , a.cost_id2
           , a.sucai_id
           , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]', ''), '（')[0] AS    sales_name
           , a.department
