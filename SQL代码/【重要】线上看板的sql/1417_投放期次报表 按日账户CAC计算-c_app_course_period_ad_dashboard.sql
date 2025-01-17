@@ -30,6 +30,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     cat                 string COMMENT '品类', --20241125新增品类
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
+    h5_id               string COMMENT 'h5id',
     price               string COMMENT '价格',
     link_type_v2        string COMMENT '链路类型(新)',
     mobile              string COMMENT '收集手机号',
@@ -355,13 +356,14 @@ WITH cost AS
           , goods_name
           , CASE GROUPING__ID
                 WHEN 127 THEN '1_期次x品类'
-                WHEN 63 THEN '2_期次x品类x渠道'
-                WHEN 15 THEN '3_期次x品类x渠道x版位xh5_id'
-                WHEN 119 THEN '4_期次x品类x价格'
-                WHEN 23 THEN '5_期次x品类x渠道x版位x价格'
-                WHEN 19 THEN '6_期次x品类x渠道x版位x价格x新链路'
-                WHEN 17 THEN '7_期次x品类x渠道x版位x价格x新链路x手机号'
-                WHEN 16 THEN '8_期次x品类x渠道x版位x价格x新链路x手机号x账户'
+                WHEN 63 THEN  '2_期次x品类x渠道'
+                WHEN 31 THEN  '3_期次x品类x渠道x版位'
+                WHEN 15 THEN  '4_期次x品类x渠道x版位xh5_id'
+                WHEN 119 THEN '5_期次x品类x价格'
+                WHEN 23 THEN  '6_期次x品类x渠道x版位x价格'
+                WHEN 19 THEN  '7_期次x品类x渠道x版位x价格x新链路'
+                WHEN 17 THEN  '8_期次x品类x渠道x版位x价格x新链路x手机号'
+                WHEN 16 THEN  '9_期次x品类x渠道x版位x价格x新链路x手机号x账户'
             END                                                   AS grouptype
           , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
           -- ,GROUPING__ID
@@ -439,6 +441,7 @@ WITH cost AS
          GROUPING SETS (
             (goods_name, cat)
             , (goods_name, cat, platform_name)
+            , (goods_name, cat, platform_name, pos)
             , (goods_name, cat, platform_name, pos,h5_id)
             , (goods_name, cat, price)
             , (goods_name, cat, platform_name, pos, price)
