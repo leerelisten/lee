@@ -184,7 +184,15 @@ WITH cost_api AS
                         NULL))                                                                    AS olduser_num30      -- 老用户例子数30
              , SUM(COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                             NULL)))
-                   OVER (PARTITION BY TO_DATE(created_at),ad_id)                                  AS user_num_all       -- 日+计划粒度的总用户
+                   OVER (PARTITION BY TO_DATE(created_at)
+                       , cat
+                       , platform
+                       , platform_name
+                       , price
+                       , link_type_v1
+                       , link_type_v2
+                       , mobile
+                       , pos,cost_id,ad_id)                                  AS user_num_all       -- 日+计划粒度的总用户 -- 250117 增加维度，解决消耗和1416不一致问题
         FROM (SELECT * FROM dw.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
                  LEFT JOIN olduser
                            ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
