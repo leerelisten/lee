@@ -225,7 +225,6 @@ SELECT cat
      , platform_name
      , pos
      , h5_id
-     , cost_id2
      , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
      , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
      , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
@@ -292,5 +291,4 @@ GROUP BY  cat
      , platform_name
      , pos
      , h5_id
-     , cost_id2
 ;
