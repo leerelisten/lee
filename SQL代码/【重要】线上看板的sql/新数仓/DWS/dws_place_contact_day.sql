@@ -22,8 +22,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_place_contact_day
         'org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe'
         WITH SERDEPROPERTIES (
         'field.delim' = '',
-        'serialization.format' = '')
-    STORED AS ORCFILE;
+        'serialization.format' = '');
 
 
 ALTER TABLE dws.dws_place_contact_day
