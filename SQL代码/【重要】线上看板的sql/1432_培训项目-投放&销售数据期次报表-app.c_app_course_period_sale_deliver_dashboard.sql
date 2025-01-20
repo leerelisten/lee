@@ -553,6 +553,7 @@ SELECT a.d_date
      , a.cat
      , a.platform_name
      , a.pos
+     , null
      , a.department
      , a.user_group
      , a.sales_name
