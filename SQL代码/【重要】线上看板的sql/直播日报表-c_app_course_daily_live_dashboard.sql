@@ -193,6 +193,17 @@ WITH cost_api AS
                        , link_type_v2
                        , mobile
                        , pos,cost_id,ad_id)                                  AS user_num_all       -- 日+计划粒度的总用户 -- 250117 增加维度，解决消耗和1416不一致问题
+             , SUM(COUNT(member_id))
+                   OVER (PARTITION BY TO_DATE(created_at)
+                       , cat
+                       , platform
+                       , platform_name
+                       , price
+                       , link_type_v1
+                       , link_type_v2
+                       , mobile
+                       , pos,cost_id,ad_id)                                  AS submit_num_all       -- 250120 日+计划粒度的总提交表单用户
+
         FROM (SELECT * FROM dw.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
                  LEFT JOIN olduser
                            ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
@@ -228,8 +239,8 @@ WITH cost_api AS
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
           , COALESCE(a.advertiser_name, '')                        AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))     AS ad_id
-          , NVL(cost * user_num / user_num_all, cost)              AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
-          , NVL(cost_real * user_num / user_num_all, cost_real)    AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , COALESCE(cost * user_num / user_num_all,cost * submit_num / submit_num_all, cost)              AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , COALESCE(cost_real * user_num / user_num_all,cost_real * submit_num / submit_num_all, cost_real)  AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
           , NVL(submit_num, 0)                                     AS submit_num
           , NVL(payment_num, 0)                                    AS payment_num
           , NVL(user_num, 0)                                       AS user_num
