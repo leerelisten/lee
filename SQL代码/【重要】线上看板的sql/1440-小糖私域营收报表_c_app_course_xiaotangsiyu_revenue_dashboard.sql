@@ -78,7 +78,7 @@ WITH user_info AS
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
-          AND pos NOT IN ('视频号', 'TMK往期召回')
+          AND pos NOT IN ('TMK往期召回')
           AND a.goods_name RLIKE '太极|柔骨活血'
           AND a.h5_id <> 1
     )
@@ -184,7 +184,7 @@ WITH user_info AS
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
-          AND pos NOT IN ('视频号', 'TMK往期召回')
+          AND pos NOT IN ('TMK往期召回')
           AND a.goods_name RLIKE '太极|柔骨活血'
           AND a.h5_id <> 1
     )
