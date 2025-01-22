@@ -181,6 +181,7 @@ WITH cost AS
           , a.cac_real
           , a.d_date
           , a.dt
+          , a.is_get_ticket
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -256,6 +257,7 @@ WITH cost AS
              , a.pay_sum_D7
              , a.pay_num_D14
              , a.pay_sum_D14
+             , a.is_get_ticket
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -293,6 +295,10 @@ WITH cost AS
                         member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
                         collect_active = 1, member_id,
                         NULL))                                                                            AS collect_active_num -- 主动问卷uv
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = 1,
+                        member_id,
+                        NULL))                                                                    AS get_ticket_num        -- 领券uv
+
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
@@ -303,6 +309,8 @@ WITH cost AS
                       0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                       0))                                                                         AS pay_num            -- 正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and is_get_ticket = 1, pay_num,
+                      0))                                                                         AS get_ticket_pay_num -- 领券订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
@@ -384,6 +392,7 @@ WITH cost AS
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
+          , SUM(get_ticket_num)                                   AS get_ticket_num
           , SUM(pay_num_D4)                                       AS pay_num_D4
           , SUM(pay_sum_D4)                                       AS pay_sum_D4
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)              AS roi_D4
@@ -405,6 +414,8 @@ WITH cost AS
           , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
+          , NVL(SUM(get_ticket_num) / SUM(user_num) * 100, 0) AS get_ticket_rate
+          , NVL(SUM(get_ticket_pay_num) / SUM(get_ticket_num) * 100, 0) AS get_ticket_conv_rate
           , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
           , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
           , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
@@ -481,6 +492,7 @@ SELECT a.d_date
      , a.user_num
      , a.wx_num
      , a.collect_num
+     , a.get_ticket_num
      , a.pay_num_d4
      , a.pay_sum_d4
      , a.roi_d4
@@ -502,6 +514,8 @@ SELECT a.d_date
      , a.wx_active_rate
      , a.collect_rate
      , a.collect_active_rate
+     , a.get_ticket_rate
+     , a.get_ticket_rate
      , a.ifcome0_rate
      , a.ifok0_rate
      , a.ifcome1_rate
