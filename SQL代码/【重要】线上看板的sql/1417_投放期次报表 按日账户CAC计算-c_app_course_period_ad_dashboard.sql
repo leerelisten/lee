@@ -515,7 +515,7 @@ SELECT a.d_date
      , a.collect_rate
      , a.collect_active_rate
      , a.get_ticket_rate
-     , a.get_ticket_rate
+     , a.get_ticket_conv_rate
      , a.ifcome0_rate
      , a.ifok0_rate
      , a.ifcome1_rate
