@@ -295,7 +295,7 @@ WITH cost AS
                         member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
                         collect_active = 1, member_id,
                         NULL))                                                                            AS collect_active_num -- 主动问卷uv
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = 1,
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
                         member_id,
                         NULL))                                                                    AS get_ticket_num        -- 领券uv
 
@@ -309,7 +309,7 @@ WITH cost AS
                       0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                       0))                                                                         AS pay_num            -- 正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and is_get_ticket = 1, pay_num,
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and is_get_ticket = '2是', pay_num,
                       0))                                                                         AS get_ticket_pay_num -- 领券订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
