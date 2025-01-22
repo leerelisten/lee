@@ -1,3 +1,5 @@
+-- 同周意沟通，该表to_user_id字段和to_xiaoe_user_nickname为客户填写，不一定有
+-- relate_member_id不为0说明班主任认领成功，否则未认领算作还未换号完成。
 
 CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
 (
@@ -29,23 +31,24 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
 
 
 
-insert OVERWRITE  TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt ='${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt = '${datebuf}')
 SELECT id
-     , IF(xe_app_id = '', NULL, xe_app_id)                           AS xe_app_id
+     , IF(xe_app_id = '', NULL, xe_app_id)                             AS xe_app_id
      , xiaoe_vip_member_id
      , xiaoe_member_id
-     , IF(special_id = '', NULL, special_id)                         AS special_id
-     , IF(from_xiaoe_user_id = '', NULL, from_xiaoe_user_id)         AS from_xiaoe_user_id
-     , IF(to_xiaoe_user_id = '', NULL, to_xiaoe_user_id)             AS to_xiaoe_user_id
-     , IF(to_xiaoe_user_nickname = '', NULL, to_xiaoe_user_nickname) AS to_xiaoe_user_nickname
-     , relate_member_id
-     , IF(reason = '', NULL, reason)                                 AS reason
-     , IF(qw_sp_no = '', NULL, qw_sp_no)                             AS qw_sp_no
+     , IF(special_id = '', NULL, special_id)                           AS special_id
+     , IF(from_xiaoe_user_id = '', NULL, from_xiaoe_user_id)           AS from_xiaoe_user_id
+     , IF(to_xiaoe_user_id REGEXP '^[A-Za-z]', to_xiaoe_user_id, NULL) AS to_xiaoe_user_id -- 过滤测试数据，瞎填的数据
+     , IF(to_xiaoe_user_nickname = '', NULL, to_xiaoe_user_nickname)   AS to_xiaoe_user_nickname
+     , IF(relate_member_id = 0, NULL, relate_member_id)                AS relate_member_id
+     , IF(reason = '', NULL, reason)                                   AS reason
+     , IF(qw_sp_no = '', NULL, qw_sp_no)                               AS qw_sp_no
      , qw_sp_status
-     , IF(qw_detail = '', NULL, qw_detail)                           AS qw_detail
+     , IF(qw_detail = '', NULL, qw_detail)                             AS qw_detail
      , add_sales_id
-     , IF(add_sales_name = '', NULL, add_sales_name)                 AS add_sales_name
+     , IF(add_sales_name = '', NULL, add_sales_name)                   AS add_sales_name
      , created_at
      , updated_at
 FROM ods.ods_crm_vip_change_account_record
 WHERE relate_member_id <> 0 --大于0 为正常
+  AND reason != '测试'
