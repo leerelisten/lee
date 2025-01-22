@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_report_permission_day
     `belong_department` varchar(200) COMMENT '员工所属部门',
     `belong_group`      varchar(200) COMMENT '员工所属组',
     `all_permission`    int COMMENT '是否拥有全部权限',
+    `is_abroad`         varchar(20) COMMENT '海内外',
     `cat`               string COMMENT '权限-品类',
     `platform_name`     string COMMENT '权限-渠道',
     `pos`               string COMMENT '权限-版位',
@@ -24,8 +25,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_report_permission_day
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/olap/db/dwd_report_permission_day';
+    STORED AS TEXTFILE;
+
 
 ALTER TABLE dwd.dwd_report_permission_day
     DROP IF EXISTS PARTITION (dt = '${datebuf}');
@@ -42,6 +43,7 @@ SELECT id
      , IF(belong_department = '', NULL, belong_department) AS belong_department
      , IF(belong_group = '', NULL, belong_group)           AS belong_group
      , all_permission
+     , is_abroad
      , IF(cat = '', NULL, cat)                             AS cat
      , platform_name
      , pos
@@ -53,7 +55,7 @@ SELECT id
      , creator_name
      , update_time
      , updater_name
-FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY report_id,email ORDER BY update_time DESC) AS rn
+FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY report_id,email,is_abroad ORDER BY update_time DESC) AS rn
       FROM ods.ods_report_permission_day
       WHERE dt = '${datebuf}') a
 WHERE a.rn = 1;
