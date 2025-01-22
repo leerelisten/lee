@@ -4,7 +4,7 @@
 --1.添加部门 小组 销售名称
 --2.添加D4~D14上课情况
 
-CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
+CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
 (
     member_id      int COMMENT '用户ID',
     cat            string COMMENT '品类',
@@ -82,12 +82,12 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     cac            float COMMENT '例子消耗',
     cac_real       float COMMENT '例子实际消耗',
     d_date         string COMMENT '消耗日期',
-    is_abroad      int    COMMENT'1:海外 0：国内'
+    is_abroad      string COMMENT '海外/国内'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
+    STORED AS orcfile
     LOCATION '/olap/db/dws_sale_camping_user_day/';
 
 INSERT OVERWRITE TABLE dw.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
@@ -426,7 +426,7 @@ SELECT a.member_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-    , CASE WHEN a.goods_name RLIKE '精修' THEN 1 ELSE 0 END AS is_abroad      --20250122添加国内外标签
+    , CASE WHEN a.goods_name RLIKE '精修' THEN '海外' ELSE '国内' END AS is_abroad      --20250122添加国内外标签
 FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'

@@ -24,9 +24,10 @@
 
 SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
 (
     d_date              STRING COMMENT '日期',
+    is_abroad           STRING COMMENT '海外/国内',
     goods_name          STRING COMMENT '期次',
     grouptype           STRING COMMENT '分组类型',
     cat                 string COMMENT '品类', --20241125新增品类
@@ -168,6 +169,7 @@ WITH cost AS
           , a.cac_real
           , a.d_date
           , a.dt
+          , a.is_abroad
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -252,6 +254,7 @@ WITH cost AS
              , a.pay_sum_D7
              , a.pay_num_D14
              , a.pay_sum_D14
+             , a.is_abroad
         FROM users a
 
                  LEFT JOIN cac d -- 消耗数据
@@ -260,6 +263,7 @@ WITH cost AS
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
+             , is_abroad
              , goods_name
              , cat
              , department
@@ -352,6 +356,7 @@ WITH cost AS
                       0))                                                                         AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
+               ,is_abroad
                , goods_name
                , cat
                , department
@@ -362,17 +367,18 @@ WITH cost AS
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
+          , is_abroad
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 31 THEN '1_期次x品类'
-                WHEN GROUPING__ID = 15 THEN '2_期次x品类x渠道'
-                WHEN GROUPING__ID = 7 THEN ' 3_期次x品类x渠道x版位'
-                WHEN GROUPING__ID = 27 THEN '4_期次x品类x部门'
-                WHEN GROUPING__ID = 25 THEN '5_期次x品类x部门x组'
-                WHEN GROUPING__ID = 24 THEN '6_期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 3 THEN ' 7_期次x品类x渠道x版位X部门'
-                WHEN GROUPING__ID = 1 THEN ' 8_期次x品类x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 0 THEN ' 9_期次x品类x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 31 THEN '1_海内外x期次x品类'
+                WHEN GROUPING__ID = 15 THEN '2_海内外x期次x品类x渠道'
+                WHEN GROUPING__ID = 7 THEN ' 3_海内外x期次x品类x渠道x版位'
+                WHEN GROUPING__ID = 27 THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID = 25 THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID = 24 THEN '6_海内外x期次x品类x部门x组x销售'
+                WHEN GROUPING__ID = 3 THEN ' 7_海内外x期次x品类x渠道x版位X部门'
+                WHEN GROUPING__ID = 1 THEN ' 8_海内外x期次x品类x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 0 THEN ' 9_海内外x期次x品类x渠道x版位X部门X组X销售'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
@@ -435,7 +441,9 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY goods_name
+     GROUP BY
+             is_abroad
+            , goods_name
             , cat
             , platform_name
             , pos
@@ -443,15 +451,15 @@ WITH cost AS
             , user_group
             , sales_name
          GROUPING SETS (
-            ( goods_name, cat)
-            , (goods_name, cat, platform_name)
-            , (goods_name, cat, platform_name, pos)
-            , (goods_name, cat, department)
-            , (goods_name, cat, department, user_group)
-            , (goods_name, cat, department, user_group, sales_name)
-            , (goods_name, cat, platform_name, pos, department)
-            , (goods_name, cat, platform_name, pos, department, user_group)
-            , (goods_name, cat, platform_name, pos, department, user_group, sales_name)
+              (is_abroad,goods_name, cat)
+            , (is_abroad,goods_name, cat, platform_name)
+            , (is_abroad,goods_name, cat, platform_name, pos)
+            , (is_abroad,goods_name, cat, department)
+            , (is_abroad,goods_name, cat, department, user_group)
+            , (is_abroad,goods_name, cat, department, user_group, sales_name)
+            , (is_abroad,goods_name, cat, platform_name, pos, department)
+            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group)
+            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group, sales_name)
          ))
 
 
@@ -464,6 +472,7 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT a.d_date
+     , a.is_abroad
      , a.goods_name
      , a.grouptype
      , a.cat
