@@ -178,5 +178,5 @@ FROM (SELECT *
                       AND report_id = '1416'
                       AND permission_type = 'cat'
                       AND is_abroad != '全部') ct1
-                   ON a.cat = ct.cat
+                   ON a.cat = ct1.cat
                        AND a.is_abroad = ct1.is_abroad;
