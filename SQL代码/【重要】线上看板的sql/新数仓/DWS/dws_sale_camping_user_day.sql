@@ -81,7 +81,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     collect_active int COMMENT '是否主动问卷',
     cac            float COMMENT '例子消耗',
     cac_real       float COMMENT '例子实际消耗',
-    d_date         string COMMENT '消耗日期'
+    d_date         string COMMENT '消耗日期',
+    is_abroad      int    COMMENT'1:海外 0：国内'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -425,6 +426,7 @@ SELECT a.member_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
+    , CASE WHEN a.goods_name RLIKE '精修' THEN 1 ELSE 0 END AS is_abroad      --20250122添加国内外标签
 FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'
