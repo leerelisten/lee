@@ -141,7 +141,7 @@ FROM (SELECT *
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
-         LEFT JOIN (SELECT emails
+         LEFT JOIN (SELECT emails,is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
@@ -156,7 +156,7 @@ FROM (SELECT *
                       AND is_abroad = '全部') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
-         LEFT JOIN (SELECT platform_name, pos, emails
+         LEFT JOIN (SELECT platform_name, pos, emails,is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
@@ -172,7 +172,7 @@ FROM (SELECT *
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails
+         LEFT JOIN (SELECT cat, emails,is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
