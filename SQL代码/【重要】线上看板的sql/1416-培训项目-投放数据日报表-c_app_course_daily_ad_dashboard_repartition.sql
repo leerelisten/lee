@@ -3,7 +3,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组类型',
     cat                 string COMMENT '品类',
-    platform_name       string COMMENT '渠道',
+    is_abroad           varchar(20) COMMENT '海内外',
+    platform_name       STRING COMMENT '渠道',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
     link_type_v2        string COMMENT '链路类型(新)',
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
     COMMENT '培训主题数仓-投放数据日报表-重新分区'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_daily_ad_dashboard_repartition';
 
@@ -73,6 +74,7 @@ SET hive.exec.max.created.files=1000000;
 INSERT OVERWRITE TABLE app.c_app_course_daily_ad_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
      , a.grouptype
+     , a.is_abroad
      , a.cat
      , a.platform_name
      , a.pos
@@ -125,8 +127,8 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails) AS permission
-     , a.d_date                                           AS dt
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
+     , a.d_date                                                                                  AS dt
 FROM (SELECT *
       FROM app.c_app_course_daily_ad_dashboard
       WHERE dt = '${datebuf}'
@@ -136,18 +138,45 @@ FROM (SELECT *
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
-                      AND permission_type = 'all') all_p
+                      AND permission_type = 'all'
+                      AND is_abroad = '全部') all_p
                    ON 1 = 1
+         LEFT JOIN (SELECT emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1416'
+                      AND permission_type = 'all'
+                      AND is_abroad != '全部') all_p1
+                   ON a.is_abroad = all_p1.is_abroad
          LEFT JOIN (SELECT platform_name, pos, emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
-                      AND permission_type = 'platform_pos') pp
+                      AND permission_type = 'platform_pos'
+                      AND is_abroad = '全部') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
+         LEFT JOIN (SELECT platform_name, pos, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1416'
+                      AND permission_type = 'platform_pos'
+                      AND is_abroad != '全部') pp1
+                   ON a.platform_name = pp1.platform_name
+                       AND a.pos = pp1.pos
+                       AND a.is_abroad = pp1.is_abroad
          LEFT JOIN (SELECT cat, emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
-                      AND permission_type = 'cat') ct
-                   ON a.cat = ct.cat;
+                      AND permission_type = 'cat'
+                      AND is_abroad = '全部') ct
+                   ON a.cat = ct.cat
+         LEFT JOIN (SELECT cat, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1416'
+                      AND permission_type = 'cat'
+                      AND is_abroad != '全部') ct1
+                   ON a.cat = ct.cat
+                       AND a.is_abroad = ct1.is_abroad;
