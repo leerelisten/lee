@@ -27,8 +27,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
 (
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组类型',
-    is_abroad           varchar(20) COMMENT '海内外',
-    cat                 STRING COMMENT '品类',
+    cat                 string COMMENT '品类',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -84,7 +83,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
     COMMENT '培训主题数仓-投放数据日报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001'
+        FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_daily_ad_dashboard';
 
@@ -210,7 +209,6 @@ WITH cost_api AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
              , cat
-             , is_abroad
              , platform
              , platform_name
              , price
@@ -272,10 +270,9 @@ WITH cost_api AS
                       0))                                                                         AS cost_real
         FROM dw.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
-          AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
+        AND (platform_name != '小糖私域' OR pos != '私域群活码')   -- 20241113 剔除私域群活码
         GROUP BY TO_DATE(created_at)
                , cat
-               , is_abroad
                , platform
                , platform_name
                , price
@@ -286,42 +283,41 @@ WITH cost_api AS
                , ad_id)
 --关联消耗和聚合的用户数
    , r1 AS
-    (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
-          , COALESCE(b.cat, a.cat, '无')                                                                    AS cat
-          , b.is_abroad
-          , COALESCE(b.platform_name, a.platform, '无')                                                     AS platform_name
-          , COALESCE(b.price, a.price, '无')                                                                AS price
-          , COALESCE(b.link_type_v2, a.link_type_v2, '无')                                                  AS link_type_v2
-          , COALESCE(b.mobile, a.mobile, '无')                                                              AS mobile
-          , COALESCE(b.pos, a.pos, '无')                                                                    AS pos
-          , COALESCE(a.agent, '无')                                                                         AS agent
-          , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other'))                                          AS cost_id
-          , COALESCE(a.advertiser_name, '')                                                                 AS cost_name
-          , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                              AS ad_id
-          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END           AS cost
-          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost_real ELSE NVL(a.cost_real, 0) END AS cost_real
-          , NVL(submit_num, 0)                                                                              AS submit_num
-          , NVL(payment_num, 0)                                                                             AS payment_num
-          , NVL(user_num, 0)                                                                                AS user_num
-          , NVL(wx_num, 0)                                                                                  AS wx_num
-          , NVL(wx_active_num, 0)                                                                           AS wx_active_num
-          , NVL(collect_num, 0)                                                                             AS collect_num
-          , NVL(collect_active_num, 0)                                                                      AS collect_active_num
-          , NVL(pay_user_num, 0)                                                                            AS pay_user_num
-          , NVL(pay_num, 0)                                                                                 AS pay_num
-          , NVL(pay_sum, 0)                                                                                 AS pay_sum
-          , NVL(ifcome0, 0)                                                                                 AS ifcome0
-          , NVL(ifok0, 0)                                                                                   AS ifok0
-          , NVL(ifcome1, 0)                                                                                 AS ifcome1
-          , NVL(ifok1, 0)                                                                                   AS ifok1
-          , NVL(ifcome2, 0)                                                                                 AS ifcome2
-          , NVL(ifok2, 0)                                                                                   AS ifok2
-          , NVL(ifcome3, 0)                                                                                 AS ifcome3
-          , NVL(ifok3, 0)                                                                                   AS ifok3
-          , NVL(ifcome4, 0)                                                                                 AS ifcome4
-          , NVL(ifok4, 0)                                                                                   AS ifok4
-          , NVL(ifcome5, 0)                                                                                 AS ifcome5
-          , NVL(ifok5, 0)                                                                                   AS ifok5
+    (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
+          , COALESCE(b.cat, a.cat, '无')                           AS cat
+          , COALESCE(b.platform_name, a.platform, '无')            AS platform_name
+          , COALESCE(b.price, a.price, '无')                       AS price
+          , COALESCE(b.link_type_v2, a.link_type_v2, '无')         AS link_type_v2
+          , COALESCE(b.mobile, a.mobile, '无')                     AS mobile
+          , COALESCE(b.pos, a.pos, '无')                           AS pos
+          , COALESCE(a.agent, '无')                                AS agent
+          , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
+          , COALESCE(a.advertiser_name, '')                        AS cost_name
+          , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))     AS ad_id
+          , CASE WHEN b.platform_name IN ('非标','小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END AS cost
+          , CASE WHEN b.platform_name IN ('非标','小糖私域') THEN b.cost_real ELSE NVL(a.cost_real, 0) END AS cost_real
+          , NVL(submit_num, 0)                                     AS submit_num
+          , NVL(payment_num, 0)                                    AS payment_num
+          , NVL(user_num, 0)                                       AS user_num
+          , NVL(wx_num, 0)                                         AS wx_num
+          , NVL(wx_active_num, 0)                                  AS wx_active_num
+          , NVL(collect_num, 0)                                    AS collect_num
+          , NVL(collect_active_num, 0)                             AS collect_active_num
+          , NVL(pay_user_num, 0)                                   AS pay_user_num
+          , NVL(pay_num, 0)                                        AS pay_num
+          , NVL(pay_sum, 0)                                        AS pay_sum
+          , NVL(ifcome0, 0)                                        AS ifcome0
+          , NVL(ifok0, 0)                                          AS ifok0
+          , NVL(ifcome1, 0)                                        AS ifcome1
+          , NVL(ifok1, 0)                                          AS ifok1
+          , NVL(ifcome2, 0)                                        AS ifcome2
+          , NVL(ifok2, 0)                                          AS ifok2
+          , NVL(ifcome3, 0)                                        AS ifcome3
+          , NVL(ifok3, 0)                                          AS ifok3
+          , NVL(ifcome4, 0)                                        AS ifcome4
+          , NVL(ifok4, 0)                                          AS ifok4
+          , NVL(ifcome5, 0)                                        AS ifcome5
+          , NVL(ifok5, 0)                                          AS ifok5
      FROM cost_api a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
@@ -344,20 +340,18 @@ dt = '${datebuf}'
 )
 SELECT d_date
      , CASE GROUPING__ID
-           WHEN 511 THEN '1_海内外'
-           WHEN 255 THEN '2_海内外x品类'
-           WHEN 127 THEN '3_海内外x品类x渠道'
-           WHEN 63 THEN '4_海内外x品类x渠道x版位'
-           WHEN 223 THEN '5_海内外x品类x价格'
-           WHEN 31 THEN '6_海内外x品类x渠道x版位x价格'
-           WHEN 15 THEN '7_海内外x品类x渠道x版位x价格x新链路'
-           WHEN 7 THEN '8_海内外x品类x渠道x版位x价格x新链路x手机号'
-           WHEN 3 THEN '9_海内外x品类x渠道x版位x价格x新链路x手机号x代理'
-           WHEN 1 THEN '10_海内外x品类x渠道x版位x价格x新链路x手机号x代理x账户'
-           WHEN 0 THEN '11_海内外x品类x渠道x版位x价格x新链路x手机号x代理x账户x计划'
+           WHEN 255 THEN '1_品类'
+           WHEN 127 THEN '2_品类x渠道'
+           WHEN 63 THEN '3_品类x渠道x版位'
+           WHEN 223 THEN '4_品类x价格'
+           WHEN 31 THEN '5_品类x渠道x版位x价格'
+           WHEN 15 THEN '6_品类x渠道x版位x价格x新链路'
+           WHEN 7 THEN '7_品类x渠道x版位x价格x新链路x手机号'
+           WHEN 3 THEN '8_品类x渠道x版位x价格x新链路x手机号x代理'
+           WHEN 1 THEN '9_品类x渠道x版位x价格x新链路x手机号x代理x账户'
+           WHEN 0 THEN '10_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划'
     END                                                      AS grouptype
      , cat
-     , is_abroad
      , platform_name
      , pos
      , price
@@ -413,7 +407,6 @@ FROM r1
 -- where cat is not null 
 -- and cat <> '无'
 GROUP BY d_date
-       , is_abroad
        , cat
        , platform_name
        , pos
@@ -424,16 +417,15 @@ GROUP BY d_date
        , cost_id
        , ad_id
     GROUPING SETS (
-       (d_date, is_abroad)
-       , (d_date, is_abroad, cat)
-       , (d_date, is_abroad, cat, platform_name)
-       , (d_date, is_abroad, cat, platform_name, pos)
-       , (d_date, is_abroad, cat, price)
-       , (d_date, is_abroad, cat, platform_name, pos, price)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile, agent)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile, agent, cost_id)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile, agent, cost_id, ad_id)
+       (d_date, cat)
+       , (d_date, cat, platform_name)
+       , (d_date, cat, platform_name, pos)
+       , (d_date, cat, price)
+       , (d_date, cat, platform_name, pos, price)
+       , (d_date, cat, platform_name, pos, price, link_type_v2)
+       , (d_date, cat, platform_name, pos, price, link_type_v2, mobile)
+       , (d_date, cat, platform_name, pos, price, link_type_v2, mobile, agent)
+       , (d_date, cat, platform_name, pos, price, link_type_v2, mobile, agent, cost_id)
+       , (d_date, cat, platform_name, pos, price, link_type_v2, mobile, agent, cost_id, ad_id)
     )
 ;
