@@ -1,10 +1,11 @@
 SET mapred.job.name="c_app_course_xt_user_profilesale_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profilesale_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_course_xt_user_profilesale_dashboard
 (
     d_date        string COMMENT '时间',
     grouptype     string COMMENT '分组类型',
     grouptype2    string COMMENT '画像类型',
+    is_abroad     string COMMENT '海外/国内',
     cat           string COMMENT '品类',
     goods_name    string COMMENT '期次',
     platform_name string COMMENT '渠道',
@@ -44,15 +45,16 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profilesale_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '性别'                                AS grouptype2
+     , '性别'                                  AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -72,7 +74,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat
+GROUP BY is_abroad
+       , cat
        , goods_name
        , platform_name
        , pos
@@ -85,27 +88,28 @@ GROUP BY cat
 --, cost_id
        , sex
     GROUPING SETS (
-       (cat, sex)
-       , (cat, goods_name, sex)
-       , (cat, goods_name, platform_name, sex)
-       , (cat, goods_name, platform_name, pos, sex)
-       , (cat, goods_name, platform_name, pos, department, sex)
-       , (cat, goods_name, platform_name, pos, department, user_group, sex)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, sex)
+       (is_abroad, cat, sex)
+       , (is_abroad, cat, goods_name, sex)
+       , (is_abroad, cat, goods_name, platform_name, sex)
+       , (is_abroad, cat, goods_name, platform_name, pos, sex)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, sex)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sex)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, sex)
     )
 UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '年龄层'                              AS grouptype2
+     , '年龄层'                                 AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -125,7 +129,9 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat
+       , goods_name
        , platform_name
        , pos
        , department
@@ -137,27 +143,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , age_level
     GROUPING SETS (
-       (cat, age_level)
-       , (cat, goods_name, age_level)
-       , (cat, goods_name, platform_name, age_level)
-       , (cat, goods_name, platform_name, pos, age_level)
-       , (cat, goods_name, platform_name, pos, department, age_level)
-       , (cat, goods_name, platform_name, pos, department, user_group, age_level)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, age_level)
+       (is_abroad, cat, age_level)
+       , (is_abroad, cat, goods_name, age_level)
+       , (is_abroad, cat, goods_name, platform_name, age_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, age_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, age_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, age_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, age_level)
     )
 UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '城市等级'                            AS grouptype2
+     , '城市等级'                                AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -177,7 +184,9 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat
+       , goods_name
        , platform_name
        , pos
        , department
@@ -189,27 +198,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , city_level
     GROUPING SETS (
-       (cat, city_level)
-       , (cat, goods_name, city_level)
-       , (cat, goods_name, platform_name, city_level)
-       , (cat, goods_name, platform_name, pos, city_level)
-       , (cat, goods_name, platform_name, pos, department, city_level)
-       , (cat, goods_name, platform_name, pos, department, user_group, city_level)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, city_level)
+       (is_abroad, cat, city_level)
+       , (is_abroad, cat, goods_name, city_level)
+       , (is_abroad, cat, goods_name, platform_name, city_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, city_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, city_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, city_level)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, city_level)
     )
 UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '职业'                                AS grouptype2
+     , '职业'                                  AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -229,7 +239,9 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat
+       , goods_name
        , platform_name
        , pos
        , department
@@ -241,27 +253,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , work
     GROUPING SETS (
-       (cat, work)
-       , (cat, goods_name, work)
-       , (cat, goods_name, platform_name, work)
-       , (cat, goods_name, platform_name, pos, work)
-       , (cat, goods_name, platform_name, pos, department, work)
-       , (cat, goods_name, platform_name, pos, department, user_group, work)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, work)
+       (is_abroad, cat, work)
+       , (is_abroad, cat, goods_name, work)
+       , (is_abroad, cat, goods_name, platform_name, work)
+       , (is_abroad, cat, goods_name, platform_name, pos, work)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, work)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, work)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, work)
     )
 UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '报名历史'                            AS grouptype2
+     , '报名历史'                                AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -281,7 +294,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat, goods_name
        , platform_name
        , pos
        , department
@@ -293,27 +307,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , taiji_exp
     GROUPING SETS (
-       (cat, taiji_exp)
-       , (cat, goods_name, taiji_exp)
-       , (cat, goods_name, platform_name, taiji_exp)
-       , (cat, goods_name, platform_name, pos, taiji_exp)
-       , (cat, goods_name, platform_name, pos, department, taiji_exp)
-       , (cat, goods_name, platform_name, pos, department, user_group, taiji_exp)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_exp)
+       (is_abroad, cat, taiji_exp)
+       , (is_abroad, cat, goods_name, taiji_exp)
+       , (is_abroad, cat, goods_name, platform_name, taiji_exp)
+       , (is_abroad, cat, goods_name, platform_name, pos, taiji_exp)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, taiji_exp)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, taiji_exp)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_exp)
     )
 UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '太极基础'                            AS grouptype2
+     , '太极基础'                                AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -333,7 +348,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat, goods_name
        , platform_name
        , pos
        , department
@@ -345,27 +361,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , taiji_basic
     GROUPING SETS (
-       (cat, taiji_basic)
-       , (cat, goods_name, taiji_basic)
-       , (cat, goods_name, platform_name, taiji_basic)
-       , (cat, goods_name, platform_name, pos, taiji_basic)
-       , (cat, goods_name, platform_name, pos, department, taiji_basic)
-       , (cat, goods_name, platform_name, pos, department, user_group, taiji_basic)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_basic)
+       (is_abroad, cat, taiji_basic)
+       , (is_abroad, cat, goods_name, taiji_basic)
+       , (is_abroad, cat, goods_name, platform_name, taiji_basic)
+       , (is_abroad, cat, goods_name, platform_name, pos, taiji_basic)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, taiji_basic)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, taiji_basic)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_basic)
     )
 UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '核心问题'                            AS grouptype2
+     , '核心问题'                                AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -385,7 +402,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat, goods_name
        , platform_name
        , pos
        , department
@@ -397,27 +415,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , taiji_hope
     GROUPING SETS (
-       (cat, taiji_hope)
-       , (cat, goods_name, taiji_hope)
-       , (cat, goods_name, platform_name, taiji_hope)
-       , (cat, goods_name, platform_name, pos, taiji_hope)
-       , (cat, goods_name, platform_name, pos, department, taiji_hope)
-       , (cat, goods_name, platform_name, pos, department, user_group, taiji_hope)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_hope)
+       (is_abroad, cat, taiji_hope)
+       , (is_abroad, cat, goods_name, taiji_hope)
+       , (is_abroad, cat, goods_name, platform_name, taiji_hope)
+       , (is_abroad, cat, goods_name, platform_name, pos, taiji_hope)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, taiji_hope)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, taiji_hope)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_hope)
     )
 UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '学习原因'                            AS grouptype2
+     , '学习原因'                                AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -437,7 +456,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat, goods_name
        , platform_name
        , pos
        , department
@@ -449,27 +469,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , taiji_cause
     GROUPING SETS (
-       (cat, taiji_cause)
-       , (cat, goods_name, taiji_cause)
-       , (cat, goods_name, platform_name, taiji_cause)
-       , (cat, goods_name, platform_name, pos, taiji_cause)
-       , (cat, goods_name, platform_name, pos, department, taiji_cause)
-       , (cat, goods_name, platform_name, pos, department, user_group, taiji_cause)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_cause)
+       (is_abroad, cat, taiji_cause)
+       , (is_abroad, cat, goods_name, taiji_cause)
+       , (is_abroad, cat, goods_name, platform_name, taiji_cause)
+       , (is_abroad, cat, goods_name, platform_name, pos, taiji_cause)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, taiji_cause)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, taiji_cause)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_cause)
     )
 UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '兴趣度'                              AS grouptype2
+     , '兴趣度'                                 AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -489,7 +510,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat, goods_name
+GROUP BY is_abroad
+       , cat, goods_name
        , platform_name
        , pos
        , department
@@ -501,27 +523,28 @@ GROUP BY cat, goods_name
 --, cost_id
        , taiji_interest
     GROUPING SETS (
-       (cat, taiji_interest)
-       , (cat, goods_name, taiji_interest)
-       , (cat, goods_name, platform_name, taiji_interest)
-       , (cat, goods_name, platform_name, pos, taiji_interest)
-       , (cat, goods_name, platform_name, pos, department, taiji_interest)
-       , (cat, goods_name, platform_name, pos, department, user_group, taiji_interest)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_interest)
+       (is_abroad, cat, taiji_interest)
+       , (is_abroad, cat, goods_name, taiji_interest)
+       , (is_abroad, cat, goods_name, platform_name, taiji_interest)
+       , (is_abroad, cat, goods_name, platform_name, pos, taiji_interest)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, taiji_interest)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, taiji_interest)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_interest)
     )
 UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 126 THEN '1_品类'
-           WHEN 62 THEN '2_品类_期次'
-           WHEN 30 THEN '3_品类_期次x渠道'
-           WHEN 14 THEN '4_品类_期次x渠道x版位'
-           WHEN 6 THEN '5_品类_期次x渠道x版位x部门'
-           WHEN 2 THEN '6_品类_期次x渠道x版位x部门x组'
-           WHEN 0 THEN '7_品类_期次x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类_期次'
+           WHEN 30 THEN '3_海内外x品类_期次x渠道'
+           WHEN 14 THEN '4_海内外x品类_期次x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类_期次x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '紧迫度'                              AS grouptype2
+     , '紧迫度'                                 AS grouptype2
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -541,7 +564,8 @@ SELECT '${datebuf}'                          AS d_date
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-GROUP BY cat
+GROUP BY is_abroad
+       , cat
        , goods_name
        , platform_name
        , pos
@@ -554,13 +578,13 @@ GROUP BY cat
 --, cost_id
        , taiji_influence
     GROUPING SETS (
-       (cat, taiji_influence)
-       , (cat, goods_name, taiji_influence)
-       , (cat, goods_name, platform_name, taiji_influence)
-       , (cat, goods_name, platform_name, pos, taiji_influence)
-       , (cat, goods_name, platform_name, pos, department, taiji_influence)
-       , (cat, goods_name, platform_name, pos, department, user_group, taiji_influence)
-       , (cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_influence)
+       (is_abroad, cat, taiji_influence)
+       , (is_abroad, cat, goods_name, taiji_influence)
+       , (is_abroad, cat, goods_name, platform_name, taiji_influence)
+       , (is_abroad, cat, goods_name, platform_name, pos, taiji_influence)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, taiji_influence)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, taiji_influence)
+       , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_influence)
     )
 ;
 
@@ -568,6 +592,7 @@ INSERT OVERWRITE TABLE app.c_app_course_xt_user_profilesale_dashboard PARTITION 
 SELECT d_date
      , grouptype
      , grouptype2
+     ,is_abroad
      , cat
      , goods_name
      , platform_name
