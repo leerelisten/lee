@@ -17,9 +17,10 @@
 
 SET mapred.job.name="c_app_course_period_sales_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
 (
     d_date              STRING COMMENT '日期',
+    is_abroad           STRING COMMENT '海外/国内',
     cat                 STRING COMMENT '品类',
     goods_name          STRING COMMENT '期次',
     grouptype           STRING COMMENT '分组类型',
@@ -96,7 +97,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_period_sales_dashboard_new';
+    LOCATION '/dw/app/c_app_course_period_sales_dashboard';
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -179,6 +180,7 @@ WITH cost AS
           , a.cac_real
           , a.d_date
           , a.dt
+          , a.is_abroad
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -265,6 +267,7 @@ WITH cost AS
              , a.pay_sum_D8
              , a.pay_num_D14
              , a.pay_sum_D14
+             , a.is_abroad
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -272,6 +275,7 @@ WITH cost AS
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
+             , is_abroad
              , cat
              , goods_name
              , department
@@ -372,6 +376,7 @@ WITH cost AS
                       0))                                                                         AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
+               , is_abroad
                , cat
                , goods_name
                , department
@@ -380,13 +385,14 @@ WITH cost AS
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
+          , is_abroad
           , cat
           , goods_name
           , CASE GROUPING__ID
-                WHEN 7 THEN '1_品类x期次'
-                WHEN 3 THEN '2_品类x期次x部门'
-                WHEN 1 THEN '3_品类x期次x部门x组'
-                WHEN 0 THEN '4_品类x期次x部门x组x销售'
+                WHEN 7 THEN '1_海内外x品类x期次'
+                WHEN 3 THEN '2_海内外x品类x期次x部门'
+                WHEN 1 THEN '3_海内外x品类x期次x部门x组'
+                WHEN 0 THEN '4_海内外x品类x期次x部门x组x销售'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(department, 'ALL-汇总')                           AS department
@@ -456,16 +462,18 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY cat
+     GROUP BY
+              is_abroad
+            , cat
             , goods_name
             , department
             , user_group
             , sales_name
          GROUPING SETS (
-              (cat,goods_name)
-            , (cat,goods_name, department)
-            , (cat,goods_name, department, user_group)
-            , (cat,goods_name, department, user_group, sales_name)
+              (is_abroad,cat,goods_name)
+            , (is_abroad,cat,goods_name, department)
+            , (is_abroad,cat,goods_name, department, user_group)
+            , (is_abroad,cat,goods_name, department, user_group, sales_name)
          ))
 
 
@@ -478,6 +486,7 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT a.d_date
+     , a.is_abroad
      , a.cat
      , a.goods_name
      , a.grouptype
@@ -547,26 +556,52 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, dept.emails, ct.emails) AS permission
+     , CONCAT_WS(',', all_p.emails, all_p1.emails, dept.emails,dept1.emails, ct.emails,ct1.emails) AS permission
 FROM r1 a
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'
-                      AND permission_type = 'all') all_p
+                      AND permission_type = 'all'
+                      AND is_abroad = '全部') all_p
                    ON 1 = 1
+         LEFT JOIN (SELECT emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423'
+                      AND permission_type = 'all'
+                      AND is_abroad != '全部') all_p1
+                   ON a.is_abroad = all_p1.is_abroad
          LEFT JOIN (SELECT department, emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'
-                      AND permission_type = 'department') dept
+                      AND permission_type = 'department'
+                      AND is_abroad = '全部') dept
                    ON a.department = dept.department
-    -- TODO 1423没有cat字段
+         LEFT JOIN (SELECT department, emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423'
+                      AND permission_type = 'department'
+                      AND is_abroad != '全部') dept1
+                   ON a.department = dept1.department
+                       AND a.is_abroad = dept1.is_abroad
          LEFT JOIN (SELECT cat, emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'
-                      AND permission_type = 'cat') ct
-                   ON a.cat = ct.cat;
+                      AND permission_type = 'cat'
+                      AND is_abroad = '全部') ct
+                   ON a.cat = ct.cat
+         LEFT JOIN (SELECT cat, emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423'
+                      AND permission_type = 'cat'
+                      AND is_abroad != '全部') ct1
+                   ON a.cat = ct1.cat
+                       AND a.is_abroad = ct1.is_abroad;
+
 
 DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;

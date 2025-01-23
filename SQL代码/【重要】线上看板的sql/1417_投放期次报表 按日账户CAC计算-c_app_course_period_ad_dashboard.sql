@@ -25,6 +25,7 @@ USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
 (
     d_date               string COMMENT '日期',
+    is_abroad           STRING COMMENT '海外/国内',
     goods_name           string COMMENT '期次',
     grouptype            string COMMENT '分组类型',
     cat                  string COMMENT '品类',      --20241125新增品类
@@ -182,6 +183,7 @@ WITH cost AS
           , a.d_date
           , a.dt
           , a.is_get_ticket
+          , a.is_abroad
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -258,6 +260,7 @@ WITH cost AS
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_get_ticket
+             , a.is_abroad
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -265,6 +268,7 @@ WITH cost AS
    , mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
+             , is_abroad
              , goods_name
              , cat
              , platform_name
@@ -353,6 +357,7 @@ WITH cost AS
                       0))                                                                         AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
+               , is_abroad
                , goods_name
                , cat
                , platform_name
@@ -364,17 +369,18 @@ WITH cost AS
                , CONCAT('id_', cost_id))
    , c_app_course_period_ad_dashboard AS
     (SELECT '${datebuf}'                                          AS d_date
+          , is_abroad
           , goods_name
           , CASE GROUPING__ID
-                WHEN 127 THEN '1_期次x品类'
-                WHEN 63 THEN  '2_期次x品类x渠道'
-                WHEN 31 THEN  '3_期次x品类x渠道x版位'
-                WHEN 15 THEN  '4_期次x品类x渠道x版位xh5_id'
-                WHEN 119 THEN '5_期次x品类x价格'
-                WHEN 23 THEN  '6_期次x品类x渠道x版位x价格'
-                WHEN 19 THEN  '7_期次x品类x渠道x版位x价格x新链路'
-                WHEN 17 THEN  '8_期次x品类x渠道x版位x价格x新链路x手机号'
-                WHEN 16 THEN  '9_期次x品类x渠道x版位x价格x新链路x手机号x账户'
+                WHEN 127 THEN '1_海内外x期次x品类'
+                WHEN 63 THEN  '2_海内外x期次x品类x渠道'
+                WHEN 31 THEN  '3_海内外x期次x品类x渠道x版位'
+                WHEN 15 THEN  '4_海内外x期次x品类x渠道x版位xh5_id'
+                WHEN 119 THEN '5_海内外x期次x品类x价格'
+                WHEN 23 THEN  '6_海内外x期次x品类x渠道x版位x价格'
+                WHEN 19 THEN  '7_海内外x期次x品类x渠道x版位x价格x新链路'
+                WHEN 17 THEN  '8_海内外x期次x品类x渠道x版位x价格x新链路x手机号'
+                WHEN 16 THEN  '9_海内外x期次x品类x渠道x版位x价格x新链路x手机号x账户'
             END                                                   AS grouptype
           , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
           -- ,GROUPING__ID
@@ -443,7 +449,9 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY goods_name
+     GROUP BY
+              is_abroad
+            , goods_name
             , cat
             , platform_name
             , pos
@@ -453,15 +461,15 @@ WITH cost AS
             , mobile
             , cost_id
          GROUPING SETS (
-            (goods_name, cat)
-            , (goods_name, cat, platform_name)
-            , (goods_name, cat, platform_name, pos)
-            , (goods_name, cat, platform_name, pos,h5_id)
-            , (goods_name, cat, price)
-            , (goods_name, cat, platform_name, pos, price)
-            , (goods_name, cat, platform_name, pos, price, link_type_v2)
-            , (goods_name, cat, platform_name, pos, price, link_type_v2, mobile)
-            , (goods_name, cat, platform_name, pos, price, link_type_v2, mobile, cost_id)
+              (is_abroad,goods_name, cat)
+            , (is_abroad,goods_name, cat, platform_name)
+            , (is_abroad,goods_name, cat, platform_name, pos)
+            , (is_abroad,goods_name, cat, platform_name, pos,h5_id)
+            , (is_abroad,goods_name, cat, price)
+            , (is_abroad,goods_name, cat, platform_name, pos, price)
+            , (is_abroad,goods_name, cat, platform_name, pos, price, link_type_v2)
+            , (is_abroad,goods_name, cat, platform_name, pos, price, link_type_v2, mobile)
+            , (is_abroad,goods_name, cat, platform_name, pos, price, link_type_v2, mobile, cost_id)
          ))
 
 
@@ -475,6 +483,7 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT a.d_date
+     , a.is_abroad
      , a.goods_name
      , a.grouptype
      , a.cat
@@ -542,25 +551,51 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails) AS permission
+     , CONCAT_WS(',',all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
 FROM c_app_course_period_ad_dashboard a
-         -- 24.12.30修改自动化权限代码
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
-                      AND permission_type = 'all') all_p
+                      AND permission_type = 'all'
+                      AND is_abroad = '全部') all_p
                    ON 1 = 1
+         LEFT JOIN (SELECT emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1417'
+                      AND permission_type = 'all'
+                      AND is_abroad != '全部') all_p1
+                   ON a.is_abroad = all_p1.is_abroad
          LEFT JOIN (SELECT platform_name, pos, emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
-                      AND permission_type = 'platform_pos') pp
+                      AND permission_type = 'platform_pos'
+                      AND is_abroad = '全部' ) pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
+         LEFT JOIN (SELECT platform_name, pos, emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1417'
+                      AND permission_type = 'platform_pos'
+                      AND is_abroad != '全部') pp1
+                   ON a.platform_name = pp1.platform_name
+                       AND a.pos = pp1.pos
+                       AND a.is_abroad = pp1.is_abroad
          LEFT JOIN (SELECT cat, emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
-                      AND permission_type = 'cat') ct
-                   ON a.cat = ct.cat;
+                      AND permission_type = 'cat'
+                      AND is_abroad = '全部') ct
+                   ON a.cat = ct.cat
+         LEFT JOIN (SELECT cat, emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1417'
+                      AND permission_type = 'cat'
+                      AND is_abroad != '全部') ct1
+                   ON a.cat = ct1.cat
+                       AND a.is_abroad = ct1.is_abroad;
