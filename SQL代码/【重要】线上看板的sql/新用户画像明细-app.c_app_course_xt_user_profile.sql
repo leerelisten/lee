@@ -39,7 +39,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     taiji_hope          string COMMENT '太极-核心问题',
     taiji_cause         string COMMENT '太极-学习原因',   -- 20240626新增维度
     taiji_interest      string COMMENT '太极-了解和兴趣', -- 20240919新增维度
-    taiji_influence     string COMMENT '太极-健康问题的影响'
+    taiji_influence     string COMMENT '太极-健康问题的影响',
+    is_abroad           string COMMENT '海外/国内'
 )
     COMMENT '培训主题数仓-app层-用户画像'
     PARTITIONED BY (dt STRING)
@@ -70,6 +71,7 @@ WITH base_user AS
           , link_type_v2
           , wx_add_time
           , special_id
+          , CASE WHEN goods_name RLIKE '精修' THEN '海外' ELSE '国内' END AS is_abroad      --20250123添加国内外标签
      FROM dw.dwd_xt_user
      WHERE dt = '${datebuf}'
        AND member_status = 1
@@ -123,6 +125,7 @@ SELECT t1.d_date
      , NVL(t2.taiji_cause, '未填写')     taiji_cause
      , NVL(t2.taiji_interest, '未填写')  taiji_interest
      , NVL(t2.taiji_influence, '未填写') taiji_influence
+     , t1.is_abroad
 FROM base_user t1
          LEFT JOIN (select * From dw.dws_sale_questionnaire_day where dt='${datebuf}') t2
                    ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
