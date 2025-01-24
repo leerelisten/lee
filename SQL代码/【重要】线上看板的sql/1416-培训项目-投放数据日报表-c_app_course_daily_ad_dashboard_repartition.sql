@@ -2,8 +2,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
 (
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组类型',
-    cat                 string COMMENT '品类',
     is_abroad           varchar(20) COMMENT '海内外',
+    cat                 string COMMENT '品类',
     platform_name       STRING COMMENT '渠道',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',

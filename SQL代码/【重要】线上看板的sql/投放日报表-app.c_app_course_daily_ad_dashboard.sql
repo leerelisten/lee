@@ -288,7 +288,7 @@ WITH cost_api AS
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
           , COALESCE(b.cat, a.cat, '无')                                                                    AS cat
-          , COALESCE(b.is_abroad,if(a.pos in ('脸书'),'国外','国内'))                                         AS is_abroad
+          , COALESCE(b.is_abroad,if(a.pos in ('脸书'),'海外','国内'))                                         AS is_abroad
           , COALESCE(b.platform_name, a.platform, '无')                                                     AS platform_name
           , COALESCE(b.price, a.price, '无')                                                                AS price
           , COALESCE(b.link_type_v2, a.link_type_v2, '无')                                                  AS link_type_v2
@@ -356,8 +356,8 @@ SELECT d_date
            WHEN 1 THEN '10_海内外x品类x渠道x版位x价格x新链路x手机号x代理x账户'
            WHEN 0 THEN '11_海内外x品类x渠道x版位x价格x新链路x手机号x代理x账户x计划'
     END                                                      AS grouptype
-     , cat
      , is_abroad
+     , cat
      , platform_name
      , pos
      , price
