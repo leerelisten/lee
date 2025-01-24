@@ -1,6 +1,6 @@
 SET mapred.job.name="c_app_course_xt_user_profilesale_dashboard#${datebuf}";
 USE app;
-CREATE  TABLE IF NOT EXISTS app.c_app_course_xt_user_profilesale_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profilesale_dashboard
 (
     d_date        string COMMENT '时间',
     grouptype     string COMMENT '分组类型',
@@ -53,7 +53,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '性别'                                  AS grouptype2
+     , '性别'                                AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -108,7 +108,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '年龄层'                                 AS grouptype2
+     , '年龄层'                              AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -163,7 +163,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '城市等级'                                AS grouptype2
+     , '城市等级'                            AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -218,7 +218,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '职业'                                  AS grouptype2
+     , '职业'                                AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -273,7 +273,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '报名历史'                                AS grouptype2
+     , '报名历史'                            AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -327,7 +327,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '太极基础'                                AS grouptype2
+     , '太极基础'                            AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -381,7 +381,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '核心问题'                                AS grouptype2
+     , '核心问题'                            AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -435,7 +435,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '学习原因'                                AS grouptype2
+     , '学习原因'                            AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -489,7 +489,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '兴趣度'                                 AS grouptype2
+     , '兴趣度'                              AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -543,7 +543,7 @@ SELECT '${datebuf}'                          AS d_date
            WHEN 2 THEN '6_海内外x品类_期次x渠道x版位x部门x组'
            WHEN 0 THEN '7_海内外x品类_期次x渠道x版位x部门x组x销售'
     END                                      AS grouptype
-     , '紧迫度'                                 AS grouptype2
+     , '紧迫度'                              AS grouptype2
      , is_abroad
      , cat
      , goods_name
@@ -592,7 +592,7 @@ INSERT OVERWRITE TABLE app.c_app_course_xt_user_profilesale_dashboard PARTITION 
 SELECT d_date
      , grouptype
      , grouptype2
-     ,is_abroad
+     , is_abroad
      , cat
      , goods_name
      , platform_name
@@ -606,14 +606,14 @@ SELECT d_date
      , pay_sum
      , conv_rate
      , CONCAT(
-        IF(cat='瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,wangyating@tangdou.com,', ''), --20241126新增瑜伽权限
-       CONCAT(
-        'yinky@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
-    , CASE
-          WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-          WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-          WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-          WHEN department = '销售X部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com'
-          ELSE '' END
-       )) AS permission
+        IF(cat = '瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,wangyating@tangdou.com,', ''), --20241126新增瑜伽权限
+        CONCAT(
+                'fuchuanhong@tangdou.com,yinky@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
+            , CASE
+                  WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
+                  WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
+                  WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
+                  WHEN department = '销售X部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com'
+                  ELSE '' END
+        )) AS permission
 FROM c_app_course_xt_user_profilesale_dashboard_tmp
