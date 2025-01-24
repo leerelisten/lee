@@ -16,9 +16,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/olap/db/dws_report_permission_day';
-
+    STORED AS TEXTFILE;
 
 ALTER TABLE dws.dws_report_permission_day
     DROP IF EXISTS PARTITION (dt = '${datebuf}');
@@ -195,4 +193,6 @@ SELECT report_id
 FROM permission_all_2;
 
 
-select * from dws.dws_report_permission_day  where dt='${datebuf}'
+SELECT *
+FROM dws.dws_report_permission_day
+WHERE dt = '${datebuf}'
