@@ -6,7 +6,9 @@ DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
 CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///user/admin/parse_url-1.0-SNAPSHOT.jar';
 
 
-CREATE  TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order
+
+
+CREATE TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order
 (
     id               int COMMENT 'ID自增',
     member_id        int COMMENT '用户ID',
@@ -49,6 +51,11 @@ CREATE  TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
+
+ALTER TABLE dwd.dwd_tdlive_place_order
+    DROP IF EXISTS PARTITION (dt = '${datebuf}');
+ALTER TABLE dwd.dwd_tdlive_place_order
+    ADD IF NOT EXISTS PARTITION (dt = '${datebuf}');
 
 
 CREATE TEMPORARY TABLE result AS
@@ -121,7 +128,6 @@ SELECT id
      , GET_JSON_OBJECT(GET_JSON_OBJECT(report_link_json, '$.params'), '$.baidu_adid')                    AS baidu_adid
      , GET_JSON_OBJECT(GET_JSON_OBJECT(report_link_json, '$.params'), '$.adgroup_id')                    AS adgroup_id
 FROM result;
-
 
 
 -- 过滤部分脏数据
