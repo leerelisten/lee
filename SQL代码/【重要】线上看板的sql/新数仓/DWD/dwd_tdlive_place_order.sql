@@ -6,8 +6,7 @@ DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
 CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///user/admin/parse_url-1.0-SNAPSHOT.jar';
 
 
-USE dw;
-CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_tdlive_place_order
+CREATE  TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order
 (
     id               int COMMENT 'ID自增',
     member_id        int COMMENT '用户ID',
@@ -45,12 +44,11 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_tdlive_place_order
     baidu_adid       string COMMENT '百度baidu_adid',
     adgroup_id       string COMMENT '腾讯adgroup_id'
 )
-    COMMENT '训练营订单表'
+    COMMENT 'DWD层训练营订单表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/olap/db/dwd_tdlive_place_order/';
+    STORED AS TEXTFILE;
 
 
 CREATE TEMPORARY TABLE result AS
@@ -124,15 +122,13 @@ SELECT id
      , GET_JSON_OBJECT(GET_JSON_OBJECT(report_link_json, '$.params'), '$.adgroup_id')                    AS adgroup_id
 FROM result;
 
-SELECT *
-FROM aaaa
-WHERE mastplanid IS NOT NULL
+
 
 -- 过滤部分脏数据
 
 INSERT
     OVERWRITE
-    TABLE dw.dwd_tdlive_place_order PARTITION (dt = '${datebuf}')
+    TABLE dwd.dwd_tdlive_place_order PARTITION (dt = '${datebuf}')
 SELECT id
      , member_id
      , out_trade_no
