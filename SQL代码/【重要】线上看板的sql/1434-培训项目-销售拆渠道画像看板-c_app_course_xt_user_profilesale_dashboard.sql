@@ -587,33 +587,66 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, platform_name, pos, department, user_group, sales_name, taiji_influence)
     )
 ;
-
 INSERT OVERWRITE TABLE app.c_app_course_xt_user_profilesale_dashboard PARTITION (dt = '${datebuf}')
-SELECT d_date
-     , grouptype
-     , grouptype2
-     , is_abroad
-     , cat
-     , goods_name
-     , platform_name
-     , pos
-     , department
-     , user_group
-     , sales_name
-     , portrait
-     , user_nem
-     , pay_num
-     , pay_sum
+SELECT a.d_date
+     , a.grouptype
+     , a.grouptype2
+     , a.is_abroad
+     , a.cat
+     , a.goods_name
+     , a.platform_name
+     , a.pos
+     , a.department
+     , a.user_group
+     , a.sales_name
+     , a.portrait
+     , a.user_nem
+     , a.pay_num
+     , a.pay_sum
      , conv_rate
-     , CONCAT(
-        IF(cat = '瑜伽', 'luohao@tangdou.com,yangchen@tangdou.com,wangyating@tangdou.com,', ''), --20241126新增瑜伽权限
-        CONCAT(
-                'fuchuanhong@tangdou.com,yinky@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,xieliang@tangdou.com,wangzy@tangdou.com,chenghr@tangdou.com,'
-            , CASE
-                  WHEN department = '销售一部' THEN 'chenghr@tangdou.com'
-                  WHEN department = '销售二部' THEN 'wangzy@tangdou.com'
-                  WHEN department = '销售三部' THEN 'zhangyonggui@tangdou.com'
-                  WHEN department = '销售X部' THEN 'wangzy@tangdou.com,zhangyonggui@tangdou.com'
-                  ELSE '' END
-        )) AS permission
-FROM c_app_course_xt_user_profilesale_dashboard_tmp
+     , CONCAT_WS(',', all_p.emails, all_p1.emails, dept.emails,dept1.emails, ct.emails,ct1.emails) AS permission
+FROM c_app_course_xt_user_profilesale_dashboard_tmp a
+         LEFT JOIN (SELECT emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1434'
+                      AND permission_type = 'all'
+                      AND is_abroad = '全部') all_p
+                   ON 1 = 1
+         LEFT JOIN (SELECT emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1434'
+                      AND permission_type = 'all'
+                      AND is_abroad != '全部') all_p1
+                   ON a.is_abroad = all_p1.is_abroad
+         LEFT JOIN (SELECT department, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1434'
+                      AND permission_type = 'department'
+                      AND is_abroad = '全部') dept
+                   ON a.department = dept.department
+         LEFT JOIN (SELECT department, emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1434'
+                      AND permission_type = 'department'
+                      AND is_abroad != '全部') dept1
+                   ON a.department = dept1.department
+                       AND a.is_abroad = dept1.is_abroad
+         LEFT JOIN (SELECT cat, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1434'
+                      AND permission_type = 'cat'
+                      AND is_abroad = '全部') ct
+                   ON a.cat = ct.cat
+         LEFT JOIN (SELECT cat, emails,is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1434'
+                      AND permission_type = 'cat'
+                      AND is_abroad != '全部') ct1
+                   ON a.cat = ct1.cat
+                       AND a.is_abroad = ct1.is_abroad;
