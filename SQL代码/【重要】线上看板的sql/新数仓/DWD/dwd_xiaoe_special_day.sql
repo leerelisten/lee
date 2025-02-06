@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
+CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special_day
 (
     `id`                 int COMMENT 'ID自增',
     `xe_id`              string COMMENT 'xiaoe id',
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
     `page_url`           string COMMENT '移动端地址',
     `period_type`        int COMMENT '有效期类型 0-长期有效；1-具体时间前有效；2-有效期时间范围（秒）',
     `period_value`       string COMMENT '有效期值',
-    `category`           string COMMENT '品类',
+    `cat`                string COMMENT '品类',
     `sys_version`        int COMMENT '1小鹅通 2 自有系统 3 创客 4螳螂',
     `sys_shop_id`        string COMMENT '店铺ID'
 )
@@ -49,7 +49,13 @@ SELECT id
      , IF(page_url = '', NULL, page_url)                 AS page_url
      , period_type
      , IF(period_value = '', NULL, period_value)         AS period_value
-     , IF(category = '', NULL, category)                 AS category
+     , CASE
+           WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血' THEN '太极'
+           WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
+           WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
+           WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+           WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
+           ELSE category END                             AS cat
      , sys_version
      , sys_shop_id
 FROM dw.tdlive_xiaoe_special
@@ -98,14 +104,14 @@ SELECT id
      , page_url
      , period_type
      , period_value
-     , category
+     , cat
      , sys_version
      , sys_shop_id
 FROM xiaoe_special_1;
 
-TRUNCATE TABLE dwd.dwd_xiaoe_special;
+TRUNCATE TABLE dwd.dwd_xiaoe_special_day;
 -- 增加goods_start_date，并处理特殊期次
-INSERT INTO dwd.dwd_xiaoe_special
+INSERT INTO dwd.dwd_xiaoe_special_day
 SELECT id
      , xe_id
      , goods_name
@@ -134,7 +140,7 @@ SELECT id
      , page_url
      , period_type
      , period_value
-     , category
+     , cat
      , sys_version
      , sys_shop_id
 FROM xiaoe_special_2;
