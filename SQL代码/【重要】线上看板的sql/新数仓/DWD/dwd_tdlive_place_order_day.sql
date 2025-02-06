@@ -8,7 +8,7 @@ CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING 
 
 
 
-CREATE TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order
+CREATE TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order_day
 (
     id               int COMMENT 'ID自增',
     member_id        int COMMENT '用户ID',
@@ -52,9 +52,9 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_tdlive_place_order
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
 
-ALTER TABLE dwd.dwd_tdlive_place_order
+ALTER TABLE dwd.dwd_tdlive_place_order_day
     DROP IF EXISTS PARTITION (dt = '${datebuf}');
-ALTER TABLE dwd.dwd_tdlive_place_order
+ALTER TABLE dwd.dwd_tdlive_place_order_day
     ADD IF NOT EXISTS PARTITION (dt = '${datebuf}');
 
 
@@ -134,7 +134,7 @@ FROM result;
 
 INSERT
     OVERWRITE
-    TABLE dwd.dwd_tdlive_place_order PARTITION (dt = '${datebuf}')
+    TABLE dwd.dwd_tdlive_place_order_day PARTITION (dt = '${datebuf}')
 SELECT id
      , member_id
      , out_trade_no
