@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special_day
 (
     `id`                 int COMMENT 'ID自增',
-    `special`            string COMMENT 'xiaoe id',
+    `special_id`            string COMMENT 'xiaoe id',
     `goods_name`         string COMMENT '标题',
     `goods_date`         date COMMENT '期次日期',
     `goods_start_date`   date COMMENT '期次开始日期',
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special_day
 
 CREATE TEMPORARY TABLE xiaoe_special_1 AS
 SELECT a.id
-     , a.special
+     , a.special_id
      , a.goods_name
      , a.goods_date
      , a.img_url_compressed
@@ -59,7 +59,7 @@ SELECT a.id
      , c.order_coefficient
      , c.order_amount
 FROM (SELECT id
-           , xe_id                                             AS special
+           , xe_id                                             AS special_id
            , goods_name
            , REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})')     AS goods_date
            , img_url_compressed
@@ -99,7 +99,7 @@ FROM (SELECT id
         AND SUBSTR(REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})'), 1, 1) >= 2) a
          LEFT JOIN
      dw.tdlive_xiaoe_class b
-     ON a.special = b.resource_id
+     ON a.special_id = b.resource_id
          LEFT JOIN
      dw.tdlive_crm_product_types c
      ON b.type = c.id;
@@ -108,7 +108,7 @@ FROM (SELECT id
 
 CREATE TEMPORARY TABLE xiaoe_special_2 AS
 SELECT id
-     , special
+     , special_id
      , goods_name
      , CASE
     -- 处理6位日期 (yyMMdd -> yyyy-mm-dd)
@@ -141,13 +141,16 @@ SELECT id
      , cat
      , sys_version
      , sys_shop_id
+     , type
+     , order_coefficient
+     , order_amount
 FROM xiaoe_special_1;
 
 TRUNCATE TABLE dwd.dwd_xiaoe_special_day;
 -- 增加goods_start_date，并处理特殊期次
 INSERT INTO dwd.dwd_xiaoe_special_day
 SELECT id
-     , special
+     , special_id
      , goods_name
      , goods_date
      -- 新增过年期间几个期次起始日期为25年2月1日
@@ -177,4 +180,7 @@ SELECT id
      , cat
      , sys_version
      , sys_shop_id
+     , type
+     , order_coefficient
+     , order_amount
 FROM xiaoe_special_2;
