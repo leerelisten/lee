@@ -29,7 +29,7 @@ INSERT
     TABLE dw.dws_xiaoe_periods_goods_day
 SELECT t1.xe_id
      , t1.goods_name
-     , SUBSTR(t1.goods_name, 2, 6)                                     AS goods_name_period
+     , SUBSTR(t1.goods_name, 2, 6)                                                      AS goods_name_period
      , t1.img_url_compressed
      , t1.sync_time
      , t1.sale_status
@@ -46,29 +46,26 @@ SELECT t1.xe_id
            WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
            WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
-           WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课' THEN '古典舞' END AS cat
-     , NVL(t3.order_coefficient,0)                                            as unit_pay_num
-     , NVL(t3.order_amount,0)                                                 as unit_pay_sum
+           WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞' END AS cat
+     , NVL(t3.order_coefficient, 0)                                                     AS unit_pay_num
+     , NVL(t3.order_amount, 0)                                                          AS unit_pay_sum
 
-FROM (
-         SELECT *
-         FROM dw.tdlive_xiaoe_special
-         WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享'
-           AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|(系统课|试学课)$'
-           AND is_deleted = 0
-           AND price_high > 19900
-     ) t1
+FROM (SELECT *
+      FROM dw.tdlive_xiaoe_special
+      WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享'
+        AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
+        AND is_deleted = 0
+        AND price_high > 19900) t1
          LEFT JOIN
-     (
-         SELECT id
-              , xe_app_id
-              , creator_id
-              , title
-              , resource_id
-              , created_at
-              , updated_at
-              , type
-         FROM dw.tdlive_xiaoe_class --班级表
+     (SELECT id
+           , xe_app_id
+           , creator_id
+           , title
+           , resource_id
+           , created_at
+           , updated_at
+           , type
+      FROM dw.tdlive_xiaoe_class --班级表
      ) t2
      ON t1.xe_id = t2.resource_id
          LEFT JOIN
@@ -77,7 +74,6 @@ FROM (
          SELECT id
               , order_coefficient --订单系数
               , order_amount      --订单金额
-         FROM dw.tdlive_crm_product_types
-     ) t3
+         FROM dw.tdlive_crm_product_types) t3
      ON t2.type = t3.id
 ;
