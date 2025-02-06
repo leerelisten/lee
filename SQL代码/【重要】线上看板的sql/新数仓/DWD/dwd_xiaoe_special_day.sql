@@ -1,0 +1,140 @@
+CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
+(
+    `id`                 int COMMENT 'ID自增',
+    `xe_id`              string COMMENT 'xiaoe id',
+    `goods_name`         string COMMENT '标题',
+    `goods_date`         date COMMENT '期次日期',
+    `goods_start_date`   date COMMENT '期次开始日期',
+    `img_url_compressed` string COMMENT '图片',
+    `sync_time`          timestamp COMMENT '同步时间',
+    `sale_status`        tinyint COMMENT '上架状态',
+    `is_deleted`         tinyint COMMENT '是否删除',
+    `created_at`         timestamp COMMENT '创建时间',
+    `resource_type`      int COMMENT '商品类型',
+    `xe_app_id`          string COMMENT '小鹅店铺APPID',
+    `price_high`         int COMMENT '商品高价（取自最低价所在SKU对应划线价） 单位分',
+    `sale_at`            timestamp COMMENT '上架的时间',
+    `label_name`         string COMMENT '标签D0 D1 L1',
+    `begin_time`         timestamp COMMENT '开课时间',
+    `detail_content`     string COMMENT '介绍',
+    `page_url`           string COMMENT '移动端地址',
+    `period_type`        int COMMENT '有效期类型 0-长期有效；1-具体时间前有效；2-有效期时间范围（秒）',
+    `period_value`       string COMMENT '有效期值',
+    `category`           string COMMENT '品类',
+    `sys_version`        int COMMENT '1小鹅通 2 自有系统 3 创客 4螳螂',
+    `sys_shop_id`        string COMMENT '店铺ID'
+)
+    COMMENT 'DWD层xiaoe_special'
+    STORED AS orcfile;
+
+
+
+CREATE TEMPORARY TABLE xiaoe_special_1 AS
+SELECT id
+     , xe_id
+     , goods_name
+     , REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})')     AS goods_date
+     , img_url_compressed
+     , IF(sync_time = 0, NULL, FROM_UNIXTIME(sync_time)) AS sync_time
+     , sale_status
+     , is_deleted
+     , created_at
+     , resource_type
+     , xe_app_id
+     , price_high
+     , sale_at
+     , IF(label_name = 'null', NULL, label_name)         AS label_name
+     , IF(begin_time = 'null', NULL, begin_time)         AS begin_time
+     , IF(detail_content = 'null', NULL, detail_content) AS detail_content
+     , IF(page_url = '', NULL, page_url)                 AS page_url
+     , period_type
+     , IF(period_value = '', NULL, period_value)         AS period_value
+     , IF(category = '', NULL, category)                 AS category
+     , sys_version
+     , sys_shop_id
+FROM dw.tdlive_xiaoe_special
+WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架'
+-- 剔除单节课程
+  AND goods_name NOT RLIKE '节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
+  AND goods_name RLIKE '太极|柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
+  AND label_name = ''
+--   AND created_at > '2024-05-01 00:00:00'
+  -- 只匹配 240902 或 20240902 类型的日期
+  AND goods_name RLIKE '(^|[^\\d])(\\d{6}|\\d{8})($|[^\\d])'
+  -- 剔除日期匹配到手机号码的，或者未知的日期
+  AND SUBSTR(REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})'), 1, 1) >= 2;
+
+
+
+CREATE TEMPORARY TABLE xiaoe_special_2 AS
+SELECT id
+     , xe_id
+     , goods_name
+     , CASE
+    -- 处理6位日期 (yyMMdd -> yyyy-mm-dd)
+           WHEN LENGTH(goods_date) = 6 THEN
+               CONCAT('20', SUBSTRING(goods_date, 1, 2), '-',
+                      SUBSTRING(goods_date, 3, 2), '-',
+                      SUBSTRING(goods_date, 5, 2))
+    -- 处理8位日期 (yyyyMMdd -> yyyy-mm-dd)
+           WHEN LENGTH(goods_date) = 8 THEN
+               CONCAT(SUBSTRING(goods_date, 1, 4), '-',
+                      SUBSTRING(goods_date, 5, 2), '-',
+                      SUBSTRING(goods_date, 7, 2))
+           ELSE NULL -- 处理无效日期
+    END AS goods_date
+     , img_url_compressed
+     , sync_time
+     , sale_status
+     , is_deleted
+     , created_at
+     , resource_type
+     , xe_app_id
+     , price_high
+     , sale_at
+     , label_name
+     , begin_time
+     , detail_content
+     , page_url
+     , period_type
+     , period_value
+     , category
+     , sys_version
+     , sys_shop_id
+FROM xiaoe_special_1;
+
+TRUNCATE TABLE dwd.dwd_xiaoe_special;
+-- 增加goods_start_date，并处理特殊期次
+INSERT INTO dwd.dwd_xiaoe_special
+SELECT id
+     , xe_id
+     , goods_name
+     , goods_date
+     -- 新增过年期间几个期次起始日期为25年2月1日
+     , CASE
+           WHEN goods_name IN
+                ('【250124期】•武当秘传太极养生功•5天训练营',
+                 '【250126期】•武当秘传太极养生功•5天训练营',
+                 '【250128期】•武当秘传太极养生功•5天训练营',
+                 '【250130期】•武当秘传太极养生功•5天训练营') THEN '2025-02-01'
+           ELSE goods_date
+    END AS goods_start_date
+     , img_url_compressed
+     , sync_time
+     , sale_status
+     , is_deleted
+     , created_at
+     , resource_type
+     , xe_app_id
+     , price_high
+     , sale_at
+     , label_name
+     , begin_time
+     , detail_content
+     , page_url
+     , period_type
+     , period_value
+     , category
+     , sys_version
+     , sys_shop_id
+FROM xiaoe_special_2;
