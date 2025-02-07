@@ -1,5 +1,5 @@
 -- 拉链表
-CREATE EXTERNAL TABLE dwd.dwd_tdlive_place_contact_zip
+CREATE TABLE IF NOT EXISTS dwd.dwd_place_contact_zip
 (
     `id`                 int COMMENT 'ID自增',
     `userid`             string COMMENT '内部客服帐号',
@@ -21,7 +21,7 @@ CREATE EXTERNAL TABLE dwd.dwd_tdlive_place_contact_zip
     COMMENT '企微联系人拉链表'
     STORED AS orcfile;
 
-DROP TABLE aaa;
+
 CREATE TEMPORARY TABLE aaa AS
 SELECT id
      , userid
@@ -37,30 +37,51 @@ SELECT id
      , avatar
      , corpid
      , add_way
-     -- 开窗取获取开始时间和结束时间
-     , updated_at                                                               AS start_time
-     , LAG(updated_at, 1, NULL) OVER (PARTITION BY id ORDER BY updated_at DESC) AS end_time
+-- 开窗取获取开始时间和结束时间
+--      , updated_at                                                               AS start_time
+--      , LAG(updated_at, 1, NULL) OVER (PARTITION BY id ORDER BY updated_at DESC) AS end_time
 FROM dwd.dwd_place_contact_change_record
-WHERE id IS NOT NULL;
+WHERE id IS NOT NULL
+-- 使用union进行去重
+UNION
+SELECT id
+     , userid
+     , ex_userid
+     , ex_unionid
+     , ex_nickname
+     , created_at
+     , updated_at
+     , delete_at
+     , remark
+     , tags
+     , wx_relation_status
+     , avatar
+     , corpid
+     , add_way
+FROM dw.tdlive_place_contact
+;
 
-drop table result;
-create TEMPORARY TABLE result as
-SELECT NVL(a.id, b.id)                                             AS id
-     , NVL(a.userid, b.userid)                                     AS userid
-     , NVL(a.ex_userid, b.ex_userid)                               AS ex_userid
-     , NVL(a.ex_unionid, b.ex_unionid)                             AS ex_unionid
-     , NVL(a.ex_nickname, b.ex_nickname)                           AS ex_nickname
-     , NVL(a.created_at, b.created_at)                             AS created_at
-     , NVL(a.updated_at, b.updated_at)                             AS updated_at
-     , NVL(a.delete_at, b.delete_at)                               AS delete_at
-     , NVL(a.remark, b.remark)                                     AS remark
-     , NVL(a.tags, b.tags)                                         AS tags
-     , NVL(a.wx_relation_status, b.wx_relation_status)             AS wx_relation_status
-     , NVL(a.avatar, b.avatar)                                     AS avatar
-     , NVL(a.corpid, b.corpid)                                     AS corpid
-     , NVL(a.add_way, b.add_way)                                   AS add_way
-     , COALESCE(a.start_time, b.start_time, '0000-01-01 00:00:00') AS start_time
-     , COALESCE(a.end_time, b.end_time, '9999-01-01 00:00:00')     AS end_time
+
+
+TRUNCATE TABLE dwd.dwd_place_contact_zip;
+
+INSERT INTO dwd.dwd_place_contact_zip
+SELECT id
+     , userid
+     , ex_userid
+     , ex_unionid
+     , ex_nickname
+     , created_at
+     , updated_at
+     , delete_at
+     , remark
+     , tags
+     , wx_relation_status
+     , avatar
+     , corpid
+     , add_way
+     , IF(rn = 1, created_at, updated_at) AS start_time
+     , end_time
 FROM (SELECT id
            , userid
            , ex_userid
@@ -75,9 +96,6 @@ FROM (SELECT id
            , avatar
            , corpid
            , add_way
-           , NULL                  AS start_time
-           , '9999-01-01 00:00:00' AS end_time
-      FROM dw.tdlive_place_contact) b
-         LEFT JOIN
-     aaa a
-     ON a.id = b.id;
+           , LAG(updated_at, 1, NULL) OVER (PARTITION BY id ORDER BY updated_at DESC) AS end_time
+           , RANK() OVER (PARTITION BY id ORDER BY updated_at ASC)                    AS rn
+      FROM aaa) a
