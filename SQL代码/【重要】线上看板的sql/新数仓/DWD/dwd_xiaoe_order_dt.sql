@@ -1,0 +1,85 @@
+CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
+(
+    id                  int COMMENT 'ID自增',
+    xe_id               string COMMENT 'xiaoe 订单id',
+    user_id             string COMMENT 'xiaoe uid',
+    resource_id         string COMMENT '商品id',
+    resource_type       int COMMENT '商品类型',
+    cou_price           int COMMENT '优惠券抵扣金额 单位分',
+    channel_info        string COMMENT '渠道来源',
+    price               float COMMENT '实付价格 单位元',
+    order_state         int COMMENT '订单状态',
+    pay_time            string COMMENT '支付时间',
+    refund_money        int COMMENT '退款金额',
+    created_at          string COMMENT '创建时间',
+    sync_time           int COMMENT '同步时间',
+    unit_price          int COMMENT '商品单价单位分',
+    pay_way             int COMMENT '支付方式',
+    xe_app_id           string COMMENT '小鹅店铺appid',
+    out_order_id        string COMMENT '商户单号',
+    transaction_id      string COMMENT '支付单号',
+    refund_created_at   string COMMENT '退款创建时间',
+    department          int COMMENT '部门',
+    user_group          int COMMENT '用户组',
+    order_type          int COMMENT '1系统订单2录入订单',
+    parent_orderno      string COMMENT '父订单号-拆单才有',
+    create_uid          int COMMENT '后台创建订单的员工id',
+    parent_price        float COMMENT '商品总价',
+    is_agreement        tinyint COMMENT '是否同意协议',
+    agree_from          string COMMENT '协议同意来源:miniapp 小程序用户协议,h5 物流表单',
+    sub_mchid           string COMMENT '服务商号',
+    xiaoe_order_type    string COMMENT '小鹅通订单类型',
+    sys_version         tinyint COMMENT '系统版本=1是老系统，=2是新系统',
+    per                 tinyint COMMENT '支付宝花呗分期期数',
+    owner_id            int COMMENT '订单归属人id',
+    owner_class         string COMMENT '订单归属班级/训练营',
+    h5_id               int COMMENT 'h5_id',
+    channel_pagestat_id int COMMENT '渠道页面统计ID',
+    sys_shop_id         string COMMENT '店铺ID'
+)
+    COMMENT 'DWD层小鹅通订单表'
+    PARTITIONED BY(dt STRING)
+    STORED AS orcfile;
+-- 清洗空字符串为null
+CREATE TEMPORARY TABLE result AS
+SELECT id
+     , xe_id
+     , user_id
+     , resource_id
+     , resource_type
+     , cou_price
+     , IF(channel_info='',NUll,channel_info) AS channel_info
+     , price
+     , order_state
+     , IF(pay_time='',NUll,pay_time) AS pay_time
+     , refund_money
+     , created_at
+     , sync_time
+     , unit_price
+     , pay_way
+     , xe_app_id
+     , IF(out_order_id = '', NUll, out_order_id) AS out_order_id
+     , IF(transaction_id = '', NUll, transaction_id) AS transaction_id
+     , IF(refund_created_at='', NUll, refund_created_at) AS refund_created_at
+     , department
+     , user_group
+     , order_type
+     , IF(parent_orderno = '', NUll, parent_orderno) AS parent_orderno
+     , create_uid
+     , parent_price
+     , is_agreement
+     , IF(agree_from = '' or agree_from = 'null', NUll, agree_from) AS agree_from
+     , IF(sub_mchid='', NUll, sub_mchid) AS sub_mchid
+     , IF(xiaoe_order_type='', NUll, xiaoe_order_type) AS xiaoe_order_type
+     , sys_version
+     , per
+     , owner_id
+     , IF(owner_class='', NUll, owner_class) AS owner_class
+     , h5_id
+     , channel_pagestat_id
+     , sys_shop_id
+FROM dw.tdlive_xiaoe_order_dt
+WHERE dt = '${datebuf}';
+
+INSERT OVERWRITE TABLE dwd.dwd_xiaoe_order_dt PARTITION (dt = '${datebuf}')
+select * from result;
