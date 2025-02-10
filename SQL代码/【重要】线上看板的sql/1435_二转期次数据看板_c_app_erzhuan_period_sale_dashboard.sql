@@ -60,7 +60,7 @@ SELECT a.relate_member_id, -- 新会员ID
        b.xiaoe_order_resource_id
 FROM (
          SELECT relate_member_id, -- 新会员ID
-                xiaoe_member_id,  -- 老会员ID
+                member_id as xiaoe_member_id,  -- 老会员ID
                 from_xiaoe_user_id,
                 special_id
          FROM dwd.dwd_crm_vip_change_account_record -- 换号表
@@ -94,7 +94,7 @@ SELECT a.relate_member_id, -- 新会员ID
        a.special_id
 FROM (
          SELECT relate_member_id, -- 新会员ID
-                xiaoe_member_id,  -- 老会员ID
+                member_id as xiaoe_member_id,  -- 老会员ID
                 from_xiaoe_user_id,
                 special_id
          FROM dwd.dwd_crm_vip_change_account_record -- 换号表
