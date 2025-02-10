@@ -1,12 +1,13 @@
 -- 同周意沟通，该表to_user_id字段和to_xiaoe_user_nickname为客户填写，不一定有
 -- relate_member_id不为0说明班主任认领成功，否则未认领算作还未换号完成。
+-- 换号场景：同一个学员的课程，vip_member和xiaoe_member有两条记录，分别为换号前和换号后。
 
 CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
 (
     id                     bigint COMMENT '自增Id',
     xe_app_id              string COMMENT '业务ID',
-    xiaoe_vip_member_id    bigint COMMENT 'vip_member_id',
-    xiaoe_member_id        bigint COMMENT 'member_id',
+    vip_member_id          bigint COMMENT 'vip_member_id',
+    member_id              bigint COMMENT 'member_id',
     special_id             string COMMENT '课程ID',
     from_xiaoe_user_id     string COMMENT '换号小鹅ID',
     to_xiaoe_user_id       string COMMENT '目标小鹅ID',
@@ -24,18 +25,16 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
     COMMENT '换号记录表dwd层'
     PARTITIONED BY (
         dt string COMMENT '分区日期')
-    ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001'
     STORED AS orcfile;
 ;
 
 
 
-INSERT OVERWRITE TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt = '2025-02-07')
 SELECT id
      , IF(xe_app_id = '', NULL, xe_app_id)                             AS xe_app_id
-     , xiaoe_vip_member_id
-     , xiaoe_member_id
+     , xiaoe_vip_member_id                                             AS vip_member_id
+     , xiaoe_member_id                                                 AS member_id
      , IF(special_id = '', NULL, special_id)                           AS special_id
      , IF(from_xiaoe_user_id = '', NULL, from_xiaoe_user_id)           AS from_xiaoe_user_id
      , IF(to_xiaoe_user_id REGEXP '^[A-Za-z]', to_xiaoe_user_id, NULL) AS to_xiaoe_user_id -- 过滤测试数据，瞎填的数据
@@ -50,5 +49,15 @@ SELECT id
      , created_at
      , updated_at
 FROM ods.ods_crm_vip_change_account_record
-WHERE relate_member_id <> 0 --大于0 为正常
-  AND reason != '测试'
+WHERE xiaoe_member_id NOT IN ( -- 剔除测试账号
+                              '2464780',
+                              '1948363',
+                              '2332518',
+                              '538603',
+                              '1738455',
+                              '1765316',
+                              '1998164',
+                              '2363006'
+    )
+  AND relate_member_id <> 0 --大于0 为换号成功，只取换号成功
+  AND reason NOT LIKE '%测试%';
