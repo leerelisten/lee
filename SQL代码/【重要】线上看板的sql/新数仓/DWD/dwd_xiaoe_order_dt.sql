@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
     id                  int COMMENT 'ID自增',
     xe_id               string COMMENT 'xiaoe 订单id',
     user_id             string COMMENT 'xiaoe uid',
-    resource_id         string COMMENT '商品id',
+    special_id             string COMMENT '商品id',
     resource_type       int COMMENT '商品类型',
     cou_price           int COMMENT '优惠券抵扣金额 单位分',
     channel_info        string COMMENT '渠道来源',
@@ -38,43 +38,46 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
     sys_shop_id         string COMMENT '店铺ID'
 )
     COMMENT 'DWD层小鹅通订单表'
-    PARTITIONED BY(dt STRING)
+    PARTITIONED BY (dt STRING)
     STORED AS orcfile;
+
+show CREATE TABLE dwd.dwd_xiaoe_order_dt
+
 -- 清洗空字符串为null
 CREATE TEMPORARY TABLE result AS
 SELECT id
      , xe_id
      , user_id
-     , resource_id
+     , resource_id                                                  AS special_id
      , resource_type
      , cou_price
-     , IF(channel_info='',NUll,channel_info) AS channel_info
+     , IF(channel_info = '', NULL, channel_info)                    AS channel_info
      , price
      , order_state
-     , IF(pay_time='',NUll,pay_time) AS pay_time
+     , IF(pay_time = '', NULL, pay_time)                            AS pay_time
      , refund_money
      , created_at
      , sync_time
      , unit_price
      , pay_way
      , xe_app_id
-     , IF(out_order_id = '', NUll, out_order_id) AS out_order_id
-     , IF(transaction_id = '', NUll, transaction_id) AS transaction_id
-     , IF(refund_created_at='', NUll, refund_created_at) AS refund_created_at
+     , IF(out_order_id = '', NULL, out_order_id)                    AS out_order_id
+     , IF(transaction_id = '', NULL, transaction_id)                AS transaction_id
+     , IF(refund_created_at = '', NULL, refund_created_at)          AS refund_created_at
      , department
      , user_group
      , order_type
-     , IF(parent_orderno = '', NUll, parent_orderno) AS parent_orderno
+     , IF(parent_orderno = '', NULL, parent_orderno)                AS parent_orderno
      , create_uid
      , parent_price
      , is_agreement
-     , IF(agree_from = '' or agree_from = 'null', NUll, agree_from) AS agree_from
-     , IF(sub_mchid='', NUll, sub_mchid) AS sub_mchid
-     , IF(xiaoe_order_type='', NUll, xiaoe_order_type) AS xiaoe_order_type
+     , IF(agree_from = '' OR agree_from = 'null', NULL, agree_from) AS agree_from
+     , IF(sub_mchid = '', NULL, sub_mchid)                          AS sub_mchid
+     , IF(xiaoe_order_type = '', NULL, xiaoe_order_type)            AS xiaoe_order_type
      , sys_version
      , per
      , owner_id
-     , IF(owner_class='', NUll, owner_class) AS owner_class
+     , IF(owner_class = '', NULL, owner_class)                      AS owner_class
      , h5_id
      , channel_pagestat_id
      , sys_shop_id
@@ -82,4 +85,5 @@ FROM dw.tdlive_xiaoe_order_dt
 WHERE dt = '${datebuf}';
 
 INSERT OVERWRITE TABLE dwd.dwd_xiaoe_order_dt PARTITION (dt = '${datebuf}')
-select * from result;
+SELECT *
+FROM result;

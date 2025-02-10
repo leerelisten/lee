@@ -1,8 +1,6 @@
-
-
 --建表思路
 --1.NULL值规范处理、脏数据处理、日期格式化
-CREATE  TABLE IF NOT EXISTS dwd.dwd_xiaoe_member
+CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_member
 (
     id                  int COMMENT 'ID自增',
     platform            string COMMENT '平台',
@@ -29,7 +27,7 @@ CREATE  TABLE IF NOT EXISTS dwd.dwd_xiaoe_member
     intention_level     int COMMENT '意向等级 1无 2甲、3已、4丙、',
     xe_app_id           string COMMENT '小鹅店铺appid',
     special_id          string COMMENT '专栏ID',
-    xe_id               string COMMENT '小鹅通UserID 先匹配phone再uniond',
+    user_id             string COMMENT '小鹅通UserID 先匹配phone再uniond',
     department          int COMMENT '部门',
     user_group          int COMMENT '用户组',
     wx_relation_status  int COMMENT '1未添加微信,2已添加微信,3单向好友',
@@ -50,8 +48,7 @@ CREATE  TABLE IF NOT EXISTS dwd.dwd_xiaoe_member
     STORED AS orcfile;
 ;
 
-
-INSERT OVERWRITE TABLE  dwd.dwd_xiaoe_member
+INSERT OVERWRITE TABLE dwd.dwd_xiaoe_member
 SELECT id
      , platform
      , platform_id
@@ -77,7 +74,7 @@ SELECT id
      , intention_level
      , xe_app_id
      , IF(TRIM(special_id) = '', NULL, special_id)                   AS special_id
-     , IF(TRIM(xe_id) = '', NULL, xe_id)                             AS xe_id
+     , IF(TRIM(xe_id) = '', NULL, xe_id)                             AS user_id
      , department
      , user_group
      , wx_relation_status
