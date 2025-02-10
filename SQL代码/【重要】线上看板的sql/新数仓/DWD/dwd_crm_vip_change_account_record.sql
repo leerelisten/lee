@@ -5,8 +5,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
 (
     id                     bigint COMMENT '自增Id',
     xe_app_id              string COMMENT '业务ID',
-    vip_member_id    bigint COMMENT 'vip_member_id',
-    member_id        bigint COMMENT 'member_id',
+    vip_member_id          bigint COMMENT 'vip_member_id',
+    member_id              bigint COMMENT 'member_id',
     special_id             string COMMENT '课程ID',
     from_xiaoe_user_id     string COMMENT '换号小鹅ID',
     to_xiaoe_user_id       string COMMENT '目标小鹅ID',
