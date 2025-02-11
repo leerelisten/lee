@@ -91,5 +91,18 @@ SELECT id
      , sys_version
      , sys_shop_id
 FROM dw.tdlive_xiaoe_member
+WHERE ID  NOT IN (
+    --去除测试账号
+     1019064
+    ,1948363
+    ,1711538
+    ,1765316
+    ,2332518
+    ,2464780
+    ,538603
+    ,1738455
+    ,2363006
+    ,1998164
+    )
 ;
 
