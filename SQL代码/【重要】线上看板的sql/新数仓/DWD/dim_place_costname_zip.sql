@@ -21,8 +21,6 @@ CREATE TABLE IF NOT EXISTS dwd.dim_place_costname_zip
     cost_id             string COMMENT '广告账户id',
     old_name            string COMMENT '旧名称',
     operator_man        string COMMENT '操作人',
-    created_at          string COMMENT '添加时间',
-    updated_at          string COMMENT '修改时间',
     start_time          string COMMENT '生效时间',
     end_time            string COMMENT '失效时间'
 )
@@ -52,7 +50,6 @@ SELECT id
      , cost_id
      , old_name
      , operator_man
-     , DATE_FORMAT(created_at, 'yyyy-MM-dd HH:mm:ss') as created_at
      , DATE_FORMAT(updated_at, 'yyyy-MM-dd HH:mm:ss') as updated_at
 FROM dwd.dim_place_costname_change_record
 WHERE id IS NOT NULL
@@ -78,7 +75,6 @@ SELECT id
      , cost_id
      , old_name
      , operator_man
-     , DATE_FORMAT(created_at, 'yyyy-MM-dd HH:mm:ss') as created_at
      , DATE_FORMAT(updated_at, 'yyyy-MM-dd HH:mm:ss') as updated_at
 FROM dw.tdlive_dim_place_costname
 ;
@@ -106,10 +102,10 @@ SELECT id
      , cost_id
      , old_name
      , operator_man
-     , created_at
-     , updated_at
-     , IF(rn = 1,updated_at)        AS start_time
-     , COALESCE(end_time, '9999-01-01 00:00:00') AS end_time
+     , updated_at               AS start_time
+     , IF(LAG(updated_at) OVER (PARTITION BY id ORDER BY updated_at DESC ) IS NOT NULL,
+          LAG(updated_at) OVER (PARTITION BY id ORDER BY updated_at DESC ),
+          '9999-01-01 00:00:00') AS end_time --下一次时间
 FROM (SELECT id
            , name_type
            , main_account
@@ -130,9 +126,6 @@ FROM (SELECT id
            , cost_id
            , old_name
            , operator_man
-           , created_at
            , updated_at
-           , LAG(updated_at, 1, NULL) OVER (PARTITION BY id ORDER BY updated_at DESC) AS end_time
-           , RANK() OVER (PARTITION BY id ORDER BY updated_at ASC)                    AS rn
       FROM aaa) a
 ;
