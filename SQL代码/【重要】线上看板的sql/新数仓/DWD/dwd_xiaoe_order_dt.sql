@@ -2,8 +2,9 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
 (
     id                  int COMMENT 'ID自增',
     xe_id               string COMMENT 'xiaoe 订单id',
+    member_id           bigint COMMENT 'xiaoe member_id',
     user_id             string COMMENT 'xiaoe uid',
-    special_id             string COMMENT '商品id',
+    special_id          string COMMENT '商品id',
     resource_type       int COMMENT '商品类型',
     cou_price           int COMMENT '优惠券抵扣金额 单位分',
     channel_info        string COMMENT '渠道来源',
@@ -41,7 +42,6 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
 
-show CREATE TABLE dwd.dwd_xiaoe_order_dt
 
 -- 清洗空字符串为null
 CREATE TEMPORARY TABLE result AS
@@ -82,8 +82,52 @@ SELECT id
      , channel_pagestat_id
      , sys_shop_id
 FROM dw.tdlive_xiaoe_order_dt
-WHERE dt = '${datebuf}';
+WHERE dt = '${datebuf}'
+  AND resource_type IN (8, 100008)
+  AND order_state IN (1, 10, 11)
+  AND xiaoe_order_type != '开放API导入订单';
+  -- 去掉price>0限制，否则会剃掉换号后的订单
+--   AND price > 0;
 
 INSERT OVERWRITE TABLE dwd.dwd_xiaoe_order_dt PARTITION (dt = '${datebuf}')
-SELECT *
-FROM result;
+SELECT a.id
+     , a.xe_id
+     , xm.id AS member_id
+     , a.user_id
+     , a.special_id
+     , a.resource_type
+     , a.cou_price
+     , a.channel_info
+     , a.price
+     , a.order_state
+     , a.pay_time
+     , a.refund_money
+     , a.created_at
+     , a.sync_time
+     , a.unit_price
+     , a.pay_way
+     , a.xe_app_id
+     , a.out_order_id
+     , a.transaction_id
+     , a.refund_created_at
+     , a.department
+     , a.user_group
+     , a.order_type
+     , a.parent_orderno
+     , a.create_uid
+     , a.parent_price
+     , a.is_agreement
+     , a.agree_from
+     , a.sub_mchid
+     , a.xiaoe_order_type
+     , a.sys_version
+     , a.per
+     , a.owner_id
+     , a.owner_class
+     , a.h5_id
+     , a.channel_pagestat_id
+     , a.sys_shop_id
+FROM result a
+         LEFT JOIN
+     dwd.dwd_xiaoe_member xm
+     ON a.user_id = xm.user_id;

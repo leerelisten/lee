@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special_day
+CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
 (
     `id`                 int COMMENT 'ID自增',
     `special_id`            string COMMENT 'xiaoe id',
@@ -146,9 +146,10 @@ SELECT id
      , order_amount
 FROM xiaoe_special_1;
 
-TRUNCATE TABLE dwd.dwd_xiaoe_special_day;
+
+TRUNCATE TABLE dwd.dwd_xiaoe_special;
 -- 增加goods_start_date，并处理特殊期次
-INSERT INTO dwd.dwd_xiaoe_special_day
+INSERT INTO dwd.dwd_xiaoe_special
 SELECT id
      , special_id
      , goods_name

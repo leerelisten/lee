@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS dwd.tdlive_xiaoe_vip_member
+CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_vip_member
 (
     `id`                              int COMMENT 'ID自增',
     `class_id`                        int COMMENT '班级',
@@ -9,10 +9,10 @@ CREATE TABLE IF NOT EXISTS dwd.tdlive_xiaoe_vip_member
     `teacher_comment_num`             smallint COMMENT '点评次数',
     `created_at`                      string COMMENT '添加时间',
     `updated_at`                      string COMMENT '修改时间',
-    `xiaoe_member_id`                 int COMMENT 'xiaoe_member的id',
-    `xiaoe_order_resource_id`         string COMMENT 'xiaoe_order的resource_id',
+    `member_id`                       bigint COMMENT 'xiaoe_member的id',
+    `special_id`                      string COMMENT 'xiaoe_order的resource_id',
     `xe_app_id`                       string COMMENT '小鹅店铺appid',
-    `xiaoe_order_id`                  string COMMENT 'xiaoe_order的xe_id',
+    `xe_id`                           string COMMENT 'xiaoe_order的xe_id',
     `pay_time`                        timestamp COMMENT '付款时间',
     `last_learn_time`                 timestamp COMMENT '最近一次上课时间',
     `last_follow_time`                timestamp COMMENT '最新跟进时间',
@@ -31,9 +31,9 @@ CREATE TABLE IF NOT EXISTS dwd.tdlive_xiaoe_vip_member
     COMMENT '付费学员表'
     STORED AS ORC;
 
-TRUNCATE TABLE dwd.tdlive_xiaoe_vip_member;
+TRUNCATE TABLE dwd.dwd_xiaoe_vip_member;
 
-INSERT INTO dwd.tdlive_xiaoe_vip_member
+INSERT INTO dwd.dwd_xiaoe_vip_member
 SELECT id
      , class_id
      , class_sales_id

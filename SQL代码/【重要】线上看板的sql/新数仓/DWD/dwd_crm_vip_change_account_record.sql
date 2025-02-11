@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_change_account_record
 
 
 
-INSERT OVERWRITE TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt = '2025-02-07')
+INSERT OVERWRITE TABLE dwd.dwd_crm_vip_change_account_record PARTITION (dt = '${datebuf}')
 SELECT id
      , IF(xe_app_id = '', NULL, xe_app_id)                             AS xe_app_id
      , xiaoe_vip_member_id                                             AS vip_member_id
