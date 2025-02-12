@@ -24,7 +24,7 @@
 
 SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#${datebuf}";
 USE app;
-CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
 (
     d_date              STRING COMMENT '日期',
     is_abroad           STRING COMMENT '海外/国内',
@@ -356,7 +356,7 @@ WITH cost AS
                       0))                                                                         AS ifok5
         FROM user_info
         GROUP BY TO_DATE(created_at)
-               ,is_abroad
+               , is_abroad
                , goods_name
                , cat
                , department
@@ -441,8 +441,7 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY
-             is_abroad
+     GROUP BY is_abroad
             , goods_name
             , cat
             , platform_name
@@ -451,15 +450,15 @@ WITH cost AS
             , user_group
             , sales_name
          GROUPING SETS (
-              (is_abroad,goods_name, cat)
-            , (is_abroad,goods_name, cat, platform_name)
-            , (is_abroad,goods_name, cat, platform_name, pos)
-            , (is_abroad,goods_name, cat, department)
-            , (is_abroad,goods_name, cat, department, user_group)
-            , (is_abroad,goods_name, cat, department, user_group, sales_name)
-            , (is_abroad,goods_name, cat, platform_name, pos, department)
-            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group)
-            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group, sales_name)
+            (is_abroad, goods_name, cat)
+            , (is_abroad, goods_name, cat, platform_name)
+            , (is_abroad, goods_name, cat, platform_name, pos)
+            , (is_abroad, goods_name, cat, department)
+            , (is_abroad, goods_name, cat, department, user_group)
+            , (is_abroad, goods_name, cat, department, user_group, sales_name)
+            , (is_abroad, goods_name, cat, platform_name, pos, department)
+            , (is_abroad, goods_name, cat, platform_name, pos, department, user_group)
+            , (is_abroad, goods_name, cat, platform_name, pos, department, user_group, sales_name)
          ))
 
 
@@ -526,7 +525,8 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails, dept.emails,
+                 dept1.emails) AS permission
 FROM r1 a
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
@@ -535,7 +535,7 @@ FROM r1 a
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
-         LEFT JOIN (SELECT emails,is_abroad
+         LEFT JOIN (SELECT emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1433'
@@ -547,10 +547,10 @@ FROM r1 a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1433'
                       AND permission_type = 'platform_pos'
-                      AND is_abroad = '全部' ) pp
+                      AND is_abroad = '全部') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
-         LEFT JOIN (SELECT platform_name, pos, emails,is_abroad
+         LEFT JOIN (SELECT platform_name, pos, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1433'
@@ -566,11 +566,26 @@ FROM r1 a
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails,is_abroad
+         LEFT JOIN (SELECT cat, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1433'
                       AND permission_type = 'cat'
                       AND is_abroad != '全部') ct1
                    ON a.cat = ct1.cat
-                       AND a.is_abroad = ct1.is_abroad;
+                       AND a.is_abroad = ct1.is_abroad
+         LEFT JOIN (SELECT department, emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1433'
+                      AND permission_type = 'department'
+                      AND is_abroad = '全部') dept
+                   ON a.department = dept.department
+         LEFT JOIN (SELECT department, emails, is_abroad
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1433'
+                      AND permission_type = 'department'
+                      AND is_abroad != '全部') dept1
+                   ON a.department = dept1.department
+                       AND a.is_abroad = dept1.is_abroad;
