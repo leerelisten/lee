@@ -22,7 +22,7 @@
 --20241118 需下掉cac、GMV 数据
 
 
-SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#${datebuf}";
+SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#2025-02-12";
 USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
 (
@@ -44,9 +44,12 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
     pay_num_D5          float COMMENT 'D5正价课订单数(单)',
     pay_num_D6          float COMMENT 'D6正价课订单数(单)',
     pay_num_D7          float COMMENT 'D7正价课订单数(单)',
+    pay_num_D8          float COMMENT 'D8正价课订单数(单)',
     pay_num_D14         float COMMENT 'D14正价课订单数(个)',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数(单)',
+    pay_user_num_1980   int COMMENT '1980正价课例子数(个)',
+    pay_user_num_999    int COMMENT '999正价课例子数(个)',
     conv_rate_D4        float COMMENT 'D4转化率(%)',
     conv_rate_D7        float COMMENT 'D7转化率(%)',
     conv_rate_D14       float COMMENT 'D14转化率(%)',
@@ -105,7 +108,7 @@ WITH cost AS
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
      FROM da.da_course_daily_cost_by_adid
-     WHERE dt = '${datebuf}'
+     WHERE dt = '2025-02-12'
      GROUP BY cost_id
             , d_date)
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
@@ -149,6 +152,7 @@ WITH cost AS
           , a.pay_sum_D6
           , a.pay_num_D7
           , a.pay_sum_D7
+          , a.pay_num_D8
           , a.pay_num_D14
           , a.pay_sum_D14
           , a.ifcome0
@@ -171,7 +175,7 @@ WITH cost AS
           , a.dt
           , a.is_abroad
      FROM dw.dws_sale_camping_user_day a
-     WHERE a.dt = '${datebuf}'
+     WHERE a.dt = '2025-02-12'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
@@ -183,7 +187,7 @@ WITH cost AS
           , d_date
           , COUNT(*) num
      FROM users
-     WHERE dt = '${datebuf}'
+     WHERE dt = '2025-02-12'
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
@@ -252,6 +256,7 @@ WITH cost AS
              , a.pay_sum_D6
              , a.pay_num_D7
              , a.pay_sum_D7
+             , a.pay_num_D8
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_abroad
@@ -296,6 +301,12 @@ WITH cost AS
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                       0))                                                                         AS pay_num            -- 正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
+                      ifbuy,
+                      0))                                                                         AS pay999_user_num    -- 购买999正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
+                      ifbuy,
+                      0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
@@ -321,6 +332,8 @@ WITH cost AS
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
                       0))                                                                         AS pay_num_D7         -- D7正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
+                      0))                                                                         AS pay_num_D8         -- D7正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
                       0))                                                                         AS pay_sum_D7         -- D7正价课GMV
 
@@ -366,7 +379,7 @@ WITH cost AS
                , sales_name)
 
    , r1 AS
-    (SELECT '${datebuf}'                                          AS d_date
+    (SELECT '2025-02-12'                                          AS d_date
           , is_abroad
           , goods_name
           , CASE
@@ -400,9 +413,13 @@ WITH cost AS
 --           , SUM(pay_sum_D6)                                       AS pay_sum_D6
           , SUM(pay_num_D7)                                       AS pay_num_D7
 --           , SUM(pay_sum_D7)                                       AS pay_sum_D7
+          , SUM(pay_num_D8)                                       AS pay_num_D8
+
           , SUM(pay_num_D14)                                      AS pay_num_D14
 --           , SUM(pay_sum_D14)                                      AS pay_sum_D14
           , SUM(pay_user_num)                                     AS pay_user_num
+          , SUM(pay1980_user_num)                                 AS pay_user_num_1980
+          , SUM(pay999_user_num)                                  AS pay_user_num_999
           , SUM(pay_num)                                          AS pay_num
 --           , SUM(pay_sum)                                          AS pay_sum
           , NVL(SUM(pay_num_D4) / SUM(user_num) * 100, 0)         AS conv_rate_D4
@@ -468,7 +485,7 @@ TABLE
 app.c_app_course_period_sale_coversion_rate_dashboard
 PARTITION
 (
-dt = '${datebuf}'
+dt = '2025-02-12'
 )
 SELECT a.d_date
      , a.is_abroad
@@ -488,8 +505,11 @@ SELECT a.d_date
      , a.pay_num_D5
      , a.pay_num_D6
      , a.pay_num_D7
+     , a.pay_num_D8
      , a.pay_num_D14
      , a.pay_user_num
+     , a.pay_user_num_1980
+     , a.pay_user_num_999
      , a.pay_num
      , a.conv_rate_D4
      , a.conv_rate_D7
@@ -530,21 +550,21 @@ SELECT a.d_date
 FROM r1 a
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
          LEFT JOIN (SELECT emails, is_abroad
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'all'
                       AND is_abroad != '全部') all_p1
                    ON a.is_abroad = all_p1.is_abroad
          LEFT JOIN (SELECT platform_name, pos, emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'platform_pos'
                       AND is_abroad = '全部') pp
@@ -552,7 +572,7 @@ FROM r1 a
                        AND a.pos = pp.pos
          LEFT JOIN (SELECT platform_name, pos, emails, is_abroad
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'platform_pos'
                       AND is_abroad != '全部') pp1
@@ -561,14 +581,14 @@ FROM r1 a
                        AND a.is_abroad = pp1.is_abroad
          LEFT JOIN (SELECT cat, emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
          LEFT JOIN (SELECT cat, emails, is_abroad
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'cat'
                       AND is_abroad != '全部') ct1
@@ -576,14 +596,14 @@ FROM r1 a
                        AND a.is_abroad = ct1.is_abroad
          LEFT JOIN (SELECT department, emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'department'
                       AND is_abroad = '全部') dept
                    ON a.department = dept.department
          LEFT JOIN (SELECT department, emails, is_abroad
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-02-12'
                       AND report_id = '1433'
                       AND permission_type = 'department'
                       AND is_abroad != '全部') dept1
