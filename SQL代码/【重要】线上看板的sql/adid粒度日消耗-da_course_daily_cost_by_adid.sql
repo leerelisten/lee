@@ -94,12 +94,21 @@ WITH base AS
                 WHEN cdate >= '2024-12-25'
                     AND cost_id = '1810685220529177'
                     THEN '二类'
+                WHEN cdate >= '2024-12-31'
+                    AND cost_id in ('1814944431398107','1814944430876682')
+                    THEN '二类'
                 WHEN cdate >= '2025-01-07'
                     AND cost_id = '1795114277996554'
                     THEN '二类'
                 WHEN cdate >= '2025-01-09'
                     AND cost_id = '1806697066208361'
                     THEN '二类'
+                when cdate >= '2025-02-05'
+                    and cost_id = '1797548050126858'
+                    then '二类'
+                when cdate >= '2025-02-10'
+                    and cost_id = '1814944335535241'
+                    then '二类'
                 ELSE '其他'
             END                        AS douyin_type
      FROM (SELECT cdate         --抓取日期

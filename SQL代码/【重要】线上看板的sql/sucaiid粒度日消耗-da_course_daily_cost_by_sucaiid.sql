@@ -72,25 +72,33 @@ WITH base AS
                , convert_cnt           AS convert_cnt
                , CASE
                     WHEN cdate >= '2024-10-12'
-                        and cost_id IN (
-                                        '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
-                                        '1794472206435465'
-                            )
+                        AND cost_id IN (
+                                    '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
+                                    '1794472206435465')
                         THEN '二类'
-                    when cdate >= '2024-11-26'
-                        and cost_id = '1803725157131419'
+                    WHEN cdate >= '2024-11-26'
+                        AND cost_id = '1803725157131419'
                         THEN '二类'
-                    when cdate >= '2024-12-21'
-                        and cost_id = '1810685219322185'
+                    WHEN cdate >= '2024-12-21'
+                        AND cost_id = '1810685219322185'
+                        THEN '二类'
+                    WHEN cdate >= '2024-12-25'
+                        AND cost_id = '1810685220529177'
+                        THEN '二类'
+                    WHEN cdate >= '2024-12-31'
+                        AND cost_id in ('1814944431398107','1814944430876682')
+                        THEN '二类'
+                    WHEN cdate >= '2025-01-07'
+                        AND cost_id = '1795114277996554'
+                        THEN '二类'
+                    WHEN cdate >= '2025-01-09'
+                        AND cost_id = '1806697066208361'
+                        THEN '二类'
+                    when cdate >= '2025-02-05'
+                        and cost_id = '1797548050126858'
                         then '二类'
-                    when cdate >= '2024-12-25'
-                        and cost_id = '1810685220529177'
-                        then '二类'
-                    when cdate >= '2025-01-07'
-                        and cost_id = '1795114277996554'
-                        then '二类'
-                    when cdate >= '2025-01-09'
-                        and cost_id = '1806697066208361'
+                    when cdate >= '2025-02-10'
+                        and cost_id = '1814944335535241'
                         then '二类'
                     ELSE '其他'
                  END                   AS douyin_type
