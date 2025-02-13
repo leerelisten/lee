@@ -28,5 +28,6 @@ SELECT id
      , IF(mobile = '', NULL, mobile)                 AS mobile
      , department_id
      , IF(avatar = '', NULL, avatar)                 AS avatar
-     , IF(email RLIKE '_n$', 1, 0)                   AS is_delete
+     -- 如果邮箱不以com结尾，则认为是测试账号，剔除
+     , IF(email NOT RLIKE 'com$', 1, 0)              AS is_delete
 FROM ods.ods_admin_users;
