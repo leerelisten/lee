@@ -60,12 +60,14 @@ WITH base AS
                 WHEN t1.advertiser_id RLIKE '本地推直播' THEN '本地推直播'
                 WHEN t1.advertiser_id RLIKE '视频号直播$' THEN '腾讯视频号直播付费流'
                 WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
-                WHEN t1.advertiser_id RLIKE '千川直播（虚拟）' THEN '千川直播（虚拟）'
-                WHEN t1.advertiser_id RLIKE '千川直播' THEN '千川直播'
+                WHEN t1.advertiser_id RLIKE '千川直播（虚拟）$' THEN '千川直播（虚拟）'
+                WHEN t1.advertiser_id RLIKE '千川直播$' THEN '千川直播'
                 WHEN t1.advertiser_id RLIKE '小店随心推' THEN '小店随心推'
                 WHEN t1.advertiser_id RLIKE '脸书' THEN '脸书'
                 WHEN t1.advertiser_id RLIKE '大屏' THEN '大屏'
                 WHEN t1.advertiser_id RLIKE '瑜伽' THEN '腾讯视频号直播付费流（瑜伽）'
+                WHEN t1.advertiser_id RLIKE '谷歌' THEN '谷歌'
+
                 ELSE t2.d_pos END      AS pos
           , t2.open_agent              AS open_agent
           , t2.operation_agent         AS operation_agent

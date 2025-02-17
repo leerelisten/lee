@@ -132,10 +132,11 @@ WITH buycourse AS
                 WHEN a.pos = '大屏' THEN '非标-大屏'
                 WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
                 WHEN a.pos in ('抖音信息流下载','腾讯信息流下载','快手信息流下载') THEN '非标-太极APP'
+                WHEN a.pos = '谷歌' THEN '海外投放组-谷歌'
                 ELSE a.cost_id END             AS cost_id2
           , CASE
                 WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '脸书', '大屏',
-                               '千川直播（虚拟）','抖音信息流下载','腾讯信息流下载','快手信息流下载') THEN CONCAT_WS(
+                               '千川直播（虚拟）','抖音信息流下载','腾讯信息流下载','快手信息流下载','谷歌') THEN CONCAT_WS(
                         '-',
                         CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                         SUBSTR(a.goods_name, 4, 2),
