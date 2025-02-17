@@ -3,7 +3,7 @@
 -- 换号有单子，需要剔除这条记录，保留换号后的订单，同时新增一个换号前账号的字段。
 -- 增加延期前后的数据字段，和换号前后的数据字段。
 
-CREATE TABLE dws.dws_xiaoe_order_dt
+CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
 (
     `id`                      int COMMENT 'ID自增',
     `xe_id`                   string COMMENT 'xiaoe订单id',
@@ -253,7 +253,7 @@ SELECT a.ex_unionid
      , MIN(b.created_at) AS created_at
 FROM (SELECT ex_unionid, member_id, special_id, sales_id FROM dw.dws_place_order_firstsale) a
          LEFT JOIN
-     dw.tdlive_place_sales c
+     dwd.dwd_place_sales c
      ON a.sales_id = c.id
          LEFT JOIN
      (SELECT *
@@ -339,5 +339,3 @@ FROM xiaoe_order t1
         AND ex_unionid <> ''
       GROUP BY ex_unionid) t3
      ON a.unionid = t3.ex_unionid;
-
-
