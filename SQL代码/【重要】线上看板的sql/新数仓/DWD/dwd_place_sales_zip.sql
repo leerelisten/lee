@@ -1,8 +1,8 @@
-
 CREATE TABLE IF NOT EXISTS dwd.dwd_place_sales_zip
 (
     sales_id       INT COMMENT 'ID自增',
     sales_name     STRING COMMENT '人员名称',
+    sale_name_real STRING COMMENT '人员真名',
     nickname       STRING COMMENT '昵称',
     phone          STRING COMMENT '手机号',
     clean_email    STRING COMMENT '清洗后的email',
@@ -16,65 +16,66 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_place_sales_zip
     STORED AS orcfile;
 ;
 
-INSERT  OVERWRITE TABLE dwd.dwd_place_sales_zip
-SELECT sales_id
-     , sales_name
-     , nickname
-     , phone
-     , clean_email
-     , corp_userid
-     , corp_xt_userid
-     , corpid
-     , update_time               AS start_time
-     , IF(LAG(update_time) OVER (PARTITION BY clean_email ORDER BY update_time DESC ) IS NOT NULL,
-          LAG(update_time) OVER (PARTITION BY clean_email ORDER BY update_time DESC ),
+
+INSERT OVERWRITE TABLE dwd.dwd_place_sales_zip
+SELECT t1.sales_id
+     , t1.sales_name
+     , au.name                   AS sale_name_real
+     , t1.nickname
+     , t1.phone
+     , t1.clean_email
+     , t1.corp_userid
+     , t1.corp_xt_userid
+     , t1.corpid
+     , t1.update_time            AS start_time
+     , IF(LAG(t1.update_time) OVER (PARTITION BY t1.clean_email ORDER BY t1.update_time DESC ) IS NOT NULL,
+          LAG(t1.update_time) OVER (PARTITION BY t1.clean_email ORDER BY t1.update_time DESC ),
           '9999-01-01 00:00:00') AS end_time --下一次时间
-FROM (
-         SELECT sales_id
-              , sales_name
-              , nickname
-              , phone
-              , update_time
-              , clean_email
-              , corp_userid
-              , corp_xt_userid
-              , corpid
-         FROM (
-                  --历史全量变记录
-                  SELECT sales_id
-                       , sales_name
-                       , nickname
-                       , phone
-                       , update_time
-                       , SPLIT(email, '_')[0]                                                            AS clean_email
-                       , IF(TRIM(corp_userid) = '', NULL, corp_userid)  as corp_userid
-                       , IF(TRIM(corp_xt_userid) = '', NULL, corp_xt_userid)  as corp_xt_userid
-                       , corpid
-                  FROM dwd.dwd_place_sales_change_record
+FROM (SELECT sales_id
+           , sales_name
+           , nickname
+           , phone
+           , update_time
+           , clean_email
+           , corp_userid
+           , corp_xt_userid
+           , corpid
+      FROM (
+               --历史全量变记录
+               SELECT sales_id
+                    , sales_name
+                    , nickname
+                    , phone
+                    , update_time
+                    , SPLIT(email, '_')[0]                                AS clean_email
+                    , IF(TRIM(corp_userid) = '', NULL, corp_userid)       AS corp_userid
+                    , IF(TRIM(corp_xt_userid) = '', NULL, corp_xt_userid) AS corp_xt_userid
+                    , corpid
+               FROM dwd.dwd_place_sales_change_record
 
-                       --当前place_sales表数据
-                  UNION ALL
-                  SELECT id     AS sales_id
-                       , name   AS sales_name
-                       , nickname
-                       , phone
-                       , uptime AS update_time
-                       , clean_email
-                       , corp_userid
-                       , corp_xt_userid
-                       , corpid
-                  FROM dwd.dwd_place_sales
-              ) a
-         GROUP BY sales_id
-                , sales_name
-                , nickname
-                , phone
-                , update_time
-                , clean_email
-                , corp_userid
-                , corp_xt_userid
-                , corpid
-     ) t1
-WHERE clean_email <> '' --没有email无法登录后台
+               --当前place_sales表数据
+               UNION ALL
+               SELECT id     AS sales_id
+                    , name   AS sales_name
+                    , nickname
+                    , phone
+                    , uptime AS update_time
+                    , clean_email
+                    , corp_userid
+                    , corp_xt_userid
+                    , corpid
+               FROM dwd.dwd_place_sales) a
+      GROUP BY sales_id
+             , sales_name
+             , nickname
+             , phone
+             , update_time
+             , clean_email
+             , corp_userid
+             , corp_xt_userid
+             , corpid) t1
+         LEFT JOIN
+     dwd.dwd_admin_users au
+     ON t1.clean_email = au.email
+WHERE t1.clean_email <> '' --没有email无法登录后台
 ;
-
