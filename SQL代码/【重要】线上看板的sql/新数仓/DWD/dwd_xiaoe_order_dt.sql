@@ -86,7 +86,7 @@ WHERE dt = '${datebuf}'
   AND resource_type IN (8, 100008)
   AND order_state IN (1, 10, 11)
   AND xiaoe_order_type != '开放API导入订单';
-  -- 去掉price>0限制，否则会剃掉换号后的订单
+-- 去掉price>0限制，否则会剃掉换号后的订单
 --   AND price > 0;
 
 INSERT OVERWRITE TABLE dwd.dwd_xiaoe_order_dt PARTITION (dt = '${datebuf}')
@@ -130,4 +130,5 @@ SELECT a.id
 FROM result a
          LEFT JOIN
      dwd.dwd_xiaoe_member xm
-     ON a.user_id = xm.user_id;
+     ON a.user_id = xm.user_id
+         AND a.special_id = xm.special_id;
