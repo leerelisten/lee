@@ -28,8 +28,8 @@ SELECT t1.sales_id
      , t1.corp_xt_userid
      , t1.corpid
      , t1.update_time            AS start_time
-     , IF(LAG(t1.update_time) OVER (PARTITION BY t1.clean_email ORDER BY t1.update_time DESC ) IS NOT NULL,
-          LAG(t1.update_time) OVER (PARTITION BY t1.clean_email ORDER BY t1.update_time DESC ),
+     , IF(LAG(t1.update_time) OVER (PARTITION BY t1.sales_id ORDER BY t1.update_time DESC ) IS NOT NULL,
+          LAG(t1.update_time) OVER (PARTITION BY t1.sales_id ORDER BY t1.update_time DESC ),
           '9999-01-01 00:00:00') AS end_time --下一次时间
 FROM (SELECT sales_id
            , sales_name
