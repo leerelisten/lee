@@ -23,7 +23,7 @@ SELECT t1.sales_id
      , au.name                   AS sale_name_real
      , t1.nickname
      , t1.phone
-     , t1.clean_email
+     , LOWER(t1.clean_email)     AS clean_email
      , t1.corp_userid
      , t1.corp_xt_userid
      , t1.corpid
