@@ -19,9 +19,11 @@ CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
     `cou_price`               int COMMENT '优惠券抵扣金额单位分',
     `channel_info`            string COMMENT '渠道来源',
     `price`                   float COMMENT '实付价格单位元',
+    `pay_without_coupon`      float COMMENT '实付金额，减掉优惠券退回金额之后的实际支付金额',
     `order_state`             int COMMENT '订单状态',
     `pay_time`                string COMMENT '支付时间',
     `refund_money`            int COMMENT '退款金额',
+    `refund_without_coupon`   float COMMENT '实际退款金额，去掉优惠券退款',
     `created_at`              string COMMENT '创建时间',
     `sync_time`               int COMMENT '同步时间',
     `unit_price`              int COMMENT '商品单价单位分',
@@ -50,7 +52,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
     `is_before_change`        int COMMENT '当前订单是否换号而来',
     `wx_add_time`             string COMMENT '加微时间'
 ) COMMENT 'DWS层xiaoe_order表'
-    PARTITIONED BY (dt string )
+    PARTITIONED BY (dt string)
     STORED AS ORC;
 
 
@@ -283,9 +285,11 @@ SELECT t1.id
      , t1.cou_price
      , t1.channel_info
      , t1.price
+     , IF(pt.id > 0, pt.order_amount, 0)                            AS pay_without_coupon
      , t1.order_state
      , t1.pay_time
      , t1.refund_money
+     , IF(pt.id > 0, 0, t1.refund_money)                            AS refund_without_coupon
      , t1.created_at
      , t1.sync_time
      , t1.unit_price
@@ -348,4 +352,9 @@ FROM xiaoe_order t1
       WHERE ex_unionid IS NOT NULL
         AND ex_unionid <> ''
       GROUP BY ex_unionid) t3
-     ON a.unionid = t3.ex_unionid;
+     ON a.unionid = t3.ex_unionid
+         LEFT JOIN
+     dw.tdlive_crm_product_types pt
+     ON xc.type = pt.id
+         AND (t1.price - t1.refund_money / 100) = pt.order_amount
+         AND t1.refund_money > 0;

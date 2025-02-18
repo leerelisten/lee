@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
 (
     `id`                 int COMMENT 'ID自增',
-    `special_id`            string COMMENT 'xiaoe id',
+    `special_id`         string COMMENT 'xiaoe id',
     `goods_name`         string COMMENT '标题',
     `goods_date`         date COMMENT '期次日期',
     `goods_start_date`   date COMMENT '期次开始日期',
@@ -58,45 +58,48 @@ SELECT a.id
      , b.type
      , c.order_coefficient
      , c.order_amount
-FROM (SELECT id
-           , xe_id                                             AS special_id
-           , goods_name
-           , REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})')     AS goods_date
-           , img_url_compressed
-           , IF(sync_time = 0, NULL, FROM_UNIXTIME(sync_time)) AS sync_time
-           , sale_status
-           , is_deleted
-           , created_at
-           , resource_type
-           , xe_app_id
-           , price_high
-           , sale_at
-           , IF(label_name = 'null', NULL, label_name)         AS label_name
-           , IF(begin_time = 'null', NULL, begin_time)         AS begin_time
-           , IF(detail_content = 'null', NULL, detail_content) AS detail_content
-           , IF(page_url = '', NULL, page_url)                 AS page_url
-           , period_type
-           , IF(period_value = '', NULL, period_value)         AS period_value
-           , CASE
-                 WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血' THEN '太极'
-                 WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
-                 WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-                 WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
-                 WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
-                 ELSE category END                             AS cat
-           , sys_version
-           , sys_shop_id
-      FROM dw.tdlive_xiaoe_special
-      WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架'
+FROM (SELECT *
+      FROM (SELECT id
+                 , xe_id                                                   AS special_id
+                 , goods_name
+                 , REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})')           AS goods_date
+                 , img_url_compressed
+                 , IF(sync_time = 0, NULL, FROM_UNIXTIME(sync_time))       AS sync_time
+                 , sale_status
+                 , is_deleted
+                 , created_at
+                 , resource_type
+                 , xe_app_id
+                 , price_high
+                 , sale_at
+                 , IF(label_name = 'null', NULL, label_name)               AS label_name
+                 , IF(begin_time = 'null', NULL, begin_time)               AS begin_time
+                 , IF(detail_content = 'null', NULL, detail_content)       AS detail_content
+                 , IF(page_url = '', NULL, page_url)                       AS page_url
+                 , period_type
+                 , IF(period_value = '', NULL, period_value)               AS period_value
+                 , CASE
+                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血' THEN '太极'
+                       WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
+                       WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
+                       WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                       WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
+                       ELSE category END                                   AS cat
+                 , sys_version
+                 , sys_shop_id
+                 , ROW_NUMBER() OVER (PARTITION BY xe_id ORDER BY id DESC) AS rn
+            FROM dw.tdlive_xiaoe_special
+            WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架'
 -- 剔除单节课程
-        AND goods_name NOT RLIKE '节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
-        AND goods_name RLIKE '太极|柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
-        AND label_name = ''
+              AND goods_name NOT RLIKE '节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
+              AND goods_name RLIKE '太极|柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
+              AND label_name = ''
 --   AND created_at > '2024-05-01 00:00:00'
-        -- 只匹配 240902 或 20240902 类型的日期
-        AND goods_name RLIKE '(^|[^\\d])(\\d{6}|\\d{8})($|[^\\d])'
-        -- 剔除日期匹配到手机号码的，或者未知的日期
-        AND SUBSTR(REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})'), 1, 1) >= 2) a
+              -- 只匹配 240902 或 20240902 类型的日期
+              AND goods_name RLIKE '(^|[^\\d])(\\d{6}|\\d{8})($|[^\\d])'
+              -- 剔除日期匹配到手机号码的，或者未知的日期
+              AND SUBSTR(REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})'), 1, 1) >= 2) aa
+      WHERE rn = 1) a
          LEFT JOIN
      dw.tdlive_xiaoe_class b
      ON a.special_id = b.resource_id
