@@ -285,7 +285,7 @@ SELECT t1.id
      , t1.cou_price
      , t1.channel_info
      , t1.price
-     , IF(pt.id > 0, pt.order_amount, 0)                            AS pay_without_coupon
+     , IF(pt.id > 0, pt.order_amount, t1.price)                     AS pay_without_coupon
      , t1.order_state
      , t1.pay_time
      , t1.refund_money
