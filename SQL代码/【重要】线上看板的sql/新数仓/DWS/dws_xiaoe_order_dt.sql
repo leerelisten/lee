@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
     `user_id`                 string COMMENT 'xiaoeuid',
     `special_type`            int COMMENT '商品类型，同product_type中的id',
     `special_id`              string COMMENT '商品id',
+    `goods_name`              string COMMENT '商品名称',
     `curr_class_sale_id`      bigint COMMENT '当前课程班主任',
     `before_delay_special_id` string COMMENT '当期次延期前special_id',
     `after_delay_special_id`  string COMMENT '当期次延期后special_id',
@@ -274,6 +275,7 @@ SELECT t1.id
      , t1.user_id
      , xc.type                                                      AS special_type
      , t1.special_id
+     , xs.goods_name
      , t1.curr_class_sale_id
      , t1.before_delay_special_id
      , t1.after_delay_special_id
@@ -312,6 +314,9 @@ SELECT t1.id
      , t1.is_before_change
      , COALESCE(t11.created_at, t2.created_at, t3.created_at, NULL) AS wx_add_time
 FROM xiaoe_order t1
+         LEFT JOIN
+     dwd.dwd_xiaoe_special xs
+     ON t1.special_id = xs.special_id
          LEFT JOIN
      dw.tdlive_xiaoe_class xc
      ON t1.special_id = xc.resource_id
