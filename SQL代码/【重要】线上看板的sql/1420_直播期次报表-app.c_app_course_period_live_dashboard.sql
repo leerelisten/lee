@@ -71,17 +71,16 @@ SET hive.execution.engine = tez;
 --改用账户日CAC进行计算
 WITH cost AS
     (SELECT cost_id
-          , ad_id
-          , CONCAT_WS('-', SPLIT(advertiser_name, '-')[1], SPLIT(advertiser_name, '-')[2],
-                      SPLIT(advertiser_name, '-')[3], SPLIT(advertiser_name, '-')[4]) AS agent
+          --, ad_id
+          , agent
           , d_date
           , SUM(cost)                                                                 AS cost
           , SUM(cost_real)                                                            AS cost_real
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
      GROUP BY cost_id
-            , ad_id
-            , advertiser_name
+            --, ad_id
+            , agent
             , d_date)
    ,user_data as (
     SELECT a.member_id
@@ -155,7 +154,7 @@ WITH cost AS
 )
    , user_num AS
     (SELECT cost_id2
-          , ad_id
+          --, ad_id
           , TO_DATE(created_at) AS d_date
           , COUNT(*)               num
      FROM user_data
@@ -164,19 +163,19 @@ WITH cost AS
        AND sales_id > 0
        -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
-            , ad_id
+            --, ad_id
             --,sucai_id
             , TO_DATE(created_at))
    , cac AS
     (SELECT a.cost_id
           , a.agent
-          , a.ad_id
+          --, a.ad_id
           , a.d_date
           , NVL(a.cost / b.num, 0)      AS cac
           , NVL(a.cost_real / b.num, 0) AS cac_real
      FROM cost a
               LEFT JOIN user_num b
-                        ON a.cost_id = b.cost_id2 AND a.ad_id = b.ad_id AND a.d_date = b.d_date)
+                        ON a.cost_id = b.cost_id2 AND a.d_date = b.d_date)
    , user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
@@ -192,7 +191,7 @@ WITH cost AS
              , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
              , a.cost_id2 as cost_id
              , d.agent
-             , a.ad_id
+             --, a.ad_id
              --,a.sucai_id
              , a.created_at
              , a.wx_rel_status
@@ -225,7 +224,7 @@ WITH cost AS
              ,a.pay_sum_D4
         FROM  user_data a
                   LEFT JOIN cac d
-                            ON d.cost_id = a.cost_id AND d.ad_id = a.ad_id
+                            ON d.cost_id = a.cost_id2
                                 AND d.d_date = TO_DATE(a.created_at)
     )
    , olduser AS
@@ -277,7 +276,7 @@ WITH cost AS
              , h5_id                                                                                                    -- 多了h5_id
              , NVL(agent, '')                                                                     AS agent
              , CONCAT('id_', COALESCE(cost_id, 'other'))                                          AS cost_id
-             , CONCAT('id_', COALESCE(ad_id, 'other'))                                            AS ad_id
+             --, CONCAT('id_', COALESCE(ad_id, 'other'))                                            AS ad_id
              --,sucai_id
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
@@ -356,12 +355,12 @@ WITH cost AS
                , h5_id -- 多了h5_id
                , cost_id
                , agent
-               , ad_id)
+               --, ad_id
+               )
    , result_adid AS (SELECT '${datebuf}'                                          AS d_date
                           , CASE GROUPING__ID
-                                WHEN 7 THEN '0_H5ID'
-                                WHEN 1 THEN '1_账户'
-                                WHEN 0 THEN '2_计划'
+                                WHEN 3 THEN '0_H5ID'
+                                WHEN 0 THEN '1_账户'
         END                                                                       AS grouptype
                           , goods_name
                           , cat
@@ -374,7 +373,7 @@ WITH cost AS
                           , mobile
                           , agent
                           , cost_id
-                          , ad_id
+                          , 'ALL-汇总'                                               ad_id
                           , 'ALL-汇总'                                               sucai_id
                           , 'ALL-汇总'                                               sucai_name
                           , SUM(cost)                                             AS cost                -- 账面消耗
@@ -437,13 +436,11 @@ WITH cost AS
                             , mobile
                             , agent
                             , cost_id
-                            , ad_id
+                            --, ad_id
                          GROUPING SETS (
-                            (goods_name, cat, platform_name, pos, h5_id, price, link_type_v2, mobile) --7
+                            (goods_name, cat, platform_name, pos, h5_id, price, link_type_v2, mobile) --3
                             , (goods_name, cat, platform_name, pos, h5_id, price, link_type_v2, mobile, agent
-                            , cost_id)                                                                --1
-                            , (goods_name, cat, platform_name, pos, h5_id, price, link_type_v2, mobile, agent, cost_id
-                            , ad_id)                                                                  --0
+                            , cost_id)                                                                --0
                          ))
 
 INSERT
