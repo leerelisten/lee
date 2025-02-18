@@ -76,6 +76,6 @@ FROM (SELECT sales_id
              , corpid) t1
          LEFT JOIN
      dwd.dwd_admin_users au
-     ON t1.clean_email = au.email
+     ON LOWER(t1.clean_email) = LOWER(au.email)
 WHERE t1.clean_email <> '' --没有email无法登录后台
 ;
