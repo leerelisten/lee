@@ -67,7 +67,8 @@ WITH base AS
                 WHEN t1.advertiser_id RLIKE '大屏' THEN '大屏'
                 WHEN t1.advertiser_id RLIKE '瑜伽' THEN '腾讯视频号直播付费流（瑜伽）'
                 WHEN t1.advertiser_id RLIKE '谷歌' THEN '谷歌'
-
+                WHEN t1.advertiser_id RLIKE '太极APP（抖音）$' then '抖音信息流下载'
+                WHEN t1.advertiser_id RLIKE '太极APP（腾讯）$' then '腾讯信息流下载'
                 ELSE t2.d_pos END      AS pos
           , t2.open_agent              AS open_agent
           , t2.operation_agent         AS operation_agent
@@ -177,57 +178,58 @@ WITH base AS
                                     '49187077',
                                     '49187087'
          ))
+--20250218 安晓康 调整 消耗类型 太极APP--》太极APP（抖音） 新增 太极APP（腾讯）
    --背景 20250113 新增手工录入数据 太极APP 其对应3个版位 需要按照例子占比均摊
-   , user_info AS (
-    SELECT cost_id2
-         , d_date
-         , pos
-         , cnt
-         , all_cnt
-         , (NVL(cnt, 0) / all_cnt) AS coefficien
-    FROM (
-             SELECT cost_id2
-                  , d_date
-                  , pos
-                  , COUNT(member_id) OVER (PARTITION BY pos,d_date) AS cnt     --每个期次对应版位例子
-                  , COUNT(member_id) OVER (PARTITION BY d_date)     AS all_cnt --每个期次对应例子
-             FROM dw.dws_sale_camping_user_day
-             WHERE dt = '${datebuf}'
-               AND member_status = 1
-               AND trade_state IN ('SUCCESS', 'PREPARE')
-               AND sales_id > 0
-               AND pos IN ('抖音信息流下载', '腾讯信息流下载', '快手信息流下载') --只取太极APP对应的版位
-         ) a
-    GROUP BY cost_id2, d_date, pos, cnt, all_cnt
-)
-   , base_data2 AS (
-    --关联例子获取版位和对应的消耗占比
-    SELECT dt,
-           cat,
-           platform,
-           price,
-           mobile,
-           link_type_v1,
-           link_type_v2,
-           CASE WHEN b.cost_id2 IS NOT NULL AND b.d_date IS NOT NULL THEN b.pos ELSE a.pos END                  AS pos,
-           open_agent,
-           operation_agent,
-           material_agent,
-           costid,
-           adid,
-           CASE WHEN b.cost_id2 IS NOT NULL AND b.d_date IS NOT NULL THEN a.cost * b.coefficien ELSE a.cost END AS cost,
-           dv,
-           ck,
-           type,
-           advertiser_name,
-           pay_count,
-           convert_cnt,
-           douyin_type
-    FROM base a
-             LEFT JOIN user_info b
-                       ON a.costid = b.cost_id2
-                           AND a.dt = b.d_date
-)
+--    , user_info AS (
+--     SELECT cost_id2
+--          , d_date
+--          , pos
+--          , cnt
+--          , all_cnt
+--          , (NVL(cnt, 0) / all_cnt) AS coefficien
+--     FROM (
+--              SELECT cost_id2
+--                   , d_date
+--                   , pos
+--                   , COUNT(member_id) OVER (PARTITION BY pos,d_date) AS cnt     --每个期次对应版位例子
+--                   , COUNT(member_id) OVER (PARTITION BY d_date)     AS all_cnt --每个期次对应例子
+--              FROM dw.dws_sale_camping_user_day
+--              WHERE dt = '${datebuf}'
+--                AND member_status = 1
+--                AND trade_state IN ('SUCCESS', 'PREPARE')
+--                AND sales_id > 0
+--                AND pos IN ('抖音信息流下载', '腾讯信息流下载', '快手信息流下载') --只取太极APP对应的版位
+--          ) a
+--     GROUP BY cost_id2, d_date, pos, cnt, all_cnt
+-- )
+--    , base_data2 AS (
+--     --关联例子获取版位和对应的消耗占比
+--     SELECT dt,
+--            cat,
+--            platform,
+--            price,
+--            mobile,
+--            link_type_v1,
+--            link_type_v2,
+--            CASE WHEN b.cost_id2 IS NOT NULL AND b.d_date IS NOT NULL THEN b.pos ELSE a.pos END                  AS pos,
+--            open_agent,
+--            operation_agent,
+--            material_agent,
+--            costid,
+--            adid,
+--            CASE WHEN b.cost_id2 IS NOT NULL AND b.d_date IS NOT NULL THEN a.cost * b.coefficien ELSE a.cost END AS cost,
+--            dv,
+--            ck,
+--            type,
+--            advertiser_name,
+--            pay_count,
+--            convert_cnt,
+--            douyin_type
+--     FROM base a
+--              LEFT JOIN user_info b
+--                        ON a.costid = b.cost_id2
+--                            AND a.dt = b.d_date
+-- )
 
 
 INSERT
@@ -437,5 +439,5 @@ SELECT dt
      , ck
      , pay_count
      , convert_cnt
-FROM base_data2
+FROM base
 ;
