@@ -674,7 +674,7 @@ WITH base_user AS
      FROM (SELECT t1.id
                 , t1.member_id
                 , t1.platform
-                , t1.h5_id
+                , NVL(t33.h5_id, t1.h5_id) AS                                                      h5_id
                 , t1.p_source
                 , t1.report_link
                 , t1.openid
@@ -862,6 +862,12 @@ WITH base_user AS
            -- 	) t1
            -- 20240902 全部使用线上维表
            FROM mid_v2 t1
+                    -- 20250218 新增从report_log表中优先获取h5_id
+                    LEFT JOIN (SELECT *
+                               FROM dw.tdlive_place_report_log
+                               WHERE place_order_id != 0
+                                 AND event_type = 'EVENT_ADD_WX') t33
+                              ON t1.id = t33.place_order_id
                     LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
                               ON t1.member_id = t3.member_id
                                   AND t3.created_at >= t1.wx_add_time
