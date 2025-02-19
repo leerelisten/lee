@@ -93,7 +93,7 @@ WHERE dt = '${datebuf}'
 INSERT OVERWRITE TABLE dwd.dwd_xiaoe_order_dt PARTITION (dt = '${datebuf}')
 SELECT a.id
      , a.xe_id
-     , NVL(xm.id, vm.member_id) AS member_id
+     , NVL(vm.member_id, xm.id) AS member_id
      , a.user_id
      , a.special_id
      , a.resource_type
@@ -133,10 +133,13 @@ FROM result a
          INNER JOIN
      dwd.dwd_xiaoe_special xs
      ON a.special_id = xs.special_id
-         LEFT JOIN
-     dwd.dwd_xiaoe_member xm
-     ON a.user_id = xm.user_id
-         AND a.special_id = xm.special_id
+
          LEFT JOIN
      dwd.dwd_xiaoe_vip_member vm
-     ON a.xe_id = vm.xe_id;
+     ON a.xe_id = vm.xe_id
+         LEFT JOIN
+     -- 由于xiaoe_member表中在25年之前还存在一个user_id对应多个member_id的情况，故这里直接获取最新的一个member_id
+         (SELECT *
+          FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) rn FROM dwd.dwd_xiaoe_member) a
+          WHERE rn = 1) xm
+     ON a.user_id = xm.user_id
