@@ -115,7 +115,6 @@ WITH base AS
                     then '二类'
                 ELSE '其他'
             END                        AS douyin_type
-          , '自运营' as douyin_flag
      FROM (SELECT cdate         --抓取日期
                 , platform      --渠道
                 , advertiser_id --账户id
@@ -379,7 +378,7 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.08) -- 20240813 新增腾讯公众号关注的返点
                    ELSE NVL(cost, 0)
                    END
-           WHEN dt >= '2024-10-14' and dt <= '2024-12-31' THEN
+           WHEN dt >= '2024-10-14' THEN
                -- 20241014后数据以当天和杨雯文确认的媒体政策为准
                CASE
                    -- 本地推未接入消耗
@@ -433,70 +432,6 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.41)
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
-                   ELSE NVL(cost, 0)
-                   END
-            WHEN dt >= '2025-01-01' THEN
-                CASE
-                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent RLIKE '创研'
-                       THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent RLIKE '速及'
-                       THEN NVL(cost, 0) / (1 + 0.01)
-                -- 未接入消耗
-                --    when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
-                --        then nvl(cost, 0) / (1 + 0.02)
-                   WHEN platform = '抖音' AND open_agent RLIKE '创研' and douyin_type = '二类' AND type = '自投'
-                       THEN case when douyin_flag = '自运营' then NVL(cost, 0) / (1 + 0.04)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
-
-                   WHEN platform = '抖音' AND open_agent RLIKE '创研' and douyin_type = '二类' AND type = '代投'
-                       THEN  NVL(cost, 0) / (1 + 0.02)
-
-                   WHEN platform = '抖音' AND open_agent RLIKE '创研' and douyin_type <> '二类' AND type = '自投'
-                       THEN case when material_agent = '创研' then NVL(cost, 0) / (1 + 0.015)
-                                 when douyin_flag = '自运营' then NVL(cost, 0) / (1 + 0.025)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
-
-                   WHEN platform = '抖音' AND open_agent RLIKE '创研' and douyin_type <> '二类' AND type = '代投'
-                       then NVL(cost, 0) / (1 + 0.00)
-
-                   when platform = '抖音' AND open_agent RLIKE '速及' and douyin_type = '二类' AND type = '自投'
-                       then case when douyin_flag = '自运营' then NVL(cost , 0) / (1 + 0.065)
-                                 when douyin_flag = '走量' then NVL(cost , 0) / (1 + 0.03)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
-                   when platform = '抖音' AND open_agent RLIKE '速及' and douyin_type = '四类' AND type = '自投'
-                       then case when douyin_flag = '自运营' then NVL(cost , 0) / (1 + 0.04)
-                                 when douyin_flag = '走量' then NVL(cost , 0) / (1 + 0.02)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
-
-                   when platform = '抖音' AND open_agent RLIKE '速及' and douyin_type not in  ('二类','四类') AND type = '自投'
-                       then case when douyin_flag = '自运营' then NVL(cost , 0) / (1 + 0.035)
-                                 when douyin_flag = '走量' then NVL(cost , 0) / (1 + 0.02)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
-
-                   WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent RLIKE '京雅' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent RLIKE '京雅' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent NOT RLIKE '京雅' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent NOT RLIKE '京雅' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.01)
-
-                   WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
-                       THEN NVL(cost, 0) / (1 + 0.26)
-                   WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
-                       THEN NVL(cost, 0) / (1 + 0.35)
-                   WHEN platform = '百度' AND type = '代投' AND pos = '百度信息流'
-                       THEN NVL(cost, 0) / (1 + 0.32)
-                   WHEN platform = '百度' AND type = '自投' AND pos = '百度信息流'
-                       THEN NVL(cost, 0) / (1 + 0.41)
-                   WHEN platform = '百度' AND pos = '百度直播付费流'
-                       THEN NVL(cost, 0) / (1 + 0.59)
-
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
