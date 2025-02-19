@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
 
 
 -- 清洗空字符串为null
-drop TABLE result;
+DROP TABLE result;
 CREATE TEMPORARY TABLE result AS
 SELECT id
      , xe_id
@@ -93,7 +93,7 @@ WHERE dt = '${datebuf}'
 INSERT OVERWRITE TABLE dwd.dwd_xiaoe_order_dt PARTITION (dt = '${datebuf}')
 SELECT a.id
      , a.xe_id
-     , vm.member_id
+     , NVL(xm.id, vm.member_id) AS member_id
      , a.user_id
      , a.special_id
      , a.resource_type
@@ -133,6 +133,10 @@ FROM result a
          INNER JOIN
      dwd.dwd_xiaoe_special xs
      ON a.special_id = xs.special_id
+         LEFT JOIN
+     dwd.dwd_xiaoe_member xm
+     ON a.user_id = xm.user_id
+         AND a.special_id = xm.special_id
          LEFT JOIN
      dwd.dwd_xiaoe_vip_member vm
      ON a.xe_id = vm.xe_id;

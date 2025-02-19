@@ -41,7 +41,7 @@ SELECT id
      , creator_name
      , update_time
      , updater_name
-FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,class_sale_name ORDER BY update_time DESC) AS rn
+FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,class_sale_name ORDER BY id DESC) AS rn
       FROM ods.ods_high_lv_goods_sale_department_info
       WHERE dt = '${datebuf}') a
 WHERE a.rn = 1;

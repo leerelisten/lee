@@ -27,16 +27,26 @@ INSERT INTO dwd.dwd_high_lv_wx_refund_info_dt PARTITION (dt = '${datebuf}')
 SELECT id
      , record_id
      , goods_name
-     , IF(user_id = '', NULL, user_id)                       AS user_id
-     , IF(refund_commit_time = '', NULL, refund_commit_time) AS refund_commit_time
-     , IF(refund_status = '', NULL, refund_status)           AS refund_status
+     , user_id
+     , refund_commit_time
+     , refund_status
      , lv_type
      , create_time
      , creator_name
      , update_time
      , updater_name
-FROM ods.ods_high_lv_wx_refund_info
-WHERE dt = '${datebuf}';
-
-
-select * from  dwd.dwd_high_lv_wx_refund_info_dt;
+FROM (SELECT id
+           , record_id
+           , goods_name
+           , IF(user_id = '', NULL, user_id)                                                                       AS user_id
+           , IF(refund_commit_time = '', NULL, refund_commit_time)                                                 AS refund_commit_time
+           , IF(refund_status = '', NULL, refund_status)                                                           AS refund_status
+           , lv_type
+           , create_time
+           , creator_name
+           , update_time
+           , updater_name
+           , ROW_NUMBER() OVER (PARTITION BY goods_name,user_id,refund_commit_time,refund_status ORDER BY id DESC) AS rn
+      FROM ods.ods_high_lv_wx_refund_info
+      WHERE dt = '${datebuf}') a
+WHERE rn = 1;
