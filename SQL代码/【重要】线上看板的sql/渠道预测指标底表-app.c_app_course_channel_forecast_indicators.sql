@@ -52,7 +52,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_channel_forecast_indicators
     COMMENT '培训主题数仓-渠道预测指标'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_channel_forecast_indicators';
 
