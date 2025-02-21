@@ -56,16 +56,18 @@ CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
     STORED AS ORC;
 
 
-
+-- 延期学员计算逻辑：由于学院延期后不会生成一笔新订单，订单记录仍是延期前的记录
+-- 先开窗取第一次延期的信息，关联出来xiaoe_oreder,生成一条订单记录，再开窗将最后一次延期记录的信息补充到订单里，和xiaoe_order表 union，获取到只含首尾两次延期的记录，这样就实现了将中间的延期记录删除
 DROP TABLE IF EXISTS delay_user;
 CREATE TEMPORARY TABLE delay_user AS
 SELECT cc.id
      , cc.xe_id
      , bb.member_id
      , xm.user_id
-     , bb.curr_class AS special_id
-     , bb.curr_class_sale_id
+     , bb.curr_class     AS special_id
+     , vm.class_sales_id AS curr_class_sale_id
      , bb.last_class
+     , bb.last_class_sale_id
      , bb.new_class
      , cc.resource_type
      , cc.cou_price
@@ -128,7 +130,35 @@ FROM (SELECT *
                  , RANK() OVER (PARTITION BY member_id,vip_member_id ORDER BY created_at ASC) AS rn
             FROM dwd.dwd_crm_vip_apply_delay) a
       WHERE rn = 1) aa
-         LEFT JOIN dwd.dwd_crm_vip_apply_delay bb
+         LEFT JOIN (SELECT *
+                    FROM (SELECT id
+                               , member_id
+                               , apply_type
+                               , begin_class_date
+                               , create_uid
+                               , reason
+                               , remark
+                               , jiaowu
+                               , order_id
+                               , last_class
+                               , last_class_sale_id
+                               , curr_class
+                               , curr_phase
+                               , curr_class_sale_id
+                               , apply_begin_class_at
+                               , new_class
+                               , new_phase
+                               , new_class_sale_id
+                               , created_at
+                               , updated_at
+                               , begin_class_state
+                               , vip_member_id
+                               , qw_sp_no
+                               , qw_sp_status
+                               , remark_img_url
+                               , RANK() OVER (PARTITION BY member_id,vip_member_id ORDER BY created_at DESC) AS rn
+                          FROM dwd.dwd_crm_vip_apply_delay) a
+                    WHERE rn = 1) bb
                    ON aa.vip_member_id = bb.vip_member_id
          LEFT JOIN dwd.dwd_xiaoe_member xm
                    ON bb.member_id = xm.id
@@ -138,6 +168,9 @@ FROM (SELECT *
       WHERE dt = '${datebuf}') cc
      ON xm.user_id = cc.user_id
          AND aa.curr_class = cc.special_id
+         LEFT JOIN
+     dwd.dwd_xiaoe_vip_member vm
+     ON bb.vip_member_id = vm.id
 ;
 
 
