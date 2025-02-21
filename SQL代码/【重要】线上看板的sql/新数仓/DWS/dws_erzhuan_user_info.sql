@@ -1,5 +1,63 @@
-DROP TABLE IF EXISTS dws.dws_erzhuan_user_info;
-CREATE TABLE dws.dws_erzhuan_user_info AS
+CREATE TABLE IF NOT EXISTS dws.dws_erzhuan_user_info
+(
+    id                        int COMMENT 'ID自增',
+    xe_id                     string COMMENT 'xiaoe订单id',
+    member_id                 bigint COMMENT 'xiaoemember_id',
+    user_id                   string COMMENT 'xiaoeuid',
+    special_type              int COMMENT '商品类型，同product_type中的id',
+    special_id                string COMMENT '商品id',
+    goods_name                string COMMENT '商品名称',
+    sale_end_date             string COMMENT '当前期次销转结束日期',
+    curr_class_sale_id        bigint COMMENT '当前课程班主任',
+    sale_name_real            string COMMENT '销售姓名',
+    department                string COMMENT '部门',
+    department_leader         string COMMENT '部门总监',
+    before_delay_special_id   string COMMENT '当期次延期前special_id',
+    after_delay_special_id    string COMMENT '当期次延期后special_id',
+    delay_time                string COMMENT '向后延期的延期发起时间',
+    resource_type             int COMMENT '商品类型',
+    cou_price                 int COMMENT '优惠券抵扣金额单位分',
+    channel_info              string COMMENT '渠道来源',
+    price                     float COMMENT '实付价格单位元',
+    order_state               int COMMENT '订单状态',
+    pay_time                  string COMMENT '支付时间',
+    refund_money              int COMMENT '退款金额',
+    created_at                string COMMENT '创建时间',
+    sync_time                 int COMMENT '同步时间',
+    unit_price                int COMMENT '商品单价单位分',
+    pay_way                   int COMMENT '支付方式',
+    xe_app_id                 string COMMENT '小鹅店铺appid',
+    out_order_id              string COMMENT '商户单号',
+    transaction_id            string COMMENT '支付单号',
+    refund_commit_time        string COMMENT '退款企微流程提交时间',
+    refund_created_at         string COMMENT '退款创建时间',
+    order_type                int COMMENT '1系统订单2录入订单',
+    parent_orderno            string COMMENT '父订单号-拆单才有',
+    create_uid                int COMMENT '后台创建订单的员工id',
+    parent_price              float COMMENT '商品总价',
+    is_agreement              tinyint COMMENT '是否同意协议',
+    agree_from                string COMMENT '协议同意来源:miniapp小程序用户协议h5物流表单',
+    sub_mchid                 string COMMENT '服务商号',
+    xiaoe_order_type          string COMMENT '小鹅通订单类型',
+    sys_version               tinyint COMMENT '系统版本=1是老系统，=2是新系统',
+    per                       tinyint COMMENT '支付宝花呗分期期数',
+    owner_id                  int COMMENT '订单归属人id',
+    owner_class               string COMMENT '订单归属班级/训练营',
+    h5_id                     int COMMENT 'h5_id',
+    channel_pagestat_id       int COMMENT '渠道页面统计ID',
+    sys_shop_id               string COMMENT '店铺ID',
+    is_before_change          int COMMENT '当前订单是否换号而来',
+    wx_add_time               string COMMENT '加微时间',
+    if_buy                    int COMMENT '是否购买高价课',
+    high_lv_pay_time          string COMMENT '高价课购买时间',
+    high_lv_special_type      int COMMENT '高价课课程类型',
+    high_lv_order_coefficient decimal(8, 2) COMMENT '高价课课程系数',
+    high_lv_order_amount      decimal(8, 2) COMMENT '高价课课程单价'
+) COMMENT '二转填表底层用户数据'
+    STORED AS ORC;
+
+
+INSERT OVERWRITE TABLE dws.dws_erzhuan_user_info
 SELECT a.id
      , a.xe_id
      , a.member_id
