@@ -137,9 +137,9 @@ FROM result a
          LEFT JOIN
      dwd.dwd_xiaoe_vip_member vm
      ON a.xe_id = vm.xe_id
-         LEFT JOIN
-     -- 由于xiaoe_member表中在25年之前还存在一个user_id对应多个member_id的情况，故这里直接获取最新的一个member_id
-         (SELECT *
-          FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) rn FROM dwd.dwd_xiaoe_member) a
-          WHERE rn = 1) xm
-     ON a.user_id = xm.user_id
+         INNER JOIN -- 剔除测试账号
+-- 由于xiaoe_member表中在25年之前还存在一个user_id对应多个member_id的情况，故这里直接获取最新的一个member_id
+    (SELECT *
+     FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) rn FROM dwd.dwd_xiaoe_member) a
+     WHERE rn = 1) xm
+                    ON a.user_id = xm.user_id

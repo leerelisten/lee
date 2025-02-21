@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
     `curr_class_sale_id`      bigint COMMENT '当前课程班主任',
     `before_delay_special_id` string COMMENT '当期次延期前special_id',
     `after_delay_special_id`  string COMMENT '当期次延期后special_id',
+    `delay_time`              string COMMENT '向后延期的延期发起时间',
     `resource_type`           int COMMENT '商品类型',
     `cou_price`               int COMMENT '优惠券抵扣金额单位分',
     `channel_info`            string COMMENT '渠道来源',
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_xiaoe_order_dt
     STORED AS ORC;
 
 
+
 -- 延期学员计算逻辑：由于学院延期后不会生成一笔新订单，订单记录仍是延期前的记录
 -- 先开窗取第一次延期的信息，关联出来xiaoe_oreder,生成一条订单记录，再开窗将最后一次延期记录的信息补充到订单里，和xiaoe_order表 union，获取到只含首尾两次延期的记录，这样就实现了将中间的延期记录删除
 DROP TABLE IF EXISTS delay_user;
@@ -64,11 +66,12 @@ SELECT cc.id
      , cc.xe_id
      , bb.member_id
      , xm.user_id
-     , bb.curr_class     AS special_id
-     , vm.class_sales_id AS curr_class_sale_id
-     , bb.last_class
-     , bb.last_class_sale_id
-     , bb.new_class
+     , bb.new_class          AS special_id
+     , vm.class_sales_id     AS curr_class_sale_id
+     , bb.curr_class         AS last_class
+     , bb.curr_class_sale_id AS last_class_sale_id
+--      , bb.new_class          AS new_class
+     , CAST(NULL AS string)     delay_time
      , cc.resource_type
      , cc.cou_price
      , cc.channel_info
@@ -101,6 +104,8 @@ SELECT cc.id
      , cc.h5_id
      , cc.channel_pagestat_id
      , cc.sys_shop_id
+     , IF(vm.class_wx_relation_status IN (2, 3, 4), vm.class_wx_created_at,
+          NULL)              AS wx_add_time -- 为迎合二转填表，此处加微时间取vip_member表中的加微时间
 FROM (SELECT *
       FROM (SELECT id
                  , member_id
@@ -130,36 +135,37 @@ FROM (SELECT *
                  , RANK() OVER (PARTITION BY member_id,vip_member_id ORDER BY created_at ASC) AS rn
             FROM dwd.dwd_crm_vip_apply_delay) a
       WHERE rn = 1) aa
-         LEFT JOIN (SELECT *
-                    FROM (SELECT id
-                               , member_id
-                               , apply_type
-                               , begin_class_date
-                               , create_uid
-                               , reason
-                               , remark
-                               , jiaowu
-                               , order_id
-                               , last_class
-                               , last_class_sale_id
-                               , curr_class
-                               , curr_phase
-                               , curr_class_sale_id
-                               , apply_begin_class_at
-                               , new_class
-                               , new_phase
-                               , new_class_sale_id
-                               , created_at
-                               , updated_at
-                               , begin_class_state
-                               , vip_member_id
-                               , qw_sp_no
-                               , qw_sp_status
-                               , remark_img_url
-                               , RANK() OVER (PARTITION BY member_id,vip_member_id ORDER BY created_at DESC) AS rn
-                          FROM dwd.dwd_crm_vip_apply_delay) a
-                    WHERE rn = 1) bb
-                   ON aa.vip_member_id = bb.vip_member_id
+         LEFT JOIN
+     (SELECT *
+      FROM (SELECT id
+                 , member_id
+                 , apply_type
+                 , begin_class_date
+                 , create_uid
+                 , reason
+                 , remark
+                 , jiaowu
+                 , order_id
+                 , last_class
+                 , last_class_sale_id
+                 , curr_class
+                 , curr_phase
+                 , curr_class_sale_id
+                 , apply_begin_class_at
+                 , new_class
+                 , new_phase
+                 , new_class_sale_id
+                 , created_at
+                 , updated_at
+                 , begin_class_state
+                 , vip_member_id
+                 , qw_sp_no
+                 , qw_sp_status
+                 , remark_img_url
+                 , RANK() OVER (PARTITION BY member_id,vip_member_id ORDER BY created_at DESC) AS rn
+            FROM dwd.dwd_crm_vip_apply_delay) a
+      WHERE rn = 1) bb
+     ON aa.vip_member_id = bb.vip_member_id
          LEFT JOIN dwd.dwd_xiaoe_member xm
                    ON bb.member_id = xm.id
          LEFT JOIN
@@ -182,9 +188,10 @@ SELECT od.id
      , od.member_id
      , od.user_id
      , od.special_id
-     , vm.class_sales_id                   AS curr_class_sale_id
-     , CAST(NULL AS string)                AS before_delay_special_id
-     , CAST(NULL AS string)                AS after_delay_special_id
+     , NVL(dl2.curr_class_sale_id, vm.class_sales_id)                             AS curr_class_sale_id --优先取延期的
+     , CAST(NULL AS string)                                                       AS before_delay_special_id
+     , dl2.new_class                                                              AS after_delay_special_id
+     , CAST(dl2.created_at AS string)                                             AS delay_time
      , od.resource_type
      , od.cou_price
      , od.channel_info
@@ -217,7 +224,8 @@ SELECT od.id
      , od.h5_id
      , od.channel_pagestat_id
      , od.sys_shop_id
-     , IF(ca.special_id IS NOT NULL, 1, 0) AS is_before_change
+     , IF(ca.special_id IS NOT NULL, 1, 0)                                        AS is_before_change
+     , IF(vm.class_wx_relation_status IN (2, 3, 4), vm.class_wx_created_at, NULL) AS wx_add_time
 FROM (SELECT *
       FROM dwd.dwd_xiaoe_order_dt
       WHERE dt = '${datebuf}') od
@@ -225,7 +233,12 @@ FROM (SELECT *
      -- 去除延期订单
          dwd.dwd_crm_vip_apply_delay dl
      ON od.member_id = dl.member_id
-         AND od.special_id = dl.curr_class
+         AND od.special_id = dl.new_class
+         LEFT JOIN
+     -- 关联延期前订单，如果是第一次延期的订单，则班主任信息取delay表延期前的班主任，取不到再取vip_member表班主任。
+         dwd.dwd_crm_vip_apply_delay dl2
+     ON od.member_id = dl2.member_id
+         AND od.special_id = dl2.curr_class
          -- 给换号订单标记是否删除
          LEFT JOIN
      (SELECT * FROM dwd.dwd_crm_vip_change_account_record WHERE dt = '${datebuf}') ca
@@ -235,16 +248,18 @@ FROM (SELECT *
      dwd.dwd_xiaoe_vip_member vm
      ON od.member_id = vm.member_id
          AND od.special_id = vm.special_id
-WHERE DL.member_id IS NULL
+WHERE dl.member_id IS NULL
 UNION ALL
+-- 关联最后一次延期记录，after_delay_sepecial_id is null
 SELECT id
      , xe_id
      , member_id
      , user_id
      , special_id
      , curr_class_sale_id
-     , last_class        AS before_delay_special_id
-     , new_class         AS after_delay_special_id
+     , last_class           AS before_delay_special_id
+     , CAST(NULL AS string) AS after_delay_special_id
+     , CAST(NULL AS string)    delay_time
      , resource_type
      , cou_price
      , channel_info
@@ -277,52 +292,33 @@ SELECT id
      , h5_id
      , channel_pagestat_id
      , sys_shop_id
-     , CAST(NULL AS int) AS is_before_change
+     , CAST(NULL AS int)    AS is_before_change
+     , wx_add_time
 FROM delay_user a;
 
 
--- 添加加微信息
--- 1. 封号加微
-CREATE TEMPORARY TABLE chage_id AS
-SELECT a.ex_unionid
-     --, a.sales_id
-     , a.special_id
-     , MIN(b.created_at) AS created_at
-FROM (SELECT ex_unionid, member_id, special_id, sales_id FROM dw.dws_place_order_firstsale) a
-         LEFT JOIN
-     dwd.dwd_place_sales c
-     ON a.sales_id = c.id
-         LEFT JOIN
-     (SELECT *
-      FROM dw.tdlive_place_contact
-      WHERE ex_unionid IS NOT NULL
-        AND ex_unionid <> '') b
-     ON a.ex_unionid = b.ex_unionid
-         AND c.corp_userid = b.userid
-GROUP BY a.ex_unionid
-       --, a.sales_id
-       , a.special_id;
 
 INSERT OVERWRITE TABLE dws.dws_xiaoe_order_dt PARTITION (dt = '${datebuf}')
 SELECT t1.id
      , t1.xe_id
      , t1.member_id
      , t1.user_id
-     , xc.type                                                      AS special_type
+     , xc.type                                  AS special_type
      , t1.special_id
      , xs.goods_name
-     , t1.curr_class_sale_id
+     , nvl(t1.curr_class_sale_id,bb.sales_id) as curr_class_sale_id
      , t1.before_delay_special_id
      , t1.after_delay_special_id
+     , t1.delay_time
      , t1.resource_type
      , t1.cou_price
      , t1.channel_info
      , t1.price
-     , IF(pt.id > 0, pt.order_amount, t1.price)                     AS pay_without_coupon
+     , IF(pt.id > 0, pt.order_amount, t1.price) AS pay_without_coupon
      , t1.order_state
      , t1.pay_time
      , t1.refund_money
-     , IF(pt.id > 0, 0, t1.refund_money)                            AS refund_without_coupon
+     , IF(pt.id > 0, 0, t1.refund_money)        AS refund_without_coupon
      , t1.created_at
      , t1.sync_time
      , t1.unit_price
@@ -349,8 +345,13 @@ SELECT t1.id
      , t1.channel_pagestat_id
      , t1.sys_shop_id
      , t1.is_before_change
-     , COALESCE(t11.created_at, t2.created_at, t3.created_at, NULL) AS wx_add_time
+     , t1.wx_add_time
 FROM xiaoe_order t1
+         -- 某些特殊场景，是匹配不到销售的，这里从操作记录表中匹配最后一次分配的销售，补充进去
+         LEFT JOIN
+     dwd.dwd_xiaoe_member_transfer_log bb
+     ON t1.member_id = bb.member_id
+         AND t1.special_id = bb.special_id
          LEFT JOIN
      dwd.dwd_xiaoe_special xs
      ON t1.special_id = xs.special_id
@@ -363,29 +364,6 @@ FROM xiaoe_order t1
          LEFT JOIN
      dwd.dwd_place_sales b
      ON t1.curr_class_sale_id = b.id
-         LEFT JOIN
-     chage_id t11
-     ON a.unionid = t11.ex_unionid AND t1.special_id = t11.special_id
-         LEFT JOIN
-     (SELECT ex_unionid
-           , userid
-           , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
-      FROM dw.tdlive_place_contact
-      WHERE ex_unionid IS NOT NULL
-        AND ex_unionid <> ''
-      GROUP BY ex_unionid
-             , userid) t2
-     ON a.unionid = t2.ex_unionid
-         AND b.corp_userid = t2.userid
-         LEFT JOIN
-     (SELECT ex_unionid
-           , MAX(wx_relation_status) AS wx_rel_status
-           , MIN(created_at)         AS created_at -- 取用户微信的首次加微时间
-      FROM dw.tdlive_place_contact
-      WHERE ex_unionid IS NOT NULL
-        AND ex_unionid <> ''
-      GROUP BY ex_unionid) t3
-     ON a.unionid = t3.ex_unionid
          LEFT JOIN
      dw.tdlive_crm_product_types pt
      ON xc.type = pt.id
