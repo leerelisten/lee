@@ -60,21 +60,21 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
 -- 取最新周期完结的期次
 CREATE TEMPORARY TABLE recent_period AS
-SELECT goods_name
+SELECT goods_name, rn
 FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
       FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+      WHERE dt = '${datebuf}'
 --         AND goods_name LIKE '%太极%'
         AND cat = '太极'
-        AND grouptype = '2_海内外x品类x期次x部门'
+        AND grouptype = '1_海内外x品类x期次'
         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
         AND user_num >= 30
         AND cost_real > 0) a
-WHERE rn = 1
-GROUP BY goods_name;
-
+WHERE rn IN (1, 2)
+;
 
 -- 销售部门维度汇总   根据期次关联出部门指标
+DROP TABLE department_result;
 CREATE TEMPORARY TABLE department_result AS
 SELECT b.goods_name
      , a.department
@@ -85,12 +85,30 @@ SELECT b.goods_name
      , a.pay_sum   AS total_pay_sum
 FROM (SELECT *
       FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+      WHERE dt = '${datebuf}'
         AND cat = '太极'
-        AND grouptype = '2_海内外x品类x期次x部门') a
+        AND grouptype = '2_海内外x品类x期次x部门'
+        AND department IN ('销售一部', '销售二部', '销售三部')) a
          INNER JOIN
-     recent_period b
-     ON a.goods_name = b.goods_name;
+         (SELECT goods_name FROM recent_period WHERE rn = 1) b
+         ON a.goods_name = b.goods_name
+UNION ALL
+SELECT b.goods_name
+     , a.department
+     , a.roi       AS total_roi
+     , a.cost_real AS total_cost_real
+     , a.user_num  AS total_user_num
+     , a.pay_num   AS total_pay_num
+     , a.pay_sum   AS total_pay_sum
+FROM (SELECT *
+      FROM app.c_app_course_period_sales_dashboard
+      WHERE dt = '${datebuf}'
+        AND cat = '太极'
+        AND grouptype = '2_海内外x品类x期次x部门'
+        AND department = '销售X部') a
+         INNER JOIN
+         (SELECT goods_name FROM recent_period WHERE rn = 2) b
+         ON a.goods_name = b.goods_name;
 
 
 -- 销售本周期结果
@@ -123,16 +141,57 @@ SELECT b.goods_name
 FROM (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
-            WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+            WHERE dt = '${datebuf}'
               AND grouptype = '4_海内外x品类x期次x部门x组x销售'
 --               AND goods_name LIKE '%太极%'
               AND cat = '太极'
+              AND department IN ('销售一部', '销售二部', '销售三部')
               AND user_num >= 30
               AND cost_real > 0) aa
       WHERE rn = 1) a
          INNER JOIN
-     recent_period b
-     ON a.goods_name = b.goods_name;
+         (SELECT * FROM recent_period WHERE rn = 1) b
+         ON a.goods_name = b.goods_name
+UNION ALL
+SELECT b.goods_name
+     , department
+     , sales_name
+     , user_num
+     , cost_real
+     , pay_num
+     , pay_sum
+     , pay_num_D4
+     , pay_sum_D4
+     , pay_num_D4_24h
+     , pay_sum_D4_24h
+     , pay_num_D5
+     , pay_sum_D5
+     , pay_num_D6
+     , pay_sum_D6
+     , roi
+     , roi_D4
+     , roi_D5
+     , roi_D6
+     , conv_rate
+     , conv_rate * 19.80                       R_Squared
+     , NVL(pay_num_D4 / user_num, 0) * 100  AS conv_rate_d4
+     , NVL(pay_num_D4 / user_num, 0) * 1980 AS R_Squared_d4
+     , NVL(pay_num_D5 / user_num, 0) * 100  AS conv_rate_d5
+     , NVL(pay_num_D6 / user_num, 0) * 100  AS conv_rate_d6
+FROM (SELECT *
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
+            FROM app.c_app_course_period_sales_dashboard
+            WHERE dt = '${datebuf}'
+              AND grouptype = '4_海内外x品类x期次x部门x组x销售'
+--               AND goods_name LIKE '%太极%'
+              AND cat = '太极'
+              AND department = '销售X部'
+              AND user_num >= 30
+              AND cost_real > 0) aa
+      WHERE rn = 1) a
+         INNER JOIN
+         (SELECT * FROM recent_period WHERE rn = 2) b
+         ON a.goods_name = b.goods_name;
 
 
 
@@ -145,7 +204,7 @@ FROM this_period_result a
      (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
-            WHERE dt = DATE_SUB(CURRENT_DATE(), 1)
+            WHERE dt = '${datebuf}'
 --               AND goods_name LIKE '%太极%'
               AND cat = '太极'
               AND grouptype = '4_海内外x品类x期次x部门x组x销售'
@@ -153,7 +212,8 @@ FROM this_period_result a
               AND user_num >= 30
               AND cost_real > 0) aa
       WHERE rn = 1) b
-     ON a.sales_name = b.sales_name;
+     ON a.sales_name = b.sales_name
+         AND SUBSTR(a.goods_name, 2, 6) >= SUBSTR(b.goods_name, 2, 6);
 
 
 -- 销售上周期结果
@@ -210,8 +270,8 @@ FROM sale_result
 WHERE rank = 6;
 
 
-INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
-SELECT '${datebuf}' AS d_date
+INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '2025-02-21')
+SELECT '2025-02-21' AS d_date
      , deprt.goods_name
      , deprt.department
      , deprt.total_roi
