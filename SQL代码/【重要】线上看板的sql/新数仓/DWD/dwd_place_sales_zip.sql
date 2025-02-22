@@ -27,7 +27,7 @@ SELECT t1.sales_id
      , t1.corp_userid
      , t1.corp_xt_userid
      , t1.corpid
-     , t1.update_time            AS start_time
+     , if(t1.rn =1 ,'0000-01-01 00:00:00',t1.update_time) as start_time
      , IF(LAG(t1.update_time) OVER (PARTITION BY t1.sales_id ORDER BY t1.update_time DESC ) IS NOT NULL,
           LAG(t1.update_time) OVER (PARTITION BY t1.sales_id ORDER BY t1.update_time DESC ),
           '9999-01-01 00:00:00') AS end_time --下一次时间
@@ -40,6 +40,7 @@ FROM (SELECT sales_id
            , corp_userid
            , corp_xt_userid
            , corpid
+           ,row_number() OVER (PARTITION BY sales_id ORDER BY update_time asc) as rn
       FROM (
                --历史全量变记录
                SELECT sales_id
