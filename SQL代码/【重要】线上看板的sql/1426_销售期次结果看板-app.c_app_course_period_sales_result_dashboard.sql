@@ -270,8 +270,8 @@ FROM sale_result
 WHERE rank = 6;
 
 
-INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '2025-02-21')
-SELECT '2025-02-21' AS d_date
+INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
+SELECT '${datebuf}' AS d_date
      , deprt.goods_name
      , deprt.department
      , deprt.total_roi
