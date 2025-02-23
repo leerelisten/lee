@@ -274,6 +274,8 @@ SELECT a.member_id
           0)                                                                         AS collect_active
      -- 人为定义非标等渠道的消耗
      , CASE
+    --20250221 增加TMK 30
+           WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30
     --20241211小糖私域CAC 45-->30
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
     --20241205小糖私域CAC 50-->45
@@ -314,6 +316,8 @@ SELECT a.member_id
            WHEN a.platform_name = '小糖私域' THEN 50
     END                                                                              AS cac
      , CASE
+    --20250221 增加TMK 30
+           WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30
     --20241211小糖私域CAC 45-->30
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
     --20241205小糖私域CAC 50-->45
