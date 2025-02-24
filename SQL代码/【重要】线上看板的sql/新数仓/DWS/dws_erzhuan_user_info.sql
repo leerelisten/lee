@@ -114,7 +114,9 @@ SELECT a.id
 FROM (SELECT *
       FROM dws.dws_xiaoe_order_dt
       WHERE dt = '${datebuf}'
-        AND special_type IN (12, 18)) a
+        AND special_type IN (12, 18)
+        -- 小鹅通加权限的时候会生成的一个0元详查，需要取price>0
+        AND price > 0) a
 -- 关联销转完成时间
          LEFT JOIN
      (SELECT* FROM dwd.dwd_high_lv_goods_period_end_time_dt WHERE dt = '${datebuf}') hle
