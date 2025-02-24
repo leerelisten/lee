@@ -366,7 +366,7 @@ SELECT a.member_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , CASE WHEN a.goods_name RLIKE '精修' THEN '海外' ELSE '国内' END               AS is_abroad --20250122添加国内外标签
+     , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END               AS is_abroad --20250122添加国内外标签
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
