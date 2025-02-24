@@ -67,6 +67,7 @@ FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
 --         AND goods_name LIKE '%太极%'
         AND cat = '太极'
         AND grouptype = '1_海内外x品类x期次'
+        and goods_name RLIKE '•5天训练营$'
         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
         AND user_num >= 30
         AND cost_real > 0) a
