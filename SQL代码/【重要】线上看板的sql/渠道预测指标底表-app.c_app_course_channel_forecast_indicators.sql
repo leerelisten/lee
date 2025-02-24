@@ -1,60 +1,61 @@
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_channel_forecast_indicators
+CREATE  TABLE IF NOT EXISTS app.c_app_course_channel_forecast_indicators
 (
     cat                 string COMMENT '品类',
     goods_name_period   string COMMENT '期次',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
+    pos_type            string COMMENT '版位类型',
     price               string COMMENT '价格',
     h5_id               string COMMENT 'h5_id',
     cost_id2            string COMMENT '账户ID',
-    cost                string COMMENT '账面消耗(元)',
-    cost_real           string COMMENT '实际消耗(元)',
-    cac_real            string COMMENT '实际CAC(元/个)',
-    user_num            string COMMENT '例子数',
-    pay_num_D4          string COMMENT 'D4订单数',
-    conv_D4             string COMMENT 'D4转化率',
-    pay_sum_D4          string COMMENT 'D4GMV(元)',
-    roi_D4              string COMMENT 'D4ROI',
-    pay_num_D7          string COMMENT 'D7订单数',
-    conv_D7             string COMMENT 'D7转化率',
-    pay_sum_D7          string COMMENT 'D7GMV(元)',
-    roi_D7              string COMMENT 'D7ROI',
-    pay_num             string COMMENT '总订单数',
-    conv                string COMMENT '总转化率',
-    pay_sum             string COMMENT '总GMV',
-    roi                 string COMMENT '总ROI',
-    wx_num              string COMMENT '加微例子数',
-    wx_active           string COMMENT '主动加微例子数',
-    ifcollect           string COMMENT '填问卷例子数',
-    collect_active      string COMMENT '主动填问卷例子数',
-    interest            string COMMENT '兴趣度例子数',
-    influence           string COMMENT '紧迫度例子数',
-    sex                 string COMMENT '女性例子数',
-    age_45              string COMMENT '45岁以上例子数',
-    age_50              string COMMENT '50岁以上例子数',
-    city                string COMMENT '二线及以上城市例子数',
-    wx_rel_status_new   string COMMENT '加微例子数_新',
-    wx_active_new       string COMMENT '主动加微例子数_新',
-    exp_user_num        string COMMENT '支付成功例子数',
-    old_user            string COMMENT '重复例子(历史至今)',
-    old_user_30         string COMMENT '重复例子(30天)',
-    ifcome0             string COMMENT '导学课是否到课',
-    ifok0               string COMMENT '导学课是否完课',
-    ifcome1             string COMMENT 'D1是否到课',
-    ifok1               string COMMENT 'D1是否完课',
-    ifcome2             string COMMENT 'D2是否到课',
-    ifok2               string COMMENT 'D2是否完课',
-    ifcome3             string COMMENT 'D3是否到课',
-    ifok3               string COMMENT 'D3是否完课',
-    ifcome4             string COMMENT 'D4是否到课',
-    ifok4               string COMMENT 'D4是否完课'
+    cost                float COMMENT '账面消耗(元)',
+    cost_real           float COMMENT '实际消耗(元)',
+    cac_real            float COMMENT '实际CAC(元/个)',
+    user_num            int COMMENT '例子数',
+    pay_num_D4          float COMMENT 'D4订单数',
+    conv_D4             float COMMENT 'D4转化率',
+    pay_sum_D4          float COMMENT 'D4GMV(元)',
+    roi_D4              float COMMENT 'D4ROI',
+    pay_num_D7          float COMMENT 'D7订单数',
+    conv_D7             float COMMENT 'D7转化率',
+    pay_sum_D7          float COMMENT 'D7GMV(元)',
+    roi_D7              float COMMENT 'D7ROI',
+    pay_num             float COMMENT '总订单数',
+    conv                float COMMENT '总转化率',
+    pay_sum             float COMMENT '正价课GMV(元)',
+    roi                 float COMMENT 'ROI',
+    wx_num              int COMMENT '加微例子数',
+    wx_active           int COMMENT '主动加微例子数',
+    ifcollect           int COMMENT '填问卷例子数',
+    collect_active      int COMMENT '主动填问卷例子数',
+    interest            int COMMENT '兴趣度例子数',
+    influence           int COMMENT '紧迫度例子数',
+    sex                 int COMMENT '女性例子数',
+    age_45              int COMMENT '45岁以上例子数',
+    age_50              int COMMENT '50岁以上例子数',
+    city                int COMMENT '二线及以上城市例子数',
+    wx_rel_status_new   int COMMENT '加微例子数_新',
+    wx_active_new       int COMMENT '主动加微例子数_新',
+    exp_user_num        int COMMENT '支付成功例子数',
+    old_user            int COMMENT '重复例子(历史至今)',
+    old_user_30         int COMMENT '重复例子(30天)',
+    ifcome0             int COMMENT '导学课是否到课',
+    ifok0               int COMMENT '导学课是否完课',
+    ifcome1             int COMMENT 'D1是否到课',
+    ifok1               int COMMENT 'D1是否完课',
+    ifcome2             int COMMENT 'D2是否到课',
+    ifok2               int COMMENT 'D2是否完课',
+    ifcome3             int COMMENT 'D3是否到课',
+    ifok3               int COMMENT 'D3是否完课',
+    ifcome4             int COMMENT 'D4是否到课',
+    ifok4               int COMMENT 'D4是否完课'
 )
     COMMENT '培训主题数仓-渠道预测指标'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_channel_forecast_indicators';
+    STORED AS TEXTFILE;
+
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -296,84 +297,147 @@ PARTITION
 (
 dt = '${datebuf}'
 )
-SELECT cat
-     , goods_name_period
-     , platform_name
-     , pos
-     , price
-     , h5_id
-     , cost_id2
-     , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
-     , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
-     , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS cac_real
-     , SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END)         AS user_num
-     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END)       AS pay_num_D4
-     , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS conv_D4
-     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D4, 0) ELSE 0 END)       AS pay_sum_D4
-     , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D4 ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi_D4
+SELECT
+     t1.cat
+    ,t1.goods_name_period
+    ,t1.platform_name
+    ,t1.pos
+    ,t2.pos_1 as pos_type
+    ,t1.price
+    ,t1.h5_id
+    ,t1.cost_id2
+    ,t1.cost
+    ,t1.cost_real
+    ,t1.cac_real
+    ,t1.user_num
+    ,t1.pay_num_D4
+    ,t1.conv_D4
+    ,t1.pay_sum_D4
+    ,t1.roi_D4
+    ,t1.pay_num_D7
+    ,t1.conv_D7
+    ,t1.pay_sum_D7
+    ,t1.roi_D7
+    ,t1.pay_num
+    ,t1.conv
+    ,t1.pay_sum
+    ,t1.roi
+    ,t1.wx_num
+    ,t1.wx_active
+    ,t1.ifcollect
+    ,t1.collect_active
+    ,t1.interest
+    ,t1.influence
+    ,t1.sex
+    ,t1.age_45
+    ,t1.age_50
+    ,t1.city
+    ,t1.wx_rel_status_new
+    ,t1.wx_active_new
+    ,t1.exp_user_num
+    ,t1.old_user
+    ,t1.old_user_30
+    ,t1.ifcome0
+    ,t1.ifok0
+    ,t1.ifcome1
+    ,t1.ifok1
+    ,t1.ifcome2
+    ,t1.ifok2
+    ,t1.ifcome3
+    ,t1.ifok3
+    ,t1.ifcome4
+    ,t1.ifok4
+from
+(
+    SELECT cat
+         , goods_name_period
+         , platform_name
+         , pos
+         , price
+         , h5_id
+         , cost_id2
+         , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
+         , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
+         , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS cac_real
+         , SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END)         AS user_num
+         , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END)       AS pay_num_D4
+         , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D4, 0) ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS conv_D4
+         , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D4, 0) ELSE 0 END)       AS pay_sum_D4
+         , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D4 ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi_D4
 
-     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D7, 0) ELSE 0 END)       AS pay_num_D7
-     , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D7, 0) ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS conv_D7
-     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D7, 0) ELSE 0 END)       AS pay_sum_D7
-     , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D7 ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi_D7
+         , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D7, 0) ELSE 0 END)       AS pay_num_D7
+         , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D7, 0) ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS conv_D7
+         , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D7, 0) ELSE 0 END)       AS pay_sum_D7
+         , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D7 ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi_D7
 
-     , SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END)                  AS pay_num
-     , NVL(SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)         AS conv
-     , SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END)                  AS pay_sum
-     , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END) /
-           SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi
-     , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)            AS wx_num            -- 老加微
-     , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)                AS wx_active         -- 老主动加微
-     , SUM(CASE WHEN member_status = 1 THEN ifcollect ELSE 0 END)                AS ifcollect
-     , SUM(CASE WHEN member_status = 1 THEN collect_active ELSE 0 END)           AS collect_active
-     , SUM(CASE WHEN member_status = 1 THEN interest ELSE 0 END)                 AS interest
-     , SUM(CASE WHEN member_status = 1 THEN influence ELSE 0 END)                AS influence
-     , SUM(CASE WHEN member_status = 1 THEN sex ELSE 0 END)                      AS sex
-     , SUM(CASE WHEN member_status = 1 THEN age_45 ELSE 0 END)                   AS age_45
-     , SUM(CASE WHEN member_status = 1 THEN age_50 ELSE 0 END)                   AS age_50
-     , SUM(CASE WHEN member_status = 1 THEN city ELSE 0 END)                     AS city
-     , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END)        AS wx_rel_status_new -- 新加微
-     , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)            AS wx_active_new     -- 新主动加微
-     , SUM(exp_user_status)                                                      AS exp_user_num      -- 支付成功
-     , SUM(IF(b.oldid IS NOT NULL, 1, 0))                                        AS old_user
-     , SUM(IF(c.oldid IS NOT NULL, 1, 0))                                        AS old_user_30
-     , SUM(CASE WHEN member_status = 1 THEN ifcome0 ELSE 0 END)                  AS ifcome0
-     , SUM(CASE WHEN member_status = 1 THEN ifok0 ELSE 0 END)                    AS ifok0
-     , SUM(CASE WHEN member_status = 1 THEN ifcome1 ELSE 0 END)                  AS ifcome1
-     , SUM(CASE WHEN member_status = 1 THEN ifok1 ELSE 0 END)                    AS ifok1
-     , SUM(CASE WHEN member_status = 1 THEN ifcome2 ELSE 0 END)                  AS ifcome2
-     , SUM(CASE WHEN member_status = 1 THEN ifok2 ELSE 0 END)                    AS ifok2
-     , SUM(CASE WHEN member_status = 1 THEN ifcome3 ELSE 0 END)                  AS ifcome3
-     , SUM(CASE WHEN member_status = 1 THEN ifok3 ELSE 0 END)                    AS ifok3
-     , SUM(CASE WHEN member_status = 1 THEN ifcome4 ELSE 0 END)                  AS ifcome4
-     , SUM(CASE WHEN member_status = 1 THEN ifok4 ELSE 0 END)                    AS ifok4
+         , SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END)                  AS pay_num
+         , NVL(SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN user_num ELSE 0 END), 0)         AS conv
+         , SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END)                  AS pay_sum
+         , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END) /
+               SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi
+         , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)            AS wx_num            -- 老加微
+         , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)                AS wx_active         -- 老主动加微
+         , SUM(CASE WHEN member_status = 1 THEN ifcollect ELSE 0 END)                AS ifcollect
+         , SUM(CASE WHEN member_status = 1 THEN collect_active ELSE 0 END)           AS collect_active
+         , SUM(CASE WHEN member_status = 1 THEN interest ELSE 0 END)                 AS interest
+         , SUM(CASE WHEN member_status = 1 THEN influence ELSE 0 END)                AS influence
+         , SUM(CASE WHEN member_status = 1 THEN sex ELSE 0 END)                      AS sex
+         , SUM(CASE WHEN member_status = 1 THEN age_45 ELSE 0 END)                   AS age_45
+         , SUM(CASE WHEN member_status = 1 THEN age_50 ELSE 0 END)                   AS age_50
+         , SUM(CASE WHEN member_status = 1 THEN city ELSE 0 END)                     AS city
+         , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END)        AS wx_rel_status_new -- 新加微
+         , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)            AS wx_active_new     -- 新主动加微
+         , SUM(exp_user_status)                                                      AS exp_user_num      -- 支付成功
+         , SUM(IF(b.oldid IS NOT NULL, 1, 0))                                        AS old_user
+         , SUM(IF(c.oldid IS NOT NULL, 1, 0))                                        AS old_user_30
+         , SUM(CASE WHEN member_status = 1 THEN ifcome0 ELSE 0 END)                  AS ifcome0
+         , SUM(CASE WHEN member_status = 1 THEN ifok0 ELSE 0 END)                    AS ifok0
+         , SUM(CASE WHEN member_status = 1 THEN ifcome1 ELSE 0 END)                  AS ifcome1
+         , SUM(CASE WHEN member_status = 1 THEN ifok1 ELSE 0 END)                    AS ifok1
+         , SUM(CASE WHEN member_status = 1 THEN ifcome2 ELSE 0 END)                  AS ifcome2
+         , SUM(CASE WHEN member_status = 1 THEN ifok2 ELSE 0 END)                    AS ifok2
+         , SUM(CASE WHEN member_status = 1 THEN ifcome3 ELSE 0 END)                  AS ifcome3
+         , SUM(CASE WHEN member_status = 1 THEN ifok3 ELSE 0 END)                    AS ifok3
+         , SUM(CASE WHEN member_status = 1 THEN ifcome4 ELSE 0 END)                  AS ifcome4
+         , SUM(CASE WHEN member_status = 1 THEN ifok4 ELSE 0 END)                    AS ifok4
 
-FROM mid a
-         LEFT JOIN old_user b
-                   ON a.member_id = b.oldid
-                       AND a.goods_name = b.goods_name
-         LEFT JOIN old_user_30 c
-                   ON a.member_id = c.oldid
-                       AND a.goods_name = c.goods_name
-WHERE SUBSTR(goods_name_period, 1, 6) >= date_format(date_sub(current_timestamp(), 19), 'yyMMdd')
-  AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
-  AND pos IN ('腾讯视频号直播免费流', '腾讯视频号直播付费流', '视频号召回',
-              '头条直播付费流','本地推直播','头条直播免费流',
-              '头条信息流','本地推信息流','头条信息流(广州)'
-    )
-GROUP BY  cat
-       , goods_name_period
-       , platform_name
-       , pos
-       , price
-       , h5_id
-       , cost_id2
+    FROM mid a
+             LEFT JOIN old_user b
+                       ON a.member_id = b.oldid
+                           AND a.goods_name = b.goods_name
+             LEFT JOIN old_user_30 c
+                       ON a.member_id = c.oldid
+                           AND a.goods_name = c.goods_name
+    WHERE SUBSTR(goods_name_period, 1, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 19), 'yyMMdd')
+      AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
+    GROUP BY cat
+           , goods_name_period
+           , platform_name
+           , pos
+           , price
+           , h5_id
+           , cost_id2
+)t1
+join
+(
+select
+DISTINCT pos,pos_1
+from ods.ods_pos_transform
+where dt = DATE_SUB(CURRENT_DATE, 1)
+and pos_1 in
+  (
+    '抖音信息流'
+    ,'抖音直播'
+    ,'视频号直播'
+  )
+)t2
+on t1.pos = t2.pos
 ;
 
 
