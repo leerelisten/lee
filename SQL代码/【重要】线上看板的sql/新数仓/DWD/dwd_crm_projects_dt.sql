@@ -1,0 +1,49 @@
+CREATE TABLE IF NOT EXISTS dwd.dwd_crm_projects_dt
+(
+    id               bigint,
+    name             STRING COMMENT 'project name',
+    business         string COMMENT '业务线',
+    training_camp_id string COMMENT '训练营id crm_class.xiaoe_special_id',
+    userids          string COMMENT '托管用户id',
+    relate_userid    string COMMENT '关联的用户ID',
+    original_userid  string COMMENT '原始用户id',
+    start_time       string COMMENT '开始时间',
+    state            tinyint COMMENT '状态',
+    creator_id       bigint COMMENT 'creator id',
+    created_at       timestamp COMMENT 'created time',
+    updated_at       timestamp COMMENT 'updated time',
+    deleted_at       timestamp COMMENT 'delete time',
+    room             string COMMENT '项目托管账户绑定企微群',
+    course_config    string COMMENT '课程相关配置',
+    search_tag       string COMMENT '流程中tag查询条件过滤',
+    is_debug         tinyint COMMENT 'debug项目 0 否 1 是',
+    ai_version       int COMMENT 'AI版本',
+    room_emoji       string COMMENT '群表情'
+)
+    COMMENT 'DWD层AI接量销售账号表'
+    PARTITIONED BY (dt string COMMENT '分区日期')
+    STORED AS ORC;
+
+
+INSERT INTO dwd.dwd_crm_projects_dt PARTITION (dt = '${datebuf}')
+SELECT id
+     , name
+     , business
+     , training_camp_id
+     , userids
+     , IF(relate_userid = '', NULL, relate_userid)     AS relate_userid
+     , IF(original_userid = '', NULL, original_userid) AS original_userid
+     , start_time
+     , state
+     , creator_id
+     , FROM_UNIXTIME(created_at)                       AS created_at
+     , FROM_UNIXTIME(updated_at)                       AS updated_at
+     , FROM_UNIXTIME(deleted_at)                       AS deleted_at
+     , IF(room = '', NULL, room)                       AS room
+     , IF(course_config = '', NULL, course_config)     AS course_config
+     , IF(search_tag = '', NULL, search_tag)           AS search_tag
+     , is_debug
+     , ai_version
+     , IF(room_emoji = '', NULL, room_emoji)           AS room_emoji
+FROM ods.ods_crm_projects
+WHERE name NOT LIKE '%测试%';
