@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_projects_dt
     STORED AS ORC;
 
 
-INSERT INTO dwd.dwd_crm_projects_dt PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_crm_projects_dt PARTITION (dt = '${datebuf}')
 SELECT id
      , name
      , business
@@ -46,4 +46,7 @@ SELECT id
      , ai_version
      , IF(room_emoji = '', NULL, room_emoji)           AS room_emoji
 FROM ods.ods_crm_projects
-WHERE name NOT LIKE '%测试%';
+WHERE name NOT LIKE '%测试%'
+  -- state=3不生效，is_debug=1为测试
+--   AND state = 1
+  AND is_debug = 0;
