@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_projects_dt
     userids          string COMMENT '托管用户id',
     relate_userid    string COMMENT '关联的用户ID',
     original_userid  string COMMENT '原始用户id',
-    start_time       string COMMENT '开始时间',
+    start_time       string COMMENT '上线时间',
+    end_time         string COMMENT '下线时间',
     state            tinyint COMMENT '状态',
     creator_id       bigint COMMENT 'creator id',
     created_at       timestamp COMMENT 'created time',
@@ -34,6 +35,7 @@ SELECT id
      , IF(relate_userid = '', NULL, relate_userid)     AS relate_userid
      , IF(original_userid = '', NULL, original_userid) AS original_userid
      , start_time
+     , end_time
      , state
      , creator_id
      , FROM_UNIXTIME(created_at)                       AS created_at
