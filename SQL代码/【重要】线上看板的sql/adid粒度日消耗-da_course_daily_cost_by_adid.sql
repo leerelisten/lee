@@ -382,9 +382,9 @@ SELECT dt
                    WHEN platform = '喜马拉雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.12) ---20240328 喜马拉雅渠道可以抓取到消耗，新增对应的渠道以及版位以及返点定义
                    WHEN platform = '腾讯公众号关注' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.03)
+                       THEN NVL(cost, 0) / (1 + 0.08)
                    WHEN platform = '腾讯公众号关注' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.08) -- 20240813 新增腾讯公众号关注的返点
+                       THEN NVL(cost, 0) / (1 + 0.03) -- 20240813 新增腾讯公众号关注的返点
                    ELSE NVL(cost, 0)
                    END
            WHEN dt >= '2024-10-14' and dt <= '2024-12-31' THEN
@@ -441,6 +441,10 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.41)
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
+                   WHEN platform = '腾讯公众号关注' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.08)
+                   WHEN platform = '腾讯公众号关注' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.03) 
                    ELSE NVL(cost, 0)
                    END
             WHEN dt >= '2025-01-01' THEN
@@ -522,6 +526,10 @@ SELECT dt
                                  when pos = '快手信息流下载' then NVL(cost, 0) / (1 + 0.03)
                                  else NVL(cost, 0)  end
 
+                   WHEN platform = '腾讯公众号关注' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.04)
+                   WHEN platform = '腾讯公众号关注' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.01) 
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
