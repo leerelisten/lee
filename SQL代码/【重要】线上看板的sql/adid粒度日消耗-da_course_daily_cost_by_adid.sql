@@ -110,8 +110,16 @@ WITH base AS
                 when cdate >= '2025-02-05'
                     and cost_id = '1797548050126858'
                     then '二类'
-                when cdate >= '2025-02-10'
+                when cdate >= '2025-02-10' -- 在线表格是2月15号,不做修改
                     and cost_id = '1814944335535241'
+                    then '二类'
+                when cdate >= '2025-02-15' 
+                    and cost_id in ('1797548049496076','1797548050773066','1797548053759081')
+                    then '二类'
+                when cdate >= '2025-02-27' 
+                    and cost_id in ('1814944330692953','1814944331807747')
+                    then '二类'
+                when cost_id in ('1814944332971019','1814944332404761','1814944432991243')
                     then '二类'
                 ELSE '其他'
             END                        AS douyin_type
