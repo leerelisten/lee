@@ -505,6 +505,15 @@ SELECT dt
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
 
+                   when platform = '太极APP' 
+                       then case when pos = '抖音信息流下载' then NVL(cost, 0) / (1 + 0.01)
+                                 when pos = '腾讯信息流下载' then 
+                                        case when open_agent = '微盟' then NVL(cost, 0) / (1 + 0.01)
+                                             when open_agent = '广知' then NVL(cost, 0) 
+                                             else NVL(cost, 0) end
+                                 when pos = '快手信息流下载' then NVL(cost, 0) / (1 + 0.03)
+                                 else NVL(cost, 0)  end
+
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
