@@ -87,8 +87,7 @@ SELECT id
      -- promotionid、ad_id、wx_aid、weixinadinfo、aid、mastplanid、baidu_adid、adgroup_id
      , PARSE_URL2(report_link) AS report_link_json
 FROM dw.tdlive_place_order_dt
-WHERE dt = '${datebuf}'
-  AND report_link != '';
+WHERE dt = '${datebuf}';
 
 
 CREATE TEMPORARY TABLE aaaa AS
