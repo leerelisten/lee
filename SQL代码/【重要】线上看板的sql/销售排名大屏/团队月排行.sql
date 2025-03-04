@@ -2,7 +2,7 @@ SELECT CONCAT(SUBSTR(goods_name_period, 1, 2), '年', SUBSTR(goods_name_period, 
      , department_name
      , group_name
      , email
-     , R_value_reach_rate                                                                   AS conv_rate
+     , R_value_reach_rate*100                                                                   AS conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 4)                             AS goods_name_period
            , department_name
            , group_name
