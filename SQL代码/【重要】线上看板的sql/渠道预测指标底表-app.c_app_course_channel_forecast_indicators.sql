@@ -188,6 +188,7 @@ WITH tmp1 AS (SELECT m.member_id
      FROM (SELECT *
            FROM dw.dws_sale_camping_user_day
            WHERE dt = to_date(date_sub(current_timestamp(), 1))
+             AND is_abroad = '国内'
              AND (platform_name != '小糖私域' OR pos != '私域群活码')) a
               LEFT JOIN cac c -- 消耗数据
                         ON c.cost_id = a.cost_id2 AND c.d_date = a.d_date
