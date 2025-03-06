@@ -30,7 +30,6 @@ WITH tmp1 AS (SELECT m.member_id
      WHERE dt = '${datebuf}'
        -- 剔除海外
        AND is_abroad = '国内'
-       AND goods_name RLIKE '•5天训练营$'
        AND (platform_name != '小糖私域'
          OR pos != '私域群活码') -- 20241113 剔除私域群活码
     )
@@ -127,7 +126,6 @@ WITH tmp1 AS (SELECT m.member_id
            WHERE dt = '${datebuf}'
              -- 剔除海外
              AND is_abroad = '国内'
-             AND goods_name RLIKE '•5天训练营$'
              AND (platform_name != '小糖私域' OR pos != '私域群活码')) a
               LEFT JOIN cac c -- 消耗数据
                         ON c.cost_id = a.cost_id2 AND c.d_date = a.d_date
@@ -294,7 +292,7 @@ FROM mid a
                        AND a.goods_name = c.goods_name
 WHERE SUBSTR(goods_name_period, 1, 6) >= '${start}'
   AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
-  AND pos IN ('腾讯视频号直播免费流', '腾讯视频号直播付费流', '视频号召回')
+  AND pos IN ( '头条直播付费流','本地推直播','头条直播免费流')
 --   AND price = '5元'
 GROUP BY cat
        , goods_name_period
