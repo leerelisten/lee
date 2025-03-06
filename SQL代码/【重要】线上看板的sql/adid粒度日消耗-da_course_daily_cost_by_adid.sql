@@ -69,6 +69,10 @@ WITH base AS
                 WHEN t1.advertiser_id RLIKE '谷歌' THEN '谷歌'
                 WHEN t1.advertiser_id RLIKE '太极APP（抖音）$' then '抖音信息流下载'
                 WHEN t1.advertiser_id RLIKE '太极APP（腾讯）$' then '腾讯信息流下载'
+                WHEN t1.advertiser_id RLIKE '谷歌（东南亚）$'   THEN '谷歌（东南亚）'
+                WHEN t1.advertiser_id RLIKE '谷歌（北美）$'   THEN '谷歌（北美）'
+                WHEN t1.advertiser_id RLIKE '脸书（东南亚）$'   THEN '脸书（东南亚）'
+                WHEN t1.advertiser_id RLIKE '脸书（北美）$'   THEN '脸书（北美）'
                 ELSE t2.d_pos END      AS pos
           , t2.open_agent              AS open_agent
           , t2.operation_agent         AS operation_agent

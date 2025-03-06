@@ -114,13 +114,15 @@ SELECT a.member_id
            WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
-           WHEN a.pos = '脸书' THEN '海外投放组-脸书'
            WHEN a.pos = '大屏' THEN '非标-大屏'
            WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            WHEN a.pos = '抖音信息流下载' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' THEN '非标-太极APP（腾讯）'
            WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
-           WHEN a.pos = '谷歌' THEN '海外投放组-谷歌'
+           WHEN a.pos = '脸书（东南亚）' THEN '海外投放组-脸书（东南亚）'
+           WHEN a.pos = '脸书（北美）' THEN '海外投放组-脸书（北美）'
+           WHEN a.pos = '谷歌（东南亚）' THEN '海外投放组-谷歌（东南亚）'
+           WHEN a.pos = '谷歌（北美）' THEN '海外投放组-谷歌（北美）'
            ELSE NVL(a.cost_id, '9999') END                                           AS cost_id2
      , a.ad_id
      , a.sucai_id
@@ -360,7 +362,7 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏', '脸书',
-                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载','谷歌') THEN CONCAT_WS(
+                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载','谷歌（东南亚）','谷歌（北美）','脸书（东南亚）','脸书（北美）') THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                    SUBSTR(a.goods_name, 4, 2),
