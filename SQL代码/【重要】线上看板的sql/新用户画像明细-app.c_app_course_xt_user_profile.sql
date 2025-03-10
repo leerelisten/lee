@@ -85,20 +85,20 @@ WHERE dt = '${datebuf}'
   AND (platform_name != '小糖私域' OR pos != '私域群活码');
 -- 20241113 剔除私域群活码
 
--- -- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
--- CREATE TEMPORARY TABLE goods_list AS
--- SELECT *
--- FROM (SELECT cat
---            , goods_name
---            , ROW_NUMBER() OVER (PARTITION BY cat ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rank
---       FROM (SELECT cat, goods_name
---             FROM base_user
---             WHERE cat IS NOT NULL
---               AND goods_name IS NOT NULL
---             GROUP BY cat, goods_name) a) aa
--- WHERE rank <= 10;
--- 
--- select * from goods_list;
+-- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
+CREATE TEMPORARY TABLE goods_list AS
+SELECT *
+FROM (SELECT is_abroad
+           , cat
+           , goods_name
+           , ROW_NUMBER() OVER (PARTITION BY is_abroad,cat ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rank
+      FROM (SELECT *
+            FROM dwd.dwd_xiaoe_special
+            WHERE order_coefficient IS NULL
+              AND price_high = 0
+            ORDER BY created_at DESC) a) aa
+WHERE rank <= 10;
+
 
 
 INSERT
@@ -147,6 +147,9 @@ SELECT t1.d_date
      , t1.is_abroad
 FROM base_user t1
          -- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
+         INNER JOIN
+     goods_list gl
+     ON gl.goods_name = t1.goods_name
          LEFT JOIN
          (SELECT * FROM dw.dws_sale_questionnaire_day WHERE dt = '${datebuf}') t2
          ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
