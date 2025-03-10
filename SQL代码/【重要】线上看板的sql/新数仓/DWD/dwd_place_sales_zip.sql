@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_place_sales_zip
     sale_name_real STRING COMMENT '人员真名',
     nickname       STRING COMMENT '昵称',
     phone          STRING COMMENT '手机号',
+    department     STRING COMMENT '部门',
+    user_group     STRING COMMENT  '组',
     clean_email    STRING COMMENT '清洗后的email',
     corp_userid    STRING COMMENT '企微帐号',
     corp_xt_userid STRING COMMENT '小糖企微id',
@@ -23,6 +25,8 @@ SELECT t1.sales_id
      , au.name                   AS sale_name_real
      , t1.nickname
      , t1.phone
+     , t1.department
+     , t1.user_group
      , LOWER(t1.clean_email)     AS clean_email
      , t1.corp_userid
      , t1.corp_xt_userid
@@ -35,6 +39,8 @@ FROM (SELECT sales_id
            , sales_name
            , nickname
            , phone
+           , department
+           , user_group
            , update_time
            , clean_email
            , corp_userid
@@ -47,6 +53,8 @@ FROM (SELECT sales_id
                     , sales_name
                     , nickname
                     , phone
+                    , department
+                    , user_group
                     , update_time
                     , SPLIT(email, '_')[0]                                AS clean_email
                     , IF(TRIM(corp_userid) = '', NULL, corp_userid)       AS corp_userid
@@ -54,12 +62,14 @@ FROM (SELECT sales_id
                     , corpid
                FROM dwd.dwd_place_sales_change_record
 
-               --当前place_sales表数据
+                    --当前place_sales表数据
                UNION ALL
                SELECT id     AS sales_id
                     , name   AS sales_name
                     , nickname
                     , phone
+                    , department
+                    , user_group
                     , uptime AS update_time
                     , clean_email
                     , corp_userid
@@ -70,6 +80,8 @@ FROM (SELECT sales_id
              , sales_name
              , nickname
              , phone
+             , department
+             , user_group
              , update_time
              , clean_email
              , corp_userid
