@@ -96,6 +96,8 @@ FROM (SELECT *
               AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
               AND goods_name RLIKE '太极|柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
               AND label_name = ''
+              AND goods_name IS NOT NULL
+              AND goods_name != ''
 --   AND created_at > '2024-05-01 00:00:00'
               -- 只匹配 240902 或 20240902 类型的日期
               AND goods_name RLIKE '(^|[^\\d])(\\d{6}|\\d{8})($|[^\\d])'
