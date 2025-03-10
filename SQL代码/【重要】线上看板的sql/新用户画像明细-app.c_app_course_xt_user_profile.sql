@@ -49,44 +49,59 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_xt_user_profile';
 
-WITH base_user AS
-    (SELECT TO_DATE(created_at)                                          AS d_date
-          , cat
-          , member_id
-          , contact_ex_nickname
-          , phone
-          , REGEXP_REPLACE(TRIM(goods_name), '【2024', '【24')                goods_name
-          , department
-          , user_group
-          , SPLIT(REGEXP_REPLACE(TRIM(sales_name), '[0-9]', ''), '（')[0] AS sales_name
-          , CONCAT('id_', COALESCE(cost_id, 'other'))                       cost_id
-          , wx_rel_status
-          , is_get_ticket
-          , xe_id
-          , h5_id
-          , platform_name
-          , pos
-          , price
-          , mobile
-          , link_type_v2
-          , wx_add_time
-          , special_id
-          , CASE WHEN goods_name RLIKE '精修' THEN '海外' ELSE '国内' END AS is_abroad      --20250123添加国内外标签
-     FROM dw.dwd_xt_user
-     WHERE dt = '${datebuf}'
-       AND member_status = 1
-       AND trade_state IN ('SUCCESS', 'PREPARE')
-       AND sales_id > 0
-       AND (platform_name != '小糖私域' OR pos != '私域群活码')   -- 20241113 剔除私域群活码
-     )
+
+
+CREATE TEMPORARY TABLE base_user AS
+SELECT TO_DATE(created_at)                                           AS d_date
+     , cat
+     , member_id
+     , contact_ex_nickname
+     , phone
+     , REGEXP_REPLACE(TRIM(goods_name), '【2024', '【24')                 goods_name
+     , department
+     , user_group
+     , SPLIT(REGEXP_REPLACE(TRIM(sales_name), '[0-9]', ''), '（')[0]  AS sales_name
+     , CONCAT('id_', COALESCE(cost_id, 'other'))                        cost_id
+     , wx_rel_status
+     , is_get_ticket
+     , xe_id
+     , h5_id
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , wx_add_time
+     , special_id
+     , CASE WHEN goods_name RLIKE '精修' THEN '海外' ELSE '国内' END AS is_abroad --20250123添加国内外标签
+FROM dw.dwd_xt_user
+WHERE dt = '${datebuf}'
+  AND member_status = 1
+  AND trade_state IN ('SUCCESS', 'PREPARE')
+  AND sales_id > 0
+  AND (platform_name != '小糖私域' OR pos != '私域群活码');
+-- 20241113 剔除私域群活码
+
+
+-- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
+CREATE TEMPORARY TABLE goods_list AS
+SELECT *
+FROM (SELECT cat
+           , goods_name
+           , ROW_NUMBER() OVER (PARTITION BY cat ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rank
+      FROM (SELECT cat, goods_name
+            FROM base_user
+            WHERE cat IS NOT NULL
+              AND goods_name IS NOT NULL
+            GROUP BY cat, goods_name) a) aa
+WHERE rank <= 10;
+
+
 INSERT
-OVERWRITE
-TABLE
-app.c_app_course_xt_user_profile
-PARTITION
-(
-dt = '${datebuf}'
-)
+    OVERWRITE
+    TABLE app.c_app_course_xt_user_profile
+    PARTITION
+    (dt = '${datebuf}')
 SELECT t1.d_date
      , t1.cat
      , t1.member_id
@@ -127,10 +142,17 @@ SELECT t1.d_date
      , NVL(t2.taiji_influence, '未填写') taiji_influence
      , t1.is_abroad
 FROM base_user t1
-         LEFT JOIN (select * From dw.dws_sale_questionnaire_day where dt='${datebuf}') t2
-                   ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
-         LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
-                   ON t1.xe_id = t3.user_id AND t1.special_id = t3.owner_class
+         -- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
+         INNER JOIN
+     goods_list gl
+     ON t1.cat = gl.cat
+         AND t1.goods_name = gl.goods_name
+         LEFT JOIN
+         (SELECT * FROM dw.dws_sale_questionnaire_day WHERE dt = '${datebuf}') t2
+         ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
+         LEFT JOIN
+         (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
+         ON t1.xe_id = t3.user_id AND t1.special_id = t3.owner_class
 ;
 
 DFS -touchz /dw/app/c_app_course_xt_user_profile/dt=${datebuf}/_SUCCESS;
