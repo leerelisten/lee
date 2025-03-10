@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
     `page_url`           string COMMENT '移动端地址',
     `period_type`        int COMMENT '有效期类型 0-长期有效；1-具体时间前有效；2-有效期时间范围（秒）',
     `period_value`       string COMMENT '有效期值',
+    `is_abroad`          int COMMENT '是否海外',
     `cat`                string COMMENT '品类',
     `sys_version`        int COMMENT '1小鹅通 2 自有系统 3 创客 4螳螂',
     `sys_shop_id`        string COMMENT '店铺ID',
@@ -52,6 +53,7 @@ SELECT a.id
      , a.page_url
      , a.period_type
      , a.period_value
+     , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营', 1, 0) AS is_abroad
      , a.cat
      , a.sys_version
      , a.sys_shop_id
@@ -61,7 +63,7 @@ SELECT a.id
 FROM (SELECT *
       FROM (SELECT id
                  , xe_id                                                   AS special_id
-                 , goods_name
+                 , LTRIM(goods_name)                                       AS goods_name
                  , REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})')           AS goods_date
                  , img_url_compressed
                  , IF(sync_time = 0, NULL, FROM_UNIXTIME(sync_time))       AS sync_time
@@ -89,9 +91,9 @@ FROM (SELECT *
                  , sys_shop_id
                  , ROW_NUMBER() OVER (PARTITION BY xe_id ORDER BY id DESC) AS rn
             FROM dw.tdlive_xiaoe_special
-            WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架'
+            WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架|勿动|属于'
 -- 剔除单节课程
-              AND goods_name NOT RLIKE '节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
+              AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
               AND goods_name RLIKE '太极|柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
               AND label_name = ''
 --   AND created_at > '2024-05-01 00:00:00'
@@ -141,6 +143,7 @@ SELECT id
      , page_url
      , period_type
      , period_value
+     , is_abroad
      , cat
      , sys_version
      , sys_shop_id
@@ -181,6 +184,7 @@ SELECT id
      , page_url
      , period_type
      , period_value
+     , is_abroad
      , cat
      , sys_version
      , sys_shop_id
@@ -188,3 +192,11 @@ SELECT id
      , order_coefficient
      , order_amount
 FROM xiaoe_special_2;
+
+
+SELECT *
+FROM dwd.dwd_xiaoe_special
+WHERE cat = '太极'
+ORDER BY created_at DESC
+
+
