@@ -55,7 +55,9 @@ FROM (SELECT a.id
                LEFT JOIN
            dim.dim_crm_wxwork_corps c
            ON b.corpid = c.corpid
+        WHERE a.creator_id = '978' --陈雪萍
       -- 约定如果结束时间大于第四天的21:30才算正常，否则算测试AI员工
-      WHERE end_time IS NULL
-         OR (a.end_time >=
-             CONCAT(DATE_ADD(FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(XS.goods_name, 2, 6), 'yyMMdd')), 3), ' 21:30:00'))) aa
+--       WHERE end_time IS NULL
+--          OR (a.end_time >=
+--              CONCAT(DATE_ADD(FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(XS.goods_name, 2, 6), 'yyMMdd')), 3), ' 21:30:00'))
+    ) aa
