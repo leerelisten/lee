@@ -7,6 +7,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
 (
     member_id           int COMMENT '用户ID',
     cat                 string COMMENT '品类',
+    ad_department       string COMMENT '投放部门',
     platform            string COMMENT '渠道',
     platform_name       string COMMENT '渠道(中文)',
     h5_id               int COMMENT 'h5id',
@@ -152,8 +153,15 @@ WITH base_user AS
           , t4.mobile      AS                                             phone      -- 手机号从place_member中取
           , t1.sales_id
           , t2.name        AS                                             sales_name
-          , NVL(IF(dept.name = '销售四部', '销售X部', dept.name), '其他') department
-          , NVL(grp.name, '其他')                                         user_group
+--           , NVL(IF(dept.name = '销售四部', '销售X部', dept.name), '其他') department
+          , CASE WHEN substr(t3.goods_name,2,6) >= '250309'  --AI
+                          AND ai.goods_name is not null
+                          AND  ai.sales_id is not null   THEN  concat('AI-',dept.name)
+                WHEN substr(t3.goods_name,2,6) >= '250309'  --人工
+                    AND  ai.sales_id is  null  THEN concat('人工—',dept.name)
+                ELSE  NVL(dept.name,'其他') end department
+
+                    , NVL(grp.name, '其他')                                         user_group
           , t1.created_at
           , t1.pay_time
           , t1.price / 100 AS                                             pay_price
@@ -185,6 +193,9 @@ WITH base_user AS
                         ON t1.department = dept.id
               LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
                         ON t1.user_group = grp.id
+              LEFT JOIN (SELECT  * FROM   dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai   --20250311增加AI销售清单
+                ON  t2.id = ai.sales_id
+                AND t3.goods_name = ai.goods_name
         -- where t4.id is not null -- 必须记录在place_member中
         -- WHERE t1.dt = '${datebuf}'
         -- and t1.member_status=1
@@ -525,10 +536,12 @@ WITH base_user AS
           , t1.ad_id
           , t1.tx_sucai_id
           , t1.baidu_sucai_id
+          , t2.ad_department
      FROM base_user_add_adid t1
               LEFT JOIN
           (SELECT h5_id
                 , category AS cat  --品类信息
+                ,ad_department
                 , platform         --渠道信息
                 , platform_section --版位信息
                 , link_type        --链路类型-旧
@@ -538,6 +551,7 @@ WITH base_user AS
                 , price
            FROM (SELECT h5_id
                       , category
+                      , ad_department
                       , platform
                       , NVL(IF(pltf.long_name = '腾讯pcad', '腾讯', pltf.long_name), platform)           platform_name    -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
                       , CASE
@@ -559,7 +573,7 @@ WITH base_user AS
                                         WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                         ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
                       , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC)                  row_1            --取更新后的最新一条
-                 FROM dw.tdlive_dim_place_h5 h5
+                 FROM dim.dim_place_h5 h5
                           LEFT JOIN (SELECT full_name, long_name
                                      FROM dw.tdlive_place_config
                                      WHERE type = 'platform'
@@ -711,6 +725,7 @@ WITH base_user AS
                 , t1.platform_name
                 , t1.price
                 , t1.mobile
+                , t1.ad_department
                 , CASE
                       WHEN t1.platform = 'douyin' AND t1.report_link LIKE '%promotionid%'
                           THEN
@@ -1009,6 +1024,7 @@ dt = '${datebuf}'
 )
 SELECT member_id
      , cat
+     ,ad_department
      , platform
      , IF(platform_name = '' OR platform_name IS NULL, '其他', platform_name) AS platform_name
      , h5_id
