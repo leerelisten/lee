@@ -261,41 +261,41 @@ SELECT dt                                                                       
                    WHEN platform = '快手' AND type = '代投'
                        THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
                                IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.02)))
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%新慧%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%新慧%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%新慧%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%君子%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%君子%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%君子%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%海河%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%海河%'
                        THEN NVL(cost, 0) / (1 + 0.5)
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%海河%'
                        THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%一周%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%一周%'
                        THEN NVL(cost, 0) / (1 + 0.5)
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%一周%'
                        THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%鑫鼎润宏%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%鑫鼎润宏%'
                        THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%鑫鼎润宏%'
                        THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%星选%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%星选%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%星选%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%赢宝%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%赢宝%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%赢宝%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%掌聚%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%掌聚%'
                        THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%掌聚%'
                        THEN NVL(cost, 0) / (1 + 0.25)
-                   WHEN platform = '百度' AND pos = '百度信息流' AND operation_agent LIKE '%原生泸州%'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%原生泸州%'
                        THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
-                   WHEN platform = '百度' AND pos = '百度信息流' AND
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND
                         (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
                        THEN CASE
                                 WHEN type = '代投'
@@ -311,7 +311,7 @@ SELECT dt                                                                       
                                 WHEN type = '自投'
                                     THEN NVL(cost, 0) / (1 + 0.32)
                        END
-                   WHEN platform = '百度' AND pos = '百度信息流'
+                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.4)
                    WHEN platform = '百度' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.25)
@@ -375,9 +375,9 @@ SELECT dt                                                                       
                        THEN NVL(cost, 0) / (1 + 0.26)
                    WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.35)
-                   WHEN platform = '百度' AND type = '代投' AND pos = '百度信息流'
+                   WHEN platform = '百度' AND type = '代投' AND pos in ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.32)
-                   WHEN platform = '百度' AND type = '自投' AND pos = '百度信息流'
+                   WHEN platform = '百度' AND type = '自投' AND pos in ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.41)
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
@@ -456,9 +456,9 @@ SELECT dt                                                                       
                        THEN NVL(cost, 0) / (1 + 0.26)
                    WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.35)
-                   WHEN platform = '百度' AND type = '代投' AND pos = '百度信息流'
+                   WHEN platform = '百度' AND type = '代投' AND pos in ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.32)
-                   WHEN platform = '百度' AND type = '自投' AND pos = '百度信息流'
+                   WHEN platform = '百度' AND type = '自投' AND pos in ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.41)
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
