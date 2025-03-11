@@ -1,6 +1,6 @@
 SET mapred.job.name="da_course_daily_cost_by_adid#${datebuf}";
 USE da;
-CREATE EXTERNAL TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
+CREATE TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
 (
     d_date          string COMMENT '投放日期',
     cat             string COMMENT '品类',
@@ -10,6 +10,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
     link_type_v1    string COMMENT '链路类型(旧)',
     link_type_v2    string COMMENT '链路类型(新)',
     pos             string COMMENT '版位',
+    ad_department   string COMMENT '投放部门',
     name            string COMMENT '代理名称',
     advertiser_name string COMMENT '账户名称',
     cost_id         string COMMENT '账户id',
@@ -25,9 +26,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
 )
     COMMENT '培训主题数仓-投放属性-计划id粒度消耗数据'
     PARTITIONED BY (dt STRING)
-    ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
-    STORED AS TEXTFILE
+    STORED AS ORC
     LOCATION '/dw/da/da_course_daily_cost_by_adid';
 
 
@@ -37,160 +36,158 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=2048;
 SET mapreduce.reduce.memory.mb=2048;
-
-
-
 SET hive.execution.engine=tez;
 
+
 WITH base AS
-    (SELECT t1.cdate                   AS dt
-          , CASE
-                WHEN t1.advertiser_id RLIKE '直播.组' THEN '太极'
-                ELSE t2.d_cat END      AS cat
-          , CASE
-                WHEN t1.advertiser_id RLIKE '直播一组' THEN '抖音'
-                WHEN t1.advertiser_id RLIKE '直播二组' THEN '腾讯'
-                WHEN t1.advertiser_id RLIKE '直播三组' THEN '抖音'
-                ELSE t2.d_platform END AS platform
-          , t2.price                   AS price
-          , t2.collect_phone_type      AS mobile
-          , t2.link_type_v1
-          , t2.link_type_v2
-          , CASE
-                WHEN t1.advertiser_id RLIKE '本地推直播' THEN '本地推直播'
-                WHEN t1.advertiser_id RLIKE '视频号直播$' THEN '腾讯视频号直播付费流'
-                WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
-                WHEN t1.advertiser_id RLIKE '千川直播（虚拟）$' THEN '千川直播（虚拟）'
-                WHEN t1.advertiser_id RLIKE '千川直播$' THEN '千川直播'
-                WHEN t1.advertiser_id RLIKE '小店随心推' THEN '小店随心推'
-                WHEN t1.advertiser_id RLIKE '大屏' THEN '大屏'
-                WHEN t1.advertiser_id RLIKE '瑜伽' THEN '腾讯视频号直播付费流（瑜伽）'
-                WHEN t1.advertiser_id RLIKE '太极APP（抖音）$' then '抖音信息流下载'
-                WHEN t1.advertiser_id RLIKE '太极APP（腾讯）$' then '腾讯信息流下载'
-                WHEN t1.advertiser_id RLIKE '谷歌（东南亚）$'   THEN '谷歌（东南亚）'
-                WHEN t1.advertiser_id RLIKE '谷歌（北美）$'   THEN '谷歌（北美）'
-                WHEN t1.advertiser_id RLIKE '脸书（东南亚）$'   THEN '脸书（东南亚）'
-                WHEN t1.advertiser_id RLIKE '脸书（北美）$'   THEN '脸书（北美）'
-                ELSE t2.d_pos END      AS pos
-          , t2.open_agent              AS open_agent
-          , t2.operation_agent         AS operation_agent
-          , t2.material_agent          AS material_agent
-          , t1.advertiser_id           AS costid
-          , t1.promotion_id            AS adid
-          , t1.cost
-          , t1.show_cnt                AS dv
-          , t1.click_cnt               AS ck
-          , t2.ad_method               AS type
-          , t2.full_version_name       AS advertiser_name
-          , pay_count                  AS pay_count
-          , convert_cnt                AS convert_cnt
-          , CASE
-                WHEN cdate >= '2024-10-12'
-                    AND cost_id IN (
-                                    '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
-                                    '1794472206435465'
-                        )
-                    THEN '二类'
-                WHEN cdate >= '2024-11-26'
-                    AND cost_id = '1803725157131419'
-                    THEN '二类'
-                WHEN cdate >= '2024-12-21'
-                    AND cost_id = '1810685219322185'
-                    THEN '二类'
-                WHEN cdate >= '2024-12-25'
-                    AND cost_id = '1810685220529177'
-                    THEN '二类'
-                WHEN cdate >= '2024-12-31'
-                    AND cost_id in ('1814944431398107','1814944430876682')
-                    THEN '二类'
-                WHEN cdate >= '2025-01-07'
-                    AND cost_id = '1795114277996554'
-                    THEN '二类'
-                WHEN cdate >= '2025-01-09'
-                    AND cost_id = '1806697066208361'
-                    THEN '二类'
-                when cdate >= '2025-02-05'
-                    and cost_id = '1797548050126858'
-                    then '二类'
-                when cdate >= '2025-02-10' -- 在线表格是2月15号,不做修改
-                    and cost_id = '1814944335535241'
-                    then '二类'
-                when cdate >= '2025-02-15' 
-                    and cost_id in ('1797548049496076','1797548050773066','1797548053759081')
-                    then '二类'
-                when cdate >= '2025-02-27' 
-                    and cost_id in ('1814944330692953','1814944331807747')
-                    then '二类'
-                when cost_id in ('1814944332971019','1814944332404761','1814944432991243')
-                    then '二类'
-                ELSE '其他'
-            END                        AS douyin_type
-          , '自运营' as douyin_flag
-     FROM (SELECT cdate         --抓取日期
-                , platform      --渠道
-                , advertiser_id --账户id
-                , promotion_id  --计划id
-                , cost          --账户消耗
-                , show_cnt      --曝光pv
-                , click_cnt     --点击pv
-                , pay_count     --付费(支付1元)pv
-                , convert_cnt   --转化(加微)pv
-           FROM dw.hd2016_marketing_report --api抓取的原始数据
-              -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
-          ) t1
-              LEFT JOIN
-          (SELECT cost_id                                                             -- 账户id
-                , d_cat                                                               -- 品类
-                , d_platform                                                          -- 渠道
-                , price                                                               -- 价格
-                , collect_phone_type                                                  -- 手机手机号类型
-                , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
-                , d_linktype                                          AS link_type_v2
-                , d_pos                                                               -- 版位
-                , open_agent                                                          -- 开户代理
-                , operation_agent                                                     -- 运营代理
-                , material_agent                                                      -- 素材代理
-                , ad_method                                                           -- 自投/代投
-                , full_version_name                                                   -- 完整名称
-           FROM (SELECT *
-                      , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-                 FROM dw.tdlive_dim_place_costname
-                 WHERE dt = DATE_SUB(CURRENT_DATE, 1)) tmp
-           WHERE rnum = 1
-          ) t2
-          ON t1.advertiser_id = t2.cost_id
+         (SELECT t1.cdate                   AS dt
+               , CASE
+                     WHEN t1.advertiser_id RLIKE '直播.组' THEN '太极'
+                     ELSE t2.d_cat END      AS cat
+               , CASE
+                     WHEN t1.advertiser_id RLIKE '直播一组' THEN '抖音'
+                     WHEN t1.advertiser_id RLIKE '直播二组' THEN '腾讯'
+                     WHEN t1.advertiser_id RLIKE '直播三组' THEN '抖音'
+                     ELSE t2.d_platform END AS platform
+               , t2.price                   AS price
+               , t2.collect_phone_type      AS mobile
+               , t2.link_type_v1
+               , t2.link_type_v2
+               , CASE
+                     WHEN t1.advertiser_id RLIKE '本地推直播' THEN '本地推直播'
+                     WHEN t1.advertiser_id RLIKE '视频号直播$' THEN '腾讯视频号直播付费流'
+                     WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
+                     WHEN t1.advertiser_id RLIKE '千川直播（虚拟）$' THEN '千川直播（虚拟）'
+                     WHEN t1.advertiser_id RLIKE '千川直播$' THEN '千川直播'
+                     WHEN t1.advertiser_id RLIKE '小店随心推' THEN '小店随心推'
+                     WHEN t1.advertiser_id RLIKE '大屏' THEN '大屏'
+                     WHEN t1.advertiser_id RLIKE '瑜伽' THEN '腾讯视频号直播付费流（瑜伽）'
+                     WHEN t1.advertiser_id RLIKE '太极APP（抖音）$' THEN '抖音信息流下载'
+                     WHEN t1.advertiser_id RLIKE '太极APP（腾讯）$' THEN '腾讯信息流下载'
+                     WHEN t1.advertiser_id RLIKE '谷歌（东南亚）$' THEN '谷歌（东南亚）'
+                     WHEN t1.advertiser_id RLIKE '谷歌（北美）$' THEN '谷歌（北美）'
+                     WHEN t1.advertiser_id RLIKE '脸书（东南亚）$' THEN '脸书（东南亚）'
+                     WHEN t1.advertiser_id RLIKE '脸书（北美）$' THEN '脸书（北美）'
+                     ELSE t2.d_pos END      AS pos
+               , t2.ad_department
+               , t2.open_agent              AS open_agent
+               , t2.operation_agent         AS operation_agent
+               , t2.material_agent          AS material_agent
+               , t1.advertiser_id           AS costid
+               , t1.promotion_id            AS adid
+               , t1.cost
+               , t1.show_cnt                AS dv
+               , t1.click_cnt               AS ck
+               , t2.ad_method               AS type
+               , t2.full_version_name       AS advertiser_name
+               , pay_count                  AS pay_count
+               , convert_cnt                AS convert_cnt
+               , CASE
+                     WHEN cdate >= '2024-10-12'
+                         AND cost_id IN (
+                                         '1799179576207372', '1803724956425216', '1803724878692378', '1803724959689737',
+                                         '1794472206435465'
+                             )
+                         THEN '二类'
+                     WHEN cdate >= '2024-11-26'
+                         AND cost_id = '1803725157131419'
+                         THEN '二类'
+                     WHEN cdate >= '2024-12-21'
+                         AND cost_id = '1810685219322185'
+                         THEN '二类'
+                     WHEN cdate >= '2024-12-25'
+                         AND cost_id = '1810685220529177'
+                         THEN '二类'
+                     WHEN cdate >= '2024-12-31'
+                         AND cost_id IN ('1814944431398107', '1814944430876682')
+                         THEN '二类'
+                     WHEN cdate >= '2025-01-07'
+                         AND cost_id = '1795114277996554'
+                         THEN '二类'
+                     WHEN cdate >= '2025-01-09'
+                         AND cost_id = '1806697066208361'
+                         THEN '二类'
+                     WHEN cdate >= '2025-02-05'
+                         AND cost_id = '1797548050126858'
+                         THEN '二类'
+                     WHEN cdate >= '2025-02-10' -- 在线表格是2月15号,不做修改
+                         AND cost_id = '1814944335535241'
+                         THEN '二类'
+                     WHEN cdate >= '2025-02-15'
+                         AND cost_id IN ('1797548049496076', '1797548050773066', '1797548053759081')
+                         THEN '二类'
+                     WHEN cdate >= '2025-02-27'
+                         AND cost_id IN ('1814944330692953', '1814944331807747')
+                         THEN '二类'
+                     WHEN cost_id IN ('1814944332971019', '1814944332404761', '1814944432991243')
+                         THEN '二类'
+                     ELSE '其他'
+                 END                        AS douyin_type
+               , '自运营'                   AS douyin_flag
+          FROM (SELECT cdate         --抓取日期
+                     , platform      --渠道
+                     , advertiser_id --账户id
+                     , promotion_id  --计划id
+                     , cost          --账户消耗
+                     , show_cnt      --曝光pv
+                     , click_cnt     --点击pv
+                     , pay_count     --付费(支付1元)pv
+                     , convert_cnt   --转化(加微)pv
+                FROM dw.hd2016_marketing_report --api抓取的原始数据
+                   -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
+               ) t1
+                   LEFT JOIN
+               (SELECT ad_department                                                       -- 25.03.11 新增投放部门
+                     , cost_id                                                             -- 账户id
+                     , d_cat                                                               -- 品类
+                     , d_platform                                                          -- 渠道
+                     , price                                                               -- 价格
+                     , collect_phone_type                                                  -- 手机手机号类型
+                     , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
+                     , d_linktype                                          AS link_type_v2
+                     , d_pos                                                               -- 版位
+                     , open_agent                                                          -- 开户代理
+                     , operation_agent                                                     -- 运营代理
+                     , material_agent                                                      -- 素材代理
+                     , ad_method                                                           -- 自投/代投
+                     , full_version_name                                                   -- 完整名称
+                FROM (SELECT *
+                           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
+                      FROM dim.dim_place_costname) tmp
+                WHERE rnum = 1) t2
+               ON t1.advertiser_id = t2.cost_id
           -- 24.11.23  过滤ADQ账户，避免影响日报
-     WHERE t1.advertiser_id NOT IN (
-         --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
-         -- 24.11.23添加46500701
-                                    '46500712',
-                                    '46500718',
-                                    '46500701',
-                                    '51842463',
-                                    '51842455',
-                                    '49203184',
-                                    '50841483',
-                                    '50841487',
-                                    '51829940',
-                                    '51829945',
-                                    '51829951',
-                                    '51829957',
-                                    '51829964',
-                                    '51240623',
-                                    '51240618',
-                                    '49187018',
-                                    '49187023',
-                                    '49187033',
-                                    '49187044',
-                                    '49187048',
-                                    '49187055',
-                                    '49187063',
-                                    '49187070',
-                                    '49187077',
-                                    '49187087'
-         ))
+          WHERE t1.advertiser_id NOT IN (
+              --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+              -- 24.11.23添加46500701
+                                         '46500712',
+                                         '46500718',
+                                         '46500701',
+                                         '51842463',
+                                         '51842455',
+                                         '49203184',
+                                         '50841483',
+                                         '50841487',
+                                         '51829940',
+                                         '51829945',
+                                         '51829951',
+                                         '51829957',
+                                         '51829964',
+                                         '51240623',
+                                         '51240618',
+                                         '49187018',
+                                         '49187023',
+                                         '49187033',
+                                         '49187044',
+                                         '49187048',
+                                         '49187055',
+                                         '49187063',
+                                         '49187070',
+                                         '49187077',
+                                         '49187087'
+              ))
 --20250218 安晓康 调整 消耗类型 太极APP--》太极APP（抖音） 新增 太极APP（腾讯）
-   --背景 20250113 新增手工录入数据 太极APP 其对应3个版位 需要按照例子占比均摊
+--背景 20250113 新增手工录入数据 太极APP 其对应3个版位 需要按照例子占比均摊
 --    , user_info AS (
 --     SELECT cost_id2
 --          , d_date
@@ -255,19 +252,20 @@ SELECT dt
      , cat
      , CASE
            WHEN platform = '腾讯pcad' THEN '腾讯'
-           ELSE IF(platform = '' OR platform IS NULL, '其他', platform) END        AS platform
+           ELSE IF(platform = '' OR platform IS NULL, '其他', platform) END      AS platform
      , price
      , CASE
            WHEN mobile IN ('收集手机号', '收号', '有号', '授号', '小程序授权手机号') THEN '有手机号'
            WHEN mobile IN ('无', '无号', '无手机号') THEN '无手机号'
-           ELSE '无手机号' END                                                       AS mobile
+           ELSE '无手机号' END                                                   AS mobile
      , link_type_v1
      , CASE
            WHEN link_type_v2 = '小程序' THEN '小程序加微'
            WHEN link_type_v2 = '新一键' THEN '新一键授权'
            WHEN link_type_v2 = '获客' THEN '获客助手'
            ELSE link_type_v2 END                                                 AS link_type_v2
-     , IF(pos = '' OR pos IS NULL, '其他', pos)                                    AS pos
+     , IF(pos = '' OR pos IS NULL, '其他', pos)                                  AS pos
+     , ad_department
      , operation_agent
      , advertiser_name
      , costid                                                                    AS cost_id
@@ -389,7 +387,7 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.03) -- 20240813 新增腾讯公众号关注的返点
                    ELSE NVL(cost, 0)
                    END
-           WHEN dt >= '2024-10-14' and dt <= '2024-12-31' THEN
+           WHEN dt >= '2024-10-14' AND dt <= '2024-12-31' THEN
                -- 20241014后数据以当天和杨雯文确认的媒体政策为准
                CASE
                    -- 本地推未接入消耗
@@ -446,51 +444,57 @@ SELECT dt
                    WHEN platform = '腾讯公众号关注' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.08)
                    WHEN platform = '腾讯公众号关注' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.03) 
+                       THEN NVL(cost, 0) / (1 + 0.03)
                    ELSE NVL(cost, 0)
                    END
-            WHEN dt >= '2025-01-01' THEN
-                CASE
+           WHEN dt >= '2025-01-01' THEN
+               CASE
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
                        THEN NVL(cost, 0) / (1 + 0.00)
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '速及'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                -- 未接入消耗
-                --    when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
-                --        then nvl(cost, 0) / (1 + 0.02)
-                   WHEN platform = '抖音' AND open_agent = '创研' and douyin_type = '二类' AND type = '自投'
-                       THEN case when douyin_flag = '自运营' then NVL(cost, 0) / (1 + 0.04)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
+                   -- 未接入消耗
+                   --    when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
+                   --        then nvl(cost, 0) / (1 + 0.02)
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type = '二类' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.04)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
 
-                   WHEN platform = '抖音' AND open_agent = '创研' and douyin_type = '二类' AND type = '代投'
-                       THEN  NVL(cost, 0) / (1 + 0.02)
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type = '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.02)
 
-                   WHEN platform = '抖音' AND open_agent = '创研' and douyin_type <> '二类' AND type = '自投'
-                       THEN case when material_agent = '创研' then NVL(cost, 0) / (1 + 0.015)
-                                 when douyin_flag = '自运营' then NVL(cost, 0) / (1 + 0.025)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type <> '二类' AND type = '自投'
+                       THEN CASE
+                                WHEN material_agent = '创研' THEN NVL(cost, 0) / (1 + 0.015)
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.025)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
 
-                   WHEN platform = '抖音' AND open_agent = '创研' and douyin_type <> '二类' AND type = '代投'
-                       then NVL(cost, 0) / (1 + 0.00)
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type <> '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.00)
 
-                   when platform = '抖音' AND open_agent = '速及' and douyin_type = '二类' AND type = '自投'
-                       then case when douyin_flag = '自运营' then NVL(cost , 0) / (1 + 0.065)
-                                 when douyin_flag = '走量' then NVL(cost , 0) / (1 + 0.03)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
-                   when platform = '抖音' AND open_agent = '速及' and douyin_type = '四类' AND type = '自投'
-                       then case when douyin_flag = '自运营' then NVL(cost , 0) / (1 + 0.04)
-                                 when douyin_flag = '走量' then NVL(cost , 0) / (1 + 0.02)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
+                   WHEN platform = '抖音' AND open_agent = '速及' AND douyin_type = '二类' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.065)
+                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.03)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
+                   WHEN platform = '抖音' AND open_agent = '速及' AND douyin_type = '四类' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.04)
+                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.02)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
 
-                   when platform = '抖音' AND open_agent = '速及' and douyin_type not in  ('二类','四类') AND type = '自投'
-                       then case when douyin_flag = '自运营' then NVL(cost , 0) / (1 + 0.035)
-                                 when douyin_flag = '走量' then NVL(cost , 0) / (1 + 0.02)
-                                 else NVL(cost, 0) / (1 + 0.00) end 
+                   WHEN platform = '抖音' AND open_agent = '速及' AND douyin_type NOT IN ('二类', '四类') AND
+                        type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.035)
+                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.02)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
 
-                   when platform = '抖音' AND open_agent = '深圳厚拓' and douyin_type = '二类' and type = '代投'
-                       then nvl(cost,0) / (1+0.03)
-                   when platform = '抖音' AND open_agent = '深圳厚拓' and douyin_type <> '二类' and type = '代投'
-                       then nvl(cost,0) / (1-0.01)
+                   WHEN platform = '抖音' AND open_agent = '深圳厚拓' AND douyin_type = '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.03)
+                   WHEN platform = '抖音' AND open_agent = '深圳厚拓' AND douyin_type <> '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 - 0.01)
 
                    WHEN platform = '腾讯' AND open_agent = '微盟' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
@@ -519,19 +523,21 @@ SELECT dt
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
 
-                   when platform = '太极APP' 
-                       then case when pos = '抖音信息流下载' then NVL(cost, 0) / (1 + 0.01)
-                                 when pos = '腾讯信息流下载' then 
-                                        case when open_agent = '微盟' then NVL(cost, 0) / (1 + 0.01)
-                                             when open_agent = '广知' then NVL(cost, 0) 
-                                             else NVL(cost, 0) end
-                                 when pos = '快手信息流下载' then NVL(cost, 0) / (1 + 0.03)
-                                 else NVL(cost, 0)  end
+                   WHEN platform = '太极APP'
+                       THEN CASE
+                                WHEN pos = '抖音信息流下载' THEN NVL(cost, 0) / (1 + 0.01)
+                                WHEN pos = '腾讯信息流下载' THEN
+                                    CASE
+                                        WHEN open_agent = '微盟' THEN NVL(cost, 0) / (1 + 0.01)
+                                        WHEN open_agent = '广知' THEN NVL(cost, 0)
+                                        ELSE NVL(cost, 0) END
+                                WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
+                                ELSE NVL(cost, 0) END
 
                    WHEN platform = '腾讯公众号关注' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
                    WHEN platform = '腾讯公众号关注' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.01) 
+                       THEN NVL(cost, 0) / (1 + 0.01)
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
