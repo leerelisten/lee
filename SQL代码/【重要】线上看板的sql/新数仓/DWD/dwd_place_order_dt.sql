@@ -153,58 +153,53 @@ SELECT id
 FROM result;
 
 
+
 -- 过滤部分脏数据
 
 INSERT
     OVERWRITE
-    TABLE dwd.dwd_place_order_dt PARTITION (dt = '${datebuf}')
+    TABLE dwd.dwd_place_order_dt PARTITION (dt='${datebuf}')
 SELECT id
      , member_id
      , out_trade_no
-     , IF(transaction_id = '', NULL, transaction_id)                                                     AS transaction_id
+     , IF(transaction_id = '', NULL, transaction_id)                                      AS transaction_id
      , price
-     , IF(openid = '', NULL, openid)                                                                     AS openid
-     , IF(trade_state = '', NULL, trade_state)                                                           AS trade_state
+     , IF(openid = '', NULL, openid)                                                      AS openid
+     , IF(trade_state = '', NULL, trade_state)                                            AS trade_state
      , refunds
      , created_at
      , updated_at
-     , IF(mch_id = '', NULL, mch_id)                                                                     AS mch_id
+     , IF(mch_id = '', NULL, mch_id)                                                      AS mch_id
      , special_id
-     , IF(h5_id2 != '', h5_id2, h5_id)                                                                   AS h5_id
-     , IF(sales_id = 0, NULL, sales_id)                                                                  AS sales_id
-     , IF(platform2 != '', platform2, platform)                                                          AS platform
+     , IF(h5_id2 != '', h5_id2, h5_id)                                                    AS h5_id
+     , IF(sales_id = 0, NULL, sales_id)                                                   AS sales_id
+     , IF(platform2 != '', platform2, platform)                                           AS platform
      , report_link
      , ip
      , wx_rel_status
-     , IF(department = 0, NULL, department)                                                              AS department
-     , IF(user_group = 0, NULL, user_group)                                                              AS user_group
+     , IF(department = 0, NULL, department)                                               AS department
+     , IF(user_group = 0, NULL, user_group)                                               AS user_group
      , p_source
-     , IF(pay_time = 'null', NULL, pay_time)                                                             AS pay_time
-     , IF(refund_time = 'null', NULL, refund_time)                                                       AS refund_time
+     , IF(pay_time = 'null', NULL, pay_time)                                              AS pay_time
+     , IF(refund_time = 'null', NULL, refund_time)                                        AS refund_time
      , refund_price
      , member_status
      , source_order_id
 
-     , IF(click_id = '__CLICKID__', NULL, click_id)                                                      AS click_id
+     , IF(click_id = '__CLICKID__', NULL, click_id)                                       AS click_id
      , bd_vid
-     , IF(qz_gdt IN ('__tracestring__', 'This_Is_A_Example_Trace-String!'), NULL, qz_gdt)                AS qz_gdt
-     , IF(gdt_vid = 'xxx', NULL, gdt_vid)                                                                AS gdt_vid
+     , IF(qz_gdt IN ('__tracestring__', 'This_Is_A_Example_Trace-String!'), NULL, qz_gdt) AS qz_gdt
+     , IF(gdt_vid = 'xxx', NULL, gdt_vid)                                                 AS gdt_vid
 
 
-     , IF(douyin_promotionid = '0' OR douyin_promotionid = '__PROMOTION_ID__', NULL,
-          douyin_promotionid)                                                                            AS douyin_promotionid
-     , IF(douyin_adid = '__AID__', NULL, douyin_adid)                                                    AS douyin_ad_id
-     , IF(douyin_material_id IN ('__MID3__', '0'), NULL, douyin_material_id)                             AS douyin_material_id
-
-     , IF(kuaishou_aid = 'sdk01' OR kuaishou_aid = '__AID__' OR kuaishou_aid = '32', NULL, kuaishou_aid) AS kuaishou_aid
-
-     , IF(wx_aid = 'xxx' OR wx_aid = '0', NULL, wx_aid)                                                  AS wx_aid
-     , IF(LENGTH(wx_weixinadinfo) = 11, NULL, wx_weixinadinfo)                                           AS weixinadinfo
-
-     , wxmp_adgroup_id
-
-     , IF(LENGTH(baidu_adid) IN (10, 11), NULL, baidu_adid)                                              AS baidu_adid
-     , baidu_unitid
-
-     , oppo_mastplanid
+     , IF(LENGTH(douyin_promotionid) = 19, douyin_promotionid, NULL)                      AS douyin_promotionid
+     , IF(LENGTH(douyin_adid) = 16, douyin_adid, NULL)                                    AS douyin_adid
+     , IF(LENGTH(douyin_material_id) = 19, douyin_material_id, NULL)                      AS douyin_material_id
+     , IF(LENGTH(kuaishou_aid) = 10, kuaishou_aid, NULL)                                  AS kuaishou_aid
+     , IF(LENGTH(wx_aid) = 11, wx_aid, NULL)                                              AS wx_aid
+     , IF(LENGTH(wx_weixinadinfo) IN (10, 11), wx_weixinadinfo, NULL)                     AS wx_weixinadinfo
+     , IF(LENGTH(wxmp_adgroup_id) = 11, wxmp_adgroup_id, NULL)                            AS wxmp_adgroup_id
+     , IF(LENGTH(baidu_adid) = 11, baidu_adid, NULL)                                      AS baidu_adid
+     , IF(LENGTH(baidu_unitid) IN (10, 11), baidu_unitid, NULL)                           AS baidu_unitid
+     , IF(LENGTH(oppo_mastplanid) = 9, oppo_mastplanid, NULL)                             AS oppo_mastplanid
 FROM aaaa;
