@@ -7,39 +7,40 @@
 CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
 (
     member_id      int COMMENT '用户ID',
-    cat            string COMMENT '品类',
-    platform       string COMMENT '渠道',
-    platform_name  string COMMENT '渠道(中文)',
+    cat            STRING COMMENT '品类',
+    ad_department  STRING COMMENT '投放部门',
+    platform       STRING COMMENT '渠道',
+    platform_name  STRING COMMENT '渠道(中文)',
     department     STRING COMMENT '部门',
     user_group     STRING COMMENT '组',
     h5_id          int COMMENT 'h5id',
-    p_source       string COMMENT '渠道编号',
-    pos            string COMMENT '版位',
-    price          string COMMENT '价格',
-    mobile         string COMMENT '手机手机号',
-    link_type_v1   string COMMENT '链路类型-旧',
-    link_type_v2   string COMMENT '链路类型-新',
-    cost_id        string COMMENT '投放账户id',
-    cost_id2       string COMMENT '修正账号',
-    ad_id          string COMMENT '投放计划id',
-    sucai_id       string COMMENT '投放素材id',
-    unionid        string COMMENT '微信unionid',
-    phone          string COMMENT '手机号',
-    created_at     string COMMENT '创建时间',
-    wx_add_time    string COMMENT '加微时间',
-    wx_rel_status  string COMMENT '加微状态',
-    special_id     string COMMENT '专栏id',
-    goods_name     string COMMENT '专栏名称',
-    xe_id          string COMMENT '小鹅通ID',
-    ifcollect      string COMMENT '是否填写问卷',
-    trade_state    string COMMENT '交易状态',
-    is_get_ticket  string COMMENT '已领券',
+    p_source       STRING COMMENT '渠道编号',
+    pos            STRING COMMENT '版位',
+    price          STRING COMMENT '价格',
+    mobile         STRING COMMENT '手机手机号',
+    link_type_v1   STRING COMMENT '链路类型-旧',
+    link_type_v2   STRING COMMENT '链路类型-新',
+    cost_id        STRING COMMENT '投放账户id',
+    cost_id2       STRING COMMENT '修正账号',
+    ad_id          STRING COMMENT '投放计划id',
+    sucai_id       STRING COMMENT '投放素材id',
+    unionid        STRING COMMENT '微信unionid',
+    phone          STRING COMMENT '手机号',
+    created_at     STRING COMMENT '创建时间',
+    wx_add_time    STRING COMMENT '加微时间',
+    wx_rel_status  STRING COMMENT '加微状态',
+    special_id     STRING COMMENT '专栏id',
+    goods_name     STRING COMMENT '专栏名称',
+    xe_id          STRING COMMENT '小鹅通ID',
+    ifcollect      STRING COMMENT '是否填写问卷',
+    trade_state    STRING COMMENT '交易状态',
+    is_get_ticket  STRING COMMENT '已领券',
     member_status  int COMMENT '用户状态',
     sales_id       int COMMENT '销售id',
     sales_name     STRING COMMENT '销售',
     ifbuy          int COMMENT '是否购买',
-    first_pay_time string COMMENT '首次购买时间',
-    pay_num        decimal(22, 2) COMMENT '正价课订单数',
+    first_pay_time STRING COMMENT '首次购买时间',
+    pay_num        float COMMENT '正价课订单数',
     pay_sum        bigint COMMENT '正价课GMV',
     pay_num_D4     float COMMENT 'D4正价课订单数',
     pay_sum_D4     float COMMENT 'D4正价课GMV',
@@ -81,8 +82,8 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     collect_active int COMMENT '是否主动问卷',
     cac            float COMMENT '例子消耗',
     cac_real       float COMMENT '例子实际消耗',
-    d_date         string COMMENT '消耗日期',
-    is_abroad      string COMMENT '海外/国内'
+    d_date         STRING COMMENT '消耗日期',
+    is_abroad      STRING COMMENT '海外/国内'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -90,9 +91,11 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     STORED AS orcfile
     LOCATION '/olap/db/dws_sale_camping_user_day/';
 
+
 INSERT OVERWRITE TABLE dw.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
 SELECT a.member_id
      , a.cat
+     , a.ad_department
      , a.platform
      , a.platform_name
      , a.department
@@ -362,13 +365,14 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载','谷歌（东南亚）','谷歌（北美）','脸书（东南亚）','脸书（北美）') THEN CONCAT_WS(
+                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '谷歌（东南亚）', '谷歌（北美）',
+                          '脸书（东南亚）', '脸书（北美）') THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END               AS is_abroad --20250122添加国内外标签
+     , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END          AS is_abroad --20250122添加国内外标签
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
