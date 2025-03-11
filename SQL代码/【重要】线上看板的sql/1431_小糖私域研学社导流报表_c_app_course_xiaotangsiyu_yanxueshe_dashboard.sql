@@ -72,7 +72,7 @@ WITH user_info AS
                             FROM (SELECT h5_id
                                        , title
                                        , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC) row_1 --取更新后的最新一条
-                                  FROM dw.tdlive_dim_place_h5
+                                  FROM dim.dim_place_h5
                                   WHERE TO_DATE(updated_at) <= '${datebuf}') tt
                             WHERE row_1 = 1) c
                            ON a.h5_id = c.h5_id

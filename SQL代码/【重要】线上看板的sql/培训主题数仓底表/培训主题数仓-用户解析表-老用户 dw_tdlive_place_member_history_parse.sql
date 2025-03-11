@@ -285,7 +285,7 @@ with base as (select member_id           id
 										  ELSE cast(round(price/100,2) AS string)
                                      END as string),'元',if(mobile_show IN(1,2),'有手机号','无手机号')) link_type
 			            ,ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at desc) row_1 --取更新后的最新一条
-			  from dw.tdlive_dim_place_h5
+			  from dim.dim_place_h5
 			  where to_date(created_at)>='2024-05-15'
               group by
 			  h5_id
@@ -386,7 +386,7 @@ from base_v3 t1
              end cat
               , price -- =0为0元链接，<>0为1元链接
               , link_type
-         from dw.tdlive_place_h5 --落地页表
+         from dim.place_h5 --落地页表
 		 where id <> 1
          group by id,
                   case
