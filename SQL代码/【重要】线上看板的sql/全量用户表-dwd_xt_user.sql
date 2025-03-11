@@ -154,14 +154,14 @@ WITH base_user AS
           , t1.sales_id
           , t2.name        AS                                             sales_name
 --           , NVL(IF(dept.name = '销售四部', '销售X部', dept.name), '其他') department
-          , CASE WHEN substr(t3.goods_name,2,6) >= '250309'  --AI
+          , CASE WHEN substr(t3.goods_name,2,6) >= '250313'  --AI
                           AND ai.goods_name is not null
                           AND  ai.sales_id is not null   THEN  concat('AI-',dept.name)
-                WHEN substr(t3.goods_name,2,6) >= '250309'  --人工
-                    AND  ai.sales_id is  null  THEN concat('人工—',dept.name)
+                WHEN substr(t3.goods_name,2,6) >= '250313'  --人工
+                    AND  ai.sales_id is  null and t1.sales_id > 0  THEN concat('人工—',dept.name)
                 ELSE  NVL(dept.name,'其他') end department
 
-                    , NVL(grp.name, '其他')                                         user_group
+          , NVL(grp.name, '其他')                                         user_group
           , t1.created_at
           , t1.pay_time
           , t1.price / 100 AS                                             pay_price
@@ -194,7 +194,7 @@ WITH base_user AS
               LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
                         ON t1.user_group = grp.id
               LEFT JOIN (SELECT  * FROM   dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai   --20250311增加AI销售清单
-                ON  t2.id = ai.sales_id
+                ON  t1.sales_id = ai.sales_id
                 AND t3.goods_name = ai.goods_name
         -- where t4.id is not null -- 必须记录在place_member中
         -- WHERE t1.dt = '${datebuf}'
