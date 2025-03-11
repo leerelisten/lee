@@ -2,7 +2,7 @@ SELECT email
      , CONCAT(SUBSTR(goods_name, 3, 4), '期') AS goods_name_period
      , department_name
      , group_name
-     , R_value_reach_rate*100 as conv_rate
+     , R_value_reach_rate * 100               AS conv_rate
 FROM (SELECT email
            , SUBSTR(goods_name, 2, 6)                                  AS goods_name
            , department_name
@@ -12,10 +12,15 @@ FROM (SELECT email
                  , b.goods_name
                  , detail.pay_sum_after_d4
                  , a.user_num
-                 , '销售X部'                   AS department_name
+                 , dept.name                   AS department_name
                  , grp.name                    AS group_name
                  , IFNULL(b.`ai_R-Squared`, 0) AS goal_R_value
-            FROM (SELECT * FROM tdlive.place_sales WHERE department = 850) sl
+            FROM (SELECT a.id, a.email, a.department, a.user_group
+                  FROM tdlive.place_sales a
+                           INNER JOIN
+                       tdlive.crm_projects b
+                       ON a.corp_userid = b.userids
+                  WHERE DATEDIFF(CURRENT_date, from_unixtime(b.created_at)) < 10) sl
                      LEFT JOIN
                  (SELECT po.special_id, po.sales_id, COUNT(1) AS user_num
                   FROM (SELECT special_id, sales_id, h5_id
@@ -141,6 +146,8 @@ FROM (SELECT email
                           AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
                   GROUP BY special_id, sales_id) detail
                  ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
+                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
+                               ON sl.department = dept.id
                      LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id) result
       GROUP BY email, SUBSTR(goods_name, 2, 6), department_name, group_name) aaa

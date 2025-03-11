@@ -2,13 +2,13 @@ SELECT CONCAT(SUBSTR(goods_name_period, 1, 2), '年', SUBSTR(goods_name_period, 
      , department_name
      , group_name
      , email
-     , R_value_reach_rate*100                                                                   AS conv_rate
+     , R_value_reach_rate * 100                                                             AS conv_rate
 FROM (SELECT SUBSTR(goods_name, 2, 4)                             AS goods_name_period
            , department_name
            , group_name
-           , email
+           , min(email) as email
            , SUM(pay_sum_after_d4) / SUM(user_num * goal_R_value) AS R_value_reach_rate
-      FROM (SELECT '销售X部'        AS department_name
+      FROM (SELECT dept.name        AS department_name
                  , grp.name         AS group_name
                  , ps.email         AS email
                  , b.goods_name
@@ -20,15 +20,22 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                             AS goods_name_
                        , user_group
                        , department
                        , IF(level = 4, id, IFNULL(IFNULL(lv1, lv2), lv3)) AS leader_id
-                  FROM (SELECT *
+                  FROM (SELECT a.id
+                             , email
+                             , department
+                             , user_group
+                             , level
                              , IF(SUBSTRING_INDEX(privilege_level, ',', 1) = 0, NULL,
                                   SUBSTRING_INDEX(privilege_level, ',', 1)) AS                        lv1
                              , IF(SUBSTRING_INDEX(SUBSTRING_INDEX(privilege_level, ',', 2), ',', -1) = 0, NULL,
                                   SUBSTRING_INDEX(SUBSTRING_INDEX(privilege_level, ',', 2), ',', -1)) lv2
                              , IF(SUBSTRING_INDEX(privilege_level, ',', -1) = 0, NULL,
                                   SUBSTRING_INDEX(privilege_level, ',', -1))                          lv3
-                        FROM tdlive.place_sales
-                        WHERE department = 850) a) sl
+                        FROM tdlive.place_sales a
+                                 INNER JOIN
+                             tdlive.crm_projects b
+                             ON a.corp_userid = b.userids
+                        WHERE DATEDIFF(CURRENT_date, from_unixtime(b.created_at)) < 40) a) sl
                      LEFT JOIN
                  (SELECT id, email
                   FROM tdlive.place_sales
@@ -142,11 +149,13 @@ FROM (SELECT SUBSTR(goods_name, 2, 4)                             AS goods_name_
                           AND a.trade_state IN ('SUCCESS', 'PREPARE')) mid
                   GROUP BY special_id, sales_id) detail
                  ON a.special_id = detail.special_id AND a.sales_id = detail.sales_id
-                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 850) grp
+                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid = 0) dept
+                               ON sl.department = dept.id
+                     LEFT JOIN (SELECT * FROM tdlive.crm_department_group WHERE parentid > 0) grp
                                ON sl.user_group = grp.id
             WHERE sl.user_group != 0
               AND sl.user_group IS NOT NULL) bbb
-      GROUP BY SUBSTR(goods_name, 2, 4), department_name, group_name, email) aaa
+      GROUP BY SUBSTR(goods_name, 2, 4), department_name, group_name) aaa
 ORDER BY R_value_reach_rate
         DESC
 LIMIT 3;
