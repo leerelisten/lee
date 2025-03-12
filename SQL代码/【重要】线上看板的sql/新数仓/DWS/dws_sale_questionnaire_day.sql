@@ -137,6 +137,7 @@ FROM (SELECT user_id
                 , 'in_kn6mrjALSihv2Phc' --【武当秘传】太极养生入学登记 20240827 郑牧添加
                 , 'in_1Qdxal5JRpMcUGOa' -- 武当秘传太极养生功•5天精修训练营入学问卷【海外】 20250213 康斌添加
                 , 'in_uJWL1W5JZ8ly2Fpx' --《经络瑜伽养生训练营》入学登记-安妮老师20250310 郑牧添加
+                , 'in_app_form'         --太极APP问卷 20250312康斌添加
                 )) t1
       WHERE t1.rnum = 1) t2
          LEFT JOIN dw.tdlive_dim_place_city t3
