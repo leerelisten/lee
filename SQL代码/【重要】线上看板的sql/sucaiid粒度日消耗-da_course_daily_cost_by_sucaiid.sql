@@ -450,6 +450,11 @@ SELECT dt                                                                       
                        THEN NVL(cost, 0) / (1 + 0.04)
                    WHEN platform = '腾讯公众号关注' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
+                   -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
+                   WHEN platform = '脸书'
+                       THEN NVL(cost, 0) * (1 - 0.04)
+                   WHEN platform = '谷歌'
+                       THEN NVL(cost, 0) * (1 + 0.01)
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
