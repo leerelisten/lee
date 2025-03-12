@@ -1,5 +1,5 @@
 -- 解析json
-\
+
 -- 解析目标：qz_gdt、clickid、gdt_vid
 -- 解析：promotionid、ad_id、wx_aid、weixinadinfo、aid、mastplanid、baidu_adid、adgroup_id
 DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
