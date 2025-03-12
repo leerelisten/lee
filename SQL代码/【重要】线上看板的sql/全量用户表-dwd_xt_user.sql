@@ -835,7 +835,11 @@ WITH base_user AS
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)) = 11
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)
              --20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
-
+                      WHEN t1.platform = 'facebook'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18)) = 18
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18)
+             --20250312 当渠道为脸书从report_link中抓取投放计划id
                       ELSE 'other'
              END                                                                                   ad_id
                 --解析拿到投放计划ID
