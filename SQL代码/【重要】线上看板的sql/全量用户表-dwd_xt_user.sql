@@ -620,6 +620,7 @@ WITH base_user AS
                                     '49187077',
                                     '49187087'
                     ) THEN 'ADQ账户不解析'
+                WHEN t2.cost_id is null THEN t0.cost_id --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
                 ELSE t2.cost_id END  cost_id2
           , CASE
                 WHEN t2.cost_id IN (
@@ -871,6 +872,12 @@ WITH base_user AS
                       WHEN t1.platform = 'baidu' AND t1.pos in ('百度信息流','百度信息流北京')
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
+                , CASE WHEN t1.platform = 'facebook'
+                       AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16) RLIKE '^\\d+$'--数字
+                       AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)) = 16
+                  THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)
+                  END cost_id
+             -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
            -- from (
            -- 	SELECT  *
