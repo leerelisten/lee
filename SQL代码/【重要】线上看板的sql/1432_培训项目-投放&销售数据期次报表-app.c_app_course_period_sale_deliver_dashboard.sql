@@ -23,13 +23,14 @@
 
 SET mapred.job.name="c_app_course_period_sale_deliver_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
 (
     d_date              STRING COMMENT '日期',
     is_abroad           STRING COMMENT '海外/国内',
     goods_name          STRING COMMENT '期次',
     grouptype           STRING COMMENT '分组类型',
     cat                 string COMMENT '品类',               --20241125新增品类
+    ad_department       string COMMENT '投放部门',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     department          STRING COMMENT '部门',
@@ -192,6 +193,7 @@ WITH cost AS
           , a.d_date
           , a.dt
           , a.is_abroad
+          , a.ad_department
      FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -225,6 +227,7 @@ WITH cost AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
+             , a.ad_department
              , a.platform_name
              , a.h5_id
              , a.p_source
@@ -319,6 +322,7 @@ WITH cost AS
              , cat
              , department
              , user_group
+             , ad_department
              , platform_name
              , pos
              , sales_name
@@ -428,6 +432,7 @@ WITH cost AS
                , cat
                , department
                , user_group
+               , ad_department
                , platform_name
                , pos
                , sales_name
@@ -438,19 +443,20 @@ WITH cost AS
           , is_abroad
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 63 THEN '1_海内外x期次x品类'
-                WHEN GROUPING__ID = 31 THEN '2_海内外x期次x品类x渠道'
-                WHEN GROUPING__ID = 15 THEN '3_海内外x期次x品类x渠道x版位'
-                WHEN GROUPING__ID = 55 THEN '4_海内外x期次x品类x部门'
-                WHEN GROUPING__ID = 51 THEN '5_海内外x期次x品类x部门x组'
-                WHEN GROUPING__ID = 49 THEN '6_海内外x期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 7 THEN  '7_海内外x期次x品类x渠道x版位X部门'
-                WHEN GROUPING__ID = 3 THEN  '8_海内外x期次x品类x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 1 THEN  '9_海内外x期次x品类x渠道x版位X部门X组X销售'
-                WHEN GROUPING__ID = 0 THEN  '10_海内外x期次x品类x渠道x版位X部门X组X销售X账户'
+                WHEN GROUPING__ID = 127 THEN '1_海内外x期次x品类'
+                WHEN GROUPING__ID = 31 THEN '2_海内外x期次x品类x投放部门x渠道'
+                WHEN GROUPING__ID = 15 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN GROUPING__ID = 119 THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID = 115 THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID = 113 THEN '6_海内外x期次x品类x部门x组x销售'
+                WHEN GROUPING__ID = 7 THEN  '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 3 THEN  '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 1 THEN  '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 0 THEN  '10_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售X账户'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, 'ALL-汇总')                                  AS cat                --20241125新增品类
+          , NVL(ad_department, 'ALL-汇总')                        AS ad_department
           , NVL(platform_name, 'ALL-汇总')                        AS platform_name
           , NVL(pos, 'ALL-汇总')                                  AS pos
           , NVL(department, 'ALL-汇总')                           AS department
@@ -528,6 +534,7 @@ WITH cost AS
             is_abroad
             ,goods_name
             , cat
+            , ad_department
             , platform_name
             , pos
             , department
@@ -536,15 +543,15 @@ WITH cost AS
             , cost_id
          GROUPING SETS (
               (is_abroad,goods_name, cat)
-            , (is_abroad,goods_name, cat, platform_name)
-            , (is_abroad,goods_name, cat, platform_name, pos)
+            , (is_abroad,goods_name, cat, ad_department,platform_name)
+            , (is_abroad,goods_name, cat, ad_department,platform_name, pos)
             , (is_abroad,goods_name, cat, department)
             , (is_abroad,goods_name, cat, department, user_group)
             , (is_abroad,goods_name, cat, department, user_group, sales_name)
-            , (is_abroad,goods_name, cat, platform_name, pos, department)
-            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group)
-            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group, sales_name)
-            , (is_abroad,goods_name, cat, platform_name, pos, department, user_group, sales_name, cost_id)
+            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department)
+            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department, user_group)
+            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department, user_group, sales_name)
+            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department, user_group, sales_name, cost_id)
          ))
 
 INSERT
@@ -560,6 +567,7 @@ SELECT a.d_date
      , a.goods_name
      , a.grouptype
      , a.cat
+     , a.ad_department
      , a.platform_name
      , a.pos
      , a.department

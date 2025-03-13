@@ -1,6 +1,6 @@
 SET mapred.job.name="c_app_course_xt_user_profile#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
+CREATE  TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
 (
     d_date              string COMMENT '创建日期',        --用户最新的领课时间
     cat                 string COMMENT '品类',
@@ -16,6 +16,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     is_get_ticket       string COMMENT '是否领券',
     xe_id               string COMMENT '小鹅通ID',
     h5_id               int COMMENT 'h5_id',
+    ad_department       string COMMENT '投放部门',  --20250313新增投放部门
     platform_name       string COMMENT '渠道名称',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -66,6 +67,7 @@ SELECT TO_DATE(created_at)                                           AS d_date
      , is_get_ticket
      , xe_id
      , h5_id
+     , ad_department
      , platform_name
      , pos
      , price
@@ -121,6 +123,7 @@ SELECT t1.d_date
      , t1.is_get_ticket
      , t1.xe_id
      , t1.h5_id
+     , t1.ad_department
      , t1.platform_name
      , t1.pos
      , t1.price
