@@ -19,16 +19,16 @@
 
 -- 已兼容人工导入的消耗
 
-
 SET mapred.job.name="c_app_course_period_ad_dashboard#${datebuf}";
 USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
 (
     d_date               string COMMENT '日期',
-    is_abroad           STRING COMMENT '海外/国内',
+    is_abroad            STRING COMMENT '海外/国内',
     goods_name           string COMMENT '期次',
     grouptype            string COMMENT '分组类型',
-    cat                  string COMMENT '品类',      --20241125新增品类
+    cat                  string COMMENT '品类',         --20241125新增品类
+    ad_department        string COMMENT '投放部门',     --20250313新增投放部门
     platform_name        string COMMENT '渠道',
     pos                  string COMMENT '版位',
     h5_id                string COMMENT 'h5id',
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     user_num             int COMMENT '例子数(个)',
     wx_num               int COMMENT '加微例子数(个)',
     collect_num          int COMMENT '填问卷例子数(个)',
-    get_ticket_num       int COMMENT '领劵例子数(个)',   --新增
+    get_ticket_num       int COMMENT '领劵例子数(个)',  --新增
     pay_num_D4           float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4           float COMMENT 'D4正价课GMV(元)',
     roi_D4               float COMMENT 'D4ROI',
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     wx_active_rate       float COMMENT '主动加微率(%)',
     collect_rate         float COMMENT '问卷率(%)',
     collect_active_rate  float COMMENT '主动问卷率(%)',
-    get_ticket_rate      float COMMENT '领劵率(%)',   --新增
+    get_ticket_rate      float COMMENT '领劵率(%)',     --新增
     get_ticket_conv_rate float COMMENT '领劵转化率(%)', --新增
     ifcome0_rate         float COMMENT '导学课到课率(%)',
     ifok0_rate           float COMMENT '导学课完课率(%)',
@@ -110,7 +110,6 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
-
 -- 改用账户日CAC进行计算
 WITH cost AS
     (SELECT cost_id
@@ -124,6 +123,7 @@ WITH cost AS
    , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT a.member_id
           , a.cat
+          , a.ad_department
           , a.platform
           , a.platform_name
           , a.department
@@ -201,7 +201,7 @@ WITH cost AS
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
-       -- and to_date(created_at) >= '2024-07-01'
+     -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
    , cac AS
@@ -217,6 +217,7 @@ WITH cost AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
+             , a.ad_department
              , a.platform_name
              , a.h5_id
              , a.p_source
@@ -271,6 +272,7 @@ WITH cost AS
              , is_abroad
              , goods_name
              , cat
+             , ad_department
              , platform_name
              , price
              , link_type_v2
@@ -296,12 +298,13 @@ WITH cost AS
                         member_id,
                         NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                        collect_active = 1, member_id,
-                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
-                        member_id,
-                        NULL))                                                                    AS get_ticket_num        -- 领券uv
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                collect_active = 1, member_id,
+                NULL))                                                                            AS collect_active_num -- 主动问卷uv
+             , COUNT(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
+                member_id,
+                NULL))                                                                            AS get_ticket_num     -- 领券uv
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
@@ -313,8 +316,10 @@ WITH cost AS
                       0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                       0))                                                                         AS pay_num            -- 正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and is_get_ticket = '2是', pay_num,
-                      0))                                                                         AS get_ticket_pay_num -- 领券订单数
+             , SUM(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
+                pay_num,
+                0))                                                                               AS get_ticket_pay_num -- 领券订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
@@ -360,6 +365,7 @@ WITH cost AS
                , is_abroad
                , goods_name
                , cat
+               , ad_department
                , platform_name
                , price
                , link_type_v2
@@ -368,91 +374,91 @@ WITH cost AS
                , h5_id
                , CONCAT('id_', cost_id))
    , c_app_course_period_ad_dashboard AS
-    (SELECT '${datebuf}'                                          AS d_date
+    (SELECT '${datebuf}'                                                AS d_date
           , is_abroad
           , goods_name
           , CASE GROUPING__ID
-                WHEN 127 THEN '1_海内外x期次x品类'
-                WHEN 63 THEN  '2_海内外x期次x品类x渠道'
-                WHEN 31 THEN  '3_海内外x期次x品类x渠道x版位'
-                WHEN 15 THEN  '4_海内外x期次x品类x渠道x版位xh5_id'
-                WHEN 119 THEN '5_海内外x期次x品类x价格'
-                WHEN 23 THEN  '6_海内外x期次x品类x渠道x版位x价格'
-                WHEN 19 THEN  '7_海内外x期次x品类x渠道x版位x价格x新链路'
-                WHEN 17 THEN  '8_海内外x期次x品类x渠道x版位x价格x新链路x手机号'
-                WHEN 16 THEN  '9_海内外x期次x品类x渠道x版位x价格x新链路x手机号x账户'
-            END                                                   AS grouptype
-          , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
-          -- ,GROUPING__ID
-          , NVL(platform_name, 'ALL-汇总')                        AS platform_name
-          , NVL(pos, 'ALL-汇总')                                  AS pos
-          , NVL(h5_id, 'ALL-汇总')                                 AS h5_id
-          , NVL(price, 'ALL-汇总')                                AS price
-          , NVL(link_type_v2, 'ALL-汇总')                         AS link_type_v2
-          , NVL(mobile, 'ALL-汇总')                               AS mobile
-          , NVL(cost_id, 'ALL-汇总')                              AS cost_id
-          , SUM(cost)                                             AS cost
-          , SUM(cost_real)                                        AS cost_real
-          , SUM(submit_num)                                       AS submit_num
-          , SUM(payment_num)                                      AS payment_num
-          , SUM(user_num)                                         AS user_num
-          , SUM(wx_num)                                           AS wx_num
-          , SUM(collect_num)                                      AS collect_num
-          , SUM(get_ticket_num)                                   AS get_ticket_num
-          , SUM(pay_num_D4)                                       AS pay_num_D4
-          , SUM(pay_sum_D4)                                       AS pay_sum_D4
-          , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)              AS roi_D4
-          , SUM(pay_num_D7)                                       AS pay_num_D7
-          , SUM(pay_sum_D7)                                       AS pay_sum_D7
-          , SUM(pay_num_D14)                                      AS pay_num_D14
-          , SUM(pay_sum_D14)                                      AS pay_sum_D14
-          , SUM(pay_user_num)                                     AS pay_user_num
-          , SUM(pay999_user_num)                                  AS pay999_user_num
-          , SUM(pay1980_user_num)                                 AS pay1980_user_num
-          , SUM(pay_num)                                          AS pay_num
-          , SUM(pay_sum)                                          AS pay_sum
-          , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)              AS roi_D7
-          , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)             AS roi_D14
-          , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi
-          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate
-          , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac
-          , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate
-          , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
-          , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
-          , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
-          , NVL(SUM(get_ticket_num) / SUM(user_num) * 100, 0) AS get_ticket_rate
+                WHEN 255 THEN '1_海内外x期次x品类'
+                WHEN 63 THEN '2_海内外x期次x品类x投放部门x渠道'
+                WHEN 31 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN 15 THEN '4_海内外x期次x品类x投放部门x渠道x版位xh5_id'
+                WHEN 247 THEN '5_海内外x期次x品类x价格'
+                WHEN 7 THEN '6_海内外x期次x品类x投放部门x渠道x版位x价格'
+                WHEN 3 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
+                WHEN 1 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
+                WHEN 0 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
+            END                                                         AS grouptype
+          , NVL(cat, 'ALL-汇总')                                        AS cat --20241125新增品类
+          , ad_department
+          , NVL(platform_name, 'ALL-汇总')                              AS platform_name
+          , NVL(pos, 'ALL-汇总')                                        AS pos
+          , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
+          , NVL(price, 'ALL-汇总')                                      AS price
+          , NVL(link_type_v2, 'ALL-汇总')                               AS link_type_v2
+          , NVL(mobile, 'ALL-汇总')                                     AS mobile
+          , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
+          , SUM(cost)                                                   AS cost
+          , SUM(cost_real)                                              AS cost_real
+          , SUM(submit_num)                                             AS submit_num
+          , SUM(payment_num)                                            AS payment_num
+          , SUM(user_num)                                               AS user_num
+          , SUM(wx_num)                                                 AS wx_num
+          , SUM(collect_num)                                            AS collect_num
+          , SUM(get_ticket_num)                                         AS get_ticket_num
+          , SUM(pay_num_D4)                                             AS pay_num_D4
+          , SUM(pay_sum_D4)                                             AS pay_sum_D4
+          , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                    AS roi_D4
+          , SUM(pay_num_D7)                                             AS pay_num_D7
+          , SUM(pay_sum_D7)                                             AS pay_sum_D7
+          , SUM(pay_num_D14)                                            AS pay_num_D14
+          , SUM(pay_sum_D14)                                            AS pay_sum_D14
+          , SUM(pay_user_num)                                           AS pay_user_num
+          , SUM(pay999_user_num)                                        AS pay999_user_num
+          , SUM(pay1980_user_num)                                       AS pay1980_user_num
+          , SUM(pay_num)                                                AS pay_num
+          , SUM(pay_sum)                                                AS pay_sum
+          , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)                    AS roi_D7
+          , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)                   AS roi_D14
+          , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
+          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
+          , NVL(SUM(cost_real) / SUM(user_num), 0)                      AS cac
+          , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)                AS wx_rate
+          , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)         AS wx_active_rate
+          , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)              AS collect_rate
+          , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0)       AS collect_active_rate
+          , NVL(SUM(get_ticket_num) / SUM(user_num) * 100, 0)           AS get_ticket_rate
           , NVL(SUM(get_ticket_pay_num) / SUM(get_ticket_num) * 100, 0) AS get_ticket_conv_rate
-          , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
-          , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
-          , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
-          , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
-          , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
-          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
-          , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
-          , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
-          , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
-          , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
-          , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
-          , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
-          , SUM(wx_active_num)                                    AS wx_active_num
-          , SUM(collect_active_num)                               AS collect_active_num
-          , SUM(ifcome0)                                          AS ifcome0
-          , SUM(ifok0)                                            AS ifok0
-          , SUM(ifcome1)                                          AS ifcome1
-          , SUM(ifok1)                                            AS ifok1
-          , SUM(ifcome2)                                          AS ifcome2
-          , SUM(ifok2)                                            AS ifok2
-          , SUM(ifcome3)                                          AS ifcome3
-          , SUM(ifok3)                                            AS ifok3
-          , SUM(ifcome4)                                          AS ifcome4
-          , SUM(ifok4)                                            AS ifok4
-          , SUM(ifcome5)                                          AS ifcome5
-          , SUM(ifok5)                                            AS ifok5
+          , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)                  AS ifcome0_rate
+          , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                    AS ifok0_rate
+          , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)                  AS ifcome1_rate
+          , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                    AS ifok1_rate
+          , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)                  AS ifcome2_rate
+          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                    AS ifok2_rate
+          , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)                  AS ifcome3_rate
+          , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                    AS ifok3_rate
+          , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)                  AS ifcome4_rate
+          , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                    AS ifok4_rate
+          , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)                  AS ifcome5_rate
+          , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                    AS ifok5_rate
+          , SUM(wx_active_num)                                          AS wx_active_num
+          , SUM(collect_active_num)                                     AS collect_active_num
+          , SUM(ifcome0)                                                AS ifcome0
+          , SUM(ifok0)                                                  AS ifok0
+          , SUM(ifcome1)                                                AS ifcome1
+          , SUM(ifok1)                                                  AS ifok1
+          , SUM(ifcome2)                                                AS ifcome2
+          , SUM(ifok2)                                                  AS ifok2
+          , SUM(ifcome3)                                                AS ifcome3
+          , SUM(ifok3)                                                  AS ifok3
+          , SUM(ifcome4)                                                AS ifcome4
+          , SUM(ifok4)                                                  AS ifok4
+          , SUM(ifcome5)                                                AS ifcome5
+          , SUM(ifok5)                                                  AS ifok5
      FROM mid
-     GROUP BY
-              is_abroad
+     GROUP BY is_abroad
             , goods_name
             , cat
+            , ad_department
             , platform_name
             , pos
             , h5_id
@@ -461,17 +467,18 @@ WITH cost AS
             , mobile
             , cost_id
          GROUPING SETS (
-              (is_abroad,goods_name, cat)
-            , (is_abroad,goods_name, cat, platform_name)
-            , (is_abroad,goods_name, cat, platform_name, pos)
-            , (is_abroad,goods_name, cat, platform_name, pos,h5_id)
-            , (is_abroad,goods_name, cat, price)
-            , (is_abroad,goods_name, cat, platform_name, pos, price)
-            , (is_abroad,goods_name, cat, platform_name, pos, price, link_type_v2)
-            , (is_abroad,goods_name, cat, platform_name, pos, price, link_type_v2, mobile)
-            , (is_abroad,goods_name, cat, platform_name, pos, price, link_type_v2, mobile, cost_id)
+            (is_abroad, goods_name, cat)                                                           -- 00011111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name)                           -- 00000111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                      -- 00000011111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, h5_id)               -- 00000001111
+            , (is_abroad, goods_name, cat, price)                                                  -- 00011110111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 00000000111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 00000000011
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2
+            , mobile)                                                                              -- 00000000001
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
+            , cost_id)                                                                             -- 00000000000
          ))
-
 
 
 INSERT
@@ -487,6 +494,7 @@ SELECT a.d_date
      , a.goods_name
      , a.grouptype
      , a.cat
+     , a.ad_department
      , a.platform_name
      , a.pos
      , a.h5_id
@@ -551,7 +559,7 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',',all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
 FROM c_app_course_period_ad_dashboard a
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
@@ -560,7 +568,7 @@ FROM c_app_course_period_ad_dashboard a
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
-         LEFT JOIN (SELECT emails,is_abroad
+         LEFT JOIN (SELECT emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
@@ -572,10 +580,10 @@ FROM c_app_course_period_ad_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
                       AND permission_type = 'platform_pos'
-                      AND is_abroad = '全部' ) pp
+                      AND is_abroad = '全部') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
-         LEFT JOIN (SELECT platform_name, pos, emails,is_abroad
+         LEFT JOIN (SELECT platform_name, pos, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
@@ -591,7 +599,7 @@ FROM c_app_course_period_ad_dashboard a
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails,is_abroad
+         LEFT JOIN (SELECT cat, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1417'
