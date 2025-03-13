@@ -20,7 +20,6 @@
 -- 10_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划
 
 -- 建表思路：消耗和用户通过渠道版位等维度，最细到计划进行full join，按天统计例子数、加微、转化、到课等指标
-
 SET mapred.job.name="c_app_course_daily_ad_dashboard#${datebuf}";
 USE app;
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
@@ -29,10 +28,11 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
     grouptype           string COMMENT '分组类型',
     is_abroad           varchar(20) COMMENT '海内外',
     cat                 STRING COMMENT '品类',
-    platform_name       string COMMENT '渠道',
-    pos                 string COMMENT '版位',
-    price               string COMMENT '价格',
-    link_type_v2        string COMMENT '链路类型(新)',
+    ad_department       STRING COMMENT '投放部门',
+    platform_name       string COMMENT '渠道 ',
+    pos                 string COMMENT '版位 ',
+    price               string COMMENT '价格 ',
+    link_type_v2        string COMMENT '链路类型(新) ',
     mobile              string COMMENT '收集手机号',
     agent               string COMMENT '代理',
     cost_id             string COMMENT '账户id',
@@ -95,95 +95,6 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
--- with cost_row as
--- (
---     select from_unixtime(unix_timestamp(d_date, 'yyyy/MM/dd'), 'yyyy-MM-dd') d_date,
---            if(trim(cat) = '舞蹈', '古典舞', trim(cat))                       cat,
---            case
---                when platform like '%百度%' then '百度'
---                when platform like '%腾讯%' then '腾讯'
---                when platform like '%头条%' then '头条'
---                else trim(platform)
---                end                                                           platform,
---            case
---                when platform like '%0元%' then '0元无手机号'
---                when platform = '头条1元无手机号' then '1元无手机号'
---                else '1元有手机号'
---                end                                                           link_type_v1,
---             ''                                                               link_type_v2,
---            case
---                when platform like '%腾讯%' then
---                    case
---                        when platform like '%朋友圈%' then '腾讯朋友圈'
---                        when platform like '%视频号%' then '腾讯视频号'
---                        when lower(platform) like '%pcad%' then '腾讯pcad'
---                        when platform like '%公众号%' then '腾讯公众号'
---                        else '腾讯'
---                        end
---                when platform like '%头条直播%' then '头条直播'
---                when platform like '%头条%' then '头条信息流'
---                else trim(platform)
---                end                                                           pos,
---            trim(costid)                                                      costid,
---            trim(name)                                                        name,
---            trim(adid)                                                        adid,
---            sum(cost)                                                         cost
---     from dim.live_course_cost
---     where from_unixtime(unix_timestamp(d_date, 'yyyy/MM/dd'), 'yyyy-MM-dd') = '${datebuf}'
---     group by from_unixtime(unix_timestamp(d_date, 'yyyy/MM/dd'), 'yyyy-MM-dd'),
---              if(trim(cat) = '舞蹈', '古典舞', trim(cat)),
---              case
---                  when platform like '%百度%' then '百度'
---                  when platform like '%腾讯%' then '腾讯'
---                  when platform like '%头条%' then '头条'
---                  else trim(platform)
---                  end,
-
---              case
---                  when platform like '%0元%' then '0元无手机号'
---                  when platform = '头条1元无手机号' then '1元无手机号'
---                  else '1元有手机号'
---                  end,
---              case
---                  when platform like '%腾讯%' then
---                      case
---                          when platform like '%朋友圈%' then '腾讯朋友圈'
---                          when platform like '%视频号%' then '腾讯视频号'
---                          when lower(platform) like '%pcad%' then '腾讯pcad'
---                          when platform like '%公众号%' then '腾讯公众号'
---                          else '腾讯'
---                          end
---                  when platform like '%头条直播%' then '头条直播'
---                  when platform like '%头条%' then '头条信息流'
---                  else trim(platform)
---                  end,
---              trim(costid),
---              trim(name),
---              trim(adid)
--- )
-
--- -- 20230912加实际支出(剔除返点等)
--- , cost as (
---     SELECT  *
---         ,CASE WHEN t1.platform = '头条' AND (trim(t1.name) IN ('自运营','自投','') or t1.name is null)
---                     THEN nvl(cost,0) / (1 + 0.07)
---                 WHEN t1.platform = '头条' AND (trim(t1.name) NOT IN ('自运营','自投','') AND t1.name is not null)
---                     THEN nvl(cost,0) / (1 + 0.03)
---                 WHEN t1.platform = '腾讯' AND (trim(t1.name) IN ('自运营','自投','') or t1.name is null)
---                     THEN if(dt < '2023-09-10',nvl(cost,0) / (1 + 0.12),nvl(cost,0) / (1 + 0.1))
---                 WHEN t1.platform = '腾讯' AND (trim(t1.name) NOT IN ('自运营','自投','') AND t1.name is not null)
---                     THEN if(dt < '2023-09-10',nvl(cost,0) / (1 + 0.06),nvl(cost,0) / (1 + 0.05))
---                 WHEN t1.platform = '快手' AND (trim(t1.name) IN ('自运营','自投','') or t1.name is null)
---                     THEN nvl(cost,0) / (1 + 0.1)
---                 WHEN t1.platform = '快手' AND (trim(t1.name) NOT IN ('自运营','自投','') AND t1.name is not null)
---                     THEN nvl(cost,0) / (1 + 0.06)
---                 WHEN t1.platform = '百度' AND t1.d_pos = '百度信息流'
---                     THEN nvl(cost,0) / (1 + 0.4)
---                 WHEN t1.platform = '百度' AND t1.d_pos = '百度搜索'
---                     THEN nvl(cost,0) / (1 + 0.25)
---                 ELSE nvl(cost,0) END cost_real
---     FROM cost_row t1
--- )
 -- api抓取的消耗数据
 WITH cost_api AS
     (SELECT d_date          -- 投放日期
@@ -211,6 +122,7 @@ WITH cost_api AS
         SELECT TO_DATE(created_at)                                                                AS d_date
              , cat
              , is_abroad
+             , ad_department
              , platform
              , platform_name
              , price
@@ -276,6 +188,7 @@ WITH cost_api AS
         GROUP BY TO_DATE(created_at)
                , cat
                , is_abroad
+               , ad_department
                , platform
                , platform_name
                , price
@@ -289,6 +202,7 @@ WITH cost_api AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
           , COALESCE(b.cat, a.cat, '无')                                                                    AS cat
           , COALESCE(b.is_abroad, IF(a.pos IN ('脸书'), '海外', '国内'))                                    AS is_abroad
+          , b.ad_department
           , COALESCE(b.platform_name, a.platform, '无')                                                     AS platform_name
           , COALESCE(b.price, a.price, '无')                                                                AS price
           , COALESCE(b.link_type_v2, a.link_type_v2, '无')                                                  AS link_type_v2
@@ -344,20 +258,21 @@ dt = '${datebuf}'
 )
 SELECT d_date
      , CASE GROUPING__ID
-           WHEN 511 THEN '1_海内外'
-           WHEN 255 THEN '2_海内外x品类'
-           WHEN 127 THEN '3_海内外x品类x渠道'
-           WHEN 63 THEN '4_海内外x品类x渠道x版位'
-           WHEN 223 THEN '5_海内外x品类x价格'
-           WHEN 31 THEN '6_海内外x品类x渠道x版位x价格'
-           WHEN 15 THEN '7_海内外x品类x渠道x版位x价格x新链路'
-           WHEN 7 THEN '8_海内外x品类x渠道x版位x价格x新链路x手机号'
-           WHEN 3 THEN '9_海内外x品类x渠道x版位x价格x新链路x手机号x代理'
-           WHEN 1 THEN '10_海内外x品类x渠道x版位x价格x新链路x手机号x代理x账户'
-           WHEN 0 THEN '11_海内外x品类x渠道x版位x价格x新链路x手机号x代理x账户x计划'
+           WHEN 1023 THEN '1_海内外'
+           WHEN 511 THEN '2_海内外x品类'
+           WHEN 127 THEN '3_海内外x品类x投放部门x渠道'
+           WHEN 63 THEN '4_海内外x品类x投放部门x渠道x版位'
+           WHEN 479 THEN '5_海内外x品类x价格'
+           WHEN 31 THEN '6_海内外x品类x投放部门x渠道x版位x价格'
+           WHEN 15 THEN '7_海内外x品类x投放部门x渠道x版位x价格x新链路'
+           WHEN 7 THEN '8_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号'
+           WHEN 3 THEN '9_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理'
+           WHEN 1 THEN '10_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户'
+           WHEN 0 THEN '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
     END                                                      AS grouptype
      , is_abroad
      , NVL(cat, 'ALL-汇总')                                  AS cat
+     , NVL(ad_department, 'ALL-汇总')                        AS ad_department
      , NVL(platform_name, 'ALL-汇总')                        AS platform_name
      , NVL(pos, 'ALL-汇总')                                  AS pos
      , NVL(price, 'ALL-汇总')                                AS price
@@ -415,6 +330,7 @@ FROM r1
 GROUP BY d_date
        , is_abroad
        , cat
+       , ad_department
        , platform_name
        , pos
        , price
@@ -424,16 +340,18 @@ GROUP BY d_date
        , cost_id
        , ad_id
     GROUPING SETS (
-       (d_date, is_abroad)
-       , (d_date, is_abroad, cat)
-       , (d_date, is_abroad, cat, platform_name)
-       , (d_date, is_abroad, cat, platform_name, pos)
-       , (d_date, is_abroad, cat, price)
-       , (d_date, is_abroad, cat, platform_name, pos, price)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile, agent)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile, agent, cost_id)
-       , (d_date, is_abroad, cat, platform_name, pos, price, link_type_v2, mobile, agent, cost_id, ad_id)
+       (d_date, is_abroad)                                                                               -- 110000000000
+       , (d_date, is_abroad, cat)                                                                        -- 111000000000
+       , (d_date, is_abroad, cat, ad_department, platform_name)                                          -- 111110000000
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos)                                     -- 111111000000
+       , (d_date, is_abroad, cat, price)                                                                 -- 111000100000
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price)                              -- 111111100000
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2)                -- 111111110000
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile)        -- 111111111000
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent) -- 111111111100
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent
+       , cost_id)                                                                                        -- 111111111110
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent, cost_id
+       , ad_id)                                                                                          -- 111111111111
     )
 ;

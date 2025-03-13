@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_h5
 
 
 INSERT OVERWRITE TABLE dim.dim_place_h5
-SELECT id
+SELECT a.id
      , h5_id
      , title
      , IF(special_id = '', NULL, special_id)                                             AS special_id
@@ -102,5 +102,10 @@ SELECT id
      , period_id
      , area
      , email_show
-     , IF(ad_department = '' OR ad_department = 'null', NULL, ad_department)             AS ad_department
-FROM ods.ods_dim_place_h5;
+     , IF(b.name = '' OR b.name = 'null', NULL, b.name)                                  AS ad_department
+FROM ods.ods_dim_place_h5 a
+         LEFT JOIN
+     (SELECT id, name
+      FROM dw.tdlive_crm_department_group
+      WHERE parentid = 700) b
+     ON a.ad_department = b.id

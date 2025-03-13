@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
     grouptype           string COMMENT '分组类型',
     is_abroad           varchar(20) COMMENT '海内外',
     cat                 string COMMENT '品类',
+    ad_department       string COMMENT '投放部门',
     platform_name       STRING COMMENT '渠道',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -76,6 +77,7 @@ SELECT a.d_date
      , a.grouptype
      , a.is_abroad
      , a.cat
+     , a.ad_department
      , a.platform_name
      , a.pos
      , a.price
@@ -141,7 +143,7 @@ FROM (SELECT *
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
-         LEFT JOIN (SELECT emails,is_abroad
+         LEFT JOIN (SELECT emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
@@ -156,7 +158,7 @@ FROM (SELECT *
                       AND is_abroad = '全部') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
-         LEFT JOIN (SELECT platform_name, pos, emails,is_abroad
+         LEFT JOIN (SELECT platform_name, pos, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
@@ -172,7 +174,7 @@ FROM (SELECT *
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails,is_abroad
+         LEFT JOIN (SELECT cat, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1416'
