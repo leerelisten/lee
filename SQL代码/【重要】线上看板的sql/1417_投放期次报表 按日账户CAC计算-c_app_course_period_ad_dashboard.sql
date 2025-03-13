@@ -383,13 +383,13 @@ WITH cost AS
                 WHEN 31 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
                 WHEN 15 THEN '4_海内外x期次x品类x投放部门x渠道x版位xh5_id'
                 WHEN 247 THEN '5_海内外x期次x品类x价格'
-                WHEN 7 THEN '6_海内外x期次x品类x投放部门x渠道x版位x价格'
-                WHEN 3 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
-                WHEN 1 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
-                WHEN 0 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
+                WHEN 23 THEN '6_海内外x期次x品类x投放部门x渠道x版位x价格'
+                WHEN 19 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
+                WHEN 17 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
+                WHEN 16 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
             END                                                         AS grouptype
           , NVL(cat, 'ALL-汇总')                                        AS cat --20241125新增品类
-          , ad_department
+          , NVL(ad_department, 'ALL-汇总')                              AS ad_department
           , NVL(platform_name, 'ALL-汇总')                              AS platform_name
           , NVL(pos, 'ALL-汇总')                                        AS pos
           , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
@@ -472,12 +472,12 @@ WITH cost AS
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                      -- 00000011111
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, h5_id)               -- 00000001111
             , (is_abroad, goods_name, cat, price)                                                  -- 00011110111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 00000000111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 00000000011
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 00000010111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 00000010011
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2
-            , mobile)                                                                              -- 00000000001
+            , mobile)                                                                              -- 00000010001
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            , cost_id)                                                                             -- 00000000000
+            , cost_id)                                                                             -- 00000010000
          ))
 
 

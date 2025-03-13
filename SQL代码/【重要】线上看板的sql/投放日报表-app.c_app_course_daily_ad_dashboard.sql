@@ -272,7 +272,7 @@ SELECT d_date
     END                                                      AS grouptype
      , is_abroad
      , NVL(cat, 'ALL-汇总')                                  AS cat
-     , ad_department
+     , NVL(ad_department, 'ALL-汇总')                        AS ad_department
      , NVL(platform_name, 'ALL-汇总')                        AS platform_name
      , NVL(pos, 'ALL-汇总')                                  AS pos
      , NVL(price, 'ALL-汇总')                                AS price

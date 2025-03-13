@@ -382,16 +382,16 @@ dt = '${datebuf}'
 SELECT d_date
      , grouptype
      , cat
-     , ad_department
+     , NVL(ad_department, 'ALL-汇总') AS ad_department
      , platform_name
      , pos
      , h5_id
      , price
      , link_type_v2
      , mobile
-     , COALESCE(agent, 'ALL-汇总')   name
-     , COALESCE(cost_id, 'ALL-汇总') costid
-     , COALESCE(ad_id, 'ALL-汇总')   adid
+     , COALESCE(agent, 'ALL-汇总')       name
+     , COALESCE(cost_id, 'ALL-汇总')     costid
+     , COALESCE(ad_id, 'ALL-汇总')       adid
      , 'ALL-汇总'
      , 'ALL-汇总'
      , cost
