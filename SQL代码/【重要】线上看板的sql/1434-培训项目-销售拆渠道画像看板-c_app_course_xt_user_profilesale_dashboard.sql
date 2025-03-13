@@ -47,6 +47,7 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
+  AND goods_name is not null
   AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
                      SUBSTR(goods_name, 6, 2))) BETWEEN DATE_SUB(CURRENT_DATE, 12) AND DATE_SUB(CURRENT_DATE, 1)
 ;
