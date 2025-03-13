@@ -6,6 +6,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组',
     cat                 string COMMENT '品类',
+    ad_department       string COMMENT '投放部门',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     h5_id               string COMMENT 'H5ID',
@@ -51,7 +52,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     COMMENT '培训主题数仓-app层-直播日报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_daily_live_dashboard';
 
@@ -120,6 +121,7 @@ WITH cost_api AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
              , cat
+             , ad_department
              , platform
              , platform_name
              , price
@@ -192,7 +194,7 @@ WITH cost_api AS
                        , link_type_v1
                        , link_type_v2
                        , mobile
-                       , pos,cost_id,ad_id)                                  AS user_num_all       -- 日+计划粒度的总用户 -- 250117 增加维度，解决消耗和1416不一致问题
+                       , pos,cost_id,ad_id)                                                       AS user_num_all       -- 日+计划粒度的总用户 -- 250117 增加维度，解决消耗和1416不一致问题
              , SUM(COUNT(member_id))
                    OVER (PARTITION BY TO_DATE(created_at)
                        , cat
@@ -202,7 +204,7 @@ WITH cost_api AS
                        , link_type_v1
                        , link_type_v2
                        , mobile
-                       , pos,cost_id,ad_id)                                  AS submit_num_all       -- 250120 日+计划粒度的总提交表单用户
+                       , pos,cost_id,ad_id)                                                       AS submit_num_all     -- 250120 日+计划粒度的总提交表单用户
 
         FROM (SELECT * FROM dw.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
                  LEFT JOIN olduser
@@ -211,6 +213,7 @@ WITH cost_api AS
                            ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(created_at)
                , cat
+               , ad_department
                , platform
                , platform_name
                , price
@@ -228,6 +231,7 @@ WITH cost_api AS
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
           , COALESCE(b.cat, a.cat, '无')                           AS cat
+          , b.ad_department
           , COALESCE(b.platform_name, a.platform, '无')            AS platform_name
           , COALESCE(b.price, a.price, '无')                       AS price
           -- , COALESCE(CONCAT(a.price, a.mobile), '无')           AS link_type_v1
@@ -239,8 +243,10 @@ WITH cost_api AS
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
           , COALESCE(a.advertiser_name, '')                        AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))     AS ad_id
-          , COALESCE(cost * user_num / user_num_all,cost * submit_num / submit_num_all, cost)              AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
-          , COALESCE(cost_real * user_num / user_num_all,cost_real * submit_num / submit_num_all, cost_real)  AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , COALESCE(cost * user_num / user_num_all, cost * submit_num / submit_num_all,
+                     cost)                                         AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , COALESCE(cost_real * user_num / user_num_all, cost_real * submit_num / submit_num_all,
+                     cost_real)                                    AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
           , NVL(submit_num, 0)                                     AS submit_num
           , NVL(payment_num, 0)                                    AS payment_num
           , NVL(user_num, 0)                                       AS user_num
@@ -283,10 +289,9 @@ WITH cost_api AS
                                 WHEN GROUPING__ID = 7 THEN '0_H5ID'
                                 WHEN GROUPING__ID = 1 THEN '1_账户'
                                 WHEN GROUPING__ID = 0 THEN '2_计划'
-                                ELSE GROUPING__ID
         END                                                                          grouptype
                           , cat
-                          --,link_type_v1
+                          , ad_department
                           , platform_name
                           , pos
                           , h5_id
@@ -347,7 +352,7 @@ WITH cost_api AS
 --and cat <> '无'
                      GROUP BY d_date
                             , cat
-                     --,link_type_v1
+                            , ad_department
                             , platform_name
                             , pos
                             , h5_id -- add
@@ -358,9 +363,11 @@ WITH cost_api AS
                             , cost_id
                             , ad_id
                          GROUPING SETS (
-                            (d_date, cat, platform_name, pos, h5_id, price, link_type_v2, mobile)
-                            , (d_date, cat, platform_name, pos, h5_id, price, link_type_v2, mobile, agent, cost_id)
-                            , (d_date, cat, platform_name, pos, h5_id, price, link_type_v2, mobile, agent, cost_id
+                            (d_date, cat, ad_department, platform_name, pos, h5_id, price, link_type_v2, mobile)
+                            , (d_date, cat, ad_department, platform_name, pos, h5_id, price, link_type_v2, mobile, agent
+                            , cost_id)
+                            , (d_date, cat, ad_department, platform_name, pos, h5_id, price, link_type_v2, mobile, agent
+                            , cost_id
                             , ad_id)
                          ))
 
@@ -375,6 +382,7 @@ dt = '${datebuf}'
 SELECT d_date
      , grouptype
      , cat
+     , ad_department
      , platform_name
      , pos
      , h5_id
@@ -425,6 +433,7 @@ WHERE platform_name = '抖音'
 --and d_date>='2024-08-01'
 ORDER BY grouptype
        , cat
+       , ad_department
        , platform_name
        , pos
        , h5_id
