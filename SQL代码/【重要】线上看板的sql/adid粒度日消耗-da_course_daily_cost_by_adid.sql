@@ -75,15 +75,7 @@ WITH base AS
                , t2.material_agent             AS material_agent
                , CASE
                      WHEN t2.d_pos = '百度信息流北京'
-                         THEN CASE
-                                  WHEN t1.cdate BETWEEN '2025-03-07' AND '2025-03-08'
-                                      THEN '百度信息流北京250309期'
-                                  WHEN t1.cdate BETWEEN '2025-03-09' AND '2025-03-10'
-                                      THEN '百度信息流北京250311期'
-                                  WHEN t1.cdate BETWEEN '2025-03-11' AND '2025-03-12'
-                                      THEN '百度信息流北京250313期'
-                                  ELSE t1.advertiser_id
-                         END
+                         AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
