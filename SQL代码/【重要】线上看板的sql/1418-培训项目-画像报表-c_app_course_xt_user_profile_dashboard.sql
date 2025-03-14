@@ -40,7 +40,7 @@ SET mapreduce.reduce.memory.mb=2048;
 -- set hive.execution.engine = tez;   -- 潘孟姣240910：表里用了tez引擎和unionall操作，导致数据写入dt下的不同分区了，impala加载不出来
 
 
---由于数据量太大 只取最近10期的期次数据
+--由于数据量太大 只取最近6期的期次数据
 
 CREATE TEMPORARY TABLE c_app_course_xt_user_profile_ten_goods AS
 SELECT *
@@ -48,8 +48,9 @@ FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
   AND goods_name NOT LIKE '%测试%'
+  AND goods_name is not null
   AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
-                     SUBSTR(goods_name, 6, 2))) BETWEEN DATE_SUB(CURRENT_DATE, 20) AND DATE_SUB(CURRENT_DATE, 1)
+                     SUBSTR(goods_name, 6, 2))) BETWEEN DATE_SUB(CURRENT_DATE, 12) AND DATE_SUB(CURRENT_DATE, 1)
 ;
 
 

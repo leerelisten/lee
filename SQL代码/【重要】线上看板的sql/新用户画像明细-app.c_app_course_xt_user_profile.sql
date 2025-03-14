@@ -80,7 +80,7 @@ FROM dw.dwd_xt_user
 WHERE dt = '${datebuf}'
   -- -- 25.03.10 由于数据量过大，取最近30天的数据进行展示。
 
-  AND TO_DATE(created_at) >= DATE_SUB('${datebuf}', 30)
+--   AND TO_DATE(created_at) >= DATE_SUB('${datebuf}', 30)
   AND member_status = 1
   AND trade_state IN ('SUCCESS', 'PREPARE')
   AND sales_id > 0
