@@ -129,9 +129,9 @@ SELECT a.member_id
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' THEN
                CASE
-                   WHEN SUBSTR(goods_name, 2, 6) = '250309' THEN 'baidu_0309_manual_entry'
-                   WHEN SUBSTR(goods_name, 2, 6) = '250311' THEN 'baidu_0311_manual_entry'
-                   WHEN SUBSTR(goods_name, 2, 6) = '250313' THEN 'baidu_0313_manual_entry' END
+                   WHEN SUBSTR(goods_name, 2, 6) = '250309' THEN '百度信息流北京250309期'
+                   WHEN SUBSTR(goods_name, 2, 6) = '250311' THEN '百度信息流北京250311期'
+                   WHEN SUBSTR(goods_name, 2, 6) = '250313' THEN '百度信息流北京250313期' END
            ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id
