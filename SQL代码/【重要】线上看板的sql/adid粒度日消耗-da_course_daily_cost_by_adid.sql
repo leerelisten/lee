@@ -131,7 +131,7 @@ WITH base AS
                      , platform      --渠道
                      , advertiser_id --账户id
                      , promotion_id  --计划id
-                     , cost          --账户消耗
+                     , if(platform=11,cost * 7.25,cost) as cost  --账户消耗 -- 20250313 脸书汇率按7.25折算成人民币
                      , show_cnt      --曝光pv
                      , click_cnt     --点击pv
                      , pay_count     --付费(支付1元)pv
