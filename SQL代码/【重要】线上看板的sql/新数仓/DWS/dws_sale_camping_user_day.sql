@@ -126,7 +126,13 @@ SELECT a.member_id
            WHEN a.pos = '脸书（北美）' THEN '海外投放组-脸书（北美）'
            WHEN a.pos = '谷歌（东南亚）' THEN '海外投放组-谷歌（东南亚）'
            WHEN a.pos = '谷歌（北美）' THEN '海外投放组-谷歌（北美）'
-           ELSE NVL(a.cost_id, '9999') END                                           AS cost_id2
+    -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
+           WHEN a.pos = '百度信息流北京' THEN
+               CASE
+                   WHEN SUBSTR(goods_name, 2, 6) = '250309' THEN 'baidu_0309_manual_entry'
+                   WHEN SUBSTR(goods_name, 2, 6) = '250311' THEN 'baidu_0311_manual_entry'
+                   WHEN SUBSTR(goods_name, 2, 6) = '250313' THEN 'baidu_0313_manual_entry' END
+           ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id
      , a.unionid
@@ -362,11 +368,13 @@ SELECT a.member_id
            WHEN a.pos = '达人KOC' THEN 80
            WHEN a.platform_name = '小糖私域' THEN 50
     END                                                                              AS cac_real
-     -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑
+     -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。
      , CASE
-           WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '谷歌（东南亚）', '谷歌（北美）',
-                          '脸书（东南亚）', '脸书（北美）') THEN CONCAT_WS(
+           WHEN (a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
+                           '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '谷歌（东南亚）', '谷歌（北美）',
+                           '脸书（东南亚）', '脸书（北美）'))
+               OR (a.pos = '百度信息流北京' AND SUBSTR(goods_name, 2, 6) IN ('250309', '250311', '250313'))
+               THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
                    SUBSTR(a.goods_name, 4, 2),
