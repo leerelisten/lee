@@ -115,139 +115,136 @@ GROUP BY a.ex_unionid
        --, a.sales_id
        , a.special_id;
 
-WITH base_user_row_data AS (
-    SELECT
-        t1.id
-         , t1.member_id
-         , t1.platform
-         , t1.h5_id
-         , t1.p_source
-         , t1.report_link
-         , CASE
-               WHEN t1.p_source = '' OR t1.p_source IS NULL
-                   THEN NVL(SUBSTR(SPLIT(t1.report_link, 'p_source=')[1], 0, 3), '无')
-               ELSE t1.p_source
-        END                                                 AS p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
-         , CASE
-               WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
-                   THEN 'live'
-               ELSE '无'
-        END                                                 AS live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
-         , CASE
-               WHEN t1.platform = 'baidu'
-                   THEN CASE
-                            WHEN t1.report_link LIKE '%a_id=ss%'
-                                THEN 'a_id=ss'
-                            WHEN t1.report_link LIKE '%a_id=xxl%'
-                                THEN 'a_id=xxl'
-                            ELSE '无'
-                   END
-               ELSE '无'
-        END                                                 AS a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
-         , CASE
-               WHEN t1.platform = 'wx' AND t1.report_link LIKE '%form_type=2%'
-                   THEN 'form_type=2'
-               ELSE '无'
-        END                                                 AS form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
-         , t1.openid
-         , t4.unionid                                                     -- 微信从place_member中取
-         , t4.mobile                         AS                phone      -- 手机号从place_member中取
-         , t1.sales_id
-         , t2.name                           AS                sales_name
-         -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组
-         , CASE
-               WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250311' THEN NVL(dept2.name, '其他')
-               ELSE NVL(dept.name, '其他')
-        END                                                 AS department
-         , CASE
-               WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250311' THEN NVL(grp2.name, '其他')
-               ELSE NVL(grp.name, '其他')
-        END                                                 AS user_group
-         , t1.created_at
-         , t1.pay_time
-         , t1.price / 100                    AS                pay_price
-         , t1.transaction_id
-         , t1.out_trade_no
-         , t1.refund_time
-         , t1.refund_price
-         , t1.updated_at
-         , t1.trade_state
-         , t1.refunds
-         , t1.member_status
-         , t1.ip
-         , t1.wx_rel_status
-         , t1.special_id
-         , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') AS goods_name
-         , t1.mch_id
-         , t5.xe_id
-         , t2.corp_userid
-    FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
-             LEFT JOIN dw.tdlive_place_sales t2
-                       ON t1.sales_id = t2.id
-             LEFT JOIN dw.tdlive_xiaoe_special t3
-                       ON t1.special_id = t3.xe_id
-             LEFT JOIN dw.tdlive_place_member t4
-                       ON t1.member_id = t4.id
-             LEFT JOIN dw.tdlive_xiaoe_member t5
-                       ON t1.member_id = t5.id
-             LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
-                       ON t1.department = dept.id
-             LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
-                       ON t1.user_group = grp.id
-             LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
-                       ON t2.department = dept2.id
-             LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp2
-                       ON t2.user_group = grp2.id
-), base_user AS (
-    SELECT
-        t1.id
-         , t1.member_id
-         , t1.platform
-         , t1.h5_id
-         , t1.p_source
-         , t1.report_link
-         , t1.p_source_1
-         , t1.live
-         , t1.a_id
-         , t1.form_type
-         , t1.openid
-         , t1.unionid
-         , t1.phone
-         , t1.sales_id
-         , t1.sales_name
-         , CASE
-               WHEN SUBSTR(t1.goods_name, 2, 6) >= '250309' -- AI
-                   AND ai.goods_name IS NOT NULL
-                   AND ai.sales_id IS NOT NULL THEN CONCAT('AI-', t1.department)
-               WHEN SUBSTR(t1.goods_name, 2, 6) >= '250309' -- 人工
-                   AND ai.sales_id IS NULL
-                   AND t1.sales_id > 0 THEN CONCAT('人工—', t1.department)
-               ELSE t1.department
-        END                                                 AS department
-         , t1.user_group
-         , t1.created_at
-         , t1.pay_time
-         , t1.pay_price
-         , t1.transaction_id
-         , t1.out_trade_no
-         , t1.refund_time
-         , t1.refund_price
-         , t1.updated_at
-         , t1.trade_state
-         , t1.refunds
-         , t1.member_status
-         , t1.ip
-         , t1.wx_rel_status
-         , t1.special_id
-         , t1.goods_name
-         , t1.mch_id
-         , t1.xe_id
-         , t1.corp_userid
-    FROM base_user_row_data t1
-             LEFT JOIN (SELECT * FROM dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai -- 20250311增加AI销售清单
-                       ON t1.sales_id = ai.sales_id
-                           AND t1.goods_name = ai.goods_name
-)
+WITH base_user_row_data AS (SELECT t1.id
+                                 , t1.member_id
+                                 , t1.platform
+                                 , t1.h5_id
+                                 , t1.p_source
+                                 , t1.report_link
+                                 , CASE
+                                       WHEN t1.p_source = '' OR t1.p_source IS NULL
+                                           THEN NVL(SUBSTR(SPLIT(t1.report_link, 'p_source=')[1], 0, 3), '无')
+                                       ELSE t1.p_source
+        END                                                                            AS p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
+                                 , CASE
+                                       WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
+                                           THEN 'live'
+                                       ELSE '无'
+        END                                                                            AS live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+                                 , CASE
+                                       WHEN t1.platform = 'baidu'
+                                           THEN CASE
+                                                    WHEN t1.report_link LIKE '%a_id=ss%'
+                                                        THEN 'a_id=ss'
+                                                    WHEN t1.report_link LIKE '%a_id=xxl%'
+                                                        THEN 'a_id=xxl'
+                                                    ELSE '无'
+                                           END
+                                       ELSE '无'
+        END                                                                            AS a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+                                 , CASE
+                                       WHEN t1.platform = 'wx' AND t1.report_link LIKE '%form_type=2%'
+                                           THEN 'form_type=2'
+                                       ELSE '无'
+        END                                                                            AS form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+                                 , t1.openid
+                                 , t4.unionid                                                        -- 微信从place_member中取
+                                 , t4.mobile                                           AS phone      -- 手机号从place_member中取
+                                 , t1.sales_id
+                                 , t2.name                                             AS sales_name
+                                 -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组
+                                 , CASE
+                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250311'
+                                           THEN NVL(dept2.name, '其他')
+                                       ELSE NVL(dept.name, '其他')
+        END                                                                            AS department
+                                 , CASE
+                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250311'
+                                           THEN NVL(grp2.name, '其他')
+                                       ELSE NVL(grp.name, '其他')
+        END                                                                            AS user_group
+                                 , t1.created_at
+                                 , t1.pay_time
+                                 , t1.price / 100                                      AS pay_price
+                                 , t1.transaction_id
+                                 , t1.out_trade_no
+                                 , t1.refund_time
+                                 , t1.refund_price
+                                 , t1.updated_at
+                                 , t1.trade_state
+                                 , t1.refunds
+                                 , t1.member_status
+                                 , t1.ip
+                                 , t1.wx_rel_status
+                                 , t1.special_id
+                                 , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') AS goods_name
+                                 , t1.mch_id
+                                 , t5.xe_id
+                                 , t2.corp_userid
+                            FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
+                                     LEFT JOIN dw.tdlive_place_sales t2
+                                               ON t1.sales_id = t2.id
+                                     LEFT JOIN dw.tdlive_xiaoe_special t3
+                                               ON t1.special_id = t3.xe_id
+                                     LEFT JOIN dw.tdlive_place_member t4
+                                               ON t1.member_id = t4.id
+                                     LEFT JOIN dw.tdlive_xiaoe_member t5
+                                               ON t1.member_id = t5.id
+                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+                                               ON t1.department = dept.id
+                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+                                               ON t1.user_group = grp.id
+                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
+                                               ON t2.department = dept2.id
+                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp2
+                                               ON t2.user_group = grp2.id)
+   , base_user AS (SELECT t1.id
+                        , t1.member_id
+                        , t1.platform
+                        , t1.h5_id
+                        , t1.p_source
+                        , t1.report_link
+                        , t1.p_source_1
+                        , t1.live
+                        , t1.a_id
+                        , t1.form_type
+                        , t1.openid
+                        , t1.unionid
+                        , t1.phone
+                        , t1.sales_id
+                        , t1.sales_name
+                        , CASE
+                              WHEN SUBSTR(t1.goods_name, 2, 6) >= '250309' -- AI
+                                  AND ai.goods_name IS NOT NULL
+                                  AND ai.sales_id IS NOT NULL THEN CONCAT('AI-', t1.department)
+                              WHEN SUBSTR(t1.goods_name, 2, 6) >= '250309' -- 人工
+                                  AND ai.sales_id IS NULL
+                                  AND t1.sales_id > 0 THEN CONCAT('人工-', t1.department)
+                              ELSE t1.department
+        END AS department
+                        , t1.user_group
+                        , t1.created_at
+                        , t1.pay_time
+                        , t1.pay_price
+                        , t1.transaction_id
+                        , t1.out_trade_no
+                        , t1.refund_time
+                        , t1.refund_price
+                        , t1.updated_at
+                        , t1.trade_state
+                        , t1.refunds
+                        , t1.member_status
+                        , t1.ip
+                        , t1.wx_rel_status
+                        , t1.special_id
+                        , t1.goods_name
+                        , t1.mch_id
+                        , t1.xe_id
+                        , t1.corp_userid
+                   FROM base_user_row_data t1
+                            LEFT JOIN (SELECT * FROM dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai -- 20250311增加AI销售清单
+                                      ON t1.sales_id = ai.sales_id
+                                          AND t1.goods_name = ai.goods_name)
 
 -- 20240912 汤文奇 将加微的处理逻辑前置，后面头条直播例子解析会用到加微时间
    , base_user_add_wx AS
@@ -587,7 +584,7 @@ WITH base_user_row_data AS (
               LEFT JOIN
           (SELECT h5_id
                 , category AS cat  --品类信息
-                ,ad_department
+                , ad_department
                 , platform         --渠道信息
                 , platform_section --版位信息
                 , link_type        --链路类型-旧
@@ -666,7 +663,7 @@ WITH base_user_row_data AS (
                                     '49187077',
                                     '49187087'
                     ) THEN 'ADQ账户不解析'
-                WHEN t2.cost_id is null THEN t0.cost_id_fb --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
+                WHEN t2.cost_id IS NULL THEN t0.cost_id_fb --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
                 ELSE t2.cost_id END  cost_id2
           , CASE
                 WHEN t2.cost_id IN (
@@ -915,15 +912,16 @@ WITH base_user_row_data AS (
                           AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 10) RLIKE '^\\d+$'--数字
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 10)) = 10
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 10)
-                      WHEN t1.platform = 'baidu' AND t1.pos in ('百度信息流','百度信息流北京')
+                      WHEN t1.platform = 'baidu' AND t1.pos IN ('百度信息流', '百度信息流北京')
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
-                , CASE WHEN t1.platform = 'facebook'
-                       AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16) RLIKE '^\\d+$'--数字
-                       AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)) = 16
-                  THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)
-                  END cost_id_fb
-             -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
+                , CASE
+                      WHEN t1.platform = 'facebook'
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)) = 16
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)
+             END                                                                                   cost_id_fb
+                -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
            -- from (
            -- 	SELECT  *
@@ -1081,7 +1079,7 @@ dt = '${datebuf}'
 )
 SELECT member_id
      , cat
-     ,ad_department
+     , ad_department
      , platform
      , IF(platform_name = '' OR platform_name IS NULL, '其他', platform_name) AS platform_name
      , h5_id
