@@ -128,9 +128,6 @@ SELECT a.member_id
            WHEN a.pos = '谷歌（北美）' THEN '海外投放组-谷歌（北美）'
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
-    --由于250315期次 账号名称 H5配置错误 导致例子解析有问题 手工处理
-           WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-12' AND '2025-03-14' THEN '腾讯优量汇(北京)'
-           WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-12' AND '2025-03-14' THEN '腾讯pcad(北京)'
            ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id
