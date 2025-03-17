@@ -29,7 +29,7 @@ INSERT
     TABLE dw.dws_xiaoe_periods_goods_day
 SELECT t1.xe_id
      , t1.goods_name
-     , SUBSTR(t1.goods_name, 2, 6)                                                      AS goods_name_period
+     , SUBSTR(t1.goods_name, 2, 6)                                                                  AS goods_name_period
      , t1.img_url_compressed
      , t1.sync_time
      , t1.sale_status
@@ -47,15 +47,23 @@ SELECT t1.xe_id
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
            WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
            WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞' END AS cat
-     , NVL(t3.order_coefficient, 0)                                                     AS unit_pay_num
-     , NVL(t3.order_amount, 0)                                                          AS unit_pay_sum
+     , NVL(t3.order_coefficient, 0)                                                                 AS unit_pay_num
+     , NVL(t3.order_amount, 0)                                                                      AS unit_pay_sum
 
 FROM (SELECT *
       FROM dw.tdlive_xiaoe_special
       WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享'
         AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
         AND is_deleted = 0
-        AND price_high > 19900) t1
+        AND price_high > 19900
+      UNION
+      -- 添加道门八段锦课程正价课
+      SELECT *
+      FROM dw.tdlive_xiaoe_special a
+               LEFT JOIN
+           dw.tdlive_xiaoe_class b
+           ON a.xe_id = b.resource_id
+      WHERE b.type = 112) t1
          LEFT JOIN
      (SELECT id
            , xe_app_id
