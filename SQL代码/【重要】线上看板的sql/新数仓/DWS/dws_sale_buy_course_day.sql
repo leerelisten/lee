@@ -60,7 +60,7 @@ FROM (SELECT od.user_id
            effective_order od
            ON od.resource_id = pg.xe_id
       WHERE pg.xe_id IS NOT NULL
-        AND pg.goods_name RLIKE '筑基|变美') a
+        AND pg.goods_name RLIKE '筑基|变美|八段锦') a
 WHERE rnum = 1;
 
 
