@@ -154,12 +154,12 @@ WITH base_user_row_data AS (SELECT t1.id
                                  , t2.name                                             AS sales_name
                                  -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组
                                  , CASE
-                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250311'
+                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
                                            THEN NVL(dept2.name, '其他')
                                        ELSE NVL(dept.name, '其他')
         END                                                                            AS department
                                  , CASE
-                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250311'
+                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
                                            THEN NVL(grp2.name, '其他')
                                        ELSE NVL(grp.name, '其他')
         END                                                                            AS user_group
