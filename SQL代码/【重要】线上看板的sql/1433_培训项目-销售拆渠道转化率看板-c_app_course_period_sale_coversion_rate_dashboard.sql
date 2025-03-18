@@ -516,9 +516,9 @@ SELECT a.d_date
      , a.pay_num_D8
      , a.pay_num_D14
      , a.pay_user_num
+     , a.pay_num
      , a.pay_user_num_1980
      , a.pay_user_num_999
-     , a.pay_num
      , a.conv_rate_D4
      , a.conv_rate_D7
      , a.conv_rate_D14
