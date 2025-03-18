@@ -63,7 +63,7 @@ FROM (SELECT *
                LEFT JOIN
            dw.tdlive_xiaoe_class b
            ON a.xe_id = b.resource_id
-      WHERE b.type = 112) t1
+      WHERE b.type IN (112, 113)) t1
          LEFT JOIN
      (SELECT id
            , xe_app_id
