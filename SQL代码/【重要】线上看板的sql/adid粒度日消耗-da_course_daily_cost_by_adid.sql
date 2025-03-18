@@ -74,8 +74,9 @@ WITH base AS
                , t2.operation_agent            AS operation_agent
                , t2.material_agent             AS material_agent
                , CASE
-                     WHEN t2.d_pos = '百度信息流北京'
-                         AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
+                     WHEN t2.d_pos = '百度信息流北京'   AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
+                     WHEN t2.d_pos = '腾讯pcad(北京)'  AND cdate <= '2025-03-17' THEN '腾讯pcad(北京)'
+                     WHEN t2.d_pos = '腾讯优量汇(北京)' AND cdate <= '2025-03-17' THEN '腾讯优量汇(北京)'
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
