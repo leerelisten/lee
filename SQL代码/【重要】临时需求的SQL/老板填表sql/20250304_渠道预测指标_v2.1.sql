@@ -53,7 +53,9 @@ WITH tmp1 AS (SELECT m.member_id
                         ON a.cost_id = b.cost_id2
                             AND a.d_date = b.d_date)
    , mid AS
-    (SELECT a.goods_name
+    (SELECT
+            DISTINCT
+            a.goods_name
           , a.member_id
           , a.xe_id
           , a.platform_name
