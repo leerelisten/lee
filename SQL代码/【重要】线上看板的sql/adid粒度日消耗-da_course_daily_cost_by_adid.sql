@@ -74,9 +74,8 @@ WITH base AS
                , t2.operation_agent            AS operation_agent
                , t2.material_agent             AS material_agent
                , CASE
-                     WHEN t2.d_pos = '百度信息流北京' AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
-                     WHEN t2.d_pos = '腾讯pcad(北京)' AND cdate <= '2025-03-17' THEN '腾讯pcad(北京)'
-                     WHEN t2.d_pos = '腾讯优量汇(北京)' AND cdate <= '2025-03-17' THEN '腾讯优量汇(北京)'
+                     WHEN t2.d_pos = '百度信息流北京'
+                         AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
@@ -128,15 +127,15 @@ WITH base AS
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
-          FROM (SELECT cdate                                        --抓取日期
-                     , platform                                     --渠道
-                     , advertiser_id                                --账户id
-                     , promotion_id                                 --计划id
-                     , IF(platform = 11, cost * 7.25, cost) AS cost --账户消耗 -- 20250313 脸书汇率按7.25折算成人民币
-                     , show_cnt                                     --曝光pv
-                     , click_cnt                                    --点击pv
-                     , pay_count                                    --付费(支付1元)pv
-                     , convert_cnt                                  --转化(加微)pv
+          FROM (SELECT cdate         --抓取日期
+                     , platform      --渠道
+                     , advertiser_id --账户id
+                     , promotion_id  --计划id
+                     , if(platform=11,cost * 7.25,cost) as cost  --账户消耗 -- 20250313 脸书汇率按7.25折算成人民币
+                     , show_cnt      --曝光pv
+                     , click_cnt     --点击pv
+                     , pay_count     --付费(支付1元)pv
+                     , convert_cnt   --转化(加微)pv
                 FROM dw.hd2016_marketing_report --api抓取的原始数据
                    -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
                ) t1
