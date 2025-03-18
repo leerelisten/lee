@@ -1,6 +1,6 @@
 
 
-CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_lexue_log_parsed_detail
+CREATE EXTERNAL TABLE IF NOT EXISTS dwd.dwd_lexue_log_parsed_detail
 (
     ac           STRING COMMENT 'ac 参数',
     mod          STRING COMMENT 'mod 参数',
@@ -65,7 +65,7 @@ FROM dw.dwd_lexue_log_text
 WHERE dt = '${datebuf}'
 ;
 
-INSERT OVERWRITE TABLE dw.dwd_lexue_log_parsed_detail PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_lexue_log_parsed_detail PARTITION (dt = '${datebuf}')
 SELECT GET_JSON_OBJECT(request, '$.params.ac')            AS ac
      , GET_JSON_OBJECT(request, '$.params.mod')           AS mod
      , GET_JSON_OBJECT(request, '$.params._random_num')   AS random_num
