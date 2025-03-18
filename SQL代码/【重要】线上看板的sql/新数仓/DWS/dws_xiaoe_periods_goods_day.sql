@@ -56,14 +56,15 @@ FROM (SELECT *
         AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
         AND is_deleted = 0
         AND price_high > 19900
-      UNION
-      -- 添加道门八段锦课程正价课
-      SELECT *
-      FROM dw.tdlive_xiaoe_special a
-               LEFT JOIN
-           dw.tdlive_xiaoe_class b
-           ON a.xe_id = b.resource_id
-      WHERE b.type = 112) t1
+--       UNION
+--       -- 添加道门八段锦课程正价课
+--       SELECT *
+--       FROM dw.tdlive_xiaoe_special a
+--                LEFT JOIN
+--            dw.tdlive_xiaoe_class b
+--            ON a.xe_id = b.resource_id
+--       WHERE b.type = 112
+    ) t1
          LEFT JOIN
      (SELECT id
            , xe_app_id
