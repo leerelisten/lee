@@ -25,7 +25,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     R_value_reach_rate     float COMMENT '两期次目标达成率均值',
     2period_r_squared      double COMMENT '两期平均达成R值',
     2period_goal_r_squared double COMMENT '两期平均目标R值',
-    goal_r_squared         double COMMENT '本期次目标R值',
     user_num               int COMMENT '本期次例子数（个）',
     pay_user_num_d4        int COMMENT '本期次D4购买例子数（个）',
     pay_num_d4             float COMMENT '本期次D4正价课订单数（单）',
@@ -40,7 +39,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
 
     L1_goods_name          string COMMENT 'last期次',
-    L1_goal_r_squared      double COMMENT 'last期次目标R值',
     L1_user_num            int COMMENT 'last期次例子数（个）',
     L1_pay_user_num_d4     int COMMENT 'last期次D4购买例子数（个）',
     L1_pay_num_d4          float COMMENT 'last期次D4正价课订单数（单）',
@@ -56,7 +54,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
 
     L2_goods_name          string COMMENT 'last2期次',
-    L2_goal_r_squared      double COMMENT 'last2期次目标R值',
     L2_user_num            int COMMENT 'last2期次例子数（个）',
     L2_pay_user_num_d4     int COMMENT 'last2期次D4购买例子数（个）',
     L2_pay_num_d4          float COMMENT 'last2期次D4正价课订单数（单）',
@@ -72,7 +69,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
 
     L3_goods_name          string COMMENT 'last3期次',
-    L3_goal_r_squared      double COMMENT 'last3期次目标R值',
     L3_user_num            int COMMENT 'last3期次例子数（个）',
     L3_pay_user_num_d4     int COMMENT 'last3期次D4购买例子数（个）',
     L3_pay_num_d4          float COMMENT 'last3期次D4正价课订单数（单）',
@@ -88,7 +84,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 
 
     L4_goods_name          string COMMENT 'last4期次',
-    L4_goal_r_squared      double COMMENT 'last4期次目标R值',
     L4_user_num            int COMMENT 'last4期次例子数（个）',
     L4_pay_user_num_d4     int COMMENT 'last4期次D4购买例子数（个）',
     L4_pay_num_d4          float COMMENT 'last4期次D4正价课订单数（单）',
@@ -189,6 +184,9 @@ FROM this_period_result a
               AND cat = '太极'
               AND grouptype = '4_海内外x品类x期次x部门x组x销售'
               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
+              AND department IN ('AI-销售一部',
+                                 'AI-销售二部',
+                                 '销售X部')
               AND user_num >= 30
               AND cost_real > 0) aa
                LEFT JOIN
@@ -314,37 +312,9 @@ FROM sale_result
 WHERE rank = 5;
 
 
--- 销售上5周期结果
-DROP TABLE L5_result;
-CREATE TEMPORARY TABLE L5_result AS
-SELECT goods_name      AS L5_goods_name
-     , goal_R_Squared  AS L5_goal_R_Squared
-     , department
-     , user_group
-     , sales_name
-
-     , user_num        AS L5_user_num
-     , cost_real       AS L5_cost_real
-
-     , pay_user_num_d4 AS L5_pay_user_num_d4
-     , pay_sum_d4      AS L5_pay_sum_d4
-     , pay_num_d4      AS L5_pay_num_d4
-
-     , pay_user_num_d8 AS L5_pay_user_num_d8
-     , pay_num_d8      AS L5_pay_num_d8
-     , pay_sum_d8      AS L5_pay_sum_d8
-
-     , pay_user_num    AS L5_pay_user_num
-     , pay_num         AS L5_pay_num
-     , pay_sum         AS L5_pay_sum
-     , conv_rate       AS L5_conv_rate
-     , R_Squared       AS L5_R_Squared
-FROM sale_result
-WHERE rank = 6;
-
-DROP TABLE result;
+DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
-SELECT '${datebuf}'                                   AS d_date
+SELECT '${datebuf}'                                         AS d_date
      , this.goods_name
      , this.department
      , this.user_group
@@ -352,15 +322,15 @@ SELECT '${datebuf}'                                   AS d_date
 
 
      , ((this.pay_sum_d8 - this.pay_sum_D4) +
-        (last.L1_pay_num_d8 - last.L1_pay_sum_d4)) /
+        NVL(last.L1_pay_num_d8 - last.L1_pay_sum_d4, 0)) /
        ((this.user_num - this.pay_user_num_d4) +
-        (last.L1_user_num - last.L1_pay_user_num_d4)) AS 2period_R_Squared
+        NVL(last.L1_user_num - last.L1_pay_user_num_d4, 0)) AS 2period_R_Squared
 
 
      , (this.goal_R_Squared * (this.user_num - this.pay_user_num_d4) +
-        last.L1_goal_R_Squared * (last.L1_user_num - last.L1_pay_user_num_d4)) /
+        NVL(last.L1_goal_R_Squared * (last.L1_user_num - last.L1_pay_user_num_d4), 0)) /
        ((this.user_num - this.pay_user_num_d4) +
-        (last.L1_user_num - last.L1_pay_user_num_d4)) AS 2period_goal_R_Squared
+        NVL(last.L1_user_num - last.L1_pay_user_num_d4, 0)) AS 2period_goal_R_Squared
      , this.goal_R_Squared
      , this.user_num
      , this.pay_user_num_d4
@@ -442,9 +412,7 @@ FROM this_period_result this
          LEFT JOIN L3_result last3
                    ON last.sales_name = last3.sales_name
          LEFT JOIN L4_result last4
-                   ON last.sales_name = last4.sales_name
-         LEFT JOIN L5_result last5
-                   ON last.sales_name = last5.sales_name;
+                   ON last.sales_name = last4.sales_name;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
@@ -461,7 +429,6 @@ SELECT d_date
      , (2period_R_Squared / 2period_goal_R_Squared) AS R_value_reach_rate
      , 2period_R_Squared
      , 2period_goal_R_Squared
-     , goal_R_Squared
      , user_num
      , pay_user_num_d4
      , pay_num_D4
@@ -474,7 +441,6 @@ SELECT d_date
      , pay_num
      , pay_sum
      , L1_goods_name
-     , L1_goal_R_Squared
      , L1_user_num
      , L1_pay_user_num_d4
      , L1_pay_num_d4
@@ -488,7 +454,6 @@ SELECT d_date
      , L1_conv_rate
      , L1_R_Squared
      , L2_goods_name
-     , L2_goal_R_Squared
      , L2_user_num
      , L2_pay_user_num_d4
      , L2_pay_num_d4
@@ -502,7 +467,6 @@ SELECT d_date
      , L2_conv_rate
      , L2_R_Squared
      , L3_goods_name
-     , L3_goal_R_Squared
      , L3_user_num
      , L3_pay_user_num_d4
      , L3_pay_num_d4
@@ -516,7 +480,6 @@ SELECT d_date
      , L3_conv_rate
      , L3_R_Squared
      , L4_goods_name
-     , L4_goal_R_Squared
      , L4_user_num
      , L4_pay_user_num_d4
      , L4_pay_num_d4
