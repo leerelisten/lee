@@ -474,9 +474,9 @@ SELECT dt                                                                       
                                 WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
                                 ELSE NVL(cost, 0) END
 
-                   WHEN platform = '腾讯公众号关注' AND type = '自投'
+                   WHEN platform in ('腾讯公众号关注','腾讯pcad','腾讯优量汇') AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯公众号关注' AND type = '代投'
+                   WHEN platform in ('腾讯公众号关注','腾讯pcad','腾讯优量汇') AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
                    ELSE NVL(cost, 0)
                    END
