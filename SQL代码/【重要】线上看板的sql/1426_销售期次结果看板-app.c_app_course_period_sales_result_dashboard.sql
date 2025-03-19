@@ -128,33 +128,6 @@ FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
 WHERE rn = 1
 ;
 
--- 销售部门维度汇总   根据期次关联出小组指标
-DROP TABLE group_result;
-CREATE TEMPORARY TABLE group_result AS
-SELECT b.goods_name
-     , a.department
-     , a.user_group
-     , a.roi       AS total_roi
-     , a.cost_real AS total_cost_real
-     , a.user_num  AS total_user_num
-     , a.pay_num   AS total_pay_num
-     , a.pay_sum   AS total_pay_sum
-     , a.pay_sum_d4
-     , a.pay_num_d4
-     , a.pay_user_num_d4
-     , a.pay_sum_d8
-     , a.pay_num_d8
-     , a.pay_user_num_d8
-FROM (SELECT *
-      FROM app.c_app_course_period_sales_dashboard
-      WHERE dt = '${datebuf}'
-        AND cat = '太极'
-        AND grouptype = '3_海内外x品类x期次x部门x组'
-        AND department IN ('AI-销售一部',
-                           'AI-销售二部')) a
-         INNER JOIN
-         (SELECT goods_name FROM recent_period WHERE rn = 1) b
-         ON a.goods_name = b.goods_name;
 
 
 -- 销售本周期结果
