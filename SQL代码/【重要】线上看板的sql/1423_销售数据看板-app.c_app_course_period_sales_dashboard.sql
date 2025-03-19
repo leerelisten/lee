@@ -13,11 +13,9 @@
 -- 4_期次x部门x组x销售
 -- 建表思路：训练营学员关联正价课购买情况，分摊到销售身上。（空耗分不到销售身上）
 -- 已按照期次报表兼容人工导入的消耗
-
-
 SET mapred.job.name="c_app_course_period_sales_dashboard#${datebuf}";
 USE app;
-CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
 (
     d_date              STRING COMMENT '日期',
     is_abroad           STRING COMMENT '海外/国内',
@@ -32,6 +30,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
+    pay_user_num_D4     int COMMENT 'D4正价课购买例子数（个）',
     pay_num_D4          float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
     pay_num_D4_24h      float COMMENT 'D4正价课订单数(单)(24H)',
@@ -45,6 +44,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     roi_D6              float COMMENT 'D6ROI',
     pay_num_D7          float COMMENT 'D7正价课订单数(单)',
     pay_sum_D7          float COMMENT 'D7正价课GMV(元)',
+    pay_user_num_D8     int COMMENT 'D8正价课购买例子数（个）',
     pay_num_D8          float COMMENT 'D8正价课订单数(单)',
     pay_sum_D8          float COMMENT 'D8正价课GMV(元)',
     pay_num_D14         float COMMENT 'D14正价课订单数(单)',
@@ -95,7 +95,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     COMMENT '培训主题数仓-销售数据期次报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_period_sales_dashboard';
 
@@ -148,6 +148,7 @@ WITH cost AS
           , a.first_pay_time
           , a.pay_num
           , a.pay_sum
+          , a.pay_user_num_D4
           , a.pay_num_D4
           , a.pay_sum_D4
           , a.pay_num_D4_24h
@@ -158,6 +159,7 @@ WITH cost AS
           , a.pay_sum_D6
           , a.pay_num_D7
           , a.pay_sum_D7
+          , a.pay_user_num_D8
           , a.pay_num_D8
           , a.pay_sum_D8
           , a.pay_num_D14
@@ -252,6 +254,7 @@ WITH cost AS
              , a.collect_active
              , COALESCE(a.cac, d.cac, 0)                                                     AS cac
              , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , a.pay_user_num_D4
              , a.pay_num_D4
              , a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
@@ -263,6 +266,7 @@ WITH cost AS
              , a.pay_sum_D6
              , a.pay_num_D7
              , a.pay_sum_D7
+             , a.pay_user_num_D8
              , a.pay_num_D8
              , a.pay_sum_D8
              , a.pay_num_D14
@@ -314,6 +318,10 @@ WITH cost AS
                       0))                                                                         AS pay_num            -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
+
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_user_num_D4,
+                      0))                                                                         AS pay_user_num_D4    -- D4正价课例子数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
                       0))                                                                         AS pay_num_D4         -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
@@ -339,6 +347,9 @@ WITH cost AS
                       0))                                                                         AS pay_num_D7         -- D7正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
                       0))                                                                         AS pay_sum_D7         -- D7正价课GMV
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_user_num_D8,
+                      0))                                                                         AS pay_user_num_D8    -- D8正价课例子数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
                       0))                                                                         AS pay_num_D8         -- D8正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
@@ -403,12 +414,16 @@ WITH cost AS
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
+
+          , SUM(pay_user_num_D4)                                  AS pay_user_num_D4
           , SUM(pay_num_D4)                                       AS pay_num_D4
           , SUM(pay_sum_D4)                                       AS pay_sum_D4
           , SUM(pay_num_D4_24h)                                   AS pay_num_D4_24h
           , SUM(pay_sum_D4_24h)                                   AS pay_sum_D4_24h
+
           , SUM(pay_num_D5)                                       AS pay_num_D5
           , SUM(pay_sum_D5)                                       AS pay_sum_D5
+
           , SUM(pay_num_D6)                                       AS pay_num_D6
           , SUM(pay_sum_D6)                                       AS pay_sum_D6
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)              AS roi_D4
@@ -416,6 +431,7 @@ WITH cost AS
           , NVL(SUM(pay_sum_D6) / SUM(cost_real), 0)              AS roi_D6
           , SUM(pay_num_D7)                                       AS pay_num_D7
           , SUM(pay_sum_D7)                                       AS pay_sum_D7
+          , SUM(pay_user_num_D8)                                  AS pay_user_num_D8
           , SUM(pay_num_D8)                                       AS pay_num_D8
           , SUM(pay_sum_D8)                                       AS pay_sum_D8
           , SUM(pay_num_D14)                                      AS pay_num_D14
@@ -462,18 +478,17 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY
-              is_abroad
+     GROUP BY is_abroad
             , cat
             , goods_name
             , department
             , user_group
             , sales_name
          GROUPING SETS (
-              (is_abroad,cat,goods_name)
-            , (is_abroad,cat,goods_name, department)
-            , (is_abroad,cat,goods_name, department, user_group)
-            , (is_abroad,cat,goods_name, department, user_group, sales_name)
+            (is_abroad, cat, goods_name)
+            , (is_abroad, cat, goods_name, department)
+            , (is_abroad, cat, goods_name, department, user_group)
+            , (is_abroad, cat, goods_name, department, user_group, sales_name)
          ))
 
 
@@ -498,6 +513,7 @@ SELECT a.d_date
      , a.user_num
      , a.wx_num
      , a.collect_num
+     , a.pay_user_num_D4
      , a.pay_num_D4
      , a.pay_sum_D4
      , a.pay_num_D4_24h
@@ -511,6 +527,7 @@ SELECT a.d_date
      , a.roi_D6
      , a.pay_num_D7
      , a.pay_sum_D7
+     , a.pay_user_num_D8
      , a.pay_num_D8
      , a.pay_sum_D8
      , a.pay_num_D14
@@ -556,7 +573,7 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, all_p1.emails, dept.emails,dept1.emails, ct.emails,ct1.emails) AS permission
+     , CONCAT_WS(',', all_p.emails, all_p1.emails, dept.emails, dept1.emails, ct.emails, ct1.emails) AS permission
 FROM r1 a
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
@@ -565,7 +582,7 @@ FROM r1 a
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
-         LEFT JOIN (SELECT emails,is_abroad
+         LEFT JOIN (SELECT emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'
@@ -579,7 +596,7 @@ FROM r1 a
                       AND permission_type = 'department'
                       AND is_abroad = '全部') dept
                    ON a.department = dept.department
-         LEFT JOIN (SELECT department, emails,is_abroad
+         LEFT JOIN (SELECT department, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'
@@ -594,7 +611,7 @@ FROM r1 a
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails,is_abroad
+         LEFT JOIN (SELECT cat, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1423'

@@ -3,94 +3,116 @@
 --20241114
 --1.添加部门 小组 销售名称
 --2.添加D4~D14上课情况
-
 CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
 (
-    member_id      int COMMENT '用户ID',
-    cat            STRING COMMENT '品类',
-    ad_department  STRING COMMENT '投放部门',
-    platform       STRING COMMENT '渠道',
-    platform_name  STRING COMMENT '渠道(中文)',
-    department     STRING COMMENT '部门',
-    user_group     STRING COMMENT '组',
-    h5_id          int COMMENT 'h5id',
-    p_source       STRING COMMENT '渠道编号',
-    pos            STRING COMMENT '版位',
-    price          STRING COMMENT '价格',
-    mobile         STRING COMMENT '手机手机号',
-    link_type_v1   STRING COMMENT '链路类型-旧',
-    link_type_v2   STRING COMMENT '链路类型-新',
-    cost_id        STRING COMMENT '投放账户id',
-    cost_id2       STRING COMMENT '修正账号',
-    ad_id          STRING COMMENT '投放计划id',
-    sucai_id       STRING COMMENT '投放素材id',
-    unionid        STRING COMMENT '微信unionid',
-    phone          STRING COMMENT '手机号',
-    created_at     STRING COMMENT '创建时间',
-    wx_add_time    STRING COMMENT '加微时间',
-    wx_rel_status  STRING COMMENT '加微状态',
-    special_id     STRING COMMENT '专栏id',
-    goods_name     STRING COMMENT '专栏名称',
-    xe_id          STRING COMMENT '小鹅通ID',
-    ifcollect      STRING COMMENT '是否填写问卷',
-    trade_state    STRING COMMENT '交易状态',
-    is_get_ticket  STRING COMMENT '已领券',
-    member_status  int COMMENT '用户状态',
-    sales_id       int COMMENT '销售id',
-    sales_name     STRING COMMENT '销售',
-    ifbuy          int COMMENT '是否购买',
-    first_pay_time STRING COMMENT '首次购买时间',
-    pay_num        float COMMENT '正价课订单数',
-    pay_sum        bigint COMMENT '正价课GMV',
-    pay_num_D4     float COMMENT 'D4正价课订单数',
-    pay_sum_D4     float COMMENT 'D4正价课GMV',
-    pay_num_D4_24h float COMMENT 'D4正价课订单数(24H)',
-    pay_sum_D4_24h float COMMENT 'D4正价课GMV(24H)',
-    pay_num_D5     float COMMENT 'D5正价课订单数',
-    pay_sum_D5     float COMMENT 'D5正价课GMV',
-    pay_num_D6     float COMMENT 'D6正价课订单数',
-    pay_sum_D6     float COMMENT 'D6正价课GMV',
-    pay_num_D7     float COMMENT 'D7正价课订单数',
-    pay_sum_D7     float COMMENT 'D7正价课GMV',
-    pay_num_D8     float COMMENT 'D8正价课订单数',
-    pay_sum_D8     float COMMENT 'D8正价课GMV',
-    pay_num_D9     float COMMENT 'D9正价课订单数',
-    pay_sum_D9     float COMMENT 'D9正价课GMV',
-    pay_num_D10    float COMMENT 'D10正价课订单数',
-    pay_sum_D10    float COMMENT 'D10正价课GMV',
-    pay_num_D11    float COMMENT 'D11正价课订单数',
-    pay_sum_D11    float COMMENT 'D11正价课GMV',
-    pay_num_D12    float COMMENT 'D12正价课订单数',
-    pay_sum_D12    float COMMENT 'D12正价课GMV',
-    pay_num_D13    float COMMENT 'D13正价课订单数',
-    pay_sum_D13    float COMMENT 'D13正价课GMV',
-    pay_num_D14    float COMMENT 'D14正价课订单数',
-    pay_sum_D14    float COMMENT 'D14正价课GMV',
-    ifcome0        int COMMENT 'D0是否到课',
-    ifok0          int COMMENT 'D0是否完课',
-    ifcome1        int COMMENT 'D1是否到课',
-    ifok1          int COMMENT 'D1是否完课',
-    ifcome2        int COMMENT 'D2是否到课',
-    ifok2          int COMMENT 'D2是否完课',
-    ifcome3        int COMMENT 'D3是否到课',
-    ifok3          int COMMENT 'D3是否完课',
-    ifcome4        int COMMENT 'D4是否到课',
-    ifok4          int COMMENT 'D4是否完课',
-    ifcome5        int COMMENT 'D5是否到课',
-    ifok5          int COMMENT 'D5是否完课',
-    wx_active      int COMMENT '是否主动加微',
-    collect_active int COMMENT '是否主动问卷',
-    cac            float COMMENT '例子消耗',
-    cac_real       float COMMENT '例子实际消耗',
-    d_date         STRING COMMENT '消耗日期',
-    is_abroad      STRING COMMENT '海外/国内'
+    member_id           int COMMENT '用户ID',
+    cat                 STRING COMMENT '品类',
+    ad_department       STRING COMMENT '投放部门',
+    platform            STRING COMMENT '渠道',
+    platform_name       STRING COMMENT '渠道(中文)',
+    department          STRING COMMENT '部门',
+    user_group          STRING COMMENT '组',
+    h5_id               int COMMENT 'h5id',
+    p_source            STRING COMMENT '渠道编号',
+    pos                 STRING COMMENT '版位',
+    price               STRING COMMENT '价格',
+    mobile              STRING COMMENT '手机手机号',
+    link_type_v1        STRING COMMENT '链路类型-旧',
+    link_type_v2        STRING COMMENT '链路类型-新',
+    cost_id             STRING COMMENT '投放账户id',
+    cost_id2            STRING COMMENT '修正账号',
+    ad_id               STRING COMMENT '投放计划id',
+    sucai_id            STRING COMMENT '投放素材id',
+    unionid             STRING COMMENT '微信unionid',
+    phone               STRING COMMENT '手机号',
+    created_at          STRING COMMENT '创建时间',
+    wx_add_time         STRING COMMENT '加微时间',
+    wx_rel_status       STRING COMMENT '加微状态',
+    special_id          STRING COMMENT '专栏id',
+    goods_name          STRING COMMENT '专栏名称',
+    xe_id               STRING COMMENT '小鹅通ID',
+    ifcollect           STRING COMMENT '是否填写问卷',
+    trade_state         STRING COMMENT '交易状态',
+    is_get_ticket       STRING COMMENT '已领券',
+    member_status       int COMMENT '用户状态',
+    sales_id            int COMMENT '销售id',
+    sales_name          STRING COMMENT '销售',
+    ifbuy               int COMMENT '是否购买',
+    first_pay_time      STRING COMMENT '首次购买时间',
+    pay_num             float COMMENT '正价课订单数',
+    pay_sum             bigint COMMENT '正价课GMV',
+
+    pay_user_num_D4     float COMMENT 'D4正价课购买人数',
+    pay_num_D4          float COMMENT 'D4正价课订单数',
+    pay_sum_D4          float COMMENT 'D4正价课GMV',
+    pay_user_num_D4_24h float COMMENT 'D4正价课购买人数(24H)',
+    pay_num_D4_24h      float COMMENT 'D4正价课订单数(24H)',
+    pay_sum_D4_24h      float COMMENT 'D4正价课GMV(24H)',
+
+    pay_user_num_D5     float COMMENT 'D5正价课购买人数',
+    pay_num_D5          float COMMENT 'D5正价课订单数',
+    pay_sum_D5          float COMMENT 'D5正价课GMV',
+
+    pay_user_num_D6     float COMMENT 'D6正价课购买人数',
+    pay_num_D6          float COMMENT 'D6正价课订单数',
+    pay_sum_D6          float COMMENT 'D6正价课GMV',
+
+    pay_user_num_D7     float COMMENT 'D7正价课购买人数',
+    pay_num_D7          float COMMENT 'D7正价课订单数',
+    pay_sum_D7          float COMMENT 'D7正价课GMV',
+
+    pay_user_num_D8     float COMMENT 'D8正价课购买人数',
+    pay_num_D8          float COMMENT 'D8正价课订单数',
+    pay_sum_D8          float COMMENT 'D8正价课GMV',
+
+    pay_user_num_D9     float COMMENT 'D9正价课购买人数',
+    pay_num_D9          float COMMENT 'D9正价课订单数',
+    pay_sum_D9          float COMMENT 'D9正价课GMV',
+
+    pay_user_num_D10    float COMMENT 'D10正价课购买人数',
+    pay_num_D10         float COMMENT 'D10正价课订单数',
+    pay_sum_D10         float COMMENT 'D10正价课GMV',
+
+    pay_user_num_D11    float COMMENT 'D11正价课购买人数',
+    pay_num_D11         float COMMENT 'D11正价课订单数',
+    pay_sum_D11         float COMMENT 'D11正价课GMV',
+
+    pay_user_num_D12    float COMMENT 'D12正价课购买人数',
+    pay_num_D12         float COMMENT 'D12正价课订单数',
+    pay_sum_D12         float COMMENT 'D12正价课GMV',
+
+    pay_user_num_D13    float COMMENT 'D13正价课购买人数',
+    pay_num_D13         float COMMENT 'D13正价课订单数',
+    pay_sum_D13         float COMMENT 'D13正价课GMV',
+
+    pay_user_num_D14    float COMMENT 'D14正价课购买人数',
+    pay_num_D14         float COMMENT 'D14正价课订单数',
+    pay_sum_D14         float COMMENT 'D14正价课GMV',
+
+    ifcome0             int COMMENT 'D0是否到课',
+    ifok0               int COMMENT 'D0是否完课',
+    ifcome1             int COMMENT 'D1是否到课',
+    ifok1               int COMMENT 'D1是否完课',
+    ifcome2             int COMMENT 'D2是否到课',
+    ifok2               int COMMENT 'D2是否完课',
+    ifcome3             int COMMENT 'D3是否到课',
+    ifok3               int COMMENT 'D3是否完课',
+    ifcome4             int COMMENT 'D4是否到课',
+    ifok4               int COMMENT 'D4是否完课',
+    ifcome5             int COMMENT 'D5是否到课',
+    ifok5               int COMMENT 'D5是否完课',
+    wx_active           int COMMENT '是否主动加微',
+    collect_active      int COMMENT '是否主动问卷',
+    cac                 float COMMENT '例子消耗',
+    cac_real            float COMMENT '例子实际消耗',
+    d_date              STRING COMMENT '消耗日期',
+    is_abroad           STRING COMMENT '海外/国内'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS orcfile
     LOCATION '/olap/db/dws_sale_camping_user_day/';
-
 
 INSERT OVERWRITE TABLE dw.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
 SELECT a.member_id
@@ -122,14 +144,14 @@ SELECT a.member_id
            WHEN a.pos = '抖音信息流下载' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' THEN '非标-太极APP（腾讯）'
            WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
-           WHEN a.pos = '脸书（东南亚）' and TO_DATE(a.created_at)<'2025-03-16' THEN '海外投放组-脸书（东南亚）'
-           WHEN a.pos = '脸书（北美）' and TO_DATE(a.created_at)<'2025-03-16' THEN '海外投放组-脸书（北美）'
+           WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
+           WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
            WHEN a.pos = '谷歌（东南亚）' THEN '海外投放组-谷歌（东南亚）'
            WHEN a.pos = '谷歌（北美）' THEN '海外投放组-谷歌（北美）'
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
            WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) <= '2025-03-17' THEN '腾讯pcad(北京)'
-           WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) <='2025-03-17' THEN '腾讯优量汇(北京)'
+           WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) <= '2025-03-17' THEN '腾讯优量汇(北京)'
            ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id
@@ -151,6 +173,31 @@ SELECT a.member_id
      , b.first_pay_time
      , NVL(b.pay_num, 0)                                                             AS pay_num
      , NVL(b.pay_sum, 0)                                                             AS pay_sum
+     , NVL(CASE
+               -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
+               WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
+                    b.first_pay_time IS NOT NULL
+                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
+                            3 * 24 * 3600) < 79020
+                   , 1, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
+               WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                            3 * 24) < 21.5
+                   , 1, 0) -- 改为直播结束后30分钟
+               WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
+                   , 1, 0)
+               WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
+                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                            3 * 24) < 8.5
+                   , 1, 0) -- 0910起有晨课班,时间节点为早上8.30
+               ELSE 0 END, 0)                                                        AS pay_user_num_D4
+
      , NVL(CASE
                -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
@@ -198,60 +245,100 @@ SELECT a.member_id
                             3 * 24) < 8.5
                    , b.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
                ELSE 0 END, 0)                                                        AS pay_sum_D4
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
+    , 1, 0)                                                                          AS pay_num_D4_24h
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D4_24h
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D4_24h
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 4 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D5
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 4 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D5
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 4 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D5
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 5 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D6
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 5 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D6
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 5 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D6
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 6 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D7
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 6 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D7
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 6 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D7
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 7 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D8
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 7 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D8
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 7 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D8
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 8 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D9
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 8 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D9
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 8 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D9
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 9 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D10
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 9 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D10
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 9 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D10
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 10 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D11
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 10 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D11
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 10 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D11
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 11 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D12
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 11 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D12
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 11 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D12
+
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 12 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D13
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 12 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D13
@@ -259,6 +346,9 @@ SELECT a.member_id
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 12 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D13
 
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 13 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D14
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 13 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D14
@@ -369,7 +459,8 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                           '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '谷歌（东南亚）', '谷歌（北美）') OR (a.pos IN ('脸书（东南亚）', '脸书（北美）') and TO_DATE(a.created_at)<'2025-03-16')
+                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '谷歌（东南亚）', '谷歌（北美）') OR
+                (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
