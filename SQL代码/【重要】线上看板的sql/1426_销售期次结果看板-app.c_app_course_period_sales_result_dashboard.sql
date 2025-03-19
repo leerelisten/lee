@@ -1,6 +1,6 @@
--- 1425:销售期次结果看板
+-- 1426:销售期次结果看板
 -- 汪娇需求：销售期次结果看板开发
---
+-- 25.3.19日销售分层上线，根据 过去两期次目标达成率均值 s:>=120% A:>=90% B:>=55% C:<55%
 
 SET mapred.job.name="c_app_course_period_sales_result_dashboard#${datebuf}";
 USE app;
@@ -13,7 +13,7 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
-drop TABLE app.c_app_course_period_sales_result_dashboard;
+
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboard
 (
     d_date                 string COMMENT '日期',
@@ -129,7 +129,6 @@ WHERE rn = 1
 ;
 
 
-
 -- 销售本周期结果
 DROP TABLE IF EXISTS this_period_result;
 CREATE TEMPORARY TABLE this_period_result AS
@@ -229,7 +228,7 @@ FROM sale_result
 WHERE rank = 2;
 
 -- 销售上2周期结果
-drop TABLE L2_result;
+DROP TABLE L2_result;
 CREATE TEMPORARY TABLE L2_result AS
 SELECT goods_name      AS L2_goods_name
      , goal_R_Squared  AS L2_goal_R_Squared
@@ -258,7 +257,7 @@ WHERE rank = 3;
 
 
 -- 销售上3周期结果
-drop TABLE L3_result;
+DROP TABLE L3_result;
 CREATE TEMPORARY TABLE L3_result AS
 SELECT goods_name      AS L3_goods_name
      , goal_R_Squared  AS L3_goal_R_Squared
@@ -287,7 +286,7 @@ WHERE rank = 4;
 
 
 -- 销售上4周期结果
-drop TABLE L4_result;
+DROP TABLE L4_result;
 CREATE TEMPORARY TABLE L4_result AS
 SELECT goods_name      AS L4_goods_name
      , goal_R_Squared  AS L4_goal_R_Squared
@@ -316,7 +315,7 @@ WHERE rank = 5;
 
 
 -- 销售上5周期结果
-drop TABLE L5_result;
+DROP TABLE L5_result;
 CREATE TEMPORARY TABLE L5_result AS
 SELECT goods_name      AS L5_goods_name
      , goal_R_Squared  AS L5_goal_R_Squared
@@ -343,7 +342,7 @@ SELECT goods_name      AS L5_goods_name
 FROM sale_result
 WHERE rank = 6;
 
-drop TABLE result;
+DROP TABLE result;
 CREATE TEMPORARY TABLE result AS
 SELECT '${datebuf}'                                   AS d_date
      , this.goods_name
@@ -530,4 +529,5 @@ SELECT d_date
      , L4_pay_num
      , L4_conv_rate
      , L4_R_Squared
-FROM result order by R_value_reach_rate desc;
+FROM result
+ORDER BY R_value_reach_rate DESC;
