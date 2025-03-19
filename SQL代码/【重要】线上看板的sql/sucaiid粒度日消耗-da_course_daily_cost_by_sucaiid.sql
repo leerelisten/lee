@@ -446,9 +446,9 @@ SELECT dt                                                                       
                                 WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
                                 ELSE NVL(cost, 0) END
 
-                   WHEN platform in ('腾讯公众号关注','腾讯pcad','腾讯优量汇') AND type = '自投'
+                   WHEN platform = '腾讯公众号关注' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform in ('腾讯公众号关注','腾讯pcad','腾讯优量汇') AND type = '代投'
+                   WHEN platform = '腾讯公众号关注' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
                    -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
                    WHEN platform = '脸书'
