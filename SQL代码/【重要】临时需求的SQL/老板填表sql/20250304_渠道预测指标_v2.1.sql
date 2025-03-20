@@ -53,76 +53,79 @@ WITH tmp1 AS (SELECT m.member_id
                         ON a.cost_id = b.cost_id2
                             AND a.d_date = b.d_date)
    , mid AS
-    (SELECT
-            DISTINCT
-            a.goods_name
-          , a.member_id
-          , a.xe_id
-          , a.platform_name
-          , a.pos
-          , a.price
-          , a.mobile
-          , a.link_type_v2
-          , a.h5_id
-          , a.cost_id2
-          , a.sucai_id
-          , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]', ''), '（')[0] AS    sales_name
-          , a.department
-          , a.user_group
-          , a.created_at
-          , a.is_get_ticket
-          , NVL(a.first_pay_time, '')                                            pay_time
-          , NVL(a.pay_num, 0)                                                    pay_num
-          , NVL(a.pay_sum, 0)                                                    pay_sum
-          , NVL(a.cac, c.cac)                                              AS    cac
-          , NVL(a.cac_real, c.cac_real)                                    AS    cac_real
-          , 1                                                              AS    user_num
-          , a.pay_num_D4
-          , a.pay_sum_D4
-          , a.pay_num_d7
-          , a.pay_sum_d7
-          , CASE
-                WHEN a.goods_name RLIKE '八段锦' THEN '八段锦'
-                WHEN a.goods_name RLIKE '晨课' THEN '晨课'
-                WHEN a.goods_name RLIKE '5天训练营' THEN '5天体验课'
-                WHEN a.goods_name RLIKE '线上训练营' THEN '线上训练营'
-                ELSE '老体验课' END                                        AS    cat
-          , SUBSTR(a.goods_name, 2, 7)                                     AS    goods_name_period
+    (SELECT DISTINCT a.goods_name
+                   , a.member_id
+                   , a.xe_id
+                   , a.platform_name
+                   , a.pos
+                   , a.price
+                   , a.mobile
+                   , a.link_type_v2
+                   , a.h5_id
+                   , a.cost_id2
+                   , a.sucai_id
+                   , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]', ''), '（')[0] AS    sales_name
+                   , a.department
+                   , a.user_group
+                   , a.created_at
+                   , a.is_get_ticket
+                   , NVL(a.first_pay_time, '')                                            pay_time
+                   , NVL(a.pay_num, 0)                                                    pay_num
+                   , NVL(a.pay_sum, 0)                                                    pay_sum
+                   , NVL(a.cac, c.cac)                                              AS    cac
+                   , NVL(a.cac_real, c.cac_real)                                    AS    cac_real
+                   , 1                                                              AS    user_num
+                   , a.pay_num_D4
+                   , a.pay_sum_D4
+                   , a.pay_num_d7
+                   , a.pay_sum_d7
+                   , a.pay_num_d8
+                   , a.pay_sum_d8
+                   , CASE
+                         WHEN a.goods_name RLIKE '八段锦' THEN '八段锦'
+                         WHEN a.goods_name RLIKE '晨课' THEN '晨课'
+                         WHEN a.goods_name RLIKE '5天训练营' THEN '5天体验课'
+                         WHEN a.goods_name RLIKE '线上训练营' THEN '线上训练营'
+                         ELSE '老体验课' END                                        AS    cat
+                   , SUBSTR(a.goods_name, 2, 7)                                     AS    goods_name_period
 
-          , IF(a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) exp_user_status
-          , IF(a.wx_rel_status IN (2, 3, 4), 1, 0)                               wx_rel_status_new
-          , IF(a.wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-               0)                                                                wx_active_new
-          , a.member_status -- 东雷20241024 23点注：重要，后面处理要用
+                   , IF(a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) exp_user_status
+                   , IF(a.wx_rel_status IN (2, 3, 4), 1, 0)                               wx_rel_status_new
+                   , IF(
+                a.wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+                0)                                                                        wx_active_new
+                   , a.member_status -- 东雷20241024 23点注：重要，后面处理要用
 
 
-          , IF(a.wx_rel_status IN (2, 3), 1, 0)                                  wx_rel_status
-          , IF(a.wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-               0)                                                                wx_active
-          , a.ifcollect
-          , a.collect_active
-          , NVL(a.ifcome0, 0)                                                    ifcome0
-          , NVL(a.ifok0, 0)                                                      ifok0
-          , NVL(a.ifcome1, 0)                                                    ifcome1
-          , NVL(a.ifok1, 0)                                                      ifok1
-          , NVL(a.ifcome2, 0)                                                    ifcome2
-          , NVL(a.ifok2, 0)                                                      ifok2
-          , NVL(a.ifcome3, 0)                                                    ifcome3
-          , NVL(a.ifok3, 0)                                                      ifok3
-          , NVL(a.ifcome4, 0)                                                    ifcome4
-          , NVL(a.ifok4, 0)                                                      ifok4
-          , NVL(a.ifcome5, 0)                                                    ifcome5
-          , NVL(a.ifok5, 0)                                                      ifok5
-          , IF(e.member_id IS NULL, '新用户', '老用户')                          old_user
-          , IF(f.ex_unionid IS NOT NULL, 1, 0)                                   wx_rel_status_fix
-          , IF(f.ex_unionid IS NOT NULL AND UNIX_TIMESTAMP(f.created_at) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-               0)                                                                wx_active_fix
-          , NVL(g.interest, 0)                                                   interest
-          , NVL(g.influence, 0)                                                  influence
-          , NVL(g.sex, 0)                                                        sex
-          , NVL(g.age, 0)                                                        age
-          , NVL(g.city, 0)                                                       city
-          , a.d_date
+                   , IF(a.wx_rel_status IN (2, 3), 1, 0)                                  wx_rel_status
+                   , IF(
+                a.wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+                0)                                                                        wx_active
+                   , a.ifcollect
+                   , a.collect_active
+                   , NVL(a.ifcome0, 0)                                                    ifcome0
+                   , NVL(a.ifok0, 0)                                                      ifok0
+                   , NVL(a.ifcome1, 0)                                                    ifcome1
+                   , NVL(a.ifok1, 0)                                                      ifok1
+                   , NVL(a.ifcome2, 0)                                                    ifcome2
+                   , NVL(a.ifok2, 0)                                                      ifok2
+                   , NVL(a.ifcome3, 0)                                                    ifcome3
+                   , NVL(a.ifok3, 0)                                                      ifok3
+                   , NVL(a.ifcome4, 0)                                                    ifcome4
+                   , NVL(a.ifok4, 0)                                                      ifok4
+                   , NVL(a.ifcome5, 0)                                                    ifcome5
+                   , NVL(a.ifok5, 0)                                                      ifok5
+                   , IF(e.member_id IS NULL, '新用户', '老用户')                          old_user
+                   , IF(f.ex_unionid IS NOT NULL, 1, 0)                                   wx_rel_status_fix
+                   , IF(f.ex_unionid IS NOT NULL AND UNIX_TIMESTAMP(f.created_at) - UNIX_TIMESTAMP(a.created_at) <= 300,
+                        1,
+                        0)                                                                wx_active_fix
+                   , NVL(g.interest, 0)                                                   interest
+                   , NVL(g.influence, 0)                                                  influence
+                   , NVL(g.sex, 0)                                                        sex
+                   , NVL(g.age, 0)                                                        age
+                   , NVL(g.city, 0)                                                       city
+                   , a.d_date
      FROM (SELECT *
            FROM dw.dws_sale_camping_user_day
            WHERE dt = '${datebuf}'
@@ -252,6 +255,8 @@ SELECT cat
      , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D7, 0) ELSE 0 END)       AS pay_sum_D7
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum_D7 ELSE 0 END) /
            SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi_D7
+     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_num_D8, 0) ELSE 0 END)       AS pay_num_D8
+     , SUM(CASE WHEN member_status = 1 THEN NVL(pay_sum_D8, 0) ELSE 0 END)       AS pay_sum_D8
 
      , SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END)                  AS pay_num
      , NVL(SUM(CASE WHEN member_status = 1 THEN pay_num ELSE 0 END) /
@@ -294,7 +299,7 @@ FROM mid a
                        AND a.goods_name = c.goods_name
 WHERE SUBSTR(goods_name_period, 1, 6) >= '${start}'
   AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
-  AND pos IN ( '头条直播付费流','本地推直播','头条直播免费流')
+  AND pos IN ('头条直播付费流', '本地推直播', '头条直播免费流')
 --   AND price = '5元'
 GROUP BY cat
        , goods_name_period
