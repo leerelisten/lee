@@ -17,6 +17,7 @@ SET mapreduce.reduce.memory.mb=8192;
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboard
 (
     d_date                 string COMMENT '日期',
+    grouptype              string COMMENT '分组类型',
     goods_name             string COMMENT '期次',
     department             string COMMENT '部门',
     user_group             string COMMENT '小组',
@@ -29,7 +30,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     pay_user_num_d4        int COMMENT '本期次D4购买例子数（个）',
     pay_num_d4             float COMMENT '本期次D4正价课订单数（单）',
     pay_sum_d4             float COMMENT '本期次D4正价课GMV（元）',
-    r_squared_d4           double COMMENT '本期次D4R值',
     pay_user_num_d8        int COMMENT '本期次D8购买例子数（个）',
     pay_num_d8             float COMMENT '本期次D8正价课订单数（单）',
     pay_sum_d8             float COMMENT '本期次D8正价课GMV（元）',
@@ -49,8 +49,6 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     L1_pay_user_num        int COMMENT 'last期次购买例子数（个）',
     L1_pay_sum             float COMMENT 'last期次正价课订单数（单）',
     L1_pay_num             float COMMENT 'last期次正价课GMV（元）',
-    L1_conv_rate           float COMMENT 'last期次转化率',
-    L1_r_squared           float COMMENT 'last期次R值',
 
 
     L2_goods_name          string COMMENT 'last2期次',
@@ -63,39 +61,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     L2_pay_sum_d8          float COMMENT 'last2期次D8正价课GMV（元）',
     L2_pay_user_num        int COMMENT 'last2期次购买例子数（个）',
     L2_pay_sum             float COMMENT 'last2期次正价课订单数（单）',
-    L2_pay_num             float COMMENT 'last2期次正价课GMV（元）',
-    L2_conv_rate           float COMMENT 'last2期次转化率',
-    L2_r_squared           float COMMENT 'last2期次R值',
-
-
-    L3_goods_name          string COMMENT 'last3期次',
-    L3_user_num            int COMMENT 'last3期次例子数（个）',
-    L3_pay_user_num_d4     int COMMENT 'last3期次D4购买例子数（个）',
-    L3_pay_num_d4          float COMMENT 'last3期次D4正价课订单数（单）',
-    L3_pay_sum_d4          float COMMENT 'last3期次D4正价课GMV（元）',
-    L3_pay_user_num_d8     int COMMENT 'last3期次D8购买例子数（个）',
-    L3_pay_num_d8          float COMMENT 'last3期次D8正价课订单数（单）',
-    L3_pay_sum_d8          float COMMENT 'last3期次D8正价课GMV（元）',
-    L3_pay_user_num        int COMMENT 'last3期次购买例子数（个）',
-    L3_pay_sum             float COMMENT 'last3期次正价课订单数（单）',
-    L3_pay_num             float COMMENT 'last3期次正价课GMV（元）',
-    L3_conv_rate           float COMMENT 'last3期次转化率',
-    L3_r_squared           float COMMENT 'last3期次R值',
-
-
-    L4_goods_name          string COMMENT 'last4期次',
-    L4_user_num            int COMMENT 'last4期次例子数（个）',
-    L4_pay_user_num_d4     int COMMENT 'last4期次D4购买例子数（个）',
-    L4_pay_num_d4          float COMMENT 'last4期次D4正价课订单数（单）',
-    L4_pay_sum_d4          float COMMENT 'last4期次D4正价课GMV（元）',
-    L4_pay_user_num_d8     int COMMENT 'last4期次D8购买例子数（个）',
-    L4_pay_num_d8          float COMMENT 'last4期次D8正价课订单数（单）',
-    L4_pay_sum_d8          float COMMENT 'last4期次D8正价课GMV（元）',
-    L4_pay_user_num        int COMMENT 'last4期次购买例子数（个）',
-    L4_pay_sum             float COMMENT 'last4期次正价课订单数（单）',
-    L4_pay_num             float COMMENT 'last4期次正价课GMV（元）',
-    L4_conv_rate           float COMMENT 'last4期次转化率',
-    L4_r_squared           float COMMENT 'last4期次R值'
+    L2_pay_num             float COMMENT 'last2期次正价课GMV（元）'
 )
     COMMENT '培训主题数仓-销售期次结果报表'
     PARTITIONED BY (dt STRING)
@@ -128,12 +94,12 @@ WHERE rn = 1
 DROP TABLE IF EXISTS this_period_result;
 CREATE TEMPORARY TABLE this_period_result AS
 SELECT b.goods_name
-     , c.`ai_r-squared`                         AS goal_R_Squared
+     , c.`ai_r-squared` AS goal_R_Squared
      , a.department
      , a.user_group
      , a.sales_name
      , a.user_num
-     , a.cost_real
+
      , a.pay_user_num
      , a.pay_num
      , a.pay_sum
@@ -145,11 +111,6 @@ SELECT b.goods_name
      , a.pay_user_num_d8
      , a.pay_num_d8
      , a.pay_sum_d8
-
-     , a.conv_rate
-     , a.conv_rate * 19.80                         R_Squared
-
-     , NVL(a.pay_num_D4 / a.user_num, 0) * 1980 AS R_Squared_d4
 
 FROM (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
@@ -197,6 +158,33 @@ FROM this_period_result a
          AND SUBSTR(a.goods_name, 2, 6) >= SUBSTR(b.goods_name, 2, 6);
 
 
+-- 小组结果
+DROP TABLE IF EXISTS group_result;
+CREATE TEMPORARY TABLE group_result AS
+SELECT b.*
+FROM recent_period a
+         LEFT JOIN
+     (SELECT aa.*, c.`ai_r-squared` AS goal_R_Squared
+      FROM (SELECT *
+                 , ROW_NUMBER() OVER (PARTITION BY department,user_group ORDER BY SUBSTR(goods_name, 2, 6) DESC ) AS rn
+            FROM app.c_app_course_period_sales_dashboard
+            WHERE dt = '${datebuf}'
+              AND cat = '太极'
+              AND is_abroad = '国内'
+              AND grouptype = '3_海内外x品类x期次x部门x组'
+              AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
+              AND department IN ('AI-销售一部',
+                                 'AI-销售二部',
+                                 '销售X部')
+              AND user_num >= 30
+              AND cost_real > 0) aa
+               LEFT JOIN
+           ods.ods_xiaoe_sale_goal_dashboard c
+           ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name
+      WHERE rn = 1) b
+     ON SUBSTR(a.goods_name, 2, 6) >= SUBSTR(b.goods_name, 2, 6);
+
+
 -- 销售上周期结果
 DROP TABLE L1_result;
 CREATE TEMPORARY TABLE L1_result AS
@@ -207,7 +195,6 @@ SELECT goods_name      AS L1_goods_name
      , sales_name
 
      , user_num        AS L1_user_num
-     , cost_real
 
      , pay_user_num_d4 AS L1_pay_user_num_d4
      , pay_sum_d4      AS L1_pay_sum_d4
@@ -220,8 +207,6 @@ SELECT goods_name      AS L1_goods_name
      , pay_user_num    AS L1_pay_user_num
      , pay_num         AS L1_pay_num
      , pay_sum         AS L1_pay_sum
-     , conv_rate       AS L1_conv_rate
-     , R_Squared       AS L1_R_Squared
 FROM sale_result
 WHERE rank = 2;
 
@@ -235,7 +220,6 @@ SELECT goods_name      AS L2_goods_name
      , sales_name
 
      , user_num        AS L2_user_num
-     , cost_real       AS L2_cost_real
 
      , pay_user_num_d4 AS L2_pay_user_num_d4
      , pay_sum_d4      AS L2_pay_sum_d4
@@ -248,74 +232,69 @@ SELECT goods_name      AS L2_goods_name
      , pay_user_num    AS L2_pay_user_num
      , pay_num         AS L2_pay_num
      , pay_sum         AS L2_pay_sum
-     , conv_rate       AS L2_conv_rate
-     , R_Squared       AS L2_R_Squared
 FROM sale_result
 WHERE rank = 3;
 
 
--- 销售上3周期结果
-DROP TABLE L3_result;
-CREATE TEMPORARY TABLE L3_result AS
-SELECT goods_name      AS L3_goods_name
-     , goal_R_Squared  AS L3_goal_R_Squared
-     , department
-     , user_group
-     , sales_name
+-- 计算小组本期次数据
+DROP TABLE this_period_group_result;
+CREATE TEMPORARY TABLE this_period_group_result AS
+SELECT a.goods_name
+     , a.department
+     , a.user_group
+     , a.goal_R_Squared
+     , SUM(a.user_num)        AS user_num
+     , SUM(a.pay_user_num_d4) AS pay_user_num_d4
+     , SUM(a.pay_num_D4)      AS pay_num_D4
+     , SUM(a.pay_sum_d4)      AS pay_sum_d4
+     , SUM(a.pay_user_num_d8) AS pay_user_num_d8
+     , SUM(a.pay_num_d8)      AS pay_num_d8
+     , SUM(a.pay_sum_d8)      AS pay_sum_d8
+     , SUM(a.pay_user_num)    AS pay_user_num
+     , SUM(a.pay_num)         AS pay_num
+     , SUM(a.pay_sum)         AS pay_sum
+FROM group_result a
+         INNER JOIN
+     recent_period rp
+     ON a.goods_name = rp.goods_name
+WHERE a.rn = 1
+GROUP BY a.goods_name
+       , a.department
+       , a.user_group
+       , a.goal_R_Squared;
 
-     , user_num        AS L3_user_num
-     , cost_real       AS L3_cost_real
 
-     , pay_user_num_d4 AS L3_pay_user_num_d4
-     , pay_sum_d4      AS L3_pay_sum_d4
-     , pay_num_d4      AS L3_pay_num_d4
-
-     , pay_user_num_d8 AS L3_pay_user_num_d8
-     , pay_num_d8      AS L3_pay_num_d8
-     , pay_sum_d8      AS L3_pay_sum_d8
-
-     , pay_user_num    AS L3_pay_user_num
-     , pay_num         AS L3_pay_num
-     , pay_sum         AS L3_pay_sum
-     , conv_rate       AS L3_conv_rate
-     , R_Squared       AS L3_R_Squared
-FROM sale_result
-WHERE rank = 4;
-
-
--- 销售上4周期结果
-DROP TABLE L4_result;
-CREATE TEMPORARY TABLE L4_result AS
-SELECT goods_name      AS L4_goods_name
-     , goal_R_Squared  AS L4_goal_R_Squared
-     , department
-     , user_group
-     , sales_name
-
-     , user_num        AS L4_user_num
-     , cost_real       AS L4_cost_real
-
-     , pay_user_num_d4 AS L4_pay_user_num_d4
-     , pay_sum_d4      AS L4_pay_sum_d4
-     , pay_num_d4      AS L4_pay_num_d4
-
-     , pay_user_num_d8 AS L4_pay_user_num_d8
-     , pay_num_d8      AS L4_pay_num_d8
-     , pay_sum_d8      AS L4_pay_sum_d8
-
-     , pay_user_num    AS L4_pay_user_num
-     , pay_num         AS L4_pay_num
-     , pay_sum         AS L4_pay_sum
-     , conv_rate       AS L4_conv_rate
-     , R_Squared       AS L4_R_Squared
-FROM sale_result
-WHERE rank = 5;
+-- 计算小组上期次数据
+DROP TABLE last_period_group_result;
+CREATE TEMPORARY TABLE last_period_group_result AS
+SELECT a.goods_name
+     , a.department
+     , a.user_group
+     , a.goal_R_Squared
+     , SUM(a.user_num)        AS user_num
+     , SUM(a.pay_user_num_d4) AS pay_user_num_d4
+     , SUM(a.pay_num_D4)      AS pay_num_D4
+     , SUM(a.pay_sum_d4)      AS pay_sum_d4
+     , SUM(a.pay_user_num_d8) AS pay_user_num_d8
+     , SUM(a.pay_num_d8)      AS pay_num_d8
+     , SUM(a.pay_sum_d8)      AS pay_sum_d8
+     , SUM(a.pay_user_num)    AS pay_user_num
+     , SUM(a.pay_num)         AS pay_num
+     , SUM(a.pay_sum)         AS pay_sum
+FROM group_result a
+         INNER JOIN
+     this_period_group_result b
+     ON a.user_group = b.user_group
+WHERE a.rn = 2
+GROUP BY a.goods_name
+       , a.department
+       , a.user_group
+       , a.goal_R_Squared;
 
 
 DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
-SELECT '${datebuf}'                                         AS d_date
-     , this.goods_name
+SELECT this.goods_name
      , this.department
      , this.user_group
      , this.sales_name
@@ -331,12 +310,12 @@ SELECT '${datebuf}'                                         AS d_date
         NVL(last.L1_goal_R_Squared * (last.L1_user_num - last.L1_pay_user_num_d4), 0)) /
        ((this.user_num - this.pay_user_num_d4) +
         NVL(last.L1_user_num - last.L1_pay_user_num_d4, 0)) AS 2period_goal_R_Squared
-     , this.goal_R_Squared
+
+
      , this.user_num
      , this.pay_user_num_d4
      , this.pay_num_D4
      , this.pay_sum_D4
-     , this.R_Squared_d4
      , this.pay_user_num_d8
      , this.pay_num_d8
      , this.pay_sum_d8
@@ -346,7 +325,6 @@ SELECT '${datebuf}'                                         AS d_date
 
 
      , last.L1_goods_name
-     , last.L1_goal_R_Squared
      , last.L1_user_num
      , last.L1_pay_user_num_d4
      , last.L1_pay_num_d4
@@ -357,11 +335,9 @@ SELECT '${datebuf}'                                         AS d_date
      , last.L1_pay_user_num
      , last.L1_pay_sum
      , last.L1_pay_num
-     , last.L1_conv_rate
-     , last.L1_R_Squared
+
 
      , last2.L2_goods_name
-     , last2.L2_goal_R_Squared
      , last2.L2_user_num
      , last2.L2_pay_user_num_d4
      , last2.L2_pay_num_d4
@@ -372,51 +348,75 @@ SELECT '${datebuf}'                                         AS d_date
      , last2.L2_pay_user_num
      , last2.L2_pay_sum
      , last2.L2_pay_num
-     , last2.L2_conv_rate
-     , last2.L2_R_Squared
-
-     , last3.L3_goods_name
-     , last3.L3_goal_R_Squared
-     , last3.L3_user_num
-     , last3.L3_pay_user_num_d4
-     , last3.L3_pay_num_d4
-     , last3.L3_pay_sum_d4
-     , last3.L3_pay_user_num_d8
-     , last3.L3_pay_num_d8
-     , last3.L3_pay_sum_d8
-     , last3.L3_pay_user_num
-     , last3.L3_pay_sum
-     , last3.L3_pay_num
-     , last3.L3_conv_rate
-     , last3.L3_R_Squared
-
-     , last4.L4_goods_name
-     , last4.L4_goal_R_Squared
-     , last4.L4_user_num
-     , last4.L4_pay_user_num_d4
-     , last4.L4_pay_num_d4
-     , last4.L4_pay_sum_d4
-     , last4.L4_pay_user_num_d8
-     , last4.L4_pay_num_d8
-     , last4.L4_pay_sum_d8
-     , last4.L4_pay_user_num
-     , last4.L4_pay_sum
-     , last4.L4_pay_num
-     , last4.L4_conv_rate
-     , last4.L4_R_Squared
 FROM this_period_result this
          LEFT JOIN L1_result last
                    ON this.sales_name = last.sales_name
          LEFT JOIN L2_result last2
-                   ON last.sales_name = last2.sales_name
-         LEFT JOIN L3_result last3
-                   ON last.sales_name = last3.sales_name
-         LEFT JOIN L4_result last4
-                   ON last.sales_name = last4.sales_name;
+                   ON last.sales_name = last2.sales_name;
+
+
+-- 计算小组结果
+DROP TABLE result_group;
+CREATE TEMPORARY TABLE result_group AS
+SELECT a.goods_name
+     , a.department
+     , a.user_group
+     , 'ALL-汇总'                               AS sales_name
+     , ((a.pay_sum_d8 - a.pay_sum_D4) +
+        NVL(b.pay_sum_d8 - b.pay_sum_D4, 0)) /
+       ((a.user_num - a.pay_user_num_d4) +
+        NVL(b.user_num - b.pay_user_num_d4, 0)) AS 2period_R_Squared
+
+
+     , (a.goal_R_Squared * (a.user_num - a.pay_user_num_d4) +
+        NVL(b.goal_R_Squared * (b.user_num - b.pay_user_num_d4), 0)) /
+       ((a.user_num - a.pay_user_num_d4) +
+        NVL(b.user_num - b.pay_user_num_d4, 0)) AS 2period_goal_R_Squared
+
+     , a.user_num
+     , a.pay_user_num_d4
+     , a.pay_num_D4
+     , a.pay_sum_D4
+     , a.pay_user_num_d8
+     , a.pay_num_d8
+     , a.pay_sum_d8
+     , a.pay_user_num
+     , a.pay_num
+     , a.pay_sum
+
+     , b.goods_name                             AS L1_goods_name
+     , b.user_num                               AS L1_user_num
+     , b.pay_user_num_d4                        AS L1_pay_user_num_d4
+     , b.pay_num_D4                             AS L1_pay_num_D4
+     , b.pay_sum_D4                             AS L1_pay_sum_D4
+     , b.pay_user_num_d8                        AS L1_pay_user_num_d8
+     , b.pay_num_d8                             AS L1_pay_num_d8
+     , b.pay_sum_d8                             AS L1_pay_sum_d8
+     , b.pay_user_num                           AS L1_pay_user_num
+     , b.pay_num                                AS L1_pay_num
+     , b.pay_sum                                AS L1_pay_sum
+
+     , CAST(NULL AS string)                     AS L2_goods_name
+     , CAST(NULL AS int)                        AS L2_user_num
+     , CAST(NULL AS int)                        AS L2_pay_user_num_d4
+     , CAST(NULL AS float)                      AS L2_pay_num_d4
+     , CAST(NULL AS float)                      AS L2_pay_sum_d4
+     , CAST(NULL AS int)                        AS L2_pay_user_num_d8
+     , CAST(NULL AS float)                      AS L2_pay_num_d8
+     , CAST(NULL AS float)                      AS L2_pay_sum_d8
+     , CAST(NULL AS int)                        AS L2_pay_user_num
+     , CAST(NULL AS float)                      AS L2_pay_sum
+     , CAST(NULL AS float)                      AS L2_pay_num
+FROM this_period_group_result a
+         LEFT JOIN
+     last_period_group_result b
+     ON a.department = b.department
+         AND a.user_group = b.user_group;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
-SELECT d_date
+SELECT '${datebuf}'                                 AS d_date
+     , '1_期次x销售'                                AS grouptype
      , goods_name
      , department
      , user_group
@@ -433,7 +433,6 @@ SELECT d_date
      , pay_user_num_d4
      , pay_num_D4
      , pay_sum_D4
-     , R_Squared_d4
      , pay_user_num_d8
      , pay_num_d8
      , pay_sum_d8
@@ -451,8 +450,6 @@ SELECT d_date
      , L1_pay_user_num
      , L1_pay_sum
      , L1_pay_num
-     , L1_conv_rate
-     , L1_R_Squared
      , L2_goods_name
      , L2_user_num
      , L2_pay_user_num_d4
@@ -464,33 +461,50 @@ SELECT d_date
      , L2_pay_user_num
      , L2_pay_sum
      , L2_pay_num
-     , L2_conv_rate
-     , L2_R_Squared
-     , L3_goods_name
-     , L3_user_num
-     , L3_pay_user_num_d4
-     , L3_pay_num_d4
-     , L3_pay_sum_d4
-     , L3_pay_user_num_d8
-     , L3_pay_num_d8
-     , L3_pay_sum_d8
-     , L3_pay_user_num
-     , L3_pay_sum
-     , L3_pay_num
-     , L3_conv_rate
-     , L3_R_Squared
-     , L4_goods_name
-     , L4_user_num
-     , L4_pay_user_num_d4
-     , L4_pay_num_d4
-     , L4_pay_sum_d4
-     , L4_pay_user_num_d8
-     , L4_pay_num_d8
-     , L4_pay_sum_d8
-     , L4_pay_user_num
-     , L4_pay_sum
-     , L4_pay_num
-     , L4_conv_rate
-     , L4_R_Squared
 FROM result
-ORDER BY R_value_reach_rate DESC;
+-- ORDER BY R_value_reach_rate DESC
+UNION ALL
+SELECT '${datebuf}'                                 AS d_date
+     , '2_期次x小组'                                AS grouptype
+     , goods_name
+     , department
+     , user_group
+     , sales_name
+     , CAST(NULL AS string)                         AS sales_level
+     , (2period_R_Squared / 2period_goal_R_Squared) AS R_value_reach_rate
+     , 2period_r_squared
+     , 2period_goal_r_squared
+     , user_num
+     , pay_user_num_d4
+     , pay_num_d4
+     , pay_sum_d4
+     , pay_user_num_d8
+     , pay_num_d8
+     , pay_sum_d8
+     , pay_user_num
+     , pay_num
+     , pay_sum
+     , l1_goods_name
+     , l1_user_num
+     , l1_pay_user_num_d4
+     , l1_pay_num_d4
+     , l1_pay_sum_d4
+     , l1_pay_user_num_d8
+     , l1_pay_num_d8
+     , l1_pay_sum_d8
+     , l1_pay_user_num
+     , l1_pay_sum
+     , l1_pay_num
+     , l2_goods_name
+     , l2_user_num
+     , l2_pay_user_num_d4
+     , l2_pay_num_d4
+     , l2_pay_sum_d4
+     , l2_pay_user_num_d8
+     , l2_pay_num_d8
+     , l2_pay_sum_d8
+     , l2_pay_user_num
+     , l2_pay_sum
+     , l2_pay_num
+FROM result_group
+;
