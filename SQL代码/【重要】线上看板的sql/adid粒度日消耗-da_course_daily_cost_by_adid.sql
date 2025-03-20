@@ -506,20 +506,18 @@ SELECT dt
                    WHEN platform = '抖音' AND open_agent = '深圳厚拓' AND douyin_type <> '二类' AND type = '代投'
                        THEN NVL(cost, 0) / (1 - 0.01)
 
-                   WHEN platform = '腾讯' AND open_agent = '微盟' AND type = '自投'
+                   -- 整体调整腾讯渠道的返点 所有腾讯相关的渠道均按照4%/1%的比例抵扣
+                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent in ('微盟','北京微盟') AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯' AND open_agent = '微盟' AND type = '代投'
+                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent in ('微盟','北京微盟') AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform = '腾讯' AND open_agent = '京雅' AND material_agent = '京雅' AND type = '自投'
+                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent = '京雅' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform = '腾讯' AND open_agent = '京雅' AND material_agent = '京雅' AND type = '代投'
+                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent = '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform = '腾讯' AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '自投'
+                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯' AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.01)
-
-                   WHEN platform = '腾讯' AND open_agent = '北京微盟' AND type = '代投'
+                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
 
                    WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
@@ -544,10 +542,6 @@ SELECT dt
                                 WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
                                 ELSE NVL(cost, 0) END
 
-                   WHEN platform = '腾讯公众号关注' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯公众号关注' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.01)
                    -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
                    WHEN platform = '脸书'
                        THEN NVL(cost, 0) * (1 - 0.04)
