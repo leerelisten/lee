@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     roi_D4               float COMMENT 'D4ROI',
     pay_num_D7           float COMMENT 'D7正价课订单数(单)',
     pay_sum_D7           float COMMENT 'D7正价课GMV(元)',
+    pay_num_D8           float COMMENT 'D8正价课订单数(单)',
+    pay_sum_D8           float COMMENT 'D8正价课GMV(元)',
     pay_num_D14          float COMMENT 'D14正价课订单数(单)',
     pay_sum_D14          float COMMENT 'D14正价课GMV(元)',
     pay_user_num         int COMMENT '购买正价课例子数(个)',
@@ -57,6 +59,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     pay_num              float COMMENT '正价课订单数(单)',
     pay_sum              float COMMENT '正价课GMV(元)',
     roi_D7               float COMMENT 'D7ROI',
+    roi_D8               float COMMENT 'D8ROI',
     roi_D14              float COMMENT 'D14ROI',
     roi                  float COMMENT 'ROI',
     conv_rate            float COMMENT '转化率(%)',
@@ -162,6 +165,8 @@ WITH cost AS
           , a.pay_sum_D6
           , a.pay_num_D7
           , a.pay_sum_D7
+          , a.pay_num_D8
+          , a.pay_sum_D8
           , a.pay_num_D14
           , a.pay_sum_D14
           , a.ifcome0
@@ -258,6 +263,8 @@ WITH cost AS
              , a.pay_sum_D4
              , a.pay_num_D7
              , a.pay_sum_D7
+             , a.pay_num_D8
+             , a.pay_sum_D8
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_get_ticket
@@ -330,6 +337,10 @@ WITH cost AS
                       0))                                                                         AS pay_num_D7         -- D7正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
                       0))                                                                         AS pay_sum_D7         -- D7正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
+                      0))             AS pay_num_D8         -- D8正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
+                      0))             AS pay_sum_D8         -- D8正价课GMV
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
                       0))                                                                         AS pay_num_D14        -- D14正价课订单数
@@ -410,6 +421,8 @@ WITH cost AS
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                    AS roi_D4
           , SUM(pay_num_D7)                                             AS pay_num_D7
           , SUM(pay_sum_D7)                                             AS pay_sum_D7
+          , SUM(pay_num_D8)                                             AS pay_num_D8
+          , SUM(pay_sum_D8)                                             AS pay_sum_D8
           , SUM(pay_num_D14)                                            AS pay_num_D14
           , SUM(pay_sum_D14)                                            AS pay_sum_D14
           , SUM(pay_user_num)                                           AS pay_user_num
@@ -418,6 +431,7 @@ WITH cost AS
           , SUM(pay_num)                                                AS pay_num
           , SUM(pay_sum)                                                AS pay_sum
           , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)                    AS roi_D7
+          , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                    AS roi_D8
           , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)                   AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
@@ -515,6 +529,8 @@ SELECT a.d_date
      , a.roi_d4
      , a.pay_num_D7
      , a.pay_sum_D7
+     ,a.pay_num_D8
+     , a.pay_sum_D8
      , a.pay_num_D14
      , a.pay_sum_D14
      , a.pay_user_num
@@ -523,6 +539,7 @@ SELECT a.d_date
      , a.pay_num
      , a.pay_sum
      , a.roi_D7
+     ,a.roi_D8
      , a.roi_D14
      , a.roi
      , a.conv_rate
