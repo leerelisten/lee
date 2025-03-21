@@ -16,52 +16,52 @@ SET mapreduce.reduce.memory.mb=8192;
 
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboard
 (
-    d_date                 string COMMENT '日期',
-    grouptype              string COMMENT '分组类型',
-    goods_name             string COMMENT '期次',
-    department             string COMMENT '部门',
-    user_group             string COMMENT '小组',
-    sales_name             string COMMENT '销售',
-    sales_level            string COMMENT '销售层级',
-    R_value_reach_rate     float COMMENT '两期次目标达成率均值',
-    2period_r_squared      float COMMENT '两期平均达成R值',
-    2period_goal_r_squared float COMMENT '两期平均目标R值',
-    user_num               int COMMENT '本期次例子数（个）',
-    pay_user_num_d4        int COMMENT '本期次D4购买例子数（个）',
-    pay_num_d4             float COMMENT '本期次D4正价课订单数（单）',
-    pay_sum_d4             float COMMENT '本期次D4正价课GMV（元）',
-    pay_user_num_d8        int COMMENT '本期次D8购买例子数（个）',
-    pay_num_d8             float COMMENT '本期次D8正价课订单数（单）',
-    pay_sum_d8             float COMMENT '本期次D8正价课GMV（元）',
-    pay_user_num           int COMMENT '本期次购买例子数（个）',
-    pay_num                float COMMENT '本期次正价课订单数（单）',
-    pay_sum                float COMMENT '本期次正价课GMV（元）',
+    d_date                    string COMMENT '日期',
+    grouptype                 string COMMENT '分组类型',
+    goods_name                string COMMENT '期次',
+    department                string COMMENT '部门',
+    user_group                string COMMENT '小组',
+    sales_name                string COMMENT '销售',
+    sales_level               string COMMENT '销售层级',
+    R_value_reach_rate        float COMMENT '两期次目标达成率均值',
+    avg_period_r_squared      float COMMENT '两期平均达成R值',
+    avg_period_goal_r_squared float COMMENT '两期平均目标R值',
+    user_num                  int COMMENT '本期次例子数（个）',
+    pay_user_num_d4           int COMMENT '本期次D4购买例子数（个）',
+    pay_num_d4                float COMMENT '本期次D4正价课订单数（单）',
+    pay_sum_d4                float COMMENT '本期次D4正价课GMV（元）',
+    pay_user_num_d8           int COMMENT '本期次D8购买例子数（个）',
+    pay_num_d8                float COMMENT '本期次D8正价课订单数（单）',
+    pay_sum_d8                float COMMENT '本期次D8正价课GMV（元）',
+    pay_user_num              int COMMENT '本期次购买例子数（个）',
+    pay_num                   float COMMENT '本期次正价课订单数（单）',
+    pay_sum                   float COMMENT '本期次正价课GMV（元）',
 
 
-    L1_goods_name          string COMMENT 'last期次',
-    L1_user_num            int COMMENT 'last期次例子数（个）',
-    L1_pay_user_num_d4     int COMMENT 'last期次D4购买例子数（个）',
-    L1_pay_num_d4          float COMMENT 'last期次D4正价课订单数（单）',
-    L1_pay_sum_d4          float COMMENT 'last期次D4正价课GMV（元）',
-    L1_pay_user_num_d8     int COMMENT 'last期次D8购买例子数（个）',
-    L1_pay_num_d8          float COMMENT 'last期次D8正价课订单数（单）',
-    L1_pay_sum_d8          float COMMENT 'last期次D8正价课GMV（元）',
-    L1_pay_user_num        int COMMENT 'last期次购买例子数（个）',
-    L1_pay_sum             float COMMENT 'last期次正价课订单数（单）',
-    L1_pay_num             float COMMENT 'last期次正价课GMV（元）',
+    L1_goods_name             string COMMENT 'last期次',
+    L1_user_num               int COMMENT 'last期次例子数（个）',
+    L1_pay_user_num_d4        int COMMENT 'last期次D4购买例子数（个）',
+    L1_pay_num_d4             float COMMENT 'last期次D4正价课订单数（单）',
+    L1_pay_sum_d4             float COMMENT 'last期次D4正价课GMV（元）',
+    L1_pay_user_num_d8        int COMMENT 'last期次D8购买例子数（个）',
+    L1_pay_num_d8             float COMMENT 'last期次D8正价课订单数（单）',
+    L1_pay_sum_d8             float COMMENT 'last期次D8正价课GMV（元）',
+    L1_pay_user_num           int COMMENT 'last期次购买例子数（个）',
+    L1_pay_sum                float COMMENT 'last期次正价课订单数（单）',
+    L1_pay_num                float COMMENT 'last期次正价课GMV（元）',
 
 
-    L2_goods_name          string COMMENT 'last2期次',
-    L2_user_num            int COMMENT 'last2期次例子数（个）',
-    L2_pay_user_num_d4     int COMMENT 'last2期次D4购买例子数（个）',
-    L2_pay_num_d4          float COMMENT 'last2期次D4正价课订单数（单）',
-    L2_pay_sum_d4          float COMMENT 'last2期次D4正价课GMV（元）',
-    L2_pay_user_num_d8     int COMMENT 'last2期次D8购买例子数（个）',
-    L2_pay_num_d8          float COMMENT 'last2期次D8正价课订单数（单）',
-    L2_pay_sum_d8          float COMMENT 'last2期次D8正价课GMV（元）',
-    L2_pay_user_num        int COMMENT 'last2期次购买例子数（个）',
-    L2_pay_sum             float COMMENT 'last2期次正价课订单数（单）',
-    L2_pay_num             float COMMENT 'last2期次正价课GMV（元）'
+    L2_goods_name             string COMMENT 'last2期次',
+    L2_user_num               int COMMENT 'last2期次例子数（个）',
+    L2_pay_user_num_d4        int COMMENT 'last2期次D4购买例子数（个）',
+    L2_pay_num_d4             float COMMENT 'last2期次D4正价课订单数（单）',
+    L2_pay_sum_d4             float COMMENT 'last2期次D4正价课GMV（元）',
+    L2_pay_user_num_d8        int COMMENT 'last2期次D8购买例子数（个）',
+    L2_pay_num_d8             float COMMENT 'last2期次D8正价课订单数（单）',
+    L2_pay_sum_d8             float COMMENT 'last2期次D8正价课GMV（元）',
+    L2_pay_user_num           int COMMENT 'last2期次购买例子数（个）',
+    L2_pay_sum                float COMMENT 'last2期次正价课订单数（单）',
+    L2_pay_num                float COMMENT 'last2期次正价课GMV（元）'
 )
     COMMENT '培训主题数仓-销售期次结果报表'
     PARTITIONED BY (dt STRING)
@@ -471,8 +471,8 @@ SELECT '${datebuf}'                                 AS d_date
      , sales_name
      , CAST(NULL AS string)                         AS sales_level
      , (2period_R_Squared / 2period_goal_R_Squared) AS R_value_reach_rate
-     , 2period_r_squared
-     , 2period_goal_r_squared
+     , 2period_r_squared                            AS avg_period_r_squared
+     , 2period_goal_r_squared                       AS avg_period_goal_r_squared
      , user_num
      , pay_user_num_d4
      , pay_num_d4
