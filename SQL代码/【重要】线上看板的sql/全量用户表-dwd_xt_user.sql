@@ -222,10 +222,12 @@ WITH base_user_row_data
         -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
                               WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 1
                                   THEN CONCAT('AI-', t1.department)
+                              WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND
+                                   (tmp.is_ai = 0 OR tmp.goods_name IS NULL)
+                                  THEN CONCAT('人工-', t1.department)
                               WHEN SUBSTR(t1.goods_name, 2, 6) > '250321' AND (ai.goods_name IS NOT NULL) AND
                                    (ai.sales_id IS NOT NULL) THEN CONCAT('AI-', t1.department)
-                              WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 0
-                                  THEN CONCAT('人工-', t1.department)
+
                               WHEN SUBSTR(t1.goods_name, 2, 6) > '250321'
                                   AND ai.sales_id IS NULL
                                   AND t1.sales_id > 0 THEN CONCAT('人工-', t1.department)

@@ -180,8 +180,7 @@ FROM recent_period a
               AND cost_real > 0) aa
                LEFT JOIN
            ods.ods_xiaoe_sale_goal_dashboard c
-           ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name
-      WHERE rn = 1) b
+           ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name) b
      ON SUBSTR(a.goods_name, 2, 6) >= SUBSTR(b.goods_name, 2, 6);
 
 
