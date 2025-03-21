@@ -75,7 +75,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 DROP TABLE IF EXISTS recent_period;
 CREATE TEMPORARY TABLE recent_period AS
 SELECT goods_name, rn
-FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
+FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC,user_num DESC) AS rn
       FROM app.c_app_course_period_sales_dashboard
       WHERE dt = '${datebuf}'
 --         AND goods_name LIKE '%太极%'

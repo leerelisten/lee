@@ -187,8 +187,8 @@ WITH base_user_row_data
      FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
               LEFT JOIN dw.tdlive_place_sales t2
                         ON t1.sales_id = t2.id
-              LEFT JOIN dw.tdlive_xiaoe_special t3
-                        ON t1.special_id = t3.xe_id
+              INNER JOIN dwd.dwd_xiaoe_special t3
+                         ON t1.special_id = t3.special_id
               LEFT JOIN dwd.dwd_place_sales ps
                         ON t2.id = ps.id
               LEFT JOIN dw.tdlive_place_member t4
@@ -219,7 +219,7 @@ WITH base_user_row_data
                         , t1.sales_id
                         , t1.sales_name
                         , CASE
-                            -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
+        -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
                               WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 1
                                   THEN CONCAT('AI-', t1.department)
                               WHEN SUBSTR(t1.goods_name, 2, 6) > '250321' AND (ai.goods_name IS NOT NULL) AND
