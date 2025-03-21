@@ -106,10 +106,10 @@ FROM (SELECT id
                  , h5_id
                  , TO_DATE(created_at) AS dt
             FROM dw.tdlive_place_report_log) a
-      WHERE TO_DATE(created_at) = '${datebuf}') a;
+      WHERE dt = '${datebuf}') a;
 
 
--- INSERT OVERWRITE TABLE dwd.dwd_place_report_log_dt PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_place_report_log_dt PARTITION (dt = '${datebuf}')
 SELECT id
      , member_id
      , platform
