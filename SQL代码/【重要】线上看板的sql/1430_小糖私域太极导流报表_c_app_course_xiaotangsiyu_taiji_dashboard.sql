@@ -78,7 +78,7 @@ WITH user_info AS
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
           --AND pos <> '视频号'
-          AND a.goods_name RLIKE '太极'
+          --AND a.goods_name RLIKE '太极'  --20250320 私域开始导流其他品类；不限制太极，兼容舞蹈、瑜伽等商品
           AND a.h5_id <> 1)
 
    , mid AS
@@ -87,10 +87,16 @@ WITH user_info AS
           , h5_id
           , title
           , goods_name
-          , CASE
-                WHEN goods_name LIKE '%太极%' THEN '太极体验课'
-                WHEN goods_name RLIKE '艾炙|艾灸' THEN '艾炙体验课'
-                WHEN goods_name LIKE '%手诊%' THEN '手诊体验课' END AS course
+          , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
+                 when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
+                 when goods_name like '%中医脏腑清毒%' then '中医脏腑清毒训练营'
+                 when goods_name like '%知否知否·舞蹈训练营%' then '知否知否·舞蹈训练营'
+                 when goods_name like '%6天经络瑜伽%' then '6天经络瑜伽体验营'
+                 when goods_name like '%4天面部三维驻颜体验营%' then '4天面部三维驻颜体验营'
+                 when goods_name like '%道门八段锦%' then '道门八段锦训练营'
+                 when goods_name like '%太极复学%' then '太极复学训练营'
+                 when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+            end as course
           , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                      NULL))                                         AS user_num -- 例子数
           , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
@@ -106,10 +112,16 @@ WITH user_info AS
             , h5_id
             , title
             , goods_name
-            , CASE
-                  WHEN goods_name LIKE '%太极%' THEN '太极体验课'
-                  WHEN goods_name LIKE '%艾炙%' THEN '艾炙体验课'
-                  WHEN goods_name LIKE '%手诊%' THEN '手诊体验课' END)
+            , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
+                   when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
+                   when goods_name like '%中医脏腑清毒%' then '中医脏腑清毒训练营'
+                   when goods_name like '%知否知否·舞蹈训练营%' then '知否知否·舞蹈训练营'
+                   when goods_name like '%6天经络瑜伽%' then '6天经络瑜伽体验营'
+                   when goods_name like '%4天面部三维驻颜体验营%' then '4天面部三维驻颜体验营'
+                   when goods_name like '%道门八段锦%' then '道门八段锦训练营'
+                   when goods_name like '%太极复学%' then '太极复学训练营'
+                   when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+              end)
 
 INSERT
 OVERWRITE

@@ -79,7 +79,7 @@ WITH user_info AS
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
           AND pos NOT IN ('TMK往期召回')
-          AND a.goods_name RLIKE '太极|柔骨活血'
+          --AND a.goods_name RLIKE '太极|柔骨活血'
           AND a.h5_id <> 1
     )
    , mid AS
@@ -87,10 +87,16 @@ WITH user_info AS
           , pos
           , h5_id
           , title
-          , CASE
-                WHEN goods_name LIKE '%太极%' THEN '太极体验课'
-                WHEN goods_name RLIKE '柔骨活血' THEN '八段锦'
-            END               AS course
+          , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
+                 when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
+                 when goods_name like '%中医脏腑清毒%' then '中医脏腑清毒训练营'
+                 when goods_name like '%知否知否·舞蹈训练营%' then '知否知否·舞蹈训练营'
+                 when goods_name like '%6天经络瑜伽%' then '6天经络瑜伽体验营'
+                 when goods_name like '%4天面部三维驻颜体验营%' then '4天面部三维驻颜体验营'
+                 when goods_name like '%道门八段锦%' then '道门八段锦训练营'
+                 when goods_name like '%太极复学%' then '太极复学训练营'
+                 when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+            end AS course
           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                    0))        AS pay_num -- 正价课订单数
           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
@@ -101,10 +107,16 @@ WITH user_info AS
             , pos
             , h5_id
             , title
-            , CASE
-                  WHEN goods_name LIKE '%太极%' THEN '太极体验课'
-                  WHEN goods_name RLIKE '柔骨活血' THEN '八段锦'
-         END
+            , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
+                   when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
+                   when goods_name like '%中医脏腑清毒%' then '中医脏腑清毒训练营'
+                   when goods_name like '%知否知否·舞蹈训练营%' then '知否知否·舞蹈训练营'
+                   when goods_name like '%6天经络瑜伽%' then '6天经络瑜伽体验营'
+                   when goods_name like '%4天面部三维驻颜体验营%' then '4天面部三维驻颜体验营'
+                   when goods_name like '%道门八段锦%' then '道门八段锦训练营'
+                   when goods_name like '%太极复学%' then '太极复学训练营'
+                   when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+              end
     )
 SELECT *
 FROM mid
@@ -185,7 +197,7 @@ WITH user_info AS
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
           AND pos NOT IN ('TMK往期召回')
-          AND a.goods_name RLIKE '太极|柔骨活血'
+          --AND a.goods_name RLIKE '太极|柔骨活血'
           AND a.h5_id <> 1
     )
 
@@ -194,10 +206,16 @@ WITH user_info AS
           , pos
           , h5_id
           , title
-          , CASE
-                WHEN goods_name LIKE '%太极%' THEN '太极体验课'
-                WHEN goods_name RLIKE '柔骨活血' THEN '八段锦'
-            END                  AS course
+          , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
+                 when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
+                 when goods_name like '%中医脏腑清毒%' then '中医脏腑清毒训练营'
+                 when goods_name like '%知否知否·舞蹈训练营%' then '知否知否·舞蹈训练营'
+                 when goods_name like '%6天经络瑜伽%' then '6天经络瑜伽体验营'
+                 when goods_name like '%4天面部三维驻颜体验营%' then '4天面部三维驻颜体验营'
+                 when goods_name like '%道门八段锦%' then '道门八段锦训练营'
+                 when goods_name like '%太极复学%' then '太极复学训练营'
+                 when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+            end  AS course
           , SUM(IF(refund_price > 0 AND refund_price != 500000, refund_price / 100,
                    0))           AS refund_sum
      FROM user_info
@@ -206,10 +224,16 @@ WITH user_info AS
             , pos
             , h5_id
             , title
-            , CASE
-                  WHEN goods_name LIKE '%太极%' THEN '太极体验课'
-                  WHEN goods_name RLIKE '柔骨活血' THEN '八段锦'
-         END
+            , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
+                   when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
+                   when goods_name like '%中医脏腑清毒%' then '中医脏腑清毒训练营'
+                   when goods_name like '%知否知否·舞蹈训练营%' then '知否知否·舞蹈训练营'
+                   when goods_name like '%6天经络瑜伽%' then '6天经络瑜伽体验营'
+                   when goods_name like '%4天面部三维驻颜体验营%' then '4天面部三维驻颜体验营'
+                   when goods_name like '%道门八段锦%' then '道门八段锦训练营'
+                   when goods_name like '%太极复学%' then '太极复学训练营'
+                   when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+                end
     )
 SELECT *
 FROM mid
