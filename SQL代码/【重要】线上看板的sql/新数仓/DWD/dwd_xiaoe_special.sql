@@ -81,10 +81,10 @@ FROM (SELECT *
                  , period_type
                  , IF(period_value = '', NULL, period_value)               AS period_value
                  , CASE
-                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|道门八段锦' THEN '太极'
+                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|道门八段锦|太极复学' THEN '太极'
                        WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
                        WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-                       WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
+                       WHEN TRIM(goods_name) RLIKE '变美|面部三维驻颜' THEN '中医变美'
                        WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
                        ELSE category END                                   AS cat
                  , sys_version
@@ -94,7 +94,7 @@ FROM (SELECT *
             WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架|勿动|属于'
 -- 剔除单节课程
               AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
-              AND goods_name RLIKE '太极|柔骨活血|道门八段锦|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|(系统课|试学课)$'
+              AND goods_name RLIKE '太极|柔骨活血|道门八段锦|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|太极复学|面部三维驻颜|(系统课|试学课)$'
               AND label_name = ''
               AND goods_name IS NOT NULL
               AND goods_name != ''
