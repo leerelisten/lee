@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_ai_sales_dt
     sales_name    string COMMENT 'place_sales表name',
     corp_id       string COMMENT '企业微信主体ID',
     corp_name     string COMMENT '企业微信主体name',
-    crm_sale_name string COMMENT 'CRM销售名称'
+    crm_sale_name string COMMENT 'CRM销售名称',
+    ai_type string COMMENT '分辨AI类型'
 ) COMMENT 'DWS层AI销售清单对应CRM销售名字表'
     PARTITIONED BY (dt string COMMENT '分区日期')
     STORED AS ORC;
@@ -31,6 +32,11 @@ SELECT id
      , corpid                                             AS corp_id
      , corp_name
      , CONCAT(sales_name, '(', sales_id, ')_', corp_name) AS crm_sale_name
+     , case substr(goods_name,2,6) >= '250223'
+            when ai_version in(1,3,7)  then 'A'
+            when ai_version = 6 then 'B'
+            else '其他'
+            end as ai_type
 FROM (SELECT a.id
            , a.name
            , a.business
@@ -55,7 +61,9 @@ FROM (SELECT a.id
                LEFT JOIN
            dim.dim_crm_wxwork_corps c
            ON b.corpid = c.corpid
-        WHERE a.creator_id = '978' --陈雪萍
+
+--              if(substr(goods_name,2,6) ) a.creator_id in ('978','1018')  --陈雪萍和中哲
+
       -- 约定如果结束时间大于第四天的21:30才算正常，否则算测试AI员工
 --       WHERE end_time IS NULL
 --          OR (a.end_time >=

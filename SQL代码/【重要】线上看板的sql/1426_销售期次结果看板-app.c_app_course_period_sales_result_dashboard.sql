@@ -24,8 +24,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     sales_name             string COMMENT '销售',
     sales_level            string COMMENT '销售层级',
     R_value_reach_rate     float COMMENT '两期次目标达成率均值',
-    2period_r_squared      double COMMENT '两期平均达成R值',
-    2period_goal_r_squared double COMMENT '两期平均目标R值',
+    2period_r_squared      float COMMENT '两期平均达成R值',
+    2period_goal_r_squared float COMMENT '两期平均目标R值',
     user_num               int COMMENT '本期次例子数（个）',
     pay_user_num_d4        int COMMENT '本期次D4购买例子数（个）',
     pay_num_d4             float COMMENT '本期次D4正价课订单数（单）',
@@ -75,7 +75,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
 DROP TABLE IF EXISTS recent_period;
 CREATE TEMPORARY TABLE recent_period AS
 SELECT goods_name, rn
-FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC) AS rn
+FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC,user_num DESC) AS rn
       FROM app.c_app_course_period_sales_dashboard
       WHERE dt = '${datebuf}'
 --         AND goods_name LIKE '%太极%'
@@ -180,8 +180,7 @@ FROM recent_period a
               AND cost_real > 0) aa
                LEFT JOIN
            ods.ods_xiaoe_sale_goal_dashboard c
-           ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name
-      WHERE rn = 1) b
+           ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name) b
      ON SUBSTR(a.goods_name, 2, 6) >= SUBSTR(b.goods_name, 2, 6);
 
 

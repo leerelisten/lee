@@ -115,89 +115,94 @@ GROUP BY a.ex_unionid
        --, a.sales_id
        , a.special_id;
 
-WITH base_user_row_data AS (SELECT t1.id
-                                 , t1.member_id
-                                 , t1.platform
-                                 , t1.h5_id
-                                 , t1.p_source
-                                 , t1.report_link
-                                 , CASE
-                                       WHEN t1.p_source = '' OR t1.p_source IS NULL
-                                           THEN NVL(SUBSTR(SPLIT(t1.report_link, 'p_source=')[1], 0, 3), '无')
-                                       ELSE t1.p_source
-        END                                                                            AS p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
-                                 , CASE
-                                       WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
-                                           THEN 'live'
-                                       ELSE '无'
-        END                                                                            AS live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
-                                 , CASE
-                                       WHEN t1.platform = 'baidu'
-                                           THEN CASE
-                                                    WHEN t1.report_link LIKE '%a_id=ss%'
-                                                        THEN 'a_id=ss'
-                                                    WHEN t1.report_link LIKE '%a_id=xxl%'
-                                                        THEN 'a_id=xxl'
-                                                    ELSE '无'
-                                           END
-                                       ELSE '无'
-        END                                                                            AS a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
-                                 , CASE
-                                       WHEN t1.platform = 'wx' AND t1.report_link LIKE '%form_type=2%'
-                                           THEN 'form_type=2'
-                                       ELSE '无'
-        END                                                                            AS form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
-                                 , t1.openid
-                                 , t4.unionid                                                        -- 微信从place_member中取
-                                 , t4.mobile                                           AS phone      -- 手机号从place_member中取
-                                 , t1.sales_id
-                                 , t2.name                                             AS sales_name
-                                 -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组
-                                 , CASE
-                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
-                                           THEN NVL(dept2.name, '其他')
-                                       ELSE NVL(dept.name, '其他')
-        END                                                                            AS department
-                                 , CASE
-                                       WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
-                                           THEN NVL(grp2.name, '其他')
-                                       ELSE NVL(grp.name, '其他')
-        END                                                                            AS user_group
-                                 , t1.created_at
-                                 , t1.pay_time
-                                 , t1.price / 100                                      AS pay_price
-                                 , t1.transaction_id
-                                 , t1.out_trade_no
-                                 , t1.refund_time
-                                 , t1.refund_price
-                                 , t1.updated_at
-                                 , t1.trade_state
-                                 , t1.refunds
-                                 , t1.member_status
-                                 , t1.ip
-                                 , t1.wx_rel_status
-                                 , t1.special_id
-                                 , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') AS goods_name
-                                 , t1.mch_id
-                                 , t5.xe_id
-                                 , t2.corp_userid
-                            FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
-                                     LEFT JOIN dw.tdlive_place_sales t2
-                                               ON t1.sales_id = t2.id
-                                     LEFT JOIN dw.tdlive_xiaoe_special t3
-                                               ON t1.special_id = t3.xe_id
-                                     LEFT JOIN dw.tdlive_place_member t4
-                                               ON t1.member_id = t4.id
-                                     LEFT JOIN dw.tdlive_xiaoe_member t5
-                                               ON t1.member_id = t5.id
-                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
-                                               ON t1.department = dept.id
-                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
-                                               ON t1.user_group = grp.id
-                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
-                                               ON t2.department = dept2.id
-                                     LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp2
-                                               ON t2.user_group = grp2.id)
+WITH base_user_row_data
+    AS
+    (SELECT t1.id
+          , t1.member_id
+          , t1.platform
+          , t1.h5_id
+          , t1.p_source
+          , t1.report_link
+          , CASE
+                WHEN t1.p_source = '' OR t1.p_source IS NULL
+                    THEN NVL(SUBSTR(SPLIT(t1.report_link, 'p_source=')[1], 0, 3), '无')
+                ELSE t1.p_source
+            END                                                 AS p_source_1 -- 为匹配手工h5维表中的p_source为空的定义为“无”的情况
+          , CASE
+                WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'live_' -- 优化判断方式,避免reportlink中无意包含了live字段
+                    THEN 'live'
+                ELSE '无'
+            END                                                 AS live       -- 为匹配手工h5维表中头条渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+          , CASE
+                WHEN t1.platform = 'baidu'
+                    THEN CASE
+                             WHEN t1.report_link LIKE '%a_id=ss%'
+                                 THEN 'a_id=ss'
+                             WHEN t1.report_link LIKE '%a_id=xxl%'
+                                 THEN 'a_id=xxl'
+                             ELSE '无'
+                    END
+                ELSE '无'
+            END                                                 AS a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+          , CASE
+                WHEN t1.platform = 'wx' AND t1.report_link LIKE '%form_type=2%'
+                    THEN 'form_type=2'
+                ELSE '无'
+            END                                                 AS form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
+          , t1.openid
+          , t4.unionid                                                        -- 微信从place_member中取
+          , t4.mobile                                           AS phone      -- 手机号从place_member中取
+          , t1.sales_id
+          , t2.name                                             AS sales_name
+          , SPLIT(ps.clean_name, '_')[0]                        AS sales_real_name
+          -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组
+          , CASE
+                WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
+                    THEN NVL(dept2.name, '其他')
+                ELSE NVL(dept.name, '其他')
+            END                                                 AS department
+          , CASE
+                WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
+                    THEN NVL(grp2.name, '其他')
+                ELSE NVL(grp.name, '其他')
+            END                                                 AS user_group
+          , t1.created_at
+          , t1.pay_time
+          , t1.price / 100                                      AS pay_price
+          , t1.transaction_id
+          , t1.out_trade_no
+          , t1.refund_time
+          , t1.refund_price
+          , t1.updated_at
+          , t1.trade_state
+          , t1.refunds
+          , t1.member_status
+          , t1.ip
+          , t1.wx_rel_status
+          , t1.special_id
+          , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') AS goods_name
+          , t1.mch_id
+          , t5.xe_id
+          , t2.corp_userid
+     FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
+              LEFT JOIN dw.tdlive_place_sales t2
+                        ON t1.sales_id = t2.id
+              INNER JOIN dwd.dwd_xiaoe_special t3
+                         ON t1.special_id = t3.special_id
+              LEFT JOIN dwd.dwd_place_sales ps
+                        ON t2.id = ps.id
+              LEFT JOIN dw.tdlive_place_member t4
+                        ON t1.member_id = t4.id
+              LEFT JOIN dw.tdlive_xiaoe_member t5
+                        ON t1.member_id = t5.id
+              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+                        ON t1.department = dept.id
+              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+                        ON t1.user_group = grp.id
+              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
+                        ON t2.department = dept2.id
+              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp2
+                        ON t2.user_group = grp2.id)
    , base_user AS (SELECT t1.id
                         , t1.member_id
                         , t1.platform
@@ -214,10 +219,16 @@ WITH base_user_row_data AS (SELECT t1.id
                         , t1.sales_id
                         , t1.sales_name
                         , CASE
-                              WHEN SUBSTR(t1.goods_name, 2, 6) >= '250309' -- AI
-                                  AND ai.goods_name IS NOT NULL
-                                  AND ai.sales_id IS NOT NULL THEN CONCAT('AI-', t1.department)
-                              WHEN SUBSTR(t1.goods_name, 2, 6) >= '250309' -- 人工
+        -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
+                              WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 1
+                                  THEN CONCAT('AI-', t1.department)
+                              WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND
+                                   (tmp.is_ai = 0 OR tmp.goods_name IS NULL)
+                                  THEN CONCAT('人工-', t1.department)
+                              WHEN SUBSTR(t1.goods_name, 2, 6) > '250321' AND (ai.goods_name IS NOT NULL) AND
+                                   (ai.sales_id IS NOT NULL) THEN CONCAT('AI-', t1.department)
+
+                              WHEN SUBSTR(t1.goods_name, 2, 6) > '250321'
                                   AND ai.sales_id IS NULL
                                   AND t1.sales_id > 0 THEN CONCAT('人工-', t1.department)
                               ELSE t1.department
@@ -244,7 +255,10 @@ WITH base_user_row_data AS (SELECT t1.id
                    FROM base_user_row_data t1
                             LEFT JOIN (SELECT * FROM dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai -- 20250311增加AI销售清单
                                       ON t1.sales_id = ai.sales_id
-                                          AND t1.goods_name = ai.goods_name)
+                                          AND t1.goods_name = ai.goods_name
+                            LEFT JOIN dim.dim_sales_ai_250321_temp tmp -- 20250320增加陈雪萍AI标签
+                                      ON t1.goods_name = tmp.goods_name
+                                          AND t1.sales_real_name = tmp.sales_real_name)
 
 -- 20240912 汤文奇 将加微的处理逻辑前置，后面头条直播例子解析会用到加微时间
    , base_user_add_wx AS
@@ -663,11 +677,11 @@ WITH base_user_row_data AS (SELECT t1.id
                                     '49187070',
                                     '49187077',
                                     '49187087',
-                                         '57563973',
-                                         '57563977',
-                                         '57563982',
-                                         '57563985',
-                                         '57563991'
+                                    '57563973',
+                                    '57563977',
+                                    '57563982',
+                                    '57563985',
+                                    '57563991'
                     ) THEN 'ADQ账户不解析'
                 WHEN t2.cost_id IS NULL THEN t0.cost_id_fb --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
                 ELSE t2.cost_id END  cost_id2
@@ -702,11 +716,11 @@ WITH base_user_row_data AS (SELECT t1.id
                                     '49187070',
                                     '49187077',
                                     '49187087',
-                                         '57563973',
-                                         '57563977',
-                                         '57563982',
-                                         '57563985',
-                                         '57563991'
+                                    '57563973',
+                                    '57563977',
+                                    '57563982',
+                                    '57563985',
+                                    '57563991'
                     ) THEN 'ADQ账户不解析'
                 ELSE t0.ad_id END    ad_id2
           , CASE
