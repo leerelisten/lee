@@ -54,20 +54,21 @@ WITH base AS
                , t2.link_type_v1
                , t2.link_type_v2
                , CASE
-                     WHEN t1.advertiser_id RLIKE '本地推直播' THEN '本地推直播'
-                     WHEN t1.advertiser_id RLIKE '视频号直播$' THEN '腾讯视频号直播付费流'
+                     WHEN t1.advertiser_id = '直播一组-本地推直播' THEN '本地推直播'
+                 -- 由于直播一组录错，25.3.24改成精准匹配
+                     WHEN t1.advertiser_id = '直播二组-视频号直播' THEN '腾讯视频号直播付费流'
                      WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
-                     WHEN t1.advertiser_id RLIKE '千川直播（虚拟）$' THEN '千川直播（虚拟）'
-                     WHEN t1.advertiser_id RLIKE '千川直播$' THEN '千川直播'
+                     WHEN t1.advertiser_id = '直播一组-千川直播（虚拟）' THEN '千川直播（虚拟）'
+                     WHEN t1.advertiser_id = '直播三组-千川直播' THEN '千川直播'
                      WHEN t1.advertiser_id RLIKE '小店随心推' THEN '小店随心推'
-                     WHEN t1.advertiser_id RLIKE '大屏' THEN '大屏'
-                     WHEN t1.advertiser_id RLIKE '瑜伽' THEN '腾讯视频号直播付费流（瑜伽）'
-                     WHEN t1.advertiser_id RLIKE '太极APP（抖音）$' THEN '抖音信息流下载'
-                     WHEN t1.advertiser_id RLIKE '太极APP（腾讯）$' THEN '腾讯信息流下载'
-                     WHEN t1.advertiser_id RLIKE '谷歌（东南亚）$' THEN '谷歌（东南亚）'
-                     WHEN t1.advertiser_id RLIKE '谷歌（北美）$' THEN '谷歌（北美）'
-                     WHEN t1.advertiser_id RLIKE '脸书（东南亚）$' THEN '脸书（东南亚）'
-                     WHEN t1.advertiser_id RLIKE '脸书（北美）$' THEN '脸书（北美）'
+                     WHEN t1.advertiser_id = '非标-大屏' THEN '大屏'
+                     WHEN t1.advertiser_id = '直播二组-视频号直播（瑜伽）' THEN '腾讯视频号直播付费流（瑜伽）'
+                     WHEN t1.advertiser_id = '非标-太极APP（抖音）$' THEN '抖音信息流下载'
+                     WHEN t1.advertiser_id = '非标-太极APP（腾讯）' THEN '腾讯信息流下载'
+                     WHEN t1.advertiser_id = '海外投放组-谷歌（东南亚）' THEN '谷歌（东南亚）'
+                     WHEN t1.advertiser_id = '海外投放组-谷歌（北美）' THEN '谷歌（北美）'
+                     WHEN t1.advertiser_id = '海外投放组-脸书（东南亚）' THEN '脸书（东南亚）'
+                     WHEN t1.advertiser_id = '海外投放组-脸书（北美）' THEN '脸书（北美）'
                      ELSE t2.d_pos END         AS pos
                , t2.ad_department
                , t2.open_agent                 AS open_agent
