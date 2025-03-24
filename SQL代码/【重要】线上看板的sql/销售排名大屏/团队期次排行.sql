@@ -35,7 +35,7 @@ FROM (SELECT SUBSTR(goods_name, 2, 6)                                  AS goods_
                                  INNER JOIN
                              tdlive.crm_projects b
                              ON a.corp_userid = b.userids
-                        WHERE DATEDIFF(CURRENT_date, from_unixtime(b.created_at)) < 10) a) sl
+                        WHERE DATEDIFF(CURRENT_date, from_unixtime(b.created_at)) < 15) a) sl
                      LEFT JOIN
                  (SELECT id, email
                   FROM tdlive.place_sales

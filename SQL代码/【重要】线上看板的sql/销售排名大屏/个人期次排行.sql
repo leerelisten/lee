@@ -20,7 +20,7 @@ FROM (SELECT email
                            INNER JOIN
                        tdlive.crm_projects b
                        ON a.corp_userid = b.userids
-                  WHERE DATEDIFF(CURRENT_date, from_unixtime(b.created_at)) < 10) sl
+                  WHERE DATEDIFF(CURRENT_date, from_unixtime(b.created_at)) < 15) sl
                      LEFT JOIN
                  (SELECT po.special_id, po.sales_id, COUNT(1) AS user_num
                   FROM (SELECT special_id, sales_id, h5_id
