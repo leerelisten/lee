@@ -368,7 +368,8 @@ WITH base_user_row_data
              , '' AS baidu_sucai_id
         FROM base_user_add_wx
         WHERE platform NOT IN
-              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
+              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui',
+               'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
         UNION ALL
         SELECT id
              , member_id
@@ -408,7 +409,7 @@ WITH base_user_row_data
              , wx_rel_status
              , wx_add_time
              , CASE
-                   WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui')
+                   WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
                        THEN t3.tx_adid
                    WHEN t1.platform = 'douyin'
                        THEN t4.adid
