@@ -1,4 +1,3 @@
-DROP TABLE dwd.dwd_marketing_ad_click_dt;
 CREATE TABLE IF NOT EXISTS dwd.dwd_marketing_ad_click_dt
 (
     `id`               bigint COMMENT 'ID自增',
