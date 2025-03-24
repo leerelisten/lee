@@ -368,7 +368,7 @@ WITH base_user_row_data
              , '' AS baidu_sucai_id
         FROM base_user_add_wx
         WHERE platform NOT IN
-              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
+              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
         UNION ALL
         SELECT id
              , member_id
