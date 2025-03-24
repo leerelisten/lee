@@ -424,7 +424,7 @@ WITH base_user_row_data
                    , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
                    , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid -- 20240929 腾讯渠道需要gdt_vid去和click表的report_link关联
               FROM base_user_add_wx
-              WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin')) t1
+              WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin')) t1
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
