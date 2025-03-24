@@ -368,7 +368,7 @@ WITH base_user_row_data
              , '' AS baidu_sucai_id
         FROM base_user_add_wx
         WHERE platform NOT IN
-              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
+              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
         UNION ALL
         SELECT id
              , member_id
@@ -887,8 +887,8 @@ WITH base_user_row_data
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9)) = 9
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'mastplanid') + 11, 9)
              --解析oppo渠道下投放计划ID情况
-
-                      WHEN t1.platform = 'wxpcad' THEN t1.ad_id
+--  25.03.23 腾讯渠道解析不出来的，统一从提交表单的点击取数
+                      WHEN t1.platform IN ('wxpcad', 'wxyoulianghui', 'wx', 'wxyoulianhui') THEN t1.ad_id
              --当渠道为“腾讯pcad”时直接返回已经从“click”中关联得到的投放计划id
 
                       WHEN t1.platform = 'baidu' --20240108新增百度
