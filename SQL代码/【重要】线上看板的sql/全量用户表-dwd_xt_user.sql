@@ -859,16 +859,11 @@ WITH base_user_row_data
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10)
              --解析腾讯渠道下投放计划ID情况B
 
-                      WHEN t1.platform = 'wx'
+                      WHEN t1.platform in ('wx','wxmini','wxpcad')
                           AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11) RLIKE '^\\d+$'--数字
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)) = 11
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)
              --20240822解析腾讯渠道下投放计划ID情况D
-
-                      WHEN t1.platform = 'wxmini'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11)) = 11
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo') + 13, 11)
              --解析腾讯渠道下投放计划ID情况E
 
                       WHEN t1.platform = 'wxmini' --20230908兼容10位
