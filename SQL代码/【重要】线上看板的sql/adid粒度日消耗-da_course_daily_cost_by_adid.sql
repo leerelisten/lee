@@ -139,7 +139,7 @@ WITH base AS
                      , pay_count                                    --付费(支付1元)pv
                      , convert_cnt                                  --转化(加微)pv
                 FROM dw.hd2016_marketing_report --api抓取的原始数据
-                WHERE platform = 1
+                WHERE platform != 10
                    -- 25.03.24 修改手动录入消耗的范围，避免消耗录入错误
                    OR (platform = 10 AND advertiser_id IN (
                                                            '直播二组-视频号直播',
