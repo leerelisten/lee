@@ -70,14 +70,14 @@ FROM (SELECT user_id
                     REGEXP_REPLACE(
                             REGEXP_REPLACE(
                                     REGEXP_REPLACE(
-                                            REGEXP_REPLACE(extra, '您之前有学过太极课程吗？|您之前有学过太极或八段锦课程吗？| 3、您之前有学过瑜伽课程吗？【单选题】', 'exp')
+                                            REGEXP_REPLACE(extra, '您之前有学过太极课程吗？|您之前有学过太极或八段锦课程吗？|3、您之前有学过瑜伽课程吗？【单选题】', 'exp')
                                         , '您之前的太极、八段锦基础怎么样呢？|您之前的太极基础怎么样呢？|2、您之前的瑜伽基础怎么样呢\\?【单选题】', 'basic')
-                                , '您最希望解决的问题是【单选】|4、您最想解决的身体问题是？【单选题】', 'hope')
+                                , '您最希望解决的问题是【单选】|4、您最想解决的身体问题是？【单选题】|您最希望解决的问题是', 'hope')
                         ,
                             '您来小糖课堂学习太极、八段锦的核心原因是什么呢？|您来小糖课堂学习太极的核心原因是什么呢？|您来小糖课堂学习太极八段锦的核心原因是什么呢？|1、您来小糖课堂学习瑜伽的初衷是什么呢\\?【单选题】',
                             'cause')
-                , '您目前对太极养生的了解和兴趣程度如何', 'interest')
-        , '现有的健康问题对您生活的影响如何', 'influence')       extra --20241125 汤文奇 增加瑜伽问卷解析
+                , '您目前对太极养生的了解和兴趣程度如何|您目前对道门八段锦的了解程度如何', 'interest')
+        , '现有的健康问题对您生活的影响如何', 'influence')       extra --20241125 汤文奇 增加瑜伽问卷解析 --20250324道门八段锦问卷解析更新
 
 
            , CASE
@@ -108,11 +108,13 @@ FROM (SELECT user_id
                        WHEN form_name RLIKE '古典舞' THEN '古典舞'
                        WHEN form_name RLIKE '居家养生|中医' THEN '养生'
                        WHEN form_name RLIKE '太极' THEN '太极'
+                       when form_name RLIKE '道门八段锦' THEN '道门八段锦'
                        WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END form_cat
                  , ROW_NUMBER() OVER (PARTITION BY user_id,CASE
                                                                WHEN form_name RLIKE '古典舞' THEN '古典舞'
                                                                WHEN form_name RLIKE '居家养生|中医' THEN '养生'
                                                                WHEN form_name RLIKE '太极' THEN '太极'
+                                                               when form_name RLIKE '道门八段锦' THEN '道门八段锦'
                                                                WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
               ORDER BY collect_time DESC) AS                       rnum
             FROM dw.tdlive_xiaoe_info_collect
@@ -138,7 +140,7 @@ FROM (SELECT user_id
                 , 'in_1Qdxal5JRpMcUGOa' -- 武当秘传太极养生功•5天精修训练营入学问卷【海外】 20250213 康斌添加
                 , 'in_uJWL1W5JZ8ly2Fpx' --《经络瑜伽养生训练营》入学登记-安妮老师20250310 郑牧添加
                 , 'in_app_form'         --太极APP问卷 20250312康斌添加
-                , 'in_jwam4xxOP56UykL1'         --太极APP问卷 20250312康斌添加
+                , 'in_jwam4xxOP56UykL1' --道门八段锦问卷 20250312康斌添加
                 )) t1
       WHERE t1.rnum = 1) t2
          LEFT JOIN dw.tdlive_dim_place_city t3
