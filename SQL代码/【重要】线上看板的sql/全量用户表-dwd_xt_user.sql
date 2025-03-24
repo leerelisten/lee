@@ -914,6 +914,11 @@ WITH base_user_row_data
              --20250312 当渠道为脸书从report_link中抓取投放计划id
                       ELSE 'other'
              END                                                                                   ad_id
+
+
+
+
+                ---------------------解析素材id-----------------------------------
                 --解析拿到投放计划ID
                 , CASE
                       WHEN t1.platform = 'douyin'
