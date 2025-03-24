@@ -368,7 +368,8 @@ WITH base_user_row_data
              , '' AS baidu_sucai_id
         FROM base_user_add_wx
         WHERE platform NOT IN
-              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
+              ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui',
+               'douyin') --2024-08-27 汤文奇加上'wxyoulianghui'
         UNION ALL
         SELECT id
              , member_id
@@ -408,7 +409,7 @@ WITH base_user_row_data
              , wx_rel_status
              , wx_add_time
              , CASE
-                   WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui')
+                   WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
                        THEN t3.tx_adid
                    WHEN t1.platform = 'douyin'
                        THEN t4.adid
@@ -423,7 +424,7 @@ WITH base_user_row_data
                    , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
                    , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid -- 20240929 腾讯渠道需要gdt_vid去和click表的report_link关联
               FROM base_user_add_wx
-              WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'douyin')) t1
+              WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin')) t1
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
@@ -615,7 +616,7 @@ WITH base_user_row_data
                             WHEN platform_section = '腾讯视频号付费流' THEN '腾讯视频号直播付费流'
                             WHEN platform_section = '腾讯视频号免费流' THEN '腾讯视频号直播免费流'
                             WHEN platform_section = '腾讯视频号直播' THEN '腾讯视频号直播免费流'
-                            WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui')
+                            WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui','wxyoulianhui')
                                 THEN '腾讯视频号信息流'
                    -- 24.12.30 数据标准化暂时添加到此
                             ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',
