@@ -582,6 +582,7 @@ SELECT a.d_date
      , a.department
      , a.user_group
      , a.sales_name
+     , a.sales_sop_type
      , a.cost_id
      , a.cost
      , a.cost_real
