@@ -218,7 +218,7 @@ WITH base_user_row_data
                         , t1.phone
                         , t1.sales_id
                         , t1.sales_real_name
-                        , ai.ai_type AS sales_sop_type
+                        , NVL(ai.ai_type, '无') AS sales_sop_type
                         , CASE
         -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
                               WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 1
@@ -233,7 +233,7 @@ WITH base_user_row_data
                                   AND ai.sales_id IS NULL
                                   AND t1.sales_id > 0 THEN CONCAT('人工-', t1.department)
                               ELSE t1.department
-        END                          AS department
+        END                                     AS department
                         , t1.user_group
                         , t1.created_at
                         , t1.pay_time

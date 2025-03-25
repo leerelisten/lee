@@ -157,6 +157,7 @@ WITH cost AS
           , a.member_status
           , a.sales_id
           , a.sales_name
+          , a.sales_sop_type
           , a.ifbuy
           , a.first_pay_time
           , a.pay_num
@@ -247,6 +248,7 @@ WITH cost AS
              , a.department
              , a.user_group
              , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]号|[0-9]', ''), '（')[0]        AS sales_name
+             , a.sales_sop_type
              , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
              , a.ifbuy
              , a.pay_num
@@ -327,6 +329,7 @@ WITH cost AS
              , platform_name
              , pos
              , sales_name
+             , sales_sop_type
              , CONCAT('id_', cost_id) AS cost_id            --新增到账户维度
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))             AS cost
@@ -437,6 +440,7 @@ WITH cost AS
                , platform_name
                , pos
                , sales_name
+               , sales_sop_type
                , CONCAT('id_', cost_id))
 
    , r1 AS
@@ -444,14 +448,14 @@ WITH cost AS
           , is_abroad
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 127 THEN '1_海内外x期次x品类'
-                WHEN GROUPING__ID = 31 THEN '2_海内外x期次x品类x投放部门x渠道'
-                WHEN GROUPING__ID = 15 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
-                WHEN GROUPING__ID = 119 THEN '4_海内外x期次x品类x部门'
-                WHEN GROUPING__ID = 115 THEN '5_海内外x期次x品类x部门x组'
-                WHEN GROUPING__ID = 113 THEN '6_海内外x期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 7 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 3 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 255 THEN '1_海内外x期次x品类'
+                WHEN GROUPING__ID = 63 THEN '2_海内外x期次x品类x投放部门x渠道'
+                WHEN GROUPING__ID = 31 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN GROUPING__ID = 239 THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID = 231 THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID = 225 THEN '6_海内外x期次x品类x部门x组x销售'
+                WHEN GROUPING__ID = 15 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 7 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
                 WHEN GROUPING__ID = 1 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
                 WHEN GROUPING__ID = 0 THEN '10_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售X账户'
             END                                                   AS grouptype
@@ -463,6 +467,7 @@ WITH cost AS
           , NVL(department, 'ALL-汇总')                           AS department
           , NVL(user_group, 'ALL-汇总')                           AS user_group
           , NVL(sales_name, 'ALL-汇总')                           AS sales_name
+          , NVL(sales_sop_type, 'ALL-汇总')                       AS sales_sop_type
           , NVL(cost_id, 'ALL-汇总')                              AS cost_id
           , SUM(cost)                                             AS cost
           , SUM(cost_real)                                        AS cost_real
@@ -540,19 +545,22 @@ WITH cost AS
             , department
             , user_group
             , sales_name
+            , sales_sop_type
             , cost_id
          GROUPING SETS (
-            (is_abroad, goods_name, cat)
-            , (is_abroad, goods_name, cat, ad_department, platform_name)
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)
-            , (is_abroad, goods_name, cat, department)
-            , (is_abroad, goods_name, cat, department, user_group)
-            , (is_abroad, goods_name, cat, department, user_group, sales_name)
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group)
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name)
+            (is_abroad, goods_name, cat)                                                              -- 00011111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name)                              -- 00000111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                         -- 00000011111
+            , (is_abroad, goods_name, cat, department)                                                -- 00011101111
+            , (is_abroad, goods_name, cat, department, user_group)                                    -- 00011100111
+            , (is_abroad, goods_name, cat, department, user_group, sales_name, sales_sop_type)        -- 00011100001
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)             -- 00000001111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 00000000111
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
-            , cost_id)
+            , sales_sop_type)                                                                         -- 00000000001
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
+            , sales_sop_type
+            , cost_id)                                                                                -- 00000000000
          ))
 
 INSERT
