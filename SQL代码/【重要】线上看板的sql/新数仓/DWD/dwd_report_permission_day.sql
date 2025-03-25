@@ -10,10 +10,12 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_report_permission_day
     `all_permission`    int COMMENT '是否拥有全部权限',
     `is_abroad`         varchar(20) COMMENT '海内外',
     `cat`               string COMMENT '权限-品类',
+    `ad_department`     string COMMENT '投放部门',
     `platform_name`     string COMMENT '权限-渠道',
     `pos`               string COMMENT '权限-版位',
     `platform_pos`      string COMMENT '权限-渠道_版位',
     `department`        string COMMENT '权限-部门',
+    `ai_sop`            string COMMENT 'AI销售SOP版本',
     `group`             string COMMENT '权限-小组',
     `agent_name`        string COMMENT '权限-个人',
     `create_time`       varchar(38) COMMENT '创建时间',
@@ -45,10 +47,12 @@ SELECT id
      , all_permission
      , is_abroad
      , IF(cat = '', NULL, cat)                             AS cat
+     , IF(ad_department = '', NULL, ad_department)         AS ad_department
      , platform_name
      , pos
      , IF(platform_pos = '', NULL, platform_pos)           AS platform_pos
      , IF(department = '', NULL, department)               AS department
+     , IF(ai_sop = '', NULL, ai_sop)                       AS ai_sop
      , IF(`group` = '', NULL, `group`)                     AS `group`
      , IF(`agent_name` = '', NULL, `agent_name`)           AS `agent_name`
      , create_time
