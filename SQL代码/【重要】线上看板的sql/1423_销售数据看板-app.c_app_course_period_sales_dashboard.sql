@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     department          STRING COMMENT '部门',
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
+    sales_sop_type      STRING COMMENT 'AI销售SOP类型',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
     user_num            int COMMENT '例子数(个)',
@@ -144,6 +145,7 @@ WITH cost AS
           , a.member_status
           , a.sales_id
           , a.sales_name
+          , a.sales_sop_type
           , a.ifbuy
           , a.first_pay_time
           , a.pay_num
@@ -234,6 +236,7 @@ WITH cost AS
              , a.department
              , a.user_group
              , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]号|[0-9]', ''), '（')[0]        AS sales_name
+             , a.sales_sop_type
              , a.cost_id2
              , a.ifbuy
              , a.pay_num
@@ -284,7 +287,8 @@ WITH cost AS
              , goods_name
              , department
              , user_group
-             , sales_name
+             , NVL(sales_name, '无')                                                              AS sales_name
+             , sales_sop_type
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -392,7 +396,8 @@ WITH cost AS
                , goods_name
                , department
                , user_group
-               , sales_name)
+               , sales_name
+               , sales_sop_type)
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
@@ -400,15 +405,16 @@ WITH cost AS
           , cat
           , goods_name
           , CASE GROUPING__ID
-                WHEN 7 THEN '1_海内外x品类x期次'
-                WHEN 3 THEN '2_海内外x品类x期次x部门'
-                WHEN 1 THEN '3_海内外x品类x期次x部门x组'
-                WHEN 0 THEN '4_海内外x品类x期次x部门x组x销售'
+                WHEN 15 THEN '1_海内外x品类x期次'
+                WHEN 7 THEN '2_海内外x品类x期次x部门'
+                WHEN 3 THEN '3_海内外x品类x期次x部门x组'
+                WHEN 0 THEN '4_海内外x品类x期次x部门x组x销售xSOP'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(department, 'ALL-汇总')                           AS department
           , NVL(user_group, 'ALL-汇总')                           AS user_group
           , NVL(sales_name, 'ALL-汇总')                           AS sales_name
+          , NVL(sales_sop_type, 'ALL-汇总')                       AS sales_sop_type
           , SUM(cost)                                             AS cost
           , SUM(cost_real)                                        AS cost_real
           , SUM(user_num)                                         AS user_num
@@ -484,11 +490,12 @@ WITH cost AS
             , department
             , user_group
             , sales_name
+            , sales_sop_type
          GROUPING SETS (
-            (is_abroad, cat, goods_name)
-            , (is_abroad, cat, goods_name, department)
-            , (is_abroad, cat, goods_name, department, user_group)
-            , (is_abroad, cat, goods_name, department, user_group, sales_name)
+            (is_abroad, cat, goods_name)                                                       -- 0001111 15
+            , (is_abroad, cat, goods_name, department)                                         -- 0000111 7
+            , (is_abroad, cat, goods_name, department, user_group)                             -- 0000011 3
+            , (is_abroad, cat, goods_name, department, user_group, sales_name, sales_sop_type) -- 0000000 0
          ))
 
 
@@ -508,6 +515,7 @@ SELECT a.d_date
      , a.department
      , a.user_group
      , a.sales_name
+     , a.sales_sop_type
      , a.cost
      , a.cost_real
      , a.user_num

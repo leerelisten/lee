@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     member_status       int COMMENT '用户状态',
     sales_id            int COMMENT '销售id',
     sales_name          STRING COMMENT '销售',
+    sales_sop_type      string COMMENT 'AI销售SOP类型',
     ifbuy               int COMMENT '是否购买',
     first_pay_time      STRING COMMENT '首次购买时间',
     pay_num             float COMMENT '正价课订单数',
@@ -150,8 +151,10 @@ SELECT a.member_id
            WHEN a.pos = '谷歌（北美）' THEN '海外投放组-谷歌（北美）'
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
-           WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-14' and '2025-03-17' THEN '腾讯pcad(北京)'
-           WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-13' and '2025-03-17' THEN '腾讯优量汇(北京)'
+           WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-14' AND '2025-03-17'
+               THEN '腾讯pcad(北京)'
+           WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-13' AND '2025-03-17'
+               THEN '腾讯优量汇(北京)'
            ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id
@@ -169,6 +172,7 @@ SELECT a.member_id
      , a.member_status
      , a.sales_id
      , a.sales_name
+     , a.sales_sop_type
      , IF(b.user_id IS NOT NULL, 1, 0)                                               AS ifbuy
      , b.first_pay_time
      , NVL(b.pay_num, 0)                                                             AS pay_num

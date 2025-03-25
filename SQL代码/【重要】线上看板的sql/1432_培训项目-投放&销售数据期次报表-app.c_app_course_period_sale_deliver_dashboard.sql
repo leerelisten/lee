@@ -23,7 +23,7 @@
 
 SET mapred.job.name="c_app_course_period_sale_deliver_dashboard#${datebuf}";
 USE app;
-CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
 (
     d_date              STRING COMMENT '日期',
     is_abroad           STRING COMMENT '海外/国内',
@@ -36,6 +36,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     department          STRING COMMENT '部门',
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
+    sales_sop_type      STRING COMMENT 'AI销售SOP类型',
     cost_id             string COMMENT '账户',               --20241225新增到账户维度
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
@@ -108,7 +109,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     COMMENT '培训主题数仓-投放&销售数据期次报表(添加渠道、版位)'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_period_sale_deliver_dashboard';
 
@@ -449,10 +450,10 @@ WITH cost AS
                 WHEN GROUPING__ID = 119 THEN '4_海内外x期次x品类x部门'
                 WHEN GROUPING__ID = 115 THEN '5_海内外x期次x品类x部门x组'
                 WHEN GROUPING__ID = 113 THEN '6_海内外x期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 7 THEN  '7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 3 THEN  '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 1 THEN  '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
-                WHEN GROUPING__ID = 0 THEN  '10_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售X账户'
+                WHEN GROUPING__ID = 7 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 3 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 1 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 0 THEN '10_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售X账户'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, 'ALL-汇总')                                  AS cat                --20241125新增品类
@@ -530,9 +531,8 @@ WITH cost AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
      FROM mid
-     GROUP BY
-            is_abroad
-            ,goods_name
+     GROUP BY is_abroad
+            , goods_name
             , cat
             , ad_department
             , platform_name
@@ -542,16 +542,17 @@ WITH cost AS
             , sales_name
             , cost_id
          GROUPING SETS (
-              (is_abroad,goods_name, cat)
-            , (is_abroad,goods_name, cat, ad_department,platform_name)
-            , (is_abroad,goods_name, cat, ad_department,platform_name, pos)
-            , (is_abroad,goods_name, cat, department)
-            , (is_abroad,goods_name, cat, department, user_group)
-            , (is_abroad,goods_name, cat, department, user_group, sales_name)
-            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department)
-            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department, user_group)
-            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department, user_group, sales_name)
-            , (is_abroad,goods_name, cat, ad_department,platform_name, pos, department, user_group, sales_name, cost_id)
+            (is_abroad, goods_name, cat)
+            , (is_abroad, goods_name, cat, ad_department, platform_name)
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)
+            , (is_abroad, goods_name, cat, department)
+            , (is_abroad, goods_name, cat, department, user_group)
+            , (is_abroad, goods_name, cat, department, user_group, sales_name)
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group)
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name)
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
+            , cost_id)
          ))
 
 INSERT
@@ -641,7 +642,7 @@ SELECT a.d_date
      , a.ifcome5
      , a.ifok5
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
-     , CONCAT_WS(',',all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
+     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
 FROM r1 a
          LEFT JOIN (SELECT emails
                     FROM dws.dws_report_permission_day
@@ -650,7 +651,7 @@ FROM r1 a
                       AND permission_type = 'all'
                       AND is_abroad = '全部') all_p
                    ON 1 = 1
-         LEFT JOIN (SELECT emails,is_abroad
+         LEFT JOIN (SELECT emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1432'
@@ -662,10 +663,10 @@ FROM r1 a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1432'
                       AND permission_type = 'platform_pos'
-                      AND is_abroad = '全部' ) pp
+                      AND is_abroad = '全部') pp
                    ON a.platform_name = pp.platform_name
                        AND a.pos = pp.pos
-         LEFT JOIN (SELECT platform_name, pos, emails,is_abroad
+         LEFT JOIN (SELECT platform_name, pos, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1432'
@@ -681,7 +682,7 @@ FROM r1 a
                       AND permission_type = 'cat'
                       AND is_abroad = '全部') ct
                    ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails,is_abroad
+         LEFT JOIN (SELECT cat, emails, is_abroad
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1432'

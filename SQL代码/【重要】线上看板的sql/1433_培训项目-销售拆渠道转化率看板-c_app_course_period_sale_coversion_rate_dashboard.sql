@@ -24,6 +24,7 @@
 
 SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#${datebuf}";
 USE app;
+DROP TABLE app.c_app_course_period_sale_coversion_rate_dashboard;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
 (
     d_date              STRING COMMENT '日期',
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
     department          STRING COMMENT '部门',
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
+    sales_sop_type      STRING COMMENT 'AI销售SOP类型',
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
@@ -90,7 +92,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
     COMMENT '培训项目-销售拆渠道转化率看板'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_period_sale_coversion_rate_dashboard';
 
@@ -139,6 +141,7 @@ WITH cost AS
           , a.member_status
           , a.sales_id
           , a.sales_name
+          , a.sales_sop_type
           , a.ifbuy
           , a.first_pay_time
           , a.pay_num
@@ -228,6 +231,7 @@ WITH cost AS
              , a.department
              , a.user_group
              , SPLIT(REGEXP_REPLACE(TRIM(a.sales_name), '[0-9]号|[0-9]', ''), '（')[0]        AS sales_name
+             , a.sales_sop_type
              , a.cost_id2
              , a.ifbuy
              , a.pay_num
@@ -280,6 +284,7 @@ WITH cost AS
              , platform_name
              , pos
              , sales_name
+             , NVL(sales_sop_type, '无')                                                          AS sales_sop_type
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -381,22 +386,23 @@ WITH cost AS
                , ad_department
                , platform_name
                , pos
-               , sales_name)
+               , sales_name
+               , sales_sop_type)
 
    , r1 AS
     (SELECT '${datebuf}'                                          AS d_date
           , is_abroad
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 63 THEN '1_海内外x期次x品类'
-                WHEN GROUPING__ID = 15 THEN '2_海内外x期次x品类x投放部门x渠道'
-                WHEN GROUPING__ID = 7 THEN ' 3_海内外x期次x品类x投放部门x渠道x版位'
-                WHEN GROUPING__ID = 59 THEN '4_海内外x期次x品类x部门'
-                WHEN GROUPING__ID = 57 THEN '5_海内外x期次x品类x部门x组'
-                WHEN GROUPING__ID = 56 THEN '6_海内外x期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 3 THEN ' 7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 1 THEN ' 8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 0 THEN ' 9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID = 127 THEN '1_海内外x期次x品类'
+                WHEN GROUPING__ID = 31 THEN '2_海内外x期次x品类x投放部门x渠道'
+                WHEN GROUPING__ID = 15 THEN ' 3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN GROUPING__ID = 119 THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID = 115 THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID = 112 THEN '6_海内外x期次x品类x部门x组x销售xSOP'
+                WHEN GROUPING__ID = 7 THEN ' 7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 3 THEN ' 8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 0 THEN ' 9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
@@ -406,6 +412,7 @@ WITH cost AS
           , NVL(department, 'ALL-汇总')                           AS department
           , NVL(user_group, 'ALL-汇总')                           AS user_group
           , NVL(sales_name, 'ALL-汇总')                           AS sales_name
+          , NVL(sales_sop_type, 'ALL-汇总')                       AS sales_sop_type
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
@@ -473,16 +480,18 @@ WITH cost AS
             , department
             , user_group
             , sales_name
+            , sales_sop_type
          GROUPING SETS (
-            (is_abroad, goods_name, cat)
-            , (is_abroad, goods_name, cat,ad_department, platform_name)
-            , (is_abroad, goods_name, cat,ad_department, platform_name, pos)
-            , (is_abroad, goods_name, cat, department)
-            , (is_abroad, goods_name, cat, department, user_group)
-            , (is_abroad, goods_name, cat, department, user_group, sales_name)
-            , (is_abroad, goods_name, cat,ad_department, platform_name, pos, department)
-            , (is_abroad, goods_name, cat,ad_department, platform_name, pos, department, user_group)
-            , (is_abroad, goods_name, cat,ad_department, platform_name, pos, department, user_group, sales_name)
+            (is_abroad, goods_name, cat)                                                              -- 0001111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name)                              -- 0000011111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                         -- 0000001111
+            , (is_abroad, goods_name, cat, department)                                                -- 0001110111
+            , (is_abroad, goods_name, cat, department, user_group)                                    -- 0001110011
+            , (is_abroad, goods_name, cat, department, user_group, sales_name, sales_sop_type)        -- 0001110000
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)             -- 0000000111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 0000000011
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
+            , sales_sop_type)                                                                         --0000000000
          ))
 
 
@@ -505,6 +514,7 @@ SELECT a.d_date
      , a.department
      , a.user_group
      , a.sales_name
+     , a.sales_sop_type
      , a.user_num
      , a.wx_num
      , a.collect_num
