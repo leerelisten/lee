@@ -26,8 +26,6 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
     sales_sop_type      STRING COMMENT 'AI销售SOP类型',
-    cost                float COMMENT '账面消耗(元)',
-    cost_real           float COMMENT '实际消耗(元)',
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
@@ -516,8 +514,6 @@ SELECT a.d_date
      , a.user_group
      , a.sales_name
      , a.sales_sop_type
-     , a.cost
-     , a.cost_real
      , a.user_num
      , a.wx_num
      , a.collect_num
