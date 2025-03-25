@@ -24,7 +24,6 @@
 
 SET mapred.job.name="c_app_course_period_sale_coversion_rate_dashboard#${datebuf}";
 USE app;
-DROP TABLE app.c_app_course_period_sale_coversion_rate_dashboard;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
 (
     d_date              STRING COMMENT '日期',
