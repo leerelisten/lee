@@ -16,7 +16,7 @@ CREATE TABLE dim.dim_sales_ai_250321_temp
 SELECT goods_name, sales
 FROM dwd.dwd_ai_version_0320
 GROUP BY goods_name, sales
-HAVING COUNT(1) > 1
+HAVING COUNT(1) > 1;
 
 TRUNCATE TABLE dim.dim_sales_ai_250321_temp;
 INSERT OVERWRITE TABLE dim.dim_sales_ai_250321_temp

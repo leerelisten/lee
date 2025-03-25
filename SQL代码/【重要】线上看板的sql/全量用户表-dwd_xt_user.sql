@@ -1,6 +1,5 @@
 -- 建表思路：基于place_order，匹配H5例子、账户-计划-素材、问卷
 
-
 SET mapred.job.name="dwd_xt_user#${datebuf}";
 USE dw;
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
@@ -28,6 +27,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     phone               string COMMENT '手机号',
     sales_id            int COMMENT '销售id',
     sales_name          string COMMENT '销售姓名',
+    sales_sop_type      string COMMENT '销售SOP类型',
     department          string COMMENT '部门',
     user_group          string COMMENT '组',
     created_at          string COMMENT '创建时间',
@@ -218,6 +218,7 @@ WITH base_user_row_data
                         , t1.phone
                         , t1.sales_id
                         , t1.sales_real_name
+                        , ai.ai_type AS sales_sop_type
                         , CASE
         -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
                               WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 1
@@ -232,7 +233,7 @@ WITH base_user_row_data
                                   AND ai.sales_id IS NULL
                                   AND t1.sales_id > 0 THEN CONCAT('人工-', t1.department)
                               ELSE t1.department
-        END AS department
+        END                          AS department
                         , t1.user_group
                         , t1.created_at
                         , t1.pay_time
@@ -278,6 +279,7 @@ WITH base_user_row_data
              , t1.phone
              , t1.sales_id
              , t1.sales_real_name                                              AS sales_name
+             , t1.sales_sop_type
              , t1.department
              , t1.user_group
              , t1.created_at
@@ -341,6 +343,7 @@ WITH base_user_row_data
              , phone
              , sales_id
              , sales_name
+             , sales_sop_type
              , department
              , user_group
              , created_at
@@ -386,6 +389,7 @@ WITH base_user_row_data
              , phone
              , sales_id
              , sales_name
+             , sales_sop_type
              , department
              , user_group
              , created_at
@@ -424,7 +428,7 @@ WITH base_user_row_data
                    , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
                    , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid -- 20240929 腾讯渠道需要gdt_vid去和click表的report_link关联
               FROM base_user_add_wx
-              WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui','wxyoulianhui', 'douyin')) t1
+              WHERE platform IN ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui', 'douyin')) t1
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
@@ -562,6 +566,7 @@ WITH base_user_row_data
           , t1.phone
           , t1.sales_id
           , t1.sales_name
+          , t1.sales_sop_type
           , t1.department
           , t1.user_group
           , t1.created_at
@@ -616,7 +621,8 @@ WITH base_user_row_data
                             WHEN platform_section = '腾讯视频号付费流' THEN '腾讯视频号直播付费流'
                             WHEN platform_section = '腾讯视频号免费流' THEN '腾讯视频号直播免费流'
                             WHEN platform_section = '腾讯视频号直播' THEN '腾讯视频号直播免费流'
-                            WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui','wxyoulianhui')
+                            WHEN platform_section = '腾讯视频号' AND
+                                 platform IN ('wx', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
                                 THEN '腾讯视频号信息流'
                    -- 24.12.30 数据标准化暂时添加到此
                             ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',
@@ -773,6 +779,7 @@ WITH base_user_row_data
                 , t1.phone
                 , t1.sales_id
                 , t1.sales_name
+                , t1.sales_sop_type
                 , t1.department
                 , t1.user_group
                 , t1.created_at
@@ -859,7 +866,7 @@ WITH base_user_row_data
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'wx_aid') + 7, 10)
              --解析腾讯渠道下投放计划ID情况B
 
-                      WHEN t1.platform in ('wx','wxmini','wxpcad')
+                      WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad')
                           AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11) RLIKE '^\\d+$'--数字
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)) = 11
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'weixinadinfo=') + 13, 11)
@@ -914,8 +921,6 @@ WITH base_user_row_data
              --20250312 当渠道为脸书从report_link中抓取投放计划id
                       ELSE 'other'
              END                                                                                   ad_id
-
-
 
 
                 ---------------------解析素材id-----------------------------------
@@ -1131,6 +1136,7 @@ SELECT member_id
      , phone
      , sales_id
      , sales_name
+     , sales_sop_type
      , department
      , user_group
      , created_at
