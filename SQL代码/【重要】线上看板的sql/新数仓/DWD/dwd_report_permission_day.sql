@@ -59,7 +59,7 @@ SELECT id
      , creator_name
      , update_time
      , updater_name
-FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY report_id,email,is_abroad ORDER BY update_time DESC) AS rn
+FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY report_id,email,is_abroad ORDER BY id DESC) AS rn
       FROM ods.ods_report_permission_day
       WHERE dt = '${datebuf}') a
 WHERE a.rn = 1;
