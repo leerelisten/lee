@@ -84,8 +84,7 @@ FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC,user_num DES
         AND grouptype = '1_海内外x品类x期次'
 --         AND goods_name RLIKE '•5天训练营$'
         AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
-        AND user_num >= 30
-        AND cost_real > 0) a
+        AND user_num >= 30) a
 WHERE rn = 1
 ;
 
@@ -121,8 +120,7 @@ FROM (SELECT *
               AND cat = '太极'
               AND department IN ('AI-销售一部',
                                  'AI-销售二部')
-              AND user_num >= 30
-              AND cost_real > 0) aa
+              AND user_num >= 30) aa
       WHERE rn = 1) a
          INNER JOIN
          (SELECT * FROM recent_period WHERE rn = 1) b
@@ -148,8 +146,7 @@ FROM this_period_result a
               AND department IN ('AI-销售一部',
                                  'AI-销售二部',
                                  '销售X部')
-              AND user_num >= 30
-              AND cost_real > 0) aa
+              AND user_num >= 30) aa
                LEFT JOIN
            ods.ods_xiaoe_sale_goal_dashboard c
            ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name
@@ -176,8 +173,7 @@ FROM recent_period a
               AND department IN ('AI-销售一部',
                                  'AI-销售二部',
                                  '销售X部')
-              AND user_num >= 30
-              AND cost_real > 0) aa
+              AND user_num >= 30) aa
                LEFT JOIN
            ods.ods_xiaoe_sale_goal_dashboard c
            ON SUBSTR(aa.goods_name, 2, 6) = c.goods_name) b
