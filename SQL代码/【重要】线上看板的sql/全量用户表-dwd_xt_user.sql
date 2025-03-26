@@ -1008,9 +1008,11 @@ WITH base_user_row_data
     (SELECT t1.*
           , REGEXP_REPLACE(t2.contact_ex_nickname, '\n|\t|\r', '')           contact_ex_nickname
           , CASE
-                WHEN t2.is_get_ticket = 1 THEN '1否'
-                WHEN t2.is_get_ticket = 2 THEN '2是'
-                ELSE t2.is_get_ticket END                                    is_get_ticket
+                WHEN t2.is_get_ticket = 2 AND
+                     DATEDIFF('${datebuf}',
+                              FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(t1.goods_name, 2, 6), 'yyMMdd'), 'yyyy-MM-dd')) >= 3
+                    THEN '2是'
+                ELSE '1否' END                                    is_get_ticket
           , IF(t3.xe_id IS NOT NULL, 1, 0)                                   ifcollect
           , NVL(IF(TRIM(t3.sex) = '', NULL, t3.sex), '未填写')               sex
           , NVL(t3.age, 0)                                                   age
