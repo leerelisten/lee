@@ -75,7 +75,6 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_example_consumption_details
     STORED AS ORC;
 
 
--- 改用账户日CAC进行计算
 WITH cost AS
     (SELECT cost_id
           , d_date
