@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
     `report_id`       bigint COMMENT '报表id',
     `is_abroad`       varchar(20) COMMENT '海内外',
     `cat`             string COMMENT '权限-品类',
-    `platform_pos`    string COMMENT '权限-渠道_版位',
+    `platform_name`   string COMMENT '权限-渠道',
+    `pos`             string COMMENT '权限-版位',
     `ad_department`   string COMMENT '权限-投放部门',
     `sale_department` string COMMENT '权限-销售部门',
     `sop_type`        string COMMENT '权限-SOP类型',
@@ -16,7 +17,6 @@ CREATE TABLE IF NOT EXISTS dws.dws_report_permission_day
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
-
 
 
 -- 分渠道版位权限part1：列转行
@@ -57,15 +57,15 @@ FROM explode_detial
 GROUP BY report_id, is_abroad, category, plat_pos, ad_dept, sale_dept, sop_type;
 
 
-
 -- 关联维表，生成最终表。
 INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '${datebuf}')
 SELECT report_id
      , is_abroad
-     , category                            AS cat
-     , NVL(pp.platform_pos, pd.plat_pos)   AS platform_pos
-     , NVL(dept.department, pd.ad_dept)    AS ad_department
-     , NVL(dept2.department, pd.sale_dept) AS sale_department
+     , category                                         AS cat
+     , SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] AS platform_name
+     , SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] AS pos
+     , NVL(dept.department, pd.ad_dept)                 AS ad_department
+     , NVL(dept2.department, pd.sale_dept)              AS sale_department
      , sop_type
      , emails
 FROM permission_detail pd
