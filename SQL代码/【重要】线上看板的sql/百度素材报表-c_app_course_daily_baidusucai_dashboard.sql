@@ -25,8 +25,10 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard
     pay_num_D4          float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
     roi_D4              float COMMENT 'D4ROI',
+    pay_sum_D7          float COMMENT 'D7正价课GMV',
     pay_sum_D8          float COMMENT 'D8正价课GMV',
     pay_sum_D10         float COMMENT 'D10正价课GMV',
+    pay_sum_D14         float COMMENT 'D14正价课GMV',
     pay_user_num        int COMMENT '购买正价课例子数(个)',
     pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
@@ -174,10 +176,15 @@ WITH cost_api AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
                       0))                                                                         AS pay_sum_D4         -- D4正价课GMV
 
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
+                      0))                                                                         AS pay_sum_D7         -- D8正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
                       0))                                                                         AS pay_sum_D8         -- D8正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
                       0))                                                                         AS pay_sum_D10         -- D10正价课GMV
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
+                      0))                                                                         AS pay_sum_D14         -- D10正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
                       0))                                                                         AS ifcome0            -- 导学课到课
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
@@ -245,9 +252,12 @@ WITH cost_api AS
           --, NVL(collect_active_num, 0)                              AS collect_active_num
           , NVL(pay_num_D4, 0)                                       AS pay_num_D4
           , NVL(pay_sum_D4, 0)                                       AS pay_sum_D4
+
           , NVL(pay_sum_D4 / cost_real, 0)                           AS roi_D4
+          , NVL(pay_sum_D7, 0)                                       AS pay_sum_D7
           , NVL(pay_sum_D8, 0)                                       AS pay_sum_D8
           , NVL(pay_sum_D10, 0)                                       AS pay_sum_D10
+          , NVL(pay_sum_D14, 0)                                       AS pay_sum_D14
           , NVL(pay_user_num, 0)                                     AS pay_user_num
           , NVL(pay_num, 0)                                          AS pay_num
           , NVL(pay_sum, 0)                                          AS pay_sum
@@ -418,8 +428,10 @@ SELECT d_date
      , pay_num_D4
      , pay_sum_D4
      , roi_D4
+     ,pay_sum_D7
      , pay_sum_D8
      , pay_sum_D10
+     , pay_sum_D14
      , pay_user_num
      , pay_num
      , pay_sum
