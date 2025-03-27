@@ -9,6 +9,7 @@ SELECT d_date
      , cost
      , cost_real
      , pay_sum_D4
+     , pay_sum_D10
      , pay_sum
      , click_cnt           --点击量
      , show_cnt            --曝光量
@@ -21,7 +22,6 @@ SELECT d_date
      , play_100_feed_break --100%进度播放数
 FROM app.c_app_course_daily_sucai_dashboard
 WHERE dt = '2025-03-26'
-
 UNION ALL
 --百度
 SELECT d_date
@@ -32,6 +32,7 @@ SELECT d_date
      , cost
      , cost_real
      , pay_sum_D4
+     , pay_sum_D10
      , pay_sum
      , click              AS click_cnt           --点击量
      , impression         AS show_cnt            --曝光量
@@ -46,26 +47,43 @@ FROM app.c_app_course_daily_baidusucai_dashboard
 WHERE dt = '2025-03-26'
 UNION ALL
 --腾讯
-SELECT d_date
-     , ad_department
-     , platform_name
-     , sucai_id
-     , sucai_name
-     , cost
-     , cost_real
-     , pay_sum_D4
-     , pay_sum
-     , valid_click_count         AS click_cnt           --点击量
-     , view_count                AS show_cnt            --曝光量
-     , conversions_count         AS convert_cnt         --转化数
-     , NULL                      AS game_pay_count      --付费次数
-     , NULL                      AS customer_effective  --有效获客
-     , NULL                      AS total_play          --播放数
-     , video_outer_play_count    AS valid_play          --有效播放数
-     , video_outer_play3s_count  AS play_duration_3s    --3s播放数
-     , video_outer_play100_count AS play_100_feed_break --100%进度播放数
-FROM app.c_app_course_daily_tencentsucai_dashboard
-WHERE dt = '2025-03-26'
+SELECT a.*
+FROM (
+         SELECT d_date
+              , ad_department
+              , platform_name
+              , sucai_id
+              , sucai_name
+              , cost
+              , cost_real
+              , pay_sum_D4
+              , pay_sum_D10
+              , pay_sum
+              , valid_click_count         AS click_cnt           --点击量
+              , view_count                AS show_cnt            --曝光量
+              , conversions_count         AS convert_cnt         --转化数
+              , NULL                      AS game_pay_count      --付费次数
+              , NULL                      AS customer_effective  --有效获客
+              , NULL                      AS total_play          --播放数
+              , video_outer_play_count    AS valid_play          --有效播放数
+              , video_outer_play3s_count  AS play_duration_3s    --3s播放数
+              , video_outer_play100_count AS play_100_feed_break --100%进度播放数
+         FROM app.c_app_course_daily_tencentsucai_dashboard a
+         WHERE dt = '2025-03-26'
+     ) a
+         JOIN
+     (
+         SELECT d_date
+              , CONCAT('id_', sucai_id) AS sucai_id
+         FROM da.da_course_daily_cost_by_sucaiid
+         WHERE dt = '2025-03-26'
+           AND platform = '腾讯'
+           AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流')
+           AND sucai_type = 'video'
+         GROUP BY d_date, CONCAT('id_', sucai_id)
+     ) b
+     ON a.d_date = b.d_date
+         AND a.sucai_id = b.sucai_id
 ;
 
 
@@ -114,6 +132,7 @@ SELECT d_date
      , cost
      , cost_real
      , pay_sum_D4
+     , pay_sum_D10
      , pay_sum
      , click_cnt           --点击量
      , show_cnt            --曝光量
@@ -131,7 +150,7 @@ FROM platform_merge_data
 DROP TABLE sucai_data_result;
 CREATE TEMPORARY TABLE sucai_data_result AS
 SELECT SUBSTR(d_date, 1, 7)                                          AS date_month
-     , ad_department
+     , CASE  when ad_department = '其他' then '无' else ad_department end as ad_department
      , platform_name
      , sucai_id
      , sucai_name
@@ -142,6 +161,7 @@ SELECT SUBSTR(d_date, 1, 7)                                          AS date_mon
      , SUM(cost)                                                     AS cost
      , SUM(cost_real)                                                AS cost_real
      , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                      AS roi_D4
+     , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                     AS roi_D10
      , NVL(SUM(pay_sum) / SUM(cost_real), 0)                         AS roi
      , SUM(show_cnt)                                                 AS show_cnt                 --曝光
      , SUM(click_cnt)                                                AS click_cnt                --点击
@@ -170,7 +190,7 @@ SELECT SUBSTR(d_date, 1, 7)                                          AS date_mon
 
 FROM process_type_data
 GROUP BY SUBSTR(d_date, 1, 7)
-       , ad_department
+       ,  CASE  when ad_department = '其他' then '无' else ad_department end
        , platform_name
        , sucai_id
        , sucai_name
@@ -180,5 +200,8 @@ GROUP BY SUBSTR(d_date, 1, 7)
        , content_type
 ;
 
-SELECT *
+SELECT
+    *
 FROM sucai_data_result
+;
+
