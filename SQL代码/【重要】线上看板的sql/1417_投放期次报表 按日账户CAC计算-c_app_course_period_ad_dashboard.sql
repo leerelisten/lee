@@ -338,9 +338,9 @@ WITH cost AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
                       0))                                                                         AS pay_sum_D7         -- D7正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
-                      0))             AS pay_num_D8         -- D8正价课订单数
+                      0))                                                                         AS pay_num_D8         -- D8正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
-                      0))             AS pay_sum_D8         -- D8正价课GMV
+                      0))                                                                         AS pay_sum_D8         -- D8正价课GMV
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
                       0))                                                                         AS pay_num_D14        -- D14正价课订单数
@@ -529,7 +529,7 @@ SELECT a.d_date
      , a.roi_d4
      , a.pay_num_D7
      , a.pay_sum_D7
-     ,a.pay_num_D8
+     , a.pay_num_D8
      , a.pay_sum_D8
      , a.pay_num_D14
      , a.pay_sum_D14
@@ -539,7 +539,7 @@ SELECT a.d_date
      , a.pay_num
      , a.pay_sum
      , a.roi_D7
-     ,a.roi_D8
+     , a.roi_D8
      , a.roi_D14
      , a.roi
      , a.conv_rate
@@ -576,51 +576,95 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, pp.emails, ct.emails, all_p1.emails, pp1.emails, ct1.emails) AS permission
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM c_app_course_period_ad_dashboard a
-         LEFT JOIN (SELECT emails
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
-                      AND report_id = '1417'
-                      AND permission_type = 'all'
-                      AND is_abroad = '全部') all_p
-                   ON 1 = 1
-         LEFT JOIN (SELECT emails, is_abroad
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1417'
-                      AND permission_type = 'all'
-                      AND is_abroad != '全部') all_p1
-                   ON a.is_abroad = all_p1.is_abroad
-         LEFT JOIN (SELECT platform_name, pos, emails
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1417'
-                      AND permission_type = 'platform_pos'
-                      AND is_abroad = '全部') pp
-                   ON a.platform_name = pp.platform_name
-                       AND a.pos = pp.pos
-         LEFT JOIN (SELECT platform_name, pos, emails, is_abroad
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1417'
-                      AND permission_type = 'platform_pos'
-                      AND is_abroad != '全部') pp1
-                   ON a.platform_name = pp1.platform_name
-                       AND a.pos = pp1.pos
-                       AND a.is_abroad = pp1.is_abroad
-         LEFT JOIN (SELECT cat, emails
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1417'
-                      AND permission_type = 'cat'
-                      AND is_abroad = '全部') ct
-                   ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails, is_abroad
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1417'
-                      AND permission_type = 'cat'
-                      AND is_abroad != '全部') ct1
-                   ON a.cat = ct1.cat
-                       AND a.is_abroad = ct1.is_abroad;
+                      AND report_id = '1417') pm
+                   ON (pm.is_abroad = '全部' OR a.is_abroad = pm.is_abroad)
+                       AND (pm.cat = '全部' OR a.cat = pm.cat)
+                       AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                       AND (pm.pos = '全部' OR a.pos = pm.pos)
+                       AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+
+GROUP BY a.d_date
+       , a.is_abroad
+       , a.goods_name
+       , a.grouptype
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.h5_id
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.cost_id
+       , a.cost
+       , a.cost_real
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.get_ticket_num
+       , a.pay_num_d4
+       , a.pay_sum_d4
+       , a.roi_d4
+       , a.pay_num_D7
+       , a.pay_sum_D7
+       , a.pay_num_D8
+       , a.pay_sum_D8
+       , a.pay_num_D14
+       , a.pay_sum_D14
+       , a.pay_user_num
+       , a.pay999_user_num
+       , a.pay1980_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi_D7
+       , a.roi_D8
+       , a.roi_D14
+       , a.roi
+       , a.conv_rate
+       , a.cac
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.get_ticket_rate
+       , a.get_ticket_conv_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5

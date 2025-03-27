@@ -60,13 +60,13 @@ GROUP BY report_id, is_abroad, category, plat_pos, ad_dept, sale_dept, sop_type;
 -- 关联维表，生成最终表。
 INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '${datebuf}')
 SELECT report_id
-     , is_abroad
-     , category                                         AS cat
-     , SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] AS platform_name
-     , SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] AS pos
-     , NVL(dept.department, pd.ad_dept)                 AS ad_department
-     , NVL(dept2.department, pd.sale_dept)              AS sale_department
-     , sop_type
+     , NVL(is_abroad, '全部')                                        AS is_abroad
+     , NVL(category, '全部')                                         AS cat
+     , NVL(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0], '全部') AS platform_name
+     , NVL(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1], '全部') AS pos
+     , COALESCE(dept.department, pd.ad_dept, '全部')                 AS ad_department
+     , COALESCE(dept2.department, pd.sale_dept, '全部')              AS sale_department
+     , NVL(sop_type, '全部')                                         AS sop_type
      , emails
 FROM permission_detail pd
          LEFT JOIN dim.dim_permission_platform_pos pp
@@ -75,3 +75,4 @@ FROM permission_detail pd
                    ON pd.ad_dept = dept.record_id
          LEFT JOIN dim.dim_permission_department_group dept2
                    ON pd.sale_dept = dept2.record_id
+WHERE emails IS NOT NULL

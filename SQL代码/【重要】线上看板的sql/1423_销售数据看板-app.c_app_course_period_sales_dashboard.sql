@@ -577,52 +577,95 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , CONCAT_WS(',', all_p.emails, all_p1.emails, dept.emails, dept1.emails, ct.emails, ct1.emails) AS permission
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM r1 a
-         LEFT JOIN (SELECT emails
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
-                      AND report_id = '1423'
-                      AND permission_type = 'all'
-                      AND is_abroad = '全部') all_p
-                   ON 1 = 1
-         LEFT JOIN (SELECT emails, is_abroad
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1423'
-                      AND permission_type = 'all'
-                      AND is_abroad != '全部') all_p1
-                   ON a.is_abroad = all_p1.is_abroad
-         LEFT JOIN (SELECT department, emails
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1423'
-                      AND permission_type = 'department'
-                      AND is_abroad = '全部') dept
-                   ON a.department = dept.department
-         LEFT JOIN (SELECT department, emails, is_abroad
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1423'
-                      AND permission_type = 'department'
-                      AND is_abroad != '全部') dept1
-                   ON a.department = dept1.department
-                       AND a.is_abroad = dept1.is_abroad
-         LEFT JOIN (SELECT cat, emails
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1423'
-                      AND permission_type = 'cat'
-                      AND is_abroad = '全部') ct
-                   ON a.cat = ct.cat
-         LEFT JOIN (SELECT cat, emails, is_abroad
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1423'
-                      AND permission_type = 'cat'
-                      AND is_abroad != '全部') ct1
-                   ON a.cat = ct1.cat
-                       AND a.is_abroad = ct1.is_abroad;
+                      AND report_id = '1423') pm
+                   ON (pm.is_abroad = '全部' OR a.is_abroad = pm.is_abroad)
+                       AND (pm.cat = '全部' OR a.cat = pm.cat)
+                       AND (pm.sop_type = '全部' OR a.sales_sop_type = pm.sop_type)
+                       AND (pm.sale_department = '全部' OR a.department = pm.sale_department)
+GROUP BY a.d_date
+       , a.is_abroad
+       , a.cat
+       , a.goods_name
+       , a.grouptype
+       , a.department
+       , a.user_group
+       , a.sales_name
+       , a.sales_sop_type
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.pay_user_num_D4
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.pay_num_D4_24h
+       , a.pay_sum_D4_24h
+       , a.pay_num_D5
+       , a.pay_sum_D5
+       , a.pay_num_D6
+       , a.pay_sum_D6
+       , a.roi_D4
+       , a.roi_D5
+       , a.roi_D6
+       , a.pay_num_D7
+       , a.pay_sum_D7
+       , a.pay_user_num_D8
+       , a.pay_num_D8
+       , a.pay_sum_D8
+       , a.pay_num_D14
+       , a.pay_sum_D14
+       , a.pay_user_num
+       , a.pay999_user_num
+       , a.pay1980_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi_D7
+       , a.roi_D8
+       , a.roi_D14
+       , a.roi
+       , a.conv_rate
+       , a.cac
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5;
 
 
 DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;
