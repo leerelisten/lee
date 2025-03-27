@@ -115,7 +115,7 @@ FROM (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = '${datebuf}'
-              AND grouptype = '4_海内外x品类x期次x部门x组x销售'
+              AND grouptype = '4_海内外x品类x期次x部门x组x销售xSOP'
               AND is_abroad = '国内'
               AND cat = '太极'
               AND department IN ('AI-销售一部',
@@ -141,7 +141,7 @@ FROM this_period_result a
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = '${datebuf}'
               AND cat = '太极'
-              AND grouptype = '4_海内外x品类x期次x部门x组x销售'
+              AND grouptype = '4_海内外x品类x期次x部门x组x销售xSOP'
               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
               AND department IN ('AI-销售一部',
                                  'AI-销售二部',
@@ -168,7 +168,7 @@ FROM recent_period a
             WHERE dt = '${datebuf}'
               AND cat = '太极'
               AND is_abroad = '国内'
-              AND grouptype = '3_海内外x品类x期次x部门x组'
+              AND grouptype = '4_海内外x品类x期次x部门x组x销售xSOP'
               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
               AND department IN ('AI-销售一部',
                                  'AI-销售二部',
