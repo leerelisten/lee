@@ -168,7 +168,7 @@ FROM recent_period a
             WHERE dt = '${datebuf}'
               AND cat = '太极'
               AND is_abroad = '国内'
-              AND grouptype = '4_海内外x品类x期次x部门x组x销售xSOP'
+              AND grouptype = '3_海内外x品类x期次x部门x组'
               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
               AND department IN ('AI-销售一部',
                                  'AI-销售二部',
