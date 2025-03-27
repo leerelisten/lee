@@ -237,7 +237,9 @@ SELECT t1.id
      -- 只有抖音叫click_id，其他渠道不叫click_id
      , CASE
            WHEN t1.platform = 'baidu' THEN t1.bd_vid
-           WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual', 'wxmp', 'tencent') THEN t1.gdt_vid
+           WHEN t1.platform IN
+                ('wx', 'wxmini', 'wxpcad', 'manual', 'wxmp', 'tencent', 'wxyoulianghui', 'wxyoulianhui')
+               THEN t1.gdt_vid
            ELSE t1.click_id
     END AS click_id
 
@@ -277,7 +279,7 @@ FROM filter_step t1
                        WHEN platform_section = '腾讯视频号付费流' THEN '腾讯视频号直播付费流'
                        WHEN platform_section = '腾讯视频号免费流' THEN '腾讯视频号直播免费流'
                        WHEN platform_section = '腾讯视频号直播' THEN '腾讯视频号直播免费流'
-                       WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui')
+                       WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui','wxyoulianhui')
                            THEN '腾讯视频号信息流'
               -- 24.12.30 数据标准化暂时添加到此
                        ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',

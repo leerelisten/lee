@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_marketing_ad_click_dt
 (
     `id`               bigint COMMENT 'ID自增',
     `platform`         string COMMENT '平台',
-    `raw_click_id`         string COMMENT '原始点击ID',
+    `raw_click_id`     string COMMENT '原始点击ID',
     `report_link`      string COMMENT '上报链接',
     `report_link_json` string COMMENT '参数提取成json',
     `created_at`       string COMMENT '上报时间',
@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_marketing_ad_click_dt
     COMMENT '广告点击表'
     PARTITIONED BY (dt date COMMENT '分区日期')
     STORED AS ORCFILE;
+
+
 
 
 CREATE TEMPORARY TABLE parse_json AS
@@ -60,7 +62,7 @@ FROM (SELECT id
            , IF(platform = 'kuaishou', GET_JSON_OBJECT(report_link_json, '$.aid'), NULL)          AS kuaishou_aid
 
            , GET_JSON_OBJECT(report_link_json, '$.wx_aid')                                        AS wx_aid
-     , SPLIT(GET_JSON_OBJECT(report_link_json, '$.weixinadinfo'), '\\.')[0] AS wx_weixinadinfo
+           , SPLIT(GET_JSON_OBJECT(report_link_json, '$.weixinadinfo'), '\\.')[0]                 AS wx_weixinadinfo
 
            , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                                    AS wxmp_adgroup_id
            , IF(platform = 'tencent', GET_JSON_OBJECT(report_link_json, '$.impression_id'), NULL) AS wx_impression_id
@@ -88,26 +90,41 @@ FROM (SELECT id
 INSERT OVERWRITE TABLE dwd.dwd_marketing_ad_click_dt PARTITION (dt = '${datebuf}')
 SELECT id
      , platform
-     , click_id as raw_click_id
+     , raw_click_id
      , report_link
      , report_link_json
      , created_at
+     , click_id
+     , ad_id
+     , sucai_id
+FROM (SELECT *
+           -- 为避免重复，开窗取第最后一次
+           , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC ) AS rn
+      FROM (SELECT id
+                 , platform
+                 , click_id AS raw_click_id
+                 , report_link
+                 , report_link_json
+                 , created_at
 
-     , CASE platform
-           WHEN 'tencent' THEN wx_impression_id
-           ELSE click_id
-    END AS click_id
+                 , CASE platform
+                       WHEN 'tencent' THEN wx_impression_id
+                       ELSE click_id
+              END           AS click_id
 
-     , CASE platform
-           WHEN 'tencent' THEN wxmp_adgroup_id
-           WHEN 'douyin' THEN douyin_promotion_id
-           WHEN 'baidu' THEN baidu_pid
-    END AS ad_id
+                 , CASE platform
+                       WHEN 'tencent' THEN wxmp_adgroup_id
+                       WHEN 'douyin' THEN douyin_promotion_id
+                       WHEN 'baidu' THEN baidu_pid
+              END           AS ad_id
 
-     , CASE platform
-           WHEN 'baidu' THEN baidu_aid
-    -- 抖音优先订单表的report_link,其次report_link带的点击，其次回传，其次回传的点击
-           WHEN 'tencent' THEN wx_element_info
-    END AS sucai_id
-FROM parse_json;
+                 , CASE platform
+                       WHEN 'baidu' THEN baidu_aid
+              -- 抖音优先订单表的report_link,其次report_link带的点击，其次回传，其次回传的点击
+                       WHEN 'tencent' THEN wx_element_info
+              END           AS sucai_id
+
+            FROM parse_json) a) aa
+WHERE rn = 1;
+
 

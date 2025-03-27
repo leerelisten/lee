@@ -108,8 +108,7 @@ FROM (SELECT id
             FROM dw.tdlive_place_report_log) a
       WHERE dt = '${datebuf}') a;
 
-
-INSERT OVERWRITE TABLE dwd.dwd_place_report_log_dt PARTITION (dt = '${datebuf}')
+CREATE TEMPORARY TABLE report_log AS
 SELECT id
      , member_id
      , platform
@@ -145,4 +144,57 @@ SELECT id
            WHEN platform = 'douyin' THEN douyin_material_id
            WHEN platform = 'baidu' THEN baidu_unitid
     END AS sucai_id
-FROM parse_json
+FROM parse_json;
+
+
+-- 为避免回传数据产生重复，对place_order_id不为空的进行剔重
+INSERT OVERWRITE TABLE dwd.dwd_place_report_log_dt PARTITION (dt = '${datebuf}')
+SELECT id
+     , member_id
+     , platform
+     , event_type
+     , report_link
+     , param_json
+     , raw_click_id
+     , created_at
+     , report_link_md5
+     , place_order_id
+     , h5_id
+     , click_id
+     , ad_id
+     , sucai_id
+FROM (SELECT id
+           , member_id
+           , platform
+           , event_type
+           , report_link
+           , param_json
+           , raw_click_id
+           , created_at
+           , report_link_md5
+           , place_order_id
+           , h5_id
+           , click_id
+           , ad_id
+           , sucai_id
+           , ROW_NUMBER() OVER (PARTITION BY place_order_id,event_type ORDER BY created_at DESC) AS rn
+      FROM report_log
+      WHERE place_order_id != 0) a
+WHERE rn = 1
+UNION ALL
+SELECT id
+     , member_id
+     , platform
+     , event_type
+     , report_link
+     , param_json
+     , raw_click_id
+     , created_at
+     , report_link_md5
+     , place_order_id
+     , h5_id
+     , click_id
+     , ad_id
+     , sucai_id
+FROM report_log
+WHERE place_order_id = 0
