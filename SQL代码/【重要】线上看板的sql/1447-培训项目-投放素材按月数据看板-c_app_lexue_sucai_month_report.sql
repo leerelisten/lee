@@ -1,8 +1,23 @@
 
+
+-- 建表思路  口径：
+-- 渠道：抖音、腾讯、百度
+-- 数据来源：取自 投放素材报表、百度素材报表、腾讯素材报表(只取的视频)
+-- 平均点击单价(元/次)	账面消耗/点击数
+-- 点击率(%)	点击/曝光
+-- 转化率(%)	转化数/点击
+-- 转化成本(元/次)	账面消耗/转化数
+-- 付费成本(元/次)	账面消耗/付费次数
+-- 有效获客成本(加微成本)(元/次)	账面消耗/有效获客
+-- 有效播放成本(元/次)	账面消耗/有效播放数
+-- 有效播放率(%)	有效播放数/点击次数
+-- 3秒播放率(%)	3s播放完成次数/（抖音分母：总播放数、腾讯、百度分母：曝光）
+-- 完播率(%)	100%进度播放次数/（抖音分母：总播放数、腾讯、百度分母：曝光）
+
 CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
 (
     date_month               STRING COMMENT '月份',
-    ad_department            STRING COMMENT '广告部门，若为其他则显示为无',
+    ad_department            STRING COMMENT '投放部门',
     platform_name            STRING COMMENT '平台名称',
     sucai_id                 STRING COMMENT '素材ID',
     sucai_name               STRING COMMENT '素材名称',
@@ -10,26 +25,27 @@ CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
     post_production          STRING COMMENT '后期',
     items                    STRING COMMENT '项目',
     content_type             STRING COMMENT '内容类型',
-    cost                     DECIMAL(19,4) COMMENT '总成本',
-    cost_real                DECIMAL(19,4) COMMENT '实际成本',
+    cost                     DECIMAL(19,4) COMMENT '账面消耗(元)',
+    cost_real                DECIMAL(19,4) COMMENT '实际消耗(元)',
     roi_D4                   DECIMAL(19,4) COMMENT 'D4ROI',
     roi_D7                   DECIMAL(19,4) COMMENT 'D7ROI',
+    roi_D8                   DECIMAL(19,4) COMMENT 'D8ROI',
     roi_D10                  DECIMAL(19,4) COMMENT 'D10ROI',
     roi                      DECIMAL(19,4) COMMENT 'ROI',
-    show_cnt                 BIGINT COMMENT '曝光量',
-    click_cnt                BIGINT COMMENT '点击量',
-    avg_click_price          DECIMAL(19,4) COMMENT '平均点击单价',
-    click_rate               DECIMAL(19,4) COMMENT '点击率 ',
-    convert_cnt              BIGINT COMMENT '转化数',
-    cov_rate                 DECIMAL(19,4) COMMENT '转化率 ',
-    cov_price                DECIMAL(19,4) COMMENT '转化成本',
-    game_pay_count           BIGINT COMMENT '付费次数',
-    pay_price                DECIMAL(19,4) COMMENT '付费成本',
-    customer_effective_price DECIMAL(19,4) COMMENT '有效获客成本 ',
-    valid_play_price         DECIMAL(19,4) COMMENT '有效播放成本 ',
-    valid_rate               DECIMAL(19,4) COMMENT '有效播放率',
-    play_3s_rate             DECIMAL(19,4) COMMENT '3秒播放率',
-    play_rate                DECIMAL(19,4) COMMENT '完播率'
+    show_cnt                 BIGINT COMMENT '曝光量(次)',
+    click_cnt                BIGINT COMMENT '点击量(次)',
+    avg_click_price          DECIMAL(19,4) COMMENT '平均点击单价(元/次)',
+    click_rate               DECIMAL(19,4) COMMENT '点击率(%) ',
+    convert_cnt              BIGINT COMMENT '转化数(次)',
+    cov_rate                 DECIMAL(19,4) COMMENT '转化率(%) ',
+    cov_price                DECIMAL(19,4) COMMENT '转化成本(元/次)',
+    game_pay_count           BIGINT COMMENT '付费次数(次)',
+    pay_price                DECIMAL(19,4) COMMENT '付费成本(元/次)',
+    customer_effective_price DECIMAL(19,4) COMMENT '有效获客成本(元/次) ',
+    valid_play_price         DECIMAL(19,4) COMMENT '有效播放成本(元/次) ',
+    valid_rate               DECIMAL(19,4) COMMENT '有效播放率(%)',
+    play_3s_rate             DECIMAL(19,4) COMMENT '3秒播放率(%)',
+    play_rate                DECIMAL(19,4) COMMENT '完播率(%)'
 )COMMENT '素材看板-月维度'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -49,6 +65,7 @@ SELECT d_date
      , cost_real
      , pay_sum_D4
      , pay_sum_D7
+     , pay_sum_D8
      , pay_sum_D10
      , pay_sum
      , click_cnt           --点击量
@@ -73,6 +90,7 @@ SELECT d_date
      , cost_real
      , pay_sum_D4
      , pay_sum_D7
+     , pay_sum_D8
      , pay_sum_D10
      , pay_sum
      , click              AS click_cnt           --点击量
@@ -99,6 +117,7 @@ FROM (
               , cost_real
               , pay_sum_D4
               , pay_sum_D7
+              , pay_sum_D8
               , pay_sum_D10
               , pay_sum
               , valid_click_count         AS click_cnt           --点击量
@@ -179,6 +198,7 @@ SELECT d_date
      , cost_real
      , pay_sum_D4
      , pay_sum_D7
+     , pay_sum_D8
      , pay_sum_D10
      , pay_sum
      , click_cnt           --点击量
@@ -208,6 +228,7 @@ SELECT SUBSTR(d_date, 1, 7)                                          AS date_mon
      , SUM(cost_real)                                                AS cost_real
      , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                      AS roi_D4
      , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)                      AS roi_D7
+     , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                      AS roi_D8
      , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                     AS roi_D10
      , NVL(SUM(pay_sum) / SUM(cost_real), 0)                         AS roi
      , SUM(show_cnt)                                                 AS show_cnt                 --曝光
