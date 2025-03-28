@@ -55,7 +55,9 @@ WITH base AS
                , t2.link_type_v2
                , CASE
                      WHEN t1.advertiser_id = '直播一组-本地推直播' THEN '本地推直播'
-                 -- 由于直播一组录错，25.3.24改成精准匹配
+                   -- 25.3.28 ,添加直播二组9.9元测试
+                     WHEN t1.advertiser_id = '直播二组-视频号直播测试' THEN '腾讯视频号直播付费流'
+                 -- 由于直播二组录错，25.3.24改成精准匹配
                      WHEN t1.advertiser_id = '直播二组-视频号直播' THEN '腾讯视频号直播付费流'
                      WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
                      WHEN t1.advertiser_id = '直播一组-千川直播（虚拟）' THEN '千川直播（虚拟）'
@@ -144,6 +146,7 @@ WITH base AS
                 WHERE platform != 10
                    -- 25.03.24 修改手动录入消耗的范围，避免消耗录入错误
                    OR (platform = 10 AND advertiser_id IN (
+                                                           '直播二组-视频号直播测试',
                                                            '直播二组-视频号直播',
                                                            '直播三组-千川直播',
                                                            '直播一组-千川直播（虚拟）',
