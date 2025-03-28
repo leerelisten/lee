@@ -78,6 +78,8 @@ WITH base AS
                      WHEN t2.d_pos = '百度信息流北京' AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
                      WHEN t2.d_pos = '腾讯pcad(北京)' AND cdate BETWEEN '2025-03-14' AND '2025-03-17' THEN '腾讯pcad(北京)'
                      WHEN t2.d_pos = '腾讯优量汇(北京)' AND cdate BETWEEN '2025-03-13' AND '2025-03-17' THEN '腾讯优量汇(北京)'
+                     WHEN t2.d_pos = '抖音信息流下载' AND cdate >= '2025-04-01' THEN '太极APP-抖音信息流下载'
+                     WHEN t2.d_pos = '腾讯信息流下载' AND cdate >= '2025-04-01' THEN '太极APP-腾讯信息流下载'
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
@@ -133,7 +135,7 @@ WITH base AS
                      , platform                                     --渠道
                      , advertiser_id                                --账户id
                      , promotion_id                                 --计划id
-                     , IF(platform = 11, cost * 7.25, cost) AS cost --账户消耗 -- 20250313 脸书汇率按7.25折算成人民币
+                     , IF(platform in (11,12), cost * 7.25, cost) AS cost --账户消耗 -- 20250313 脸书、谷歌汇率按7.25折算成人民币
                      , show_cnt                                     --曝光pv
                      , click_cnt                                    --点击pv
                      , pay_count                                    --付费(支付1元)pv
