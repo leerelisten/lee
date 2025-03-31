@@ -34,7 +34,10 @@ SELECT a.id
      , NVL(a.sucai_id, b.sucai_id) AS sucai_id
 FROM dwd.dwd_place_report_log_dt a
          LEFT JOIN
-     dwd.dwd_marketing_ad_click_dt b
+     (SELECT *
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY id DESC) AS rnk
+            FROM dwd.dwd_marketing_ad_click_dt) a
+      WHERE rnk = 1) b
      ON a.click_id = b.click_id;
 
 
