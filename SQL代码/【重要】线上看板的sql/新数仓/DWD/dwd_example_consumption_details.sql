@@ -64,8 +64,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_example_consumption_details
     influence      INT COMMENT '太极紧迫度(1:高,0:低)',
     sex            INT COMMENT '性别(1:女,0:男)',
     age            INT COMMENT '年龄(1:50岁以上,0:50岁及以下)',
-    cac            DECIMAL(18, 2) COMMENT '客户获取成本',
-    cac_real       DECIMAL(18, 2) COMMENT '实际客户获取成本',
+    cac            float COMMENT '客户获取成本',
+    cac_real       float COMMENT '实际客户获取成本',
     d_date         STRING COMMENT '日期',
     is_get_ticket  STRING COMMENT '是否获得票(1否/2是)',
     is_abroad      string COMMENT '是否海外(1:是,0:否)'
