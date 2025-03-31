@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_example_consumption_details
     created_at     STRING COMMENT '创建时间',
     wx_rel_status  STRING COMMENT '微信关系状态',
     goods_name     STRING COMMENT '商品名称',
+    special_id     STRING COMMENT '期次ID',
     xe_id          STRING COMMENT '小鹅通ID',
     ifcollect      string COMMENT '是否收集问卷(1:是,0:否)',
     trade_state    STRING COMMENT '交易状态',
@@ -106,6 +107,7 @@ WITH cost AS
           , a.created_at
           , a.wx_rel_status
           , a.goods_name
+          , a.special_id
           , a.xe_id
           , a.ifcollect
           , a.trade_state
@@ -202,6 +204,7 @@ WITH cost AS
              , a.created_at
              , a.wx_rel_status
              , a.goods_name
+             , a.special_id
              , a.xe_id
              , a.ifcollect
              , a.trade_state
@@ -304,6 +307,7 @@ SELECT
      ,created_at
      ,wx_rel_status
      ,goods_name
+     ,special_id
      ,xe_id
      ,ifcollect
      ,trade_state
