@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_example_consumption_details
     created_at     STRING COMMENT '创建时间',
     wx_rel_status  STRING COMMENT '微信关系状态',
     goods_name     STRING COMMENT '商品名称',
+    special_id     STRING COMMENT '期次ID',
     xe_id          STRING COMMENT '小鹅通ID',
     ifcollect      string COMMENT '是否收集问卷(1:是,0:否)',
     trade_state    STRING COMMENT '交易状态',
@@ -64,8 +65,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_example_consumption_details
     influence      INT COMMENT '太极紧迫度(1:高,0:低)',
     sex            INT COMMENT '性别(1:女,0:男)',
     age            INT COMMENT '年龄(1:50岁以上,0:50岁及以下)',
-    cac            DECIMAL(18, 2) COMMENT '客户获取成本',
-    cac_real       DECIMAL(18, 2) COMMENT '实际客户获取成本',
+    cac            float COMMENT '客户获取成本',
+    cac_real       float COMMENT '实际客户获取成本',
     d_date         STRING COMMENT '日期',
     is_get_ticket  STRING COMMENT '是否获得票(1否/2是)',
     is_abroad      string COMMENT '是否海外(1:是,0:否)'
@@ -106,6 +107,7 @@ WITH cost AS
           , a.created_at
           , a.wx_rel_status
           , a.goods_name
+          , a.special_id
           , a.xe_id
           , a.ifcollect
           , a.trade_state
@@ -202,6 +204,7 @@ WITH cost AS
              , a.created_at
              , a.wx_rel_status
              , a.goods_name
+             , a.special_id
              , a.xe_id
              , a.ifcollect
              , a.trade_state
@@ -304,6 +307,7 @@ SELECT
      ,created_at
      ,wx_rel_status
      ,goods_name
+     ,special_id
      ,xe_id
      ,ifcollect
      ,trade_state

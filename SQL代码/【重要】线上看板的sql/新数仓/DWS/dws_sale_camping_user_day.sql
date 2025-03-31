@@ -136,6 +136,8 @@ SELECT a.member_id
      -- 25.11.26 lyf合并cost_id2逻辑
      , CASE
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+    -- 25.3.28新增9.9 元测试。
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND price = '9.9元' THEN '直播二组-视频号直播测试'
            WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
            WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
@@ -380,7 +382,7 @@ SELECT a.member_id
      -- 人为定义非标等渠道的消耗
      , CASE
     --20250326 增加百度-非标 45
-           WHEN TO_DATE(a.created_at) >= '2025-03-24' AND a.platform_name = '百度'   AND a.pos = '非标'
+           WHEN TO_DATE(a.created_at) >= '2025-03-24' AND a.platform_name = '百度' AND a.pos = '非标'
                THEN 45
     --20250221 增加TMK 30
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30
@@ -425,7 +427,7 @@ SELECT a.member_id
     END                                                                              AS cac
      , CASE
     --20250326 增加百度-非标 45
-           WHEN TO_DATE(a.created_at) >= '2025-03-24' AND a.platform_name = '百度'   AND a.pos = '非标'
+           WHEN TO_DATE(a.created_at) >= '2025-03-24' AND a.platform_name = '百度' AND a.pos = '非标'
                THEN 45
     --20250221 增加TMK 30
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30

@@ -55,7 +55,9 @@ WITH base AS
                , t2.link_type_v2
                , CASE
                      WHEN t1.advertiser_id = '直播一组-本地推直播' THEN '本地推直播'
-                 -- 由于直播一组录错，25.3.24改成精准匹配
+                 -- 25.3.28 ,添加直播二组9.9元测试
+                     WHEN t1.advertiser_id = '直播二组-视频号直播测试' THEN '腾讯视频号直播付费流'
+                 -- 由于直播二组录错，25.3.24改成精准匹配
                      WHEN t1.advertiser_id = '直播二组-视频号直播' THEN '腾讯视频号直播付费流'
                      WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
                      WHEN t1.advertiser_id = '直播一组-千川直播（虚拟）' THEN '千川直播（虚拟）'
@@ -131,19 +133,20 @@ WITH base AS
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
-          FROM (SELECT cdate                                        --抓取日期
-                     , platform                                     --渠道
-                     , advertiser_id                                --账户id
-                     , promotion_id                                 --计划id
-                     , IF(platform in (11,12), cost * 7.25, cost) AS cost --账户消耗 -- 20250313 脸书、谷歌汇率按7.25折算成人民币
-                     , show_cnt                                     --曝光pv
-                     , click_cnt                                    --点击pv
-                     , pay_count                                    --付费(支付1元)pv
-                     , convert_cnt                                  --转化(加微)pv
+          FROM (SELECT cdate                                               --抓取日期
+                     , platform                                            --渠道
+                     , advertiser_id                                       --账户id
+                     , promotion_id                                        --计划id
+                     , IF(platform IN (11, 12), cost * 7.25, cost) AS cost --账户消耗 -- 20250313 脸书、谷歌汇率按7.25折算成人民币
+                     , show_cnt                                            --曝光pv
+                     , click_cnt                                           --点击pv
+                     , pay_count                                           --付费(支付1元)pv
+                     , convert_cnt                                         --转化(加微)pv
                 FROM dw.hd2016_marketing_report --api抓取的原始数据
                 WHERE platform != 10
                    -- 25.03.24 修改手动录入消耗的范围，避免消耗录入错误
                    OR (platform = 10 AND advertiser_id IN (
+                                                           '直播二组-视频号直播测试',
                                                            '直播二组-视频号直播',
                                                            '直播三组-千川直播',
                                                            '直播一组-千川直播（虚拟）',
@@ -552,6 +555,10 @@ SELECT dt
                    WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
                         material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
+                   -- 25.3.31新增，和肖傲沟通，新增腾讯 运营代理为引领时，无返点。
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent IN ('微盟', '北京微盟')  AND
+                        operation_agent = '引领'
+                       THEN NVL(cost, 0)
 
                    WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.26)
