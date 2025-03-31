@@ -91,10 +91,6 @@ SELECT t1.id
      , ps.corp_userid
      , t1.report_link_json
      , t1.cat
-     , t1.platform_name
-     , t1.pos
-     , t1.link_type_v2
-     , t1.mobile
      , t1.click_id                           -- 新增从place_order中解析出的广告信息
      , t1.ad_id
      , t1.sucai_id
@@ -195,10 +191,6 @@ SELECT t1.id
      , COALESCE(t11.created_at, t2.created_at, t3.created_at, '')      AS wx_add_time
      , t1.report_link_json
      , t1.cat
-     , t1.platform_name
-     , t1.pos
-     , t1.link_type_v2
-     , t1.mobile
      , t1.click_id
      , t1.ad_id
      , t1.sucai_id
@@ -272,10 +264,6 @@ SELECT t1.id
      , t1.wx_add_time
      , t1.report_link_json
      , t1.cat
-     , t1.platform_name
-     , t1.pos
-     , t1.link_type_v2
-     , t1.mobile
      , t1.click_id
      -- 由于后面需要模糊匹配回传，这里使用lag获取重复例子的下一次提交表单时间。
      , LAG(t2.created_at, 1, '9999-01-01 00:00:00')
@@ -297,6 +285,7 @@ FROM (SELECT usr.id
            , usr.special_id
            , usr.created_at
            , usr.next_period_created_at
+           , rpt.h5_id
            , rpt.event_type
            , rpt.created_at                                                                                     AS report_at
            , rpt.report_link
@@ -322,7 +311,7 @@ SELECT t1.id
      , t1.member_id
      , t1.user_id
      , t1.platform
-     , t1.h5_id
+     , COALESCE(rpt_1.h5_id, rpt_2.h5_id, t1.h5_id, fr1.h5_id, fr2.h5_id)                AS h5_id
      , t1.p_source
      , t1.openid
      , t1.unionid
@@ -351,10 +340,6 @@ SELECT t1.id
      , t1.wx_add_time
      , t1.report_link_json
      , t1.cat
-     , t1.platform_name
-     , t1.pos
-     , t1.link_type_v2
-     , t1.mobile
      , t1.click_id
      , COALESCE(rpt_1.ad_id, rpt_2.ad_id, t1.ad_id, fr1.ad_Id, fr2.ad_Id)                AS ad_id
      , COALESCE(rpt_1.sucai_id, rpt_2.sucai_id, t1.sucai_id, fr1.sucai_id, fr2.sucai_id) AS sucai_id
@@ -418,10 +403,10 @@ SELECT a.id
      , a.wx_add_time
      , a.report_link_json
      , a.cat
-     , a.platform_name
-     , a.pos
-     , a.link_type_v2
-     , a.mobile
+     , t2.platform_name
+     , t2.pos
+     , t2.link_type_v2
+     , t2.mobile
      , a.click_id
      , b.cost_id
      , a.ad_id
@@ -434,4 +419,47 @@ FROM parse_users a
       WHERE cdate <= '${datebuf}'
       GROUP BY advertiser_id
              , promotion_id) b
-     ON a.ad_id = b.ad_id;
+     ON a.ad_id = b.ad_id
+         LEFT JOIN
+     (SELECT h5_id
+           , category AS cat --品类信息
+           , ad_department
+           , pos             --版位信息
+           , link_type_v2    --链路类型-新
+           , platform_name
+           , mobile
+           , price
+      FROM (SELECT h5_id
+                 , category
+                 , ad_department
+                 , platform
+                 , NVL(IF(pltf.long_name = '腾讯pcad', '腾讯', pltf.long_name), platform)           platform_name -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
+                 , CASE
+                       WHEN platform_section = '腾讯视频号付费流' THEN '腾讯视频号直播付费流'
+                       WHEN platform_section = '腾讯视频号免费流' THEN '腾讯视频号直播免费流'
+                       WHEN platform_section = '腾讯视频号直播' THEN '腾讯视频号直播免费流'
+                       WHEN platform_section = '腾讯视频号' AND
+                            platform IN ('wx', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
+                           THEN '腾讯视频号信息流'
+              -- 24.12.30 数据标准化暂时添加到此
+                       ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',
+                               platform_section) END                                                pos           -- 20240808 腾讯公众号关注渠道的腾讯视频号不做映射处理，与肖傲确认，和腾讯渠道下面的腾讯视频号是两码事
+                 , NVL(lt.long_name, '无')                                                          link_type_v2
+                 , IF(mobile_show IN (1, 2), '有手机号', '无手机号')                                mobile
+                 , CONCAT(CAST(CASE
+                                   WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
+                                   ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
+                 , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC)                  rn            --取更新后的最新一条
+            FROM dim.dim_place_h5 h5
+                     LEFT JOIN (SELECT full_name, long_name
+                                FROM dw.tdlive_place_config
+                                WHERE type = 'platform'
+                                  AND parent_name = '') pltf
+                               ON h5.platform = pltf.full_name
+                     LEFT JOIN (SELECT full_name, long_name
+                                FROM dw.tdlive_place_config
+                                WHERE type = 'link_type') lt
+                               ON h5.link_type = lt.full_name
+            WHERE TO_DATE(updated_at) <= '${datebuf}') tt
+      WHERE rn = 1) t2
+     ON a.h5_id = t2.h5_id;
