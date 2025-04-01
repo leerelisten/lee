@@ -51,4 +51,11 @@ FROM ods.ods_crm_projects
 WHERE name NOT LIKE '%测试%'
   -- state=3不生效，is_debug=1为测试
 --   AND state = 1
-  AND is_debug = 0;
+  AND (is_debug = 0 OR (training_camp_id = 'p_67dcfed0e4b0694c5aaea2e9' AND userids IN (
+                                                                                        'shenwei_3897',
+                                                                                        'zhangjing_4251',
+                                                                                        'huyanan_4248',
+                                                                                        'tangyaping_3017',
+                                                                                        'wangziheng_2972'
+    )))
+;
