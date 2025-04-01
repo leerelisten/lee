@@ -99,7 +99,7 @@ FROM (SELECT id
                  , platform
                  , event_type
                  , report_link
-                 , LOWER(param_json)   AS param_json
+                 , param_json   AS param_json
                  , created_at
                  , report_link_md5
                  , place_order_id

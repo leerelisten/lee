@@ -81,7 +81,7 @@ FROM (SELECT id
                  , click_id
                  , report_link
                  -- 避免大小写问题，eg：避免promotionId有大写字母解析不出来的情况
-                 , LOWER(report_link_json) AS report_link_json
+                 , report_link_json AS report_link_json
                  , created_at
             FROM dw.hd2016_marketing_ad_click
             WHERE TO_DATE(created_at) = '${datebuf}') a) aa;
