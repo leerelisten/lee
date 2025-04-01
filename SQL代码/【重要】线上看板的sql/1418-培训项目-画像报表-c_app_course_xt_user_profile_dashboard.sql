@@ -43,7 +43,47 @@ SET mapreduce.reduce.memory.mb=2048;
 --由于数据量太大 只取最近6期的期次数据
 
 CREATE TEMPORARY TABLE c_app_course_xt_user_profile_ten_goods AS
-SELECT *
+SELECT
+    d_date
+    ,cat
+    ,member_id
+    ,contact_ex_nickname
+    ,phone
+    ,goods_name
+    ,department
+    ,user_group
+    ,sales_name
+    ,cost_id
+    ,wx_rel_status
+    ,is_get_ticket
+    ,xe_id
+    ,h5_id
+    ,ad_department
+    ,platform_name
+    ,pos
+    ,price
+    ,mobile
+    ,link_type_v2
+    ,wx_add_time
+    ,pay_num
+    ,pay_sum
+    ,collect_time
+    ,form_name
+    ,form_cat
+    ,extra
+    ,sex
+    ,address
+    ,city_level
+    ,age
+    , case when goods_name like '%道门八段锦%' then age else age_level end as age_level
+    ,work
+    ,taiji_exp
+    ,taiji_basic
+    ,taiji_hope
+    ,taiji_cause
+    ,taiji_interest
+    ,taiji_influence
+    ,is_abroad
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
