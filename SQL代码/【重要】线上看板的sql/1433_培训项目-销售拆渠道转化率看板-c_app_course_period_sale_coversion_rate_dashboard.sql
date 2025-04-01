@@ -583,6 +583,7 @@ FROM r1 a
          AND (pm.pos = '全部' OR a.pos = pm.pos)
          AND (pm.sale_department = '全部' OR a.department = pm.sale_department)
          AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+         AND (pm.sop_type = '全部' OR a.sales_sop_type = pm.sop_type)
 GROUP BY a.d_date
        , a.is_abroad
        , a.goods_name
