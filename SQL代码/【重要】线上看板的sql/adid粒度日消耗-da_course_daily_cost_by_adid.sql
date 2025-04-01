@@ -133,16 +133,17 @@ WITH base AS
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
-          FROM (SELECT cdate                                               --抓取日期
-                     , platform                                            --渠道
-                     , advertiser_id                                       --账户id
-                     , promotion_id                                        --计划id
-                     , IF(platform IN (11, 12), cost * 7.25, cost) AS cost --账户消耗 -- 20250313 脸书、谷歌汇率按7.25折算成人民币
-                     , show_cnt                                            --曝光pv
-                     , click_cnt                                           --点击pv
-                     , pay_count                                           --付费(支付1元)pv
-                     , convert_cnt                                         --转化(加微)pv
-                FROM dw.hd2016_marketing_report --api抓取的原始数据
+          FROM (SELECT cdate                      --抓取日期
+                     , platform                   --渠道
+                     , advertiser_id              --账户id
+                     , promotion_id               --计划id
+                     , cost * rate_to_cny AS cost --账户消耗
+                     , show_cnt                   --曝光pv
+                     , click_cnt                  --点击pv
+                     , pay_count                  --付费(支付1元)pv
+                     , convert_cnt                --转化(加微)pv
+                     , rate_to_cny
+                FROM ods.ods_marketing_report --api抓取的原始数据
                 WHERE platform != 10
                    -- 25.03.24 修改手动录入消耗的范围，避免消耗录入错误
                    OR (platform = 10 AND advertiser_id IN (
@@ -556,7 +557,8 @@ SELECT dt
                         material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
                    -- 25.3.31新增，和肖傲沟通，新增腾讯 运营代理为引领时，无返点。
-                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent IN ('微盟', '北京微盟')  AND
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND
                         operation_agent = '引领'
                        THEN NVL(cost, 0)
 
