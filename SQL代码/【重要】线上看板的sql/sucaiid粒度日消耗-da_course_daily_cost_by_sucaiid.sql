@@ -421,6 +421,10 @@ SELECT dt                                                                       
                        THEN NVL(cost, 0) / (1 + 0.04)
                    WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
+                                      -- 25.3.31新增，和肖傲沟通，新增腾讯 运营代理为引领时，无返点。
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent IN ('微盟', '北京微盟')  AND
+                        operation_agent = '引领'
+                       THEN NVL(cost, 0)
 
                    WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.26)

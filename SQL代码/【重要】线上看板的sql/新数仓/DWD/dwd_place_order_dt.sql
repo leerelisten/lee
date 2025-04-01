@@ -85,8 +85,7 @@ SELECT id
      , source_order_id
      -- promotionid、ad_id、wx_aid、weixinadinfo、aid、mastplanid、baidu_adid、adgroup_id
      , PARSE_URL2(report_link)                       AS report_link_json
-FROM dw.tdlive_place_order_dt
-WHERE dt = '${datebuf}';
+FROM ods.ods_place_order;
 
 DROP TABLE IF EXISTS parse_json;
 CREATE TEMPORARY TABLE parse_json AS
@@ -279,7 +278,8 @@ FROM filter_step t1
                        WHEN platform_section = '腾讯视频号付费流' THEN '腾讯视频号直播付费流'
                        WHEN platform_section = '腾讯视频号免费流' THEN '腾讯视频号直播免费流'
                        WHEN platform_section = '腾讯视频号直播' THEN '腾讯视频号直播免费流'
-                       WHEN platform_section = '腾讯视频号' AND platform IN ('wx', 'wxpcad', 'wxyoulianghui','wxyoulianhui')
+                       WHEN platform_section = '腾讯视频号' AND
+                            platform IN ('wx', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
                            THEN '腾讯视频号信息流'
               -- 24.12.30 数据标准化暂时添加到此
                        ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',

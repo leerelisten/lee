@@ -144,15 +144,15 @@ SELECT a.member_id
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
            WHEN a.pos = '大屏' THEN '非标-大屏'
            WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
-           WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-04-01' THEN '非标-太极APP（抖音）'
-           WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-04-01' THEN '非标-太极APP（腾讯）'
-           WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-04-01' THEN '太极APP-抖音信息流下载'
-           WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-04-01' THEN '太极APP-腾讯信息流下载'
+           WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（抖音）'
+           WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（腾讯）'
+           WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
+           WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
-           WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-01' THEN '海外投放组-谷歌（东南亚）'
-           WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) < '2025-04-01' THEN '海外投放组-谷歌（北美）'
+           WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-09' THEN '海外投放组-谷歌（东南亚）'
+           WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) < '2025-04-09' THEN '海外投放组-谷歌（北美）'
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
            WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-14' AND '2025-03-17'
@@ -473,11 +473,13 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载')
+                          '千川直播（虚拟）')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
-                (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-01')
+                (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-09')
+               OR
+                (a.pos IN ('抖音信息流下载', '腾讯信息流下载') AND TO_DATE(a.created_at) < '2025-03-30')
                THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
