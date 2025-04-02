@@ -395,23 +395,23 @@ WITH cost AS
           , CASE
                 WHEN GROUPING__ID = 127 THEN '1_海内外x期次x品类'
                 WHEN GROUPING__ID = 31 THEN '2_海内外x期次x品类x投放部门x渠道'
-                WHEN GROUPING__ID = 15 THEN ' 3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN GROUPING__ID = 15 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
                 WHEN GROUPING__ID = 119 THEN '4_海内外x期次x品类x部门'
                 WHEN GROUPING__ID = 115 THEN '5_海内外x期次x品类x部门x组'
                 WHEN GROUPING__ID = 112 THEN '6_海内外x期次x品类x部门x组x销售xSOP'
-                WHEN GROUPING__ID = 7 THEN ' 7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 3 THEN ' 8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 0 THEN ' 9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
+                WHEN GROUPING__ID = 7 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 3 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 0 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
             END                                                   AS grouptype
           -- ,GROUPING__ID
-          , NVL(cat, 'ALL-汇总')                                  AS cat --20241125新增品类
-          , NVL(ad_department, 'ALL-汇总')                        AS ad_department
-          , NVL(platform_name, 'ALL-汇总')                        AS platform_name
-          , NVL(pos, 'ALL-汇总')                                  AS pos
-          , NVL(department, 'ALL-汇总')                           AS department
-          , NVL(user_group, 'ALL-汇总')                           AS user_group
-          , NVL(sales_name, 'ALL-汇总')                           AS sales_name
-          , NVL(sales_sop_type, 'ALL-汇总')                       AS sales_sop_type
+          , NVL(cat, '全部')                                      AS cat --20241125新增品类
+          , NVL(ad_department, '全部')                            AS ad_department
+          , NVL(platform_name, '全部')                            AS platform_name
+          , NVL(pos, '全部')                                      AS pos
+          , NVL(department, '全部')                               AS department
+          , NVL(user_group, '全部')                               AS user_group
+          , NVL(sales_name, '全部')                               AS sales_name
+          , NVL(sales_sop_type, '全部')                           AS sales_sop_type
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
