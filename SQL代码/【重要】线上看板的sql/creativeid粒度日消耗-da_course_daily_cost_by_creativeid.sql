@@ -215,179 +215,7 @@ SELECT dt                                                                       
      , type
      , cost
      , CASE
-           WHEN dt <= '2024-10-13' THEN
-               -- 20241013前数据不再调整
-               CASE
-                   -- 20240222调整
-                   WHEN costid = '30999549'
-                       THEN 0 --20240527快手该账户实际消耗为0
-                   WHEN platform = '抖音' AND pos = '头条信息流' AND costid IN ('1780084400875661', '1783239915216971')
-                       THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02), NVL(cost, 0) / (1 + 0.045))
-                   WHEN platform = '抖音' AND type = '自投'
-                       THEN CASE
-                                WHEN dt < '2024-01-01' THEN NVL(cost, 0) / (1 + 0.07)
-                                ELSE CASE
-                                         WHEN NVL(cat, '') = '太极' AND
-                                              (operation_agent LIKE '%创彩%' OR operation_agent LIKE '%迈科%')
-                                             THEN NVL(cost, 0) / (1 + 0.02)
-                                    --20240513新增
-                                         WHEN operation_agent LIKE '%创研%'
-                                             THEN NVL(cost, 0) / (1 + 0.045)
-                                         ELSE NVL(cost, 0) / (1 + 0.06)
-                                    END
-                       END
-                   --20240308调整
-                   WHEN platform = '腾讯' AND type = '代投' AND operation_agent LIKE '%京雅%'
-                       THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯' AND type = '自投' AND operation_agent LIKE '%京雅%'
-                       THEN NVL(cost, 0) / (1 + 0.05)
-                   WHEN platform = '抖音' AND type = '代投' AND operation_agent LIKE '%万韬%'
-                       THEN NVL(cost, 0) / (1 + 0.03) --20240522新增 代投新代理
-                   WHEN platform = '抖音' AND type = '代投'
-                       THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.03), NVL(cost, 0) / (1 + 0.02))
-                   WHEN platform = '腾讯' AND type = '自投'
-                       THEN CASE
-                                WHEN dt < '2023-09-10'
-                                    THEN NVL(cost, 0) / (1 + 0.12)
-                                WHEN dt < '2024-06-01'
-                                    THEN NVL(cost, 0) / (1 + 0.1)
-                                ELSE NVL(cost, 0) / (1 + 0.08)
-                       END --20240627腾讯自投返点自240601起改为8%(不含京雅自投，京雅只提供素材不开户)
-                   WHEN platform = '腾讯' AND type = '代投'
-                       THEN IF(dt < '2023-09-10', NVL(cost, 0) / (1 + 0.06),
-                               IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.04)))
-                   WHEN platform = '快手' AND type = '自投'
-                       THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.1), NVL(cost, 0) / (1 + 0.08))
-                   WHEN platform = '快手' AND type = '代投'
-                       THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
-                               IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.02)))
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%新慧%'
-                       THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%新慧%'
-                       THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%君子%'
-                       THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%君子%'
-                       THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%海河%'
-                       THEN NVL(cost, 0) / (1 + 0.5)
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%海河%'
-                       THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%一周%'
-                       THEN NVL(cost, 0) / (1 + 0.5)
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%一周%'
-                       THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%鑫鼎润宏%'
-                       THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%鑫鼎润宏%'
-                       THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%星选%'
-                       THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%星选%'
-                       THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%赢宝%'
-                       THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%赢宝%'
-                       THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%掌聚%'
-                       THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
-                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%掌聚%'
-                       THEN NVL(cost, 0) / (1 + 0.25)
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%原生泸州%'
-                       THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京') AND
-                        (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
-                       THEN CASE
-                                WHEN type = '代投'
-                                    THEN NVL(cost, 0) / (1 + 0.35)
-                                WHEN type = '自投'
-                                    THEN NVL(cost, 0) / (1 + 0.41)
-                       END
-                   WHEN platform = '百度' AND pos = '百度搜索' AND
-                        (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
-                       THEN CASE
-                                WHEN type = '代投'
-                                    THEN NVL(cost, 0) / (1 + 0.26)
-                                WHEN type = '自投'
-                                    THEN NVL(cost, 0) / (1 + 0.32)
-                       END
-                   WHEN platform = '百度' AND pos in ('百度信息流', '百度信息流北京')
-                       THEN NVL(cost, 0) / (1 + 0.4)
-                   WHEN platform = '百度' AND pos = '百度搜索'
-                       THEN NVL(cost, 0) / (1 + 0.25)
-                   WHEN platform = '百度' AND pos = '百度直播付费流'
-                       THEN NVL(cost, 0) / (1 + 0.35)
-                   WHEN platform IN ('oppp', 'vivo') AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.12)
-                   WHEN platform = '喜马拉雅' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.12) ---20240328 喜马拉雅渠道可以抓取到消耗，新增对应的渠道以及版位以及返点定义
-                   WHEN platform = '腾讯公众号关注' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.08)
-                   WHEN platform = '腾讯公众号关注' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.03) -- 20240813 新增腾讯公众号关注的返点
-                   ELSE NVL(cost, 0)
-                   END
-           WHEN dt >= '2024-10-14' AND dt <= '2024-12-31' THEN
-               -- 20241014后数据以当天和杨雯文确认的媒体政策为准
-               CASE
-                   -- 本地推未接入消耗
-                   -- when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
-                   --    then nvl(cost, 0) / (1 + 0.02)
-                   -- when platform = '抖音' and pos = '本地推' and open_agent rlike '成都易视创新' and type = '自投'
-                   --    then nvl(cost, 0) / (1 + 0.02)
-                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent RLIKE '创研' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent RLIKE '速及' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform = '抖音' AND pos = '头条直播付费流' AND open_agent RLIKE '云漾' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.02)
-                   WHEN platform = '抖音' AND pos IN ('头条直播付费流', '头条信息流', '头条信息流(广州)')
-                       AND open_agent = '鲸鱼' AND type = '代投'
-                       THEN CASE
-                                WHEN douyin_type = '二类' THEN NVL(cost, 0) / (1 + 0.02)
-                                ELSE NVL(cost, 0) / (1 + 0.01) END
-                   WHEN platform = '抖音' AND pos IN ('头条直播付费流', '头条信息流', '头条信息流(广州)')
-                       AND open_agent = '创研' AND type = '自投'
-                       THEN CASE
-                                WHEN douyin_type = '二类' THEN NVL(cost, 0) / (1 + 0.045)
-                                ELSE NVL(cost, 0) / (1 + 0.015) END
-                   WHEN platform = '抖音' AND pos IN ('头条直播付费流', '头条信息流', '头条信息流(广州)')
-                       AND open_agent = '速及' AND type = '自投'
-                       THEN CASE
-                                WHEN douyin_type = '二类' THEN NVL(cost, 0) / (1 + 0.06)
-                                ELSE NVL(cost, 0) / (1 + 0.035) END
-                   WHEN platform = '快手' AND open_agent RLIKE '速及' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.02)
-                   WHEN platform = '快手' AND open_agent RLIKE '微盟' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.05)
-                   WHEN platform = '快手' AND open_agent RLIKE '微盟' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.08)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.08)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.03)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent RLIKE '京雅' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.05)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent NOT RLIKE '京雅' AND
-                        type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.08)
-                   WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
-                       THEN NVL(cost, 0) / (1 + 0.26)
-                   WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
-                       THEN NVL(cost, 0) / (1 + 0.35)
-                   WHEN platform = '百度' AND type = '代投' AND pos in ('百度信息流', '百度信息流北京')
-                       THEN NVL(cost, 0) / (1 + 0.32)
-                   WHEN platform = '百度' AND type = '自投' AND pos in ('百度信息流', '百度信息流北京')
-                       THEN NVL(cost, 0) / (1 + 0.41)
-                   WHEN platform = '百度' AND pos = '百度直播付费流'
-                       THEN NVL(cost, 0) / (1 + 0.59)
-                   WHEN platform = '腾讯公众号关注' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.08)
-                   WHEN platform = '腾讯公众号关注' AND type = '代投'
-                       THEN NVL(cost, 0) / (1 + 0.03)
-                   ELSE NVL(cost, 0)
-                   END
-           WHEN dt >= '2025-01-01' THEN
+           when dt >= '2025-04-03' then 
                CASE
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
                        THEN NVL(cost, 0) / (1 + 0.00)
@@ -437,26 +265,151 @@ SELECT dt                                                                       
                        THEN NVL(cost, 0) / (1 - 0.01)
 
                    -- 整体调整腾讯渠道的返点 所有腾讯相关的渠道均按照4%/1%的比例抵扣
-                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent in ('微盟','北京微盟') AND type = '自投'
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent in ('微盟','北京微盟') AND type = '代投'
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent = '京雅' AND type = '自投'
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent = '京雅' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent = '京雅' AND type = '代投'
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent = '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '自投'
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent <> '京雅' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform in ('腾讯','腾讯pcad','腾讯公众号关注','腾讯优量汇') AND open_agent = '京雅' AND material_agent <> '京雅' AND type = '代投'
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
+                   -- 25.3.31新增，和肖傲沟通，新增腾讯 运营代理为引领时，无返点。
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND
+                        operation_agent = '引领'
+                       THEN NVL(cost, 0)
+
+                   -- 百度渠道0403起使用新返点
+                   WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
+                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.30)
+                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.301) 
+                                 else NVL(cost, 0) end
+                   WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
+                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.35)
+                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.351) 
+                                 else NVL(cost, 0) end
+                   WHEN platform = '百度' AND type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
+                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.33)
+                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.331) 
+                                 else NVL(cost, 0) end
+                   WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
+                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.38)
+                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.381) 
+                                 else NVL(cost, 0) end
+
+                   WHEN platform = '百度' AND pos = '百度直播付费流'
+                       THEN NVL(cost, 0) / (1 + 0.59)
+
+                   WHEN platform = '太极APP'
+                       THEN CASE
+                                WHEN pos = '抖音信息流下载' THEN NVL(cost, 0) / (1 + 0.01)
+                                WHEN pos = '腾讯信息流下载' THEN
+                                    CASE
+                                        WHEN open_agent = '微盟' THEN NVL(cost, 0) / (1 + 0.01)
+                                        WHEN open_agent = '广知' THEN NVL(cost, 0)
+                                        ELSE NVL(cost, 0) END
+                                WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
+                                ELSE NVL(cost, 0) END
+
+                   -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
+                   WHEN platform = '脸书'
+                       THEN NVL(cost, 0) * (1 - 0.04)
+                   WHEN platform = '谷歌'
+                       THEN NVL(cost, 0) * (1 + 0.01)
+                   ELSE NVL(cost, 0)
+                   END
+
+           WHEN dt >= '2025-01-01' and dt <= '2025-04-02' THEN
+               CASE
+                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
+                       THEN NVL(cost, 0) / (1 + 0.00)
+                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '速及'
+                       THEN NVL(cost, 0) / (1 + 0.01)
+                   -- 未接入消耗
+                   --    when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
+                   --        then nvl(cost, 0) / (1 + 0.02)
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type = '二类' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.04)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
+
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type = '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.02)
+
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type <> '二类' AND type = '自投'
+                       THEN CASE
+                                WHEN material_agent = '创研' THEN NVL(cost, 0) / (1 + 0.015)
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.025)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
+
+                   WHEN platform = '抖音' AND open_agent = '创研' AND douyin_type <> '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.00)
+
+                   WHEN platform = '抖音' AND open_agent = '速及' AND douyin_type = '二类' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.065)
+                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.03)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
+                   WHEN platform = '抖音' AND open_agent = '速及' AND douyin_type = '四类' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.04)
+                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.02)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
+
+                   WHEN platform = '抖音' AND open_agent = '速及' AND douyin_type NOT IN ('二类', '四类') AND
+                        type = '自投'
+                       THEN CASE
+                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.035)
+                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.02)
+                                ELSE NVL(cost, 0) / (1 + 0.00) END
+
+                   WHEN platform = '抖音' AND open_agent = '深圳厚拓' AND douyin_type = '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.03)
+                   WHEN platform = '抖音' AND open_agent = '深圳厚拓' AND douyin_type <> '二类' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 - 0.01)
+
+                   -- 整体调整腾讯渠道的返点 所有腾讯相关的渠道均按照4%/1%的比例抵扣
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.04)
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.01)
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent = '京雅' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.01)
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent = '京雅' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.00)
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent <> '京雅' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.04)
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                        material_agent <> '京雅' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.01)
+                   -- 25.3.31新增，和肖傲沟通，新增腾讯 运营代理为引领时，无返点。
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent IN ('微盟', '北京微盟') AND
+                        operation_agent = '引领'
+                       THEN NVL(cost, 0)
 
                    WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.26)
                    WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
                        THEN NVL(cost, 0) / (1 + 0.35)
-                   WHEN platform = '百度' AND type = '代投' AND pos in ('百度信息流', '百度信息流北京')
+                   WHEN platform = '百度' AND type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.32)
-                   WHEN platform = '百度' AND type = '自投' AND pos in ('百度信息流', '百度信息流北京')
+                   WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
                        THEN NVL(cost, 0) / (1 + 0.41)
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
@@ -472,10 +425,185 @@ SELECT dt                                                                       
                                 WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
                                 ELSE NVL(cost, 0) END
 
-                   WHEN platform = '腾讯公众号关注' AND type = '自投'
-                       THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform = '腾讯公众号关注' AND type = '代投'
+                   -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
+                   WHEN platform = '脸书'
+                       THEN NVL(cost, 0) * (1 - 0.04)
+                   WHEN platform = '谷歌'
+                       THEN NVL(cost, 0) * (1 + 0.01)
+                   ELSE NVL(cost, 0)
+                   END
+
+           WHEN dt >= '2024-10-14' AND dt <= '2024-12-31' THEN
+               -- 20241014后数据以当天和杨雯文确认的媒体政策为准
+               CASE
+                   -- 本地推未接入消耗
+                   -- when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
+                   --    then nvl(cost, 0) / (1 + 0.02)
+                   -- when platform = '抖音' and pos = '本地推' and open_agent rlike '成都易视创新' and type = '自投'
+                   --    then nvl(cost, 0) / (1 + 0.02)
+                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent RLIKE '创研' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.00)
+                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent RLIKE '速及' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.01)
+                   WHEN platform = '抖音' AND pos = '头条直播付费流' AND open_agent RLIKE '云漾' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.02)
+                   WHEN platform = '抖音' AND pos IN ('头条直播付费流', '头条信息流', '头条信息流(广州)')
+                       AND open_agent = '鲸鱼' AND type = '代投'
+                       THEN CASE
+                                WHEN douyin_type = '二类' THEN NVL(cost, 0) / (1 + 0.02)
+                                ELSE NVL(cost, 0) / (1 + 0.01) END
+                   WHEN platform = '抖音' AND pos IN ('头条直播付费流', '头条信息流', '头条信息流(广州)')
+                       AND open_agent = '创研' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_type = '二类' THEN NVL(cost, 0) / (1 + 0.045)
+                                ELSE NVL(cost, 0) / (1 + 0.015) END
+                   WHEN platform = '抖音' AND pos IN ('头条直播付费流', '头条信息流', '头条信息流(广州)')
+                       AND open_agent = '速及' AND type = '自投'
+                       THEN CASE
+                                WHEN douyin_type = '二类' THEN NVL(cost, 0) / (1 + 0.06)
+                                ELSE NVL(cost, 0) / (1 + 0.035) END
+                   WHEN platform = '快手' AND open_agent RLIKE '速及' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.02)
+                   WHEN platform = '快手' AND open_agent RLIKE '微盟' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.05)
+                   WHEN platform = '快手' AND open_agent RLIKE '微盟' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.08)
+                   WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.08)
+                   WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.03)
+                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent RLIKE '京雅' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.05)
+                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent NOT RLIKE '京雅' AND
+                        type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.08)
+                   WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
+                       THEN NVL(cost, 0) / (1 + 0.26)
+                   WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
+                       THEN NVL(cost, 0) / (1 + 0.35)
+                   WHEN platform = '百度' AND type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
+                       THEN NVL(cost, 0) / (1 + 0.32)
+                   WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
+                       THEN NVL(cost, 0) / (1 + 0.41)
+                   WHEN platform = '百度' AND pos = '百度直播付费流'
+                       THEN NVL(cost, 0) / (1 + 0.59)
+                   WHEN platform = '腾讯公众号关注' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.08)
+                   WHEN platform = '腾讯公众号关注' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.03)
+                   ELSE NVL(cost, 0)
+                   END
+
+           WHEN dt <= '2024-10-13' THEN
+               -- 20241013前数据不再调整
+               CASE
+                   -- 20240222调整
+                   WHEN costid = '30999549'
+                       THEN 0 --20240527快手该账户实际消耗为0
+                   WHEN platform = '抖音' AND pos = '头条信息流' AND costid IN ('1780084400875661', '1783239915216971')
+                       THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02), NVL(cost, 0) / (1 + 0.045))
+                   WHEN platform = '抖音' AND type = '自投'
+                       THEN CASE
+                                WHEN dt < '2024-01-01' THEN NVL(cost, 0) / (1 + 0.07)
+                                ELSE CASE
+                                         WHEN NVL(cat, '') = '太极' AND
+                                              (operation_agent LIKE '%创彩%' OR operation_agent LIKE '%迈科%')
+                                             THEN NVL(cost, 0) / (1 + 0.02)
+                                    --20240513新增
+                                         WHEN operation_agent LIKE '%创研%'
+                                             THEN NVL(cost, 0) / (1 + 0.045)
+                                         ELSE NVL(cost, 0) / (1 + 0.06)
+                                    END
+                       END
+                   --20240308调整
+                   WHEN platform = '腾讯' AND type = '代投' AND operation_agent LIKE '%京雅%'
+                       THEN NVL(cost, 0) / (1 + 0.04)
+                   WHEN platform = '腾讯' AND type = '自投' AND operation_agent LIKE '%京雅%'
+                       THEN NVL(cost, 0) / (1 + 0.05)
+                   WHEN platform = '抖音' AND type = '代投' AND operation_agent LIKE '%万韬%'
+                       THEN NVL(cost, 0) / (1 + 0.03) --20240522新增 代投新代理
+                   WHEN platform = '抖音' AND type = '代投'
+                       THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.03), NVL(cost, 0) / (1 + 0.02))
+                   WHEN platform = '腾讯' AND type = '自投'
+                       THEN CASE
+                                WHEN dt < '2023-09-10'
+                                    THEN NVL(cost, 0) / (1 + 0.12)
+                                WHEN dt < '2024-06-01'
+                                    THEN NVL(cost, 0) / (1 + 0.1)
+                                ELSE NVL(cost, 0) / (1 + 0.08)
+                       END --20240627腾讯自投返点自240601起改为8%(不含京雅自投，京雅只提供素材不开户)
+                   WHEN platform = '腾讯' AND type = '代投'
+                       THEN IF(dt < '2023-09-10', NVL(cost, 0) / (1 + 0.06),
+                               IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.04)))
+                   WHEN platform = '快手' AND type = '自投'
+                       THEN IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.1), NVL(cost, 0) / (1 + 0.08))
+                   WHEN platform = '快手' AND type = '代投'
+                       THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
+                               IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.02)))
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%新慧%'
+                       THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%新慧%'
+                       THEN NVL(cost, 0) / (1 + 0.2)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%君子%'
+                       THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%君子%'
+                       THEN NVL(cost, 0) / (1 + 0.2)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%海河%'
+                       THEN NVL(cost, 0) / (1 + 0.5)
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%海河%'
+                       THEN NVL(cost, 0) / (1 + 0.3)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%一周%'
+                       THEN NVL(cost, 0) / (1 + 0.5)
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%一周%'
+                       THEN NVL(cost, 0) / (1 + 0.3)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%鑫鼎润宏%'
+                       THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%鑫鼎润宏%'
+                       THEN NVL(cost, 0) / (1 + 0.3)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%星选%'
+                       THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%星选%'
+                       THEN NVL(cost, 0) / (1 + 0.2)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%赢宝%'
+                       THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%赢宝%'
+                       THEN NVL(cost, 0) / (1 + 0.2)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%掌聚%'
+                       THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
+                   WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%掌聚%'
+                       THEN NVL(cost, 0) / (1 + 0.25)
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%原生泸州%'
+                       THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
+                       THEN CASE
+                                WHEN type = '代投'
+                                    THEN NVL(cost, 0) / (1 + 0.35)
+                                WHEN type = '自投'
+                                    THEN NVL(cost, 0) / (1 + 0.41)
+                       END
+                   WHEN platform = '百度' AND pos = '百度搜索' AND
+                        (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
+                       THEN CASE
+                                WHEN type = '代投'
+                                    THEN NVL(cost, 0) / (1 + 0.26)
+                                WHEN type = '自投'
+                                    THEN NVL(cost, 0) / (1 + 0.32)
+                       END
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京')
+                       THEN NVL(cost, 0) / (1 + 0.4)
+                   WHEN platform = '百度' AND pos = '百度搜索'
+                       THEN NVL(cost, 0) / (1 + 0.25)
+                   WHEN platform = '百度' AND pos = '百度直播付费流'
+                       THEN NVL(cost, 0) / (1 + 0.35)
+                   WHEN platform IN ('oppp', 'vivo') AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.12)
+                   WHEN platform = '喜马拉雅' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.12) ---20240328 喜马拉雅渠道可以抓取到消耗，新增对应的渠道以及版位以及返点定义
+                   WHEN platform = '腾讯公众号关注' AND type = '自投'
+                       THEN NVL(cost, 0) / (1 + 0.08)
+                   WHEN platform = '腾讯公众号关注' AND type = '代投'
+                       THEN NVL(cost, 0) / (1 + 0.03) -- 20240813 新增腾讯公众号关注的返点
                    ELSE NVL(cost, 0)
                    END
     END                                                                          AS cost_real
