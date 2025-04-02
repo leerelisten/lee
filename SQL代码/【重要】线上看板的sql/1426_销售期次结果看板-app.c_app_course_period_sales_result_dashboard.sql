@@ -112,7 +112,8 @@ SELECT b.goods_name
      , a.pay_sum_d8
 
 FROM (SELECT *
-      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
+      -- 为避免接量期换组，这里一个销售只取一个组,25.4.2日更改口径：如果销售接量期修改架构，导致一个期次内两个架构下同时接量，则取接量多的架构取值
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_num DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = '${datebuf}'
               AND grouptype = '4_海内外x品类x期次x部门x组x销售xSOP'
@@ -137,7 +138,7 @@ SELECT b.*
 FROM this_period_result a
          LEFT JOIN
      (SELECT aa.*, c.`ai_r-squared` AS goal_R_Squared
-      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_group DESC ) AS rn
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY goods_name,sales_name ORDER BY user_num DESC ) AS rn
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = '${datebuf}'
               AND cat = '太极'
