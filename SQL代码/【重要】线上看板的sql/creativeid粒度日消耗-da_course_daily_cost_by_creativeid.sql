@@ -32,43 +32,12 @@ CREATE EXTERNAL TABLE IF NOT EXISTS da.da_course_daily_cost_by_creativeid
     STORED AS ORC
     LOCATION '/dw/da/da_course_daily_cost_by_creativeid';
 
-
-INSERT INTO da.da_course_daily_cost_by_sucaiid PARTITION (dt)
-SELECT d_date
-     , cat
-     , platform
-     , price
-     , mobile
-     , link_type_v1
-     , link_type_v2
-     , pos
-     , null as ad_department
-     , name
-     , advertiser_name
-     , cost_id
-     , agent
-     , ad_id
-     , sucai_id
-     , sucai_name
-     , sucai_type
-     , type
-     , cost
-     , cost_real
-     , show_cnt
-     , click_cnt
-     , pay_cnt
-     , convert_cnt
-     , json_data
-     , dt
-FROM temp.da_course_daily_cost_by_sucaiid;
-
 SET hive.exec.compress.output=TRUE;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=2048;
 SET mapreduce.reduce.memory.mb=2048;
-
 
 
 SET hive.execution.engine=tez;
