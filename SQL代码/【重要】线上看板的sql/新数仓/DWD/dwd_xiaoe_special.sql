@@ -95,17 +95,19 @@ FROM (SELECT *
 -- 剔除单节课程
               AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
               --AND goods_name RLIKE '太极|柔骨活血|道门八段锦|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|太极复学|面部三维驻颜|(系统课|试学课)$'
+              -- 25.04.03日，部分导学课智能关联测试期次需要计入正式期次，使用此条件进行筛选，
+              AND (goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (goods_name NOT LIKE '%测试%'))
               AND label_name = ''
               AND goods_name IS NOT NULL
               AND goods_name != ''
 -- 剔除测试
               AND is_deleted = 0
 --   AND created_at > '2024-05-01 00:00:00'
-              -- 只匹配 240902 或 20240902 类型的日期
-              --AND goods_name RLIKE '(^|[^\\d])(\\d{6}|\\d{8})($|[^\\d])'
-              -- 剔除日期匹配到手机号码的，或者未知的日期
-              --AND SUBSTR(REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})'), 1, 1) >= 2
-            ) aa
+               -- 只匹配 240902 或 20240902 类型的日期
+               --AND goods_name RLIKE '(^|[^\\d])(\\d{6}|\\d{8})($|[^\\d])'
+               -- 剔除日期匹配到手机号码的，或者未知的日期
+               --AND SUBSTR(REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})'), 1, 1) >= 2
+           ) aa
       WHERE rn = 1) a
          LEFT JOIN
      dw.tdlive_xiaoe_class b
