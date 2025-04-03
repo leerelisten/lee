@@ -75,7 +75,9 @@ WITH tmp1 AS (SELECT m.member_id
               WHERE xs.goods_name LIKE '%训练营%'
                 AND xs.goods_name NOT LIKE '%老学员%'
                 AND xs.goods_name LIKE '%太极%'
-                AND xs.goods_name NOT LIKE '%测试%'
+--                 AND xs.goods_name NOT LIKE '%测试%'
+                --  背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+                AND (xs.goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (xs.goods_name NOT LIKE '%测试%'))
                 AND m.member_sales_id NOT IN (0, 303)
               GROUP BY m.member_id
               HAVING COUNT(1) > 1)
@@ -213,7 +215,9 @@ WITH tmp1 AS (SELECT m.member_id
                                WHERE xs.goods_name LIKE '%训练营%'
                                  AND xs.goods_name NOT LIKE '%老学员%'
                                  AND xs.goods_name LIKE '%太极%'
-                                 AND xs.goods_name NOT LIKE '%测试%'
+--                                  AND xs.goods_name NOT LIKE '%测试%'
+                                 --  背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+                                 AND (xs.goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (xs.goods_name NOT LIKE '%测试%'))
                                  AND m.member_sales_id NOT IN (0, 303)
                                  AND m.member_id IN (SELECT * FROM tmp1)) t
                          WHERE rnum > 1) e -- 判断是否重复
