@@ -197,7 +197,8 @@ WITH tmp1 AS (SELECT m.member_id
            FROM dw.dws_sale_camping_user_day
            WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
              AND is_abroad = '国内'
-             AND (goods_name NOT LIKE '%测试%')
+             --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--              AND (goods_name NOT LIKE '%测试%')
              AND (platform_name != '小糖私域' OR pos != '私域群活码')) a
               LEFT JOIN cac c -- 消耗数据
                         ON c.cost_id = a.cost_id2 AND c.d_date = a.d_date

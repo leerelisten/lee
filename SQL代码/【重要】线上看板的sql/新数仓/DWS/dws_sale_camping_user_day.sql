@@ -500,7 +500,8 @@ FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'
         AND TO_DATE(created_at) <= '${datebuf}'
-        AND goods_name NOT LIKE '%测试%' --20241114新增剔除测试数据逻辑
+    --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--         AND goods_name NOT LIKE '%测试%' --20241114新增剔除测试数据逻辑
      ) a
          LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
                    ON a.xe_id = b.user_id

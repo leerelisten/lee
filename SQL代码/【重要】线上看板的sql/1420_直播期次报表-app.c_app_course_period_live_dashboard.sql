@@ -150,7 +150,8 @@ WITH cost AS
                      AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                                         SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
                      AND a.created_at >= '2024-05-01'
-                     AND a.goods_name NOT LIKE '%测试%'
+                     --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--                      AND a.goods_name NOT LIKE '%测试%'
                      AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
 
 )

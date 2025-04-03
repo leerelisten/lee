@@ -101,7 +101,8 @@ FROM (SELECT *
         AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
                            SUBSTR(goods_name, 6, 2))) >= '2024-05-01'
         AND created_at >= '2024-05-01'
-        AND goods_name NOT LIKE '%测试%'
+        --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--         AND goods_name NOT LIKE '%测试%'
         AND member_status = 1
         AND trade_state IN ('SUCCESS', 'PREPARE')
         AND sales_id > 0

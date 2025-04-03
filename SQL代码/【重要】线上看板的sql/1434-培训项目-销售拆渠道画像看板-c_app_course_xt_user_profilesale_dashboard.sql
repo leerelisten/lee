@@ -42,11 +42,52 @@ SET mapreduce.reduce.memory.mb=2048;
 -- set hive.execution.engine = tez;   -- 潘孟姣240910：表里用了tez引擎和unionall操作，导致数据写入dt下的不同分区了，impala加载不出来
 
 CREATE TEMPORARY TABLE c_app_course_xt_user_profile_ten_goods AS
-SELECT *
+SELECT
+    d_date
+     ,cat
+     ,member_id
+     ,contact_ex_nickname
+     ,phone
+     ,goods_name
+     ,department
+     ,user_group
+     ,sales_name
+     ,cost_id
+     ,wx_rel_status
+     ,is_get_ticket
+     ,xe_id
+     ,h5_id
+     ,ad_department
+     ,platform_name
+     ,pos
+     ,price
+     ,mobile
+     ,link_type_v2
+     ,wx_add_time
+     ,pay_num
+     ,pay_sum
+     ,collect_time
+     ,form_name
+     ,form_cat
+     ,extra
+     ,sex
+     ,address
+     ,city_level
+     ,age
+     , case when goods_name like '%道门八段锦%' then age else age_level end as age_level
+     ,work
+     ,taiji_exp
+     ,taiji_basic
+     ,taiji_hope
+     ,taiji_cause
+     ,taiji_interest
+     ,taiji_influence
+     ,is_abroad
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
-  AND goods_name NOT LIKE '%测试%'
+  --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--   AND goods_name NOT LIKE '%测试%'
   AND goods_name IS NOT NULL
   AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
                      SUBSTR(goods_name, 6, 2))) BETWEEN DATE_SUB(CURRENT_DATE, 12) AND DATE_SUB(CURRENT_DATE, 1)
