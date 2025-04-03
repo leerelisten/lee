@@ -131,6 +131,7 @@ WITH tmp1 AS (SELECT m.member_id
            WHERE dt = '${datebuf}'
              -- 剔除海外
              AND is_abroad = '国内'
+             AND (goods_name NOT LIKE '%测试%')
              AND (platform_name != '小糖私域' OR pos != '私域群活码')) a
               LEFT JOIN cac c -- 消耗数据
                         ON c.cost_id = a.cost_id2 AND c.d_date = a.d_date
