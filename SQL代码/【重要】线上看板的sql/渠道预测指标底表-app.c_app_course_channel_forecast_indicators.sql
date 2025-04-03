@@ -257,7 +257,7 @@ WITH tmp1 AS (SELECT m.member_id
        -- AND a.member_status = 1
        AND a.trade_state IN ('SUCCESS', 'PREPARE')
        AND a.sales_id > 0
-       AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 32), 'yyMMdd')
+       AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 60), 'yyMMdd')
        AND SUBSTR(a.goods_name, 2, 6) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 0), 'yyMMdd')
        AND a.goods_name RLIKE '太极')
    , old_user_30 AS (SELECT member_id AS oldid
@@ -425,7 +425,7 @@ FROM (SELECT cat
                LEFT JOIN old_user_30 c
                          ON a.member_id = c.oldid
                              AND a.goods_name = c.goods_name
-      WHERE SUBSTR(goods_name_period, 1, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 32), 'yyMMdd')
+      WHERE SUBSTR(goods_name_period, 1, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 60), 'yyMMdd')
         AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
       GROUP BY cat
              , goods_name_period
