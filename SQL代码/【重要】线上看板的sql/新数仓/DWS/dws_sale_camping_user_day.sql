@@ -159,6 +159,7 @@ SELECT a.member_id
                THEN '腾讯pcad(北京)'
            WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-13' AND '2025-03-17'
                THEN '腾讯优量汇(北京)'
+           WHEN a.platform_name = '腾讯公众号关注' and a.pos = '腾讯朋友圈' AND TO_DATE(a.created_at) BETWEEN '2025-04-01' AND '2025-04-03' THEN '腾讯公众号关注-腾讯朋友圈'
            ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id

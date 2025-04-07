@@ -82,6 +82,7 @@ WITH base AS
                      WHEN t2.d_pos = '腾讯优量汇(北京)' AND cdate BETWEEN '2025-03-13' AND '2025-03-17' THEN '腾讯优量汇(北京)'
                      WHEN t2.d_pos = '抖音信息流下载' AND cdate >= '2025-03-30' THEN '太极APP-抖音信息流下载'
                      WHEN t2.d_pos = '腾讯信息流下载' AND cdate >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
+                     WHEN  t2.d_platform = '腾讯公众号关注' AND  t2.d_pos = '腾讯朋友圈' AND cdate BETWEEN '2025-04-01' and '2025-04-03' then '腾讯公众号关注-腾讯朋友圈'
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
