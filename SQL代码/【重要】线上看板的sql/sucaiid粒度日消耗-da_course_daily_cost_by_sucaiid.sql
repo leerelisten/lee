@@ -109,11 +109,15 @@ WITH base AS
                          THEN '二类'
                      WHEN cost_id IN ('1814944332971019', '1814944332404761', '1814944432991243')
                          THEN '二类'
-                     when cdate >= '2025-04-07'
-                         and cost_id = '1803724961072330'
-                         then '二类'
+                     WHEN cdate >= '2025-04-07'
+                         AND cost_id = '1803724961072330'
+                         THEN '二类'
+                 -- 25.4.7 樊启斌确认，抖音信息流北京全部为二类账号
+                     WHEN cdate >= '2025-04-07'
+                         AND d_pos = '头条信息流(北京)'
+                         THEN '二类'
                      ELSE '其他'
-                 END                           AS douyin_type
+                 END                   AS douyin_type
                , '自运营'              AS douyin_flag
                , t1.json_data
           FROM (SELECT cdate         --抓取日期
@@ -191,7 +195,7 @@ SELECT dt                                                                       
      , type
      , cost
      , CASE
-           when dt >= '2025-04-03' then 
+           WHEN dt >= '2025-04-03' THEN
                CASE
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
                        THEN NVL(cost, 0) / (1 + 0.00)
@@ -264,24 +268,28 @@ SELECT dt                                                                       
                         open_agent IN ('微盟', '北京微盟') AND
                         operation_agent = '引领'
                        THEN NVL(cost, 0)
-                       
+
                    -- 百度渠道0403起使用新返点
                    WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
-                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.30)
-                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.301) 
-                                 else NVL(cost, 0) end
+                       THEN CASE
+                                WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
+                                WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
+                                ELSE NVL(cost, 0) END
                    WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
-                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.35)
-                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.351) 
-                                 else NVL(cost, 0) end
+                       THEN CASE
+                                WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
+                                WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
+                                ELSE NVL(cost, 0) END
                    WHEN platform = '百度' AND type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
-                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.33)
-                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.331) 
-                                 else NVL(cost, 0) end
+                       THEN CASE
+                                WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
+                                WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
+                                ELSE NVL(cost, 0) END
                    WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
-                       THEN case when open_agent in ('聚创','优矩') then NVL(cost, 0) / (1 + 0.38)
-                                 when open_agent = '爱德' then NVL(cost, 0) / (1 + 0.381) 
-                                 else NVL(cost, 0) end
+                       THEN CASE
+                                WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
+                                WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
+                                ELSE NVL(cost, 0) END
 
                    WHEN platform = '百度' AND pos = '百度直播付费流'
                        THEN NVL(cost, 0) / (1 + 0.59)
@@ -305,7 +313,7 @@ SELECT dt                                                                       
                    ELSE NVL(cost, 0)
                    END
 
-           WHEN dt >= '2025-01-01' and dt <= '2025-04-02' THEN
+           WHEN dt >= '2025-01-01' AND dt <= '2025-04-02' THEN
                CASE
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
                        THEN NVL(cost, 0) / (1 + 0.00)
