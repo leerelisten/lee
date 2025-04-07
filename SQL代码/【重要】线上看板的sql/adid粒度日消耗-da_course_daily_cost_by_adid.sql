@@ -67,6 +67,7 @@ WITH base AS
                      WHEN t1.advertiser_id = '直播二组-视频号直播（瑜伽）' THEN '腾讯视频号直播付费流（瑜伽）'
                      WHEN t1.advertiser_id = '非标-太极APP（抖音）' THEN '抖音信息流下载'
                      WHEN t1.advertiser_id = '非标-太极APP（腾讯）' THEN '腾讯信息流下载'
+                     WHEN t1.advertiser_id = '非标-太极APP（快手）' THEN '快手信息流下载'
                      WHEN t1.advertiser_id = '海外投放组-谷歌（东南亚）' THEN '谷歌（东南亚）'
                      WHEN t1.advertiser_id = '海外投放组-谷歌（北美）' THEN '谷歌（北美）'
                      WHEN t1.advertiser_id = '海外投放组-脸书（东南亚）' THEN '脸书（东南亚）'
