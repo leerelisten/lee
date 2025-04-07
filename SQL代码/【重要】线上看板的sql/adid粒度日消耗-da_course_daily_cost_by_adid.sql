@@ -130,6 +130,9 @@ WITH base AS
                          THEN '二类'
                      WHEN cost_id IN ('1814944332971019', '1814944332404761', '1814944432991243')
                          THEN '二类'
+                     when cdate >= '2025-04-07'
+                         and cost_id = '1803724961072330'
+                         then '二类'
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
