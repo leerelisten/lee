@@ -197,6 +197,7 @@ WITH cost AS
        --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
 --        AND a.goods_name NOT LIKE '%测试%'
        AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
+      AND h5_id NOT IN (906,419)
     )
    , user_num AS
     (SELECT cost_id2
