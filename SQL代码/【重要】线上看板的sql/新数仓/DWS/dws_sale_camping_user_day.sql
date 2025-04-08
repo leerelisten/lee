@@ -136,6 +136,11 @@ SELECT a.member_id
      -- 25.11.26 lyf合并cost_id2逻辑
      , CASE
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+    -- 25.4.8日新增，直播二组复投千川直播
+           WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
+                TO_DATE(a.created_at) <= '2025-03-31' THEN '直播三组-千川直播'
+           WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
+                TO_DATE(a.created_at) > '2025-03-31' THEN '直播二组-千川直播'
     -- 25.3.28新增9.9 元测试。
            WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND price = '9.9元' THEN '直播二组-视频号直播测试'
            WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
@@ -160,7 +165,8 @@ SELECT a.member_id
                THEN '腾讯pcad(北京)'
            WHEN a.pos = '腾讯优量汇(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-13' AND '2025-03-17'
                THEN '腾讯优量汇(北京)'
-           WHEN a.platform_name = '腾讯公众号关注' and a.pos = '腾讯朋友圈' AND TO_DATE(a.created_at) BETWEEN '2025-04-01' AND '2025-04-03' THEN '腾讯公众号关注-腾讯朋友圈'
+           WHEN a.platform_name = '腾讯公众号关注' AND a.pos = '腾讯朋友圈' AND
+                TO_DATE(a.created_at) BETWEEN '2025-04-01' AND '2025-04-03' THEN '腾讯公众号关注-腾讯朋友圈'
            ELSE NVL(a.cost_id, '99999') END                                          AS cost_id2
      , a.ad_id
      , a.sucai_id
@@ -475,7 +481,7 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）','快手信息流下载')
+                          '千川直播（虚拟）', '快手信息流下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
@@ -502,7 +508,7 @@ FROM (SELECT *
       FROM dw.dwd_xt_user
       WHERE dt = '${datebuf}'
         AND TO_DATE(created_at) <= '${datebuf}'
-    --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+         --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
 --         AND goods_name NOT LIKE '%测试%' --20241114新增剔除测试数据逻辑
      ) a
          LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b

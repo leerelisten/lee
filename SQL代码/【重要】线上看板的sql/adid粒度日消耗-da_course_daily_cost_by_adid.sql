@@ -46,6 +46,8 @@ WITH base AS
                      ELSE t2.d_cat END         AS cat
                , CASE
                      WHEN t1.advertiser_id RLIKE '直播一组' THEN '抖音'
+                 -- 25.4.8日新增，复投千川直播
+                     WHEN t1.advertiser_id = '直播二组-千川直播' THEN '抖音'
                      WHEN t1.advertiser_id RLIKE '直播二组' THEN '腾讯'
                      WHEN t1.advertiser_id RLIKE '直播三组' THEN '抖音'
                      ELSE t2.d_platform END    AS platform
@@ -54,6 +56,7 @@ WITH base AS
                , t2.link_type_v1
                , t2.link_type_v2
                , CASE
+                     WHEN t1.advertiser_id = '直播二组-千川直播' THEN '千川直播'
                      WHEN t1.advertiser_id = '直播一组-本地推直播' THEN '本地推直播'
                  -- 25.3.28 ,添加直播二组9.9元测试
                      WHEN t1.advertiser_id = '直播二组-视频号直播测试' THEN '腾讯视频号直播付费流'
@@ -83,7 +86,8 @@ WITH base AS
                      WHEN t2.d_pos = '腾讯优量汇(北京)' AND cdate BETWEEN '2025-03-13' AND '2025-03-17' THEN '腾讯优量汇(北京)'
                      WHEN t2.d_pos = '抖音信息流下载' AND cdate >= '2025-03-30' THEN '太极APP-抖音信息流下载'
                      WHEN t2.d_pos = '腾讯信息流下载' AND cdate >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
-                     WHEN  t2.d_platform = '腾讯公众号关注' AND  t2.d_pos = '腾讯朋友圈' AND cdate BETWEEN '2025-04-01' and '2025-04-03' then '腾讯公众号关注-腾讯朋友圈'
+                     WHEN t2.d_platform = '腾讯公众号关注' AND t2.d_pos = '腾讯朋友圈' AND
+                          cdate BETWEEN '2025-04-01' AND '2025-04-03' THEN '腾讯公众号关注-腾讯朋友圈'
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
@@ -159,6 +163,7 @@ WITH base AS
                                                            '直播二组-视频号直播测试',
                                                            '直播二组-视频号直播',
                                                            '直播三组-千川直播',
+                                                           '直播二组-千川直播',
                                                            '直播一组-千川直播（虚拟）',
                                                            '非标-太极APP（抖音）',
                                                            '非标-大屏',
