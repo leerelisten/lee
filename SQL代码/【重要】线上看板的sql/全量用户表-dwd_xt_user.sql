@@ -941,9 +941,9 @@ WITH base_user_row_data
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18)
              --20250312 当渠道为脸书从report_link中抓取投放计划id
                       WHEN t1.platform = 'google'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id=') + 11, 12) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id=') + 11, 12)) = 12
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id=') + 11, 12)
+                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11) RLIKE '^\\d+$'--数字
+                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11)) = 11
+                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11)
              --20250328 当渠道为谷歌从report_link中抓取投放计划id
                       ELSE 'other'
              END                                                                                   ad_id
