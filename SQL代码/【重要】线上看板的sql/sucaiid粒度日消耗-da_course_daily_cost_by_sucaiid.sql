@@ -297,13 +297,11 @@ SELECT dt                                                                       
                    WHEN platform = '太极APP'
                        THEN CASE
                                 WHEN pos = '抖音信息流下载' THEN 
-                                    case when dt > '2025-04-08' then 
                                             case when open_agent in ('广知','云流量','引领') then NVL(cost, 0) 
                                                  when open_agent = '经纬' then NVL(cost, 0) * 1.03
                                                  when open_agent = '聚拓' then NVL(cost, 0) * 1.04
                                                 else NVL(cost, 0)
-                                            end 
-                                         else NVL(cost, 0) / (1 + 0.01) end    
+                                            end   
                                 WHEN pos = '腾讯信息流下载' THEN
                                     CASE
                                         WHEN open_agent = '微盟' THEN NVL(cost, 0) / (1 + 0.01)
@@ -407,7 +405,12 @@ SELECT dt                                                                       
 
                    WHEN platform = '太极APP'
                        THEN CASE
-                                WHEN pos = '抖音信息流下载' THEN NVL(cost, 0) / (1 + 0.01)
+                                WHEN pos = '抖音信息流下载' THEN 
+                                            case when open_agent in ('广知','云流量','引领') then NVL(cost, 0) 
+                                                 when open_agent = '经纬' then NVL(cost, 0) * 1.03
+                                                 when open_agent = '聚拓' then NVL(cost, 0) * 1.04
+                                                else NVL(cost, 0)
+                                            end   
                                 WHEN pos = '腾讯信息流下载' THEN
                                     CASE
                                         WHEN open_agent = '微盟' THEN NVL(cost, 0) / (1 + 0.01)
