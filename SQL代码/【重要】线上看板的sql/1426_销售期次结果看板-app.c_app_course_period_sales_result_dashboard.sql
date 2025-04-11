@@ -142,6 +142,7 @@ FROM this_period_result a
             FROM app.c_app_course_period_sales_dashboard
             WHERE dt = '${datebuf}'
               AND cat = '太极'
+              AND is_abroad = '国内'
               AND grouptype = '4_海内外x品类x期次x部门x组x销售xSOP'
               AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
               AND department IN ('AI-销售一部',
