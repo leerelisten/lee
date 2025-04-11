@@ -83,7 +83,7 @@ FROM (SELECT *, RANK() OVER (ORDER BY SUBSTR(goods_name, 2, 6) DESC,user_num DES
         AND is_abroad = '国内'
         AND grouptype = '1_海内外x品类x期次'
 --         AND goods_name RLIKE '•5天训练营$'
-        AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -6), 'YYMMdd')
+        AND SUBSTR(goods_name, 2, 6) <= DATE_FORMAT(DATE_ADD('${datebuf}', -7), 'YYMMdd')
         AND user_num >= 30) a
 WHERE rn = 1
 ;
