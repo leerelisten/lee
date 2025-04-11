@@ -128,6 +128,7 @@ SELECT a.id
      , a.h5_id
      , a.channel_pagestat_id
      , a.sys_shop_id
+     , null as conversion_stage
 FROM result a
          -- inner join去除测试商品
          INNER JOIN
