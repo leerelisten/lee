@@ -45,7 +45,8 @@ SELECT id
      , IF(course_config = '', NULL, course_config)     AS course_config
      , IF(search_tag = '', NULL, search_tag)           AS search_tag
      , is_debug
-     , ai_version
+     --0412期江诗韵 需要调整成AI 并且ai版本不能归属a或者b 这里临时置为8
+     , CASE  when  training_camp_id = 'p_67ed0975e4b0694c5ab7f029' and userids = 'jiangshiyun01_3681' then  8 else ai_version end as ai_version
      , IF(room_emoji = '', NULL, room_emoji)           AS room_emoji
 FROM ods.ods_crm_projects
 WHERE name NOT LIKE '%测试%'
@@ -57,5 +58,12 @@ WHERE name NOT LIKE '%测试%'
                                                                                         'huyanan_4248',
                                                                                         'tangyaping_3017',
                                                                                         'wangziheng_2972'
-    )))
+    ))
+    OR (
+           --0412期江诗韵 需要调整成AI
+                   training_camp_id = 'p_67ed0975e4b0694c5ab7f029'
+               and userids = 'jiangshiyun01_3681'
+           )
+
+    )
 ;
