@@ -136,6 +136,7 @@ SELECT a.member_id
      -- 25.11.26 lyf合并cost_id2逻辑
      , CASE
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+
     -- 25.4.8日新增，直播二组复投千川直播
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
                 TO_DATE(a.created_at) <= '2025-03-31' THEN '直播三组-千川直播'
@@ -151,6 +152,8 @@ SELECT a.member_id
            WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（腾讯）'
+    -- 25.4.14日新增，太极APP-百度搜索或信息流下载
+           WHEN a.pos = '百度信息流下载' AND TO_DATE(a.created_at) >= '2025-04-14' THEN '非标-太极APP（百度）'
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN a.pos = '快手信息流下载' THEN '非标-太极APP（快手）' --20250407增加快手信息流下载
