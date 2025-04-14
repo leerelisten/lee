@@ -96,6 +96,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     ifok4                int COMMENT 'D4完课例子数(个)',
     ifcome5              int COMMENT 'D5到课例子数(个)',
     ifok5                int COMMENT 'D5完课例子数(个)',
+    m_olduv_rate         float COMMENT '重复例子占比(%)',
+    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
     permission           string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
@@ -114,7 +116,7 @@ SET mapreduce.reduce.memory.mb=8192;
 
 
 -- 改用账户日CAC进行计算
-WITH cost AS
+CREATE TEMPORARY TABLE cost AS
     (SELECT cost_id
           , d_date
           , SUM(cost)      AS cost
@@ -122,8 +124,11 @@ WITH cost AS
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
      GROUP BY cost_id
-            , d_date)
-   , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+            , d_date);
+
+
+
+CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT a.member_id
           , a.cat
           , a.ad_department
@@ -197,8 +202,11 @@ WITH cost AS
        --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
 --        AND a.goods_name NOT LIKE '%测试%'
        AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
-    )
-   , user_num AS
+    );
+
+
+CREATE TEMPORARY TABLE
+    user_num AS
     (SELECT cost_id2
           , d_date
           , COUNT(*) num
@@ -209,8 +217,11 @@ WITH cost AS
        AND sales_id > 0
      -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
-            , d_date)
-   , cac AS
+            , d_date);
+
+
+
+CREATE TEMPORARY TABLE cac AS
     (SELECT a.cost_id
           , a.d_date
           , NVL(a.cost / b.num, 0)      AS cac
@@ -218,8 +229,11 @@ WITH cost AS
      FROM cost a
               LEFT JOIN user_num b
                         ON a.cost_id = b.cost_id2
-                            AND a.d_date = b.d_date)
-   , user_info AS
+                            AND a.d_date = b.d_date);
+
+
+
+CREATE TEMPORARY TABLE user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
@@ -273,20 +287,62 @@ WITH cost AS
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
-                               AND d.d_date = a.d_date)
-   , mid AS
+                               AND d.d_date = a.d_date);
+
+
+
+CREATE TEMPORARY TABLE olduser AS
+    (SELECT member_id AS oldid
+          , goods_name
+     FROM (SELECT member_id
+                , goods_name
+                , created_at
+                , cat
+                , LAG(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC) AS lasttime
+           FROM dw.dwd_xt_user
+           WHERE dt = '${datebuf}'
+             AND TO_DATE(created_at) <= '${datebuf}'
+             AND member_status = 1
+             AND trade_state IN ('SUCCESS', 'PREPARE')
+             AND sales_id > 0) t
+     WHERE lasttime IS NOT NULL
+     GROUP BY member_id, goods_name);
+
+
+
+CREATE TEMPORARY TABLE olduser30 AS
+    (SELECT member_id AS oldid
+          , goods_name
+     FROM (SELECT member_id
+                , goods_name
+                , created_at
+                , cat
+                , UNIX_TIMESTAMP(created_at) -
+                  UNIX_TIMESTAMP(LAG(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
+           FROM dw.dwd_xt_user
+           WHERE dt = '${datebuf}'
+             AND TO_DATE(created_at) <= '${datebuf}'
+             AND member_status = 1
+             AND trade_state IN ('SUCCESS', 'PREPARE')
+             AND sales_id > 0) t
+     WHERE timediff <= 30 * 24 * 3600
+     GROUP BY member_id, goods_name);
+
+
+
+CREATE TEMPORARY TABLE mid AS
     ( -- 按期次+投放属性聚合用户
-        SELECT TO_DATE(created_at)                                                                AS d_date
-             , is_abroad
-             , goods_name
-             , cat
-             , ad_department
-             , platform_name
-             , price
-             , link_type_v2
-             , mobile
-             , pos
-             , h5_id
+        SELECT TO_DATE(user_info.created_at)                                                                AS d_date
+             , user_info.is_abroad
+             , user_info.goods_name
+             , user_info.cat
+             , user_info.ad_department
+             , user_info.platform_name
+             , user_info.price
+             , user_info.link_type_v2
+             , user_info.mobile
+             , user_info.pos
+             , user_info.h5_id
              , CONCAT('id_', cost_id)                                                             AS cost_id
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
@@ -372,20 +428,32 @@ WITH cost AS
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
+
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
+                        NULL))                                                                    AS olduser_num        -- 老用户例子数
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
+                        NULL))                                                                    AS olduser_num30      -- 老用户例子数30
         FROM user_info
-        GROUP BY TO_DATE(created_at)
-               , is_abroad
-               , goods_name
-               , cat
-               , ad_department
-               , platform_name
-               , price
-               , link_type_v2
-               , mobile
-               , pos
-               , h5_id
-               , CONCAT('id_', cost_id))
-   , c_app_course_period_ad_dashboard AS
+                 LEFT JOIN olduser
+                           ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
+                 LEFT JOIN olduser30
+                           ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
+        GROUP BY TO_DATE(user_info.created_at)
+               , user_info.is_abroad
+               , user_info.goods_name
+               , user_info.cat
+               , user_info.ad_department
+               , user_info.platform_name
+               , user_info.price
+               , user_info.link_type_v2
+               , user_info.mobile
+               , user_info.pos
+               , user_info.h5_id
+               , CONCAT('id_', cost_id));
+
+
+
+CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
     (SELECT '${datebuf}'                                                AS d_date
           , is_abroad
           , goods_name
@@ -400,7 +468,7 @@ WITH cost AS
                 WHEN 17 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
                 WHEN 16 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
             END                                                         AS grouptype
-          , NVL(cat, 'ALL-汇总')                                        AS cat --20241125新增品类
+          , NVL(cat, 'ALL-汇总')                                        AS cat           --20241125新增品类
           , NVL(ad_department, 'ALL-汇总')                              AS ad_department
           , NVL(platform_name, 'ALL-汇总')                              AS platform_name
           , NVL(pos, 'ALL-汇总')                                        AS pos
@@ -469,6 +537,8 @@ WITH cost AS
           , SUM(ifok4)                                                  AS ifok4
           , SUM(ifcome5)                                                AS ifcome5
           , SUM(ifok5)                                                  AS ifok5
+          , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)              AS m_olduv_rate-- 老用户例子占比
+          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)            AS m_olduv_rate30-- 老用户例子占比30
      FROM mid
      GROUP BY is_abroad
             , goods_name
@@ -493,17 +563,14 @@ WITH cost AS
             , mobile)                                                                              -- 00000010001
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
             , cost_id)                                                                             -- 00000010000
-         ))
+         ));
 
 
 INSERT
-OVERWRITE
-TABLE
-app.c_app_course_period_ad_dashboard
-PARTITION
-(
-dt = '${datebuf}'
-)
+    OVERWRITE
+    TABLE app.c_app_course_period_ad_dashboard
+    PARTITION
+    (dt = '${datebuf}')
 SELECT a.d_date
      , a.is_abroad
      , a.goods_name
@@ -577,8 +644,10 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
+     , a.m_olduv_rate
+     , a.m_olduv_rate30
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
-FROM c_app_course_period_ad_dashboard a
+FROM c_app_course_period_ad_dashboard_temp a
          LEFT JOIN (SELECT is_abroad
                          , cat
                          , platform_name
@@ -669,3 +738,7 @@ GROUP BY a.d_date
        , a.ifok4
        , a.ifcome5
        , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+
+
