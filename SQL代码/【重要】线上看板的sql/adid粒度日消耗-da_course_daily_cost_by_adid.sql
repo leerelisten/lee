@@ -71,7 +71,6 @@ WITH base AS
                      WHEN t1.advertiser_id = '非标-太极APP（抖音）' THEN '抖音信息流下载'
                      WHEN t1.advertiser_id = '非标-太极APP（腾讯）' THEN '腾讯信息流下载'
                      WHEN t1.advertiser_id = '非标-太极APP（百度）' THEN '百度信息流下载'
-                     WHEN t1.advertiser_id = '非标-太极APP（腾讯）' THEN '百度信息流下载'
                      WHEN t1.advertiser_id = '非标-太极APP（快手）' THEN '快手信息流下载'
                      WHEN t1.advertiser_id = '海外投放组-谷歌（东南亚）' THEN '谷歌（东南亚）'
                      WHEN t1.advertiser_id = '海外投放组-谷歌（北美）' THEN '谷歌（北美）'
