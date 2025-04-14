@@ -290,7 +290,7 @@ CREATE TEMPORARY TABLE user_info AS
                                AND d.d_date = a.d_date);
 
 
-
+-- 25.04.14，新增重复用户选项，口径：太极和八段锦一起剃重。
 CREATE TEMPORARY TABLE olduser AS
     (SELECT member_id AS oldid
           , goods_name
@@ -298,7 +298,7 @@ CREATE TEMPORARY TABLE olduser AS
                 , goods_name
                 , created_at
                 , cat
-                , LAG(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC) AS lasttime
+                , LAG(created_at) OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC) AS lasttime
            FROM dw.dwd_xt_user
            WHERE dt = '${datebuf}'
              AND TO_DATE(created_at) <= '${datebuf}'
@@ -309,7 +309,6 @@ CREATE TEMPORARY TABLE olduser AS
      GROUP BY member_id, goods_name);
 
 
-
 CREATE TEMPORARY TABLE olduser30 AS
     (SELECT member_id AS oldid
           , goods_name
@@ -318,7 +317,8 @@ CREATE TEMPORARY TABLE olduser30 AS
                 , created_at
                 , cat
                 , UNIX_TIMESTAMP(created_at) -
-                  UNIX_TIMESTAMP(LAG(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
+                  UNIX_TIMESTAMP(LAG(created_at)
+                                     OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC)) AS timediff
            FROM dw.dwd_xt_user
            WHERE dt = '${datebuf}'
              AND TO_DATE(created_at) <= '${datebuf}'
@@ -332,7 +332,7 @@ CREATE TEMPORARY TABLE olduser30 AS
 
 CREATE TEMPORARY TABLE mid AS
     ( -- 按期次+投放属性聚合用户
-        SELECT TO_DATE(user_info.created_at)                                                                AS d_date
+        SELECT TO_DATE(user_info.created_at)                                                      AS d_date
              , user_info.is_abroad
              , user_info.goods_name
              , user_info.cat
