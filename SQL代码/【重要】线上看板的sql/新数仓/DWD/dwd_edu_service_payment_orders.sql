@@ -71,7 +71,7 @@ SELECT
      , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name
      , dept.name as department
      ,grp.name  as user_group
-     , a.refund_money
+     , (a.refund_money/100) as refund_money
      , a.refund_created_at
      ,  CASE a.order_state
             WHEN 0 THEN '未支付'
