@@ -52,9 +52,10 @@ SELECT GET_JSON_OBJECT(ngx_json, '$.http_host')           AS http_host
      , GET_JSON_OBJECT(ngx_json, '$.responsetime')        AS responsetime
      , GET_JSON_OBJECT(ngx_json, '$.request')             AS request
      , parse_url2(GET_JSON_OBJECT(ngx_json, '$.request')) AS request_json
-     , FROM_UNIXTIME(UNIX_TIMESTAMP(REGEXP_EXTRACT(, '"@timestamp": "(.*?)"', 1), 'yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\''),
-                     'yyyy-MM-dd HH:mm:ss')               AS request_time
-     , GET_JSON_OBJECT(ngx_json, '$.version')             AS version
+     , FROM_UNIXTIME(
+        UNIX_TIMESTAMP(REGEXP_EXTRACT(ngx_json, '"@timestamp": "(.*?)"', 1), 'yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\''),
+        'yyyy-MM-dd HH:mm:ss')                            AS request_time
+     , REGEXP_EXTRACT(ngx_json, '"@version": "(.*?)"', 1) AS version
      , GET_JSON_OBJECT(ngx_json, '$.status')              AS STATUS
      , ngx_json                                           AS row_json
 FROM activity_ngx_data;
