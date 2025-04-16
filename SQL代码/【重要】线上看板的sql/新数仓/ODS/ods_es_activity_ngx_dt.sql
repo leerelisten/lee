@@ -35,7 +35,7 @@ DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
 CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///user/admin/parse_url-3.0-SNAPSHOT.jar';
 
 
-LOAD DATA INPATH '/user/wuhanlexue/es/activity_ngx/${datebuf}/*' OVERWRITE INTO TABLE activity_ngx_data;
+LOAD DATA INPATH '/user/wuhanlexue/es/activity_ngx_bak/${datebuf}/*' OVERWRITE INTO TABLE activity_ngx_data;
 
 
 INSERT OVERWRITE TABLE ods.ods_es_activity_ngx_dt PARTITION (dt = '${datebuf}')
