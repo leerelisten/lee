@@ -46,7 +46,9 @@ SELECT id
      , IF(search_tag = '', NULL, search_tag)           AS search_tag
      , is_debug
      --0412期江诗韵 需要调整成AI 并且ai版本不能归属a或者b 这里临时置为8
-     , CASE  when  training_camp_id = 'p_67ed0975e4b0694c5ab7f029' and userids = 'jiangshiyun01_3681' then  8 else ai_version end as ai_version
+     , CASE
+           WHEN training_camp_id = 'p_67ed0975e4b0694c5ab7f029' AND userids = 'jiangshiyun01_3681' THEN 8
+           ELSE ai_version END                         AS ai_version
      , IF(room_emoji = '', NULL, room_emoji)           AS room_emoji
 FROM ods.ods_crm_projects
 WHERE name NOT LIKE '%测试%'
@@ -61,9 +63,10 @@ WHERE name NOT LIKE '%测试%'
     ))
     OR (
            --0412期江诗韵 需要调整成AI
-                   training_camp_id = 'p_67ed0975e4b0694c5ab7f029'
-               and userids = 'jiangshiyun01_3681'
+           training_camp_id = 'p_67ed0975e4b0694c5ab7f029'
+               AND userids = 'jiangshiyun01_3681'
            )
-
     )
+  -- 0416期胡亚南、段亚轩 0418期崔少科配置的是AI测试，需要计算为人工
+  AND id NOT IN (2192, 2193, 2212)
 ;
