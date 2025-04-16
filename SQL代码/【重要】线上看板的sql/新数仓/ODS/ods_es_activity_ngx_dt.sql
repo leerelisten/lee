@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS ods.ods_es_activity_ngx_dt
     request_json string COMMENT '请求体JSON',
     request_time timestamp COMMENT '请求时间',
     version      string COMMENT '版本',
-    status       string COMMENT '请求状态'
+    status       string COMMENT '请求状态',
+    row_json     string COMMENT '原始json'
 
 )
     COMMENT 'activity项目ngx日志'
@@ -24,7 +25,7 @@ CREATE TABLE IF NOT EXISTS ods.ods_es_activity_ngx_dt
     STORED AS ORC;
 
 
-
+DROP TABLE IF EXISTS activity_ngx_data;
 CREATE TEMPORARY TABLE activity_ngx_data
 (
     ngx_json string COMMENT 'nginx中json字符串'
@@ -34,7 +35,7 @@ DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
 CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///user/admin/parse_url-3.0-SNAPSHOT.jar';
 
 
-LOAD DATA INPATH '/user/wuhanlexue/es/activity_ngx/2025-04-14/*' OVERWRITE INTO TABLE activity_ngx_data;
+LOAD DATA INPATH '/user/wuhanlexue/es/activity_ngx/${datebuf}/*' OVERWRITE INTO TABLE activity_ngx_data;
 
 
 INSERT OVERWRITE TABLE ods.ods_es_activity_ngx_dt PARTITION (dt = '${datebuf}')
@@ -51,8 +52,9 @@ SELECT GET_JSON_OBJECT(ngx_json, '$.http_host')           AS http_host
      , GET_JSON_OBJECT(ngx_json, '$.responsetime')        AS responsetime
      , GET_JSON_OBJECT(ngx_json, '$.request')             AS request
      , parse_url2(GET_JSON_OBJECT(ngx_json, '$.request')) AS request_json
-     , FROM_UNIXTIME(UNIX_TIMESTAMP(GET_JSON_OBJECT(ngx_json, '$.@timestamp'), 'yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\''),
+     , FROM_UNIXTIME(UNIX_TIMESTAMP(REGEXP_EXTRACT(, '"@timestamp": "(.*?)"', 1), 'yyyy-MM-dd\'T\'HH:mm:ss.SSS\'Z\''),
                      'yyyy-MM-dd HH:mm:ss')               AS request_time
-     , GET_JSON_OBJECT(ngx_json, '$.@version')            AS version
+     , GET_JSON_OBJECT(ngx_json, '$.version')             AS version
      , GET_JSON_OBJECT(ngx_json, '$.status')              AS STATUS
+     , ngx_json                                           AS row_json
 FROM activity_ngx_data;
