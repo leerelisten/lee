@@ -1,0 +1,191 @@
+
+CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_refund_orders
+(
+    order_period_name        STRING COMMENT '订单期次名称',
+    member_id                STRING COMMENT '会员ID',
+    h5_id                    STRING COMMENT 'H5 ID',
+    user_id                  STRING COMMENT '用户ID',
+    contact_ex_nickname      STRING COMMENT '用户昵称',
+    mobile                   STRING COMMENT '手机号',
+    created_at               string COMMENT '订单创建时间',
+    pay_time                 string COMMENT '支付时间',
+    resource_id              STRING COMMENT '资源ID',
+    goods_name               STRING COMMENT '商品名称',
+    pay_way                  STRING COMMENT '支付方式',
+    price                    string COMMENT '订单金额',
+    transaction_id           STRING COMMENT '交易ID',
+    out_order_id             STRING COMMENT '外部订单ID',
+    xe_order_id              STRING COMMENT '系统订单ID',
+    sales_name               STRING COMMENT '销售姓名',
+    department               STRING COMMENT '部门',
+    user_group               STRING COMMENT '用户组',
+    refund_money             string COMMENT '退款金额',
+    refund_created_at        string COMMENT '退款时间',
+    order_status_description STRING COMMENT '订单状态描述',
+    order_type               STRING COMMENT '订单类型'
+)
+    COMMENT '教服业绩-退款订单总表'
+    PARTITIONED BY (dt STRING)
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY '\001'
+    STORED AS TEXTFILE;
+
+drop TABLE refund_order_data_all;
+CREATE TEMPORARY TABLE refund_order_data_all as
+SELECT
+    c.goods_name as order_period_name
+     , d.id  as member_id
+     , a.h5_id
+     , a.user_id
+     , d.contact_ex_nickname
+     , d.mobile
+     , a.created_at
+     , a.pay_time
+     , a.resource_id
+     , CASE when a.resource_id RLIKE '^course' then '糖豆舞蹈私教课-月卡' else b.goods_name end as goods_name
+     , CASE
+           WHEN a.pay_way = 0 THEN '微信支付'
+           WHEN a.pay_way = 1 THEN '支付宝支付'
+           WHEN a.pay_way = 2 THEN 'IOS波币支付'
+           WHEN a.pay_way = 3 THEN '安卓波币支付'
+           WHEN a.pay_way = 4 THEN '线下支付'
+           WHEN a.pay_way = 5 THEN '百度支付'
+           WHEN a.pay_way = 6 THEN '微信收付通'
+           WHEN a.pay_way = 14 THEN '支付宝-花呗分期'
+           WHEN a.pay_way = 100 THEN '微信支付-豆豆直播'
+           WHEN a.pay_way = 101 THEN '支付宝扫码'
+           WHEN a.pay_way = 102 THEN '对公账户付款'
+           WHEN a.pay_way = 103 THEN '拆单混合支付'
+           WHEN a.pay_way = 203 THEN '微信h5支付'
+           WHEN a.pay_way = 204 THEN '支付宝手机支付'
+           WHEN a.pay_way = 205 THEN '支付宝花呗'
+           WHEN a.pay_way = 206 THEN '微信公众号支付'
+           WHEN a.pay_way = 207 THEN '余额支付'
+           WHEN a.pay_way = 208 THEN '虚拟币支付'
+           ELSE a.pay_way
+    END AS pay_way
+     , a.price
+     , a.transaction_id
+     , a.out_order_id
+     , a.xe_order_id
+     , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name
+     , dept.name as department
+     ,grp.name  as user_group
+     ,  (a.refund_money/100) as refund_money
+     , a.refund_created_at
+     ,  CASE a.order_state
+            WHEN 0 THEN '未支付'
+            WHEN 1 THEN '支付成功'
+            WHEN 2 THEN '支付失败'
+            WHEN 3 THEN '已退款'
+            WHEN 4 THEN '预付款'
+            WHEN 5 THEN '支付处理中'
+            WHEN 6 THEN '过期自动取消'
+            WHEN 7 THEN '用户手动取消'
+            WHEN 8 THEN '主动全部退款中'
+            WHEN 9 THEN '主动全部退款失败'
+            WHEN 10 THEN '主动全部退款成功'
+            WHEN 11 THEN '发起过部分退款'
+            when 100 THEN '交易关闭'
+            ELSE '未知状态'
+    END AS order_status_description
+     ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type
+
+FROM (
+         SELECT
+
+             a.user_id
+              , a.xe_order_id
+              , a.out_order_id
+              , a.resource_id
+              , a.resource_type
+              , a.transaction_id
+              , a.price
+              , a.order_state
+              , a.pay_time
+              , a.refund_money
+              , a.created_at
+              , a.pay_way
+              , a.refund_created_at
+              , a.department
+              , a.user_group
+              , a.parent_orderno
+              , a.parent_price
+--               , a.department
+              , a.h5_id
+              ,a.order_type
+--               , a.user_group
+              , a.owner_class
+         FROM (
+                  SELECT
+                      user_id
+                       , xe_id as xe_order_id
+                       , out_order_id
+                       , resource_id
+                       , resource_type
+                       , transaction_id
+                       , price
+                       , order_state
+                       , pay_time
+                       , refund_money
+                       , created_at
+                       , pay_way
+                       , refund_created_at
+                       , department
+                       , user_group
+                       , parent_orderno
+                       , parent_price
+--                        , department
+                       , h5_id
+                       ,order_type
+--                        , user_group
+                       , owner_class
+                  FROM dw.tdlive_xiaoe_order
+                  WHERE
+                          refund_created_at >= '2025-02-23 00:00:00'
+                    AND refund_created_at <= '2025-03-31 23:59:59'
+                    and xe_app_id = 'appcafhwq5q8671' --太极
+                    AND  resource_type in ('6', '100006', '8', '100008', '41')
+              ) a
+     ) a
+         LEFT JOIN dw.tdlive_xiaoe_special b --购买商品
+                   ON a.resource_id = b.xe_id
+         left join dw.tdlive_xiaoe_special c --成单期次
+                   on a.owner_class = c.xe_id
+         left join dw.tdlive_xiaoe_member d --获取member_id、mobile、sales_id
+                   on a.user_id = d.xe_id
+         left join  dw.tdlive_xiaoe_vip_member f
+                    on d.id = f.xiaoe_member_id
+                        and a.owner_class = f.xiaoe_order_resource_id
+         left join dw.tdlive_place_sales e --获取销售名称 部门 组
+                   on f.class_sales_id = e.id
+         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+                   ON e.department = dept.id
+         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+                   ON e.user_group = grp.id
+;
+INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-03')
+SELECT
+    order_period_name
+     , member_id
+     , h5_id
+     , user_id
+     , contact_ex_nickname
+     , mobile
+     , created_at
+     , pay_time
+     , resource_id
+     , goods_name
+     , pay_way
+     , price
+     , transaction_id
+     , out_order_id
+     , xe_order_id
+     , sales_name
+     , department
+     , user_group
+     , refund_money
+     , refund_created_at
+     , order_status_description
+     , order_type
+from refund_order_data_all

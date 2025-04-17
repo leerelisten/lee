@@ -86,6 +86,7 @@ SELECT
             WHEN 9 THEN '主动全部退款失败'
             WHEN 10 THEN '主动全部退款成功'
             WHEN 11 THEN '发起过部分退款'
+            when 100 THEN '交易关闭'
             ELSE '未知状态'
     END AS order_status_description
      ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type
@@ -157,7 +158,7 @@ FROM (
                    on a.user_id = d.xe_id
          left join  dw.tdlive_xiaoe_vip_member f
                     on d.id = f.xiaoe_member_id
-                        and a.resource_id = f.xiaoe_order_resource_id
+                        and a.owner_class = f.xiaoe_order_resource_id
          left join dw.tdlive_place_sales e --获取销售名称 部门 组
                    on f.class_sales_id = e.id
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
@@ -165,7 +166,6 @@ FROM (
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
                    ON e.user_group = grp.id
 ;
-
 INSERT OVERWRITE TABLE dwd.dwd_edu_service_payment_orders PARTITION (dt = '2025-03')
 SELECT
        order_period_name
