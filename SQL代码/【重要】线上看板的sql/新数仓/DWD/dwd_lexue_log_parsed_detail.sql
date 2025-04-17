@@ -45,7 +45,9 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dwd.dwd_lexue_log_parsed_detail
     projectid    STRING COMMENT 'projectid 参数',
     p_checked    STRING COMMENT 'p_checked 参数',
     request      STRING COMMENT '原始请求字段',
-    json_str     STRING COMMENT 'JSON 字符串字段'
+    json_str     STRING COMMENT 'JSON 字符串字段',
+    is_ori       STRING COMMENT '1表示原价购买  0表示折扣价购买',
+    ori_price    STRING COMMENT '原价字段'
 )
     COMMENT '解析后的日志表，存储从 request 字段中提取的参数'
     PARTITIONED BY (dt STRING COMMENT '分区字段，按天分区')
@@ -110,6 +112,9 @@ SELECT GET_JSON_OBJECT(request, '$.params.ac')            AS ac
      , GET_JSON_OBJECT(request, '$.params.p_checked')     AS p_checked
      , request
      , json_str
+     --20250417新增 is_ori ori_price字段
+     , GET_JSON_OBJECT(request, '$.params.is_ori')     AS is_ori
+     , GET_JSON_OBJECT(request, '$.params.ori_price')     AS ori_price
 FROM base_Data
 ;
 

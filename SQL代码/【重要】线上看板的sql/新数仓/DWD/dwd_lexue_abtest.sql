@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_lexue_abtest
     link        STRING COMMENT '落地页链接',
     p_status    STRING COMMENT '支付状态',
     order_id    STRING COMMENT '订单ID',
-    mobile_show STRING COMMENT '区分是否收集手机号'
+    mobile_show STRING COMMENT '区分是否收集手机号',
+    is_ori       STRING COMMENT '1表示原价购买  0表示折扣价购买',
+    ori_price    STRING COMMENT '原价字段'
 )
     COMMENT 'dwd层解析后的AB日志明细表'
     PARTITIONED BY (dt STRING COMMENT '分区字段，日期')
@@ -62,6 +64,8 @@ SELECT
      , IF(TRIM(p_status) = '', NULL, p_status)                                                          AS p_status
      , IF(TRIM(order_id) = '', NULL, order_id)                                                          AS order_id
      , IF(TRIM(mobile_show) = '', NULL, mobile_show)                                                    AS mobile_show
+     ,IF(TRIM(is_ori) = '',NULL,is_ori)                                                                 AS is_ori
+     ,IF(TRIM(ori_price) = '',NULL,ori_price)                                                           AS ori_price
 FROM (
 
          SELECT
@@ -91,6 +95,8 @@ FROM (
               ,p_status
               ,order_id
               ,mobile_show
+              ,is_ori
+              ,ori_price
          from  dwd.dwd_lexue_log_parsed_detail
          WHERE dt = '${datebuf}'
            --筛选AB的数据
