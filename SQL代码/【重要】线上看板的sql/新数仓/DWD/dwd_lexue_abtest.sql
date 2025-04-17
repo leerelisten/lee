@@ -103,6 +103,6 @@ FROM (
      )a
          LATERAL VIEW EXPLODE(SPLIT(IF( buckets IS NOT NULL AND buckets <> '', buckets, bucketlist),
                                     ',')) exploded_buckeist AS bucklist
-where  bucklist RLIKE 'link_survey_250219|link_code_250219|link_agreement_250219|link_refuse_250219|link_pop_250219|link_payment_250219'
+where  bucklist RLIKE 'link_survey_250219|link_code_250219|link_agreement_250219|link_refuse_250219|link_pop_250219|link_payment_250219|link_ori_price_250219'
 
 ;
