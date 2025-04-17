@@ -26,7 +26,7 @@ WHERE rn = 1;
 DROP TABLE IF EXISTS temp.high_lv;
 CREATE TABLE temp.high_lv AS
 SELECT od.*, xs.goods_level, pt.order_amount, xs2.goods_level AS owner_level
-FROM (SELECT * FROM dwd.dwd_xiaoe_order_dt WHERE dt = '2025-03-27' AND order_state <> '10') od
+FROM (SELECT * FROM dwd.dwd_xiaoe_order_dt WHERE dt = '2025-04-16' AND order_state <> '10') od
          LEFT JOIN
      temp.xiaoe_special xs
      ON od.special_id = xs.xe_id
@@ -52,12 +52,10 @@ WHERE rk = 1;
 DROP TABLE IF EXISTS temp.user_detail_20250328;
 CREATE TABLE temp.user_detail_20250328 AS
 SELECT SUBSTR(usr.created_at, 1, 7) AS enter_month
-     , usr.cost_id
-     , usr.cost_id2
      , cn.open_agent
      , cn.operation_agent
      , cn.full_version_name
-     , usr.platform_name
+     , usr.platform_name as platform
      , usr.pos
      , usr.ad_department
      , usr.member_id
@@ -69,11 +67,11 @@ SELECT SUBSTR(usr.created_at, 1, 7) AS enter_month
      , lv4.order_amount             AS lv4_pay_sum
 FROM (SELECT *
       FROM dw.dws_sale_camping_user_day
-      WHERE dt = '2025-03-27'
+      WHERE dt = '2025-04-16'
         AND member_status = 1
         AND trade_state IN ('SUCCESS', 'PREPARE')
         AND sales_id > 0
-        AND goods_name RLIKE '武当秘传太极养生功•5天训练营$') usr
+        AND goods_name RLIKE '武当秘传太极养生功') usr
          -- 二转
          LEFT JOIN
          (SELECT * FROM temp.high_lv WHERE goods_level = 'lv2') lv2
@@ -92,68 +90,49 @@ FROM (SELECT *
          LEFT JOIN temp.dim_costname cn
                    ON usr.cost_id = cn.cost_id
 GROUP BY SUBSTR(usr.created_at, 1, 7)
-       , usr.cost_id
-       , usr.cost_id2
-       , cn.open_agent
-       , cn.operation_agent
-       , cn.full_version_name
-       , usr.platform_name
-       , usr.pos
-       , usr.ad_department
-       , usr.member_id
-       , usr.goods_name
-       , usr.pay_sum_d8
-       , usr.pay_sum
-       , lv2.order_amount
-       , lv3.order_amount
-       , lv4.order_amount;
+     , cn.open_agent
+     , cn.operation_agent
+     , cn.full_version_name
+     , usr.platform_name
+     , usr.pos
+     , usr.ad_department
+     , usr.member_id
+     , usr.goods_name
+     , usr.pay_sum_d8
+     , usr.pay_sum
+     , lv2.order_amount
+     , lv3.order_amount
+     , lv4.order_amount      ;
 
 
 
 DROP TABLE temp.cost_by_monthly;
 CREATE TABLE temp.cost_by_monthly AS
-SELECT SUBSTR(d_date, 1, 7) AS cost_month
-     , cost_id              AS cost_id
-     , platform
+SELECT goods_name
+     , ad_department
+     , platform_name as platform
      , pos
-     , MAX(advertiser_name) AS advertiser_name
-     , MAX(agent)           AS agent
+     , sum(user_num) as user_num
      , SUM(cost)            AS cost
      , SUM(cost_real)       AS cost_eral
-FROM wuhan_hive.da.da_course_daily_cost_by_adid
-WHERE dt = '2025-03-27'
-GROUP BY SUBSTR(d_date, 1, 7), cost_id, platform
+FROM wuhan_hive.app.c_app_course_period_ad_dashboard
+WHERE dt = '2025-04-16'
+  and grouptype = '3_海内外x期次x品类x投放部门x渠道x版位'
+  and cat = '太极'
+GROUP BY goods_name, ad_department, platform_name
        , pos;
 
 
-DROP TABLE IF EXISTS temp.cost_by_monthly3;
-CREATE TABLE temp.cost_by_monthly3 AS
-SELECT SUBSTR(d_date, 1, 7) AS cost_month
-     , cost_id              AS cost_id
-
-     , MAX(advertiser_name) AS advertiser_name
-     , MAX(agent)           AS agent
-     , SUM(cost)            AS cost
-     , SUM(cost_real)       AS cost_eral
-FROM wuhan_hive.da.da_course_daily_cost_by_adid
-WHERE dt = '2025-03-27'
-GROUP BY SUBSTR(d_date, 1, 7), cost_id;
-
-select sum(cost) from wuhan_hive.da.da_course_daily_cost_by_adid
-WHERE dt = '2025-03-27' and d_date like '2025-02%'
 
 
 DROP TABLE temp.one_tranform_four_data;
 CREATE TABLE temp.one_tranform_four_data AS
-SELECT t1.cost_month
-     , t1.cost_id
+SELECT t1.goods_name
+     , t1.ad_department
      , t1.platform
      , t1.pos
-     , t1.advertiser_name
-     , t1.agent
-     , SUBSTRING_INDEX(t1.agent, '-', 1)            AS open_agent
-     , SUBSTRING_INDEX(t1.agent, '-', 2)            AS operation_agent
-
+     , sum(t1.user_num) as user_num1
+     , sum(t2.user_num) as user_num2
      , SUM(cost)                                    AS cost
      , SUM(cost_eral)                               AS cost_eral
      , SUM(lv1_pay_sum_d8)                          AS lv1_pay_sum_d8
@@ -166,18 +145,18 @@ SELECT t1.cost_month
      , NVL(SUM(lv3_pay_sum) / SUM(cost_eral), 0)    AS lv3_roi
      , SUM(lv4_pay_sum)                             AS lv4_pay_sum
      , NVL(SUM(lv4_pay_sum) / SUM(cost_eral), 0)    AS lv4_roi
-FROM (SELECT cost_month
-           , cost_id
-           , advertiser_name
-           , agent
+FROM (SELECT goods_name
+          , ad_department
            , platform
            , pos
+           , user_num
            , cost
            , cost_eral
       FROM temp.cost_by_monthly) t1
-         LEFT JOIN
-     (SELECT enter_month
-           , cost_id2
+         full JOIN
+     (SELECT goods_name
+    ,platform,pos
+    ,count(1) as user_num
            , SUM(lv1_pay_sum_d8) AS lv1_pay_sum_d8
            , SUM(lv1_pay_sum)    AS lv1_pay_sum
            , SUM(lv2_pay_sum)    AS lv2_pay_sum
@@ -185,16 +164,18 @@ FROM (SELECT cost_month
            , SUM(lv4_pay_sum)    AS lv4_pay_sum
 
       FROM temp.user_detail_20250328
-      GROUP BY enter_month, cost_id2) t2
-     ON t1.cost_month = t2.enter_month
-         AND t1.cost_id = t2.cost_id2
-GROUP BY t1.cost_month
-       , t1.cost_id
-       , t1.platform
-       , t1.pos
-       , t1.advertiser_name
-       , t1.agent;
+      GROUP BY goods_name
+    ,platform,pos) t2
+     ON t1.goods_name = t2.goods_name
+
+     and t1.platform = t2.platform
+     and t1.pos = t2.pos
+GROUP BY t1.goods_name
+     , t1.ad_department
+     , t1.platform
+     , t1.pos;
 
 
-
-
+select *
+from temp.one_tranform_four_data
+;
