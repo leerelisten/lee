@@ -103,8 +103,8 @@ SELECT a.id
      , NVL(vm.member_id, xm.id) AS member_id
      , a.user_id
      , a.special_id
-     , xs1.goods_name
-     , pt1.name as goods_period_type
+     , xs.goods_name
+     , pt.name as goods_period_type
      , a.resource_type
      , a.cou_price
      , a.channel_info
@@ -134,14 +134,14 @@ SELECT a.id
      , a.per
      , a.owner_id
      , a.owner_class
-     , xs.goods_name
-     , pt.name as owner_period_type
+     , xs1.goods_name
+     , pt1.name as owner_period_type
      , a.h5_id
      , a.channel_pagestat_id
      , a.sys_shop_id
-     , if(xs1.goods_name rlike '武当秘传太极养生功','一转',pt.conversion_stage)
-     , pt1.order_coefficient
-     , pt1.order_amount
+     , if(xs1.goods_name rlike '武当秘传太极养生功','一转',pt1.conversion_stage)
+     , pt.order_coefficient
+     , pt.order_amount
 FROM result a
          -- inner join去除测试商品
          INNER JOIN
@@ -171,30 +171,8 @@ FROM result a
            , updated_at
            , type
       FROM dw.tdlive_xiaoe_class --班级表
-     ) xc
-     ON a.owner_class = xc.resource_id
-         LEFT JOIN
-     (
---              商品类型表
-         SELECT id
-              , name
-              , order_coefficient --订单系数
-              , order_amount      --订单金额
-              , conversion_stage
-         FROM dim.dim_crm_product_types) pt
-     ON xc.type = pt.id
-         LEFT JOIN
-     (SELECT id
-           , xe_app_id
-           , creator_id
-           , title
-           , resource_id
-           , created_at
-           , updated_at
-           , type
-      FROM dw.tdlive_xiaoe_class --班级表
      ) xc1
-     ON a.special_id = xc1.resource_id
+     ON a.owner_class = xc1.resource_id
          LEFT JOIN
      (
 --              商品类型表
@@ -205,3 +183,25 @@ FROM result a
               , conversion_stage
          FROM dim.dim_crm_product_types) pt1
      ON xc1.type = pt1.id
+         LEFT JOIN
+     (SELECT id
+           , xe_app_id
+           , creator_id
+           , title
+           , resource_id
+           , created_at
+           , updated_at
+           , type
+      FROM dw.tdlive_xiaoe_class --班级表
+     ) xc
+     ON a.special_id = xc.resource_id
+         LEFT JOIN
+     (
+--              商品类型表
+         SELECT id
+              , name
+              , order_coefficient --订单系数
+              , order_amount      --订单金额
+              , conversion_stage
+         FROM dim.dim_crm_product_types) pt
+     ON xc.type = pt.id
