@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
     member_id           bigint COMMENT 'xiaoe member_id',
     user_id             string COMMENT 'xiaoe uid',
     special_id          string COMMENT '商品id',
+    goods_name          string COMMENT '商品名称',
+    goods_period_type   string COMMENT '商品期次类型',
     resource_type       int COMMENT '商品类型',
     cou_price           int COMMENT '优惠券抵扣金额 单位分',
     channel_info        string COMMENT '渠道来源',
@@ -34,9 +36,14 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
     per                 tinyint COMMENT '支付宝花呗分期期数',
     owner_id            int COMMENT '订单归属人id',
     owner_class         string COMMENT '订单归属班级/训练营',
+    owner_class_name    String COMMENT '成单期次名称',
+    owner_period_type   string COMMENT '成单期次类型',
     h5_id               int COMMENT 'h5_id',
     channel_pagestat_id int COMMENT '渠道页面统计ID',
-    sys_shop_id         string COMMENT '店铺ID'
+    sys_shop_id         string COMMENT '店铺ID',
+    conversion_stage    string COMMENT '转化阶段',
+    order_coefficient   string COMMENT '订单系数',
+    order_amount        string COMMENT '订单金额'
 )
     COMMENT 'DWD层小鹅通订单表'
     PARTITIONED BY (dt STRING)
@@ -96,6 +103,8 @@ SELECT a.id
      , NVL(vm.member_id, xm.id) AS member_id
      , a.user_id
      , a.special_id
+     , xs1.goods_name
+     , pt1.name as goods_period_type
      , a.resource_type
      , a.cou_price
      , a.channel_info
@@ -125,18 +134,26 @@ SELECT a.id
      , a.per
      , a.owner_id
      , a.owner_class
+     , xs.goods_name
+     , pt.name as owner_period_type
      , a.h5_id
      , a.channel_pagestat_id
      , a.sys_shop_id
-     , null as conversion_stage
+     , if(xs1.goods_name rlike '武当秘传太极养生功','一转',pt.conversion_stage)
+     , pt1.order_coefficient
+     , pt1.order_amount
 FROM result a
          -- inner join去除测试商品
          INNER JOIN
      dwd.dwd_xiaoe_special xs
      ON a.special_id = xs.special_id
-
+         INNER JOIN
+     dwd.dwd_xiaoe_special xs1
+     ON a.owner_class = xs1.special_id
          LEFT JOIN
-     dwd.dwd_xiaoe_vip_member vm
+     (SELECT *
+      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY xe_id ORDER BY member_id DESC) rn FROM dwd.dwd_xiaoe_vip_member) a
+      WHERE rn = 1) vm
      ON a.xe_id = vm.xe_id
          INNER JOIN -- 剔除测试账号
 -- 由于xiaoe_member表中在25年之前还存在一个user_id对应多个member_id的情况，故这里直接获取最新的一个member_id
@@ -144,3 +161,47 @@ FROM result a
      FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id DESC) rn FROM dwd.dwd_xiaoe_member) a
      WHERE rn = 1) xm
                     ON a.user_id = xm.user_id
+         LEFT JOIN
+     (SELECT id
+           , xe_app_id
+           , creator_id
+           , title
+           , resource_id
+           , created_at
+           , updated_at
+           , type
+      FROM dw.tdlive_xiaoe_class --班级表
+     ) xc
+     ON a.owner_class = xc.resource_id
+         LEFT JOIN
+     (
+--              商品类型表
+         SELECT id
+              , name
+              , order_coefficient --订单系数
+              , order_amount      --订单金额
+              , conversion_stage
+         FROM dim.dim_crm_product_types) pt
+     ON xc.type = pt.id
+         LEFT JOIN
+     (SELECT id
+           , xe_app_id
+           , creator_id
+           , title
+           , resource_id
+           , created_at
+           , updated_at
+           , type
+      FROM dw.tdlive_xiaoe_class --班级表
+     ) xc1
+     ON a.special_id = xc1.resource_id
+         LEFT JOIN
+     (
+--              商品类型表
+         SELECT id
+              , name
+              , order_coefficient --订单系数
+              , order_amount      --订单金额
+              , conversion_stage
+         FROM dim.dim_crm_product_types) pt1
+     ON xc1.type = pt1.id
