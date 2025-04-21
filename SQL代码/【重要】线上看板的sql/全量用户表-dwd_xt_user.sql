@@ -218,7 +218,7 @@ WITH base_user_row_data
                         , t1.phone
                         , t1.sales_id
                         , t1.sales_real_name
-                        , NVL(ai.ai_type, '无') AS sales_sop_type
+                        , coalesce(tmp.actual_version_unified,ai.ai_type, '无') AS sales_sop_type
                         , CASE
         -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
                               WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250309' AND '250321' AND tmp.is_ai = 1
