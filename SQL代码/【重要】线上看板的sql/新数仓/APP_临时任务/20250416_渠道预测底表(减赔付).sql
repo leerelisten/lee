@@ -99,14 +99,19 @@ WITH tmp1 AS (SELECT m.member_id
             , d_date)
 -- 直播一部赔付
    , compensation AS
-    (SELECT account_id
-          , substr(start_date,1,10) as start_date
-          , substr(end_date,1,10) as end_date
-          , sum(compensation_amount) as compensation_amount
-     FROM ods.ods_compensation_records
-     where dt = '${datebuf}'
-       and account_id <> ''
-     group by account_id,substr(start_date,1,10),substr(end_date,1,10))
+    (
+        SELECT account_id
+             , substr(CAST(from_unixtime(CAST(substr(start_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10) as start_date
+             , substr(CAST(from_unixtime(CAST(substr(end_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10) as end_date
+             ,sum(compensation_amount) as compensation_amount
+        FROM ods.ods_compensation_records
+        where dt = '${datebuf}'
+          and account_id <> ''
+        GROUP BY
+            account_id
+               , substr(CAST(from_unixtime(CAST(substr(start_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10)
+               , substr(CAST(from_unixtime(CAST(substr(end_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10)
+    )
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
      FROM dw.dws_sale_camping_user_day
