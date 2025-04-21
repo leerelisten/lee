@@ -165,8 +165,10 @@ SELECT a.member_id
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（东南亚）'
            WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（北美）'
-           WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) >= '2025-04-19' THEN concat(a.cost_id,'&',a.country_code)
-           WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) >= '2025-04-19' THEN concat(a.cost_id,'&',a.country_code)
+           WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) >= '2025-04-19'
+               THEN CONCAT(a.cost_id, '&', a.country_code)
+           WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) >= '2025-04-19'
+               THEN CONCAT(a.cost_id, '&', a.country_code)
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
            WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-14' AND '2025-03-17'
@@ -503,6 +505,7 @@ SELECT a.member_id
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
      , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END          AS is_abroad --20250122添加国内外标签
+     , a.country_code
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
