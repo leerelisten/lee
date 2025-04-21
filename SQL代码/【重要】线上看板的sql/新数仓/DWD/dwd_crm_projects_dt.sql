@@ -26,44 +26,97 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_projects_dt
     STORED AS ORC;
 
 
+CREATE TEMPORARY TABLE crm_projects AS
+SELECT a.id
+     , a.name
+     , a.business
+     , a.training_camp_id
+     , a.userids
+     , IF(a.relate_userid = '', NULL, a.relate_userid)     AS relate_userid
+     , IF(a.original_userid = '', NULL, a.original_userid) AS original_userid
+     , a.start_time
+     , a.end_time
+     , a.state
+     , a.creator_id
+     , FROM_UNIXTIME(a.created_at)                         AS created_at
+     , FROM_UNIXTIME(a.updated_at)                         AS updated_at
+     , FROM_UNIXTIME(a.deleted_at)                         AS deleted_at
+     , IF(a.room = '', NULL, a.room)                       AS room
+     , IF(a.course_config = '', NULL, a.course_config)     AS course_config
+     , IF(a.search_tag = '', NULL, a.search_tag)           AS search_tag
+     , a.is_debug
+     --0412期江诗韵 需要调整成AI 并且ai版本不能归属a或者b 这里临时置为8
+     , CASE
+           WHEN a.training_camp_id = 'p_67ed0975e4b0694c5ab7f029' AND a.userids = 'jiangshiyun01_3681' THEN 8
+           ELSE a.ai_version END                           AS ai_version
+     , IF(a.room_emoji = '', NULL, a.room_emoji)           AS room_emoji
+FROM ods.ods_crm_projects a
+         INNER JOIN
+     dwd.dwd_xiaoe_special b
+     ON a.training_camp_id = b.special_id
+WHERE a.name NOT LIKE '%测试%'
+  -- 25.4.20日 跟尉中哲确定，去掉删除的数据,去掉end_time在期次之后的数据
+  AND a.deleted_at = 0
+  AND TO_DATE(a.end_time) >= FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(b.goods_name, 2, 6), 'yyMMdd'), 'yyyy-MM-dd')
+  -- state=3不生效，is_debug=1为测试
+--   AND state = 1
+  AND (a.is_debug = 0 OR (a.training_camp_id = 'p_67dcfed0e4b0694c5aaea2e9' AND a.userids IN (
+                                                                                              'shenwei_3897',
+                                                                                              'zhangjing_4251',
+                                                                                              'huyanan_4248',
+                                                                                              'tangyaping_3017',
+                                                                                              'wangziheng_2972'
+    ))
+    OR (
+           --0412期江诗韵 需要调整成AI
+           a.training_camp_id = 'p_67ed0975e4b0694c5ab7f029'
+               AND a.userids = 'jiangshiyun01_3681'
+           )
+    );
+
+
+
 INSERT OVERWRITE TABLE dwd.dwd_crm_projects_dt PARTITION (dt = '${datebuf}')
 SELECT id
      , name
      , business
      , training_camp_id
      , userids
-     , IF(relate_userid = '', NULL, relate_userid)     AS relate_userid
-     , IF(original_userid = '', NULL, original_userid) AS original_userid
+     , relate_userid
+     , original_userid
      , start_time
      , end_time
      , state
      , creator_id
-     , FROM_UNIXTIME(created_at)                       AS created_at
-     , FROM_UNIXTIME(updated_at)                       AS updated_at
-     , FROM_UNIXTIME(deleted_at)                       AS deleted_at
-     , IF(room = '', NULL, room)                       AS room
-     , IF(course_config = '', NULL, course_config)     AS course_config
-     , IF(search_tag = '', NULL, search_tag)           AS search_tag
+     , created_at
+     , updated_at
+     , deleted_at
+     , room
+     , course_config
+     , search_tag
      , is_debug
-     --0412期江诗韵 需要调整成AI 并且ai版本不能归属a或者b 这里临时置为8
-     , CASE  when  training_camp_id = 'p_67ed0975e4b0694c5ab7f029' and userids = 'jiangshiyun01_3681' then  8 else ai_version end as ai_version
-     , IF(room_emoji = '', NULL, room_emoji)           AS room_emoji
-FROM ods.ods_crm_projects
-WHERE name NOT LIKE '%测试%'
-  -- state=3不生效，is_debug=1为测试
---   AND state = 1
-  AND (is_debug = 0 OR (training_camp_id = 'p_67dcfed0e4b0694c5aaea2e9' AND userids IN (
-                                                                                        'shenwei_3897',
-                                                                                        'zhangjing_4251',
-                                                                                        'huyanan_4248',
-                                                                                        'tangyaping_3017',
-                                                                                        'wangziheng_2972'
-    ))
-    OR (
-           --0412期江诗韵 需要调整成AI
-                   training_camp_id = 'p_67ed0975e4b0694c5ab7f029'
-               and userids = 'jiangshiyun01_3681'
-           )
-
-    )
-;
+     , ai_version
+     , room_emoji
+FROM (SELECT id
+           , name
+           , business
+           , training_camp_id
+           , userids
+           , relate_userid
+           , original_userid
+           , start_time
+           , end_time
+           , state
+           , creator_id
+           , created_at
+           , updated_at
+           , deleted_at
+           , room
+           , course_config
+           , search_tag
+           , is_debug
+           , ai_version
+           , room_emoji
+           , ROW_NUMBER() OVER (PARTITION BY training_camp_id,name ORDER BY end_time DESC) AS rnk
+      FROM crm_projects) a
+WHERE rnk = 1

@@ -158,7 +158,8 @@ SELECT a.member_id
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN a.pos = '快手信息流下载' THEN '非标-太极APP（快手）' --20250407增加快手信息流下载
-           WHEN a.pos = '应用商店下载' AND TO_DATE(a.created_at) >= '2025-04-18' THEN '太极APP-应用商店下载' --20250418增加太极app-应用商店下载
+           WHEN a.pos = '应用商店下载' AND TO_DATE(a.created_at) >= '2025-04-18'
+               THEN '太极APP-应用商店下载' --20250418增加太极app-应用商店下载
            WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
@@ -195,7 +196,8 @@ SELECT a.member_id
      , NVL(b.pay_num, 0)                                                             AS pay_num
      , NVL(b.pay_sum, 0)                                                             AS pay_sum
      , NVL(CASE
-               WHEN d.special_id IS NULL
+         -- 25.4.21日修改：从250420期开始，使用D4新口径，如果有下单10分未支付订单，则消息提醒销售，若购买，则D4前单子算作人工
+               WHEN (d.special_id IS NULL) or (SUBSTR(a.goods_name, 2, 6) < '250420')
                    THEN CASE
                    -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                             WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
@@ -223,7 +225,7 @@ SELECT a.member_id
                ELSE 0 END, 0)                                                        AS pay_user_num_D4
 
      , NVL(CASE
-               WHEN d.special_id IS NULL
+               WHEN (d.special_id IS NULL) or (SUBSTR(a.goods_name, 2, 6) < '250420')
                    THEN
                    CASE
                        -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
@@ -251,7 +253,7 @@ SELECT a.member_id
                        ELSE 0 END
                ELSE 0 END, 0)                                                        AS pay_num_D4
      , NVL(CASE
-               WHEN d.special_id IS NULL
+               WHEN (d.special_id IS NULL) or (SUBSTR(a.goods_name, 2, 6) < '250420')
                    THEN CASE
                             WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                                  b.first_pay_time IS NOT NULL
