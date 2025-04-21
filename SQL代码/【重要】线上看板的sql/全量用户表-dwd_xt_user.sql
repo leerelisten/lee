@@ -63,7 +63,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     work                string COMMENT '职业',
     collect_form_name   string COMMENT '问卷标题',
     collect_time        string COMMENT '问卷采集时间',
-    extra               string COMMENT '问卷内容json'
+    extra               string COMMENT '问卷内容json',
+    country_code        string COMMENT '国家编码'
 )
     COMMENT '培训业务-期次用户明细'
     PARTITIONED BY (dt STRING)
@@ -789,6 +790,7 @@ WITH base_user_row_data
                                     '49187087'
                     ) THEN 'ADQ账户不解析'
                 ELSE t0.sucai_id END sucai_id2
+          , t6.country_code
      FROM (SELECT t1.id
                 , t1.member_id
                 , t1.platform
@@ -985,6 +987,7 @@ WITH base_user_row_data
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)) = 16
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)
              END                                                                                   cost_id_fb
+                ,REGEXP_EXTRACT(t1.report_link, '&loc_physical_ms=(\\d+)', 1)                      loc_physical_ms
                 -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
                 , ROW_NUMBER() OVER (PARTITION BY t1.id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
            -- from (
@@ -1028,6 +1031,12 @@ WITH base_user_row_data
            GROUP BY advertiser_id
                   , promotion_id) t2
           ON t0.ad_id = t2.ad_id
+              LEFT JOIN
+          (SELECT criteria_id
+                , country_code
+           FROM ods.ods_geotargets --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
+          ) t6
+          ON t0.loc_physical_ms = t6.criteria_id
      WHERE t0.rn = 1)
 
    , mid_v4 AS -- 关联xiaoe_member和问卷表获取问卷信息
@@ -1197,6 +1206,7 @@ SELECT member_id
      , form_name
      , collect_time
      , extra
+     , country_code
 FROM mid_v4
 --where member_status = 1
 --and trade_state in ('SUCCESS','PREPARE')

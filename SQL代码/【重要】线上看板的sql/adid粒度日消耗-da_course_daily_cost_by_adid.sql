@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
     show_cnt        int COMMENT '曝光量pv',
     click_cnt       int COMMENT '点击量pv',
     pay_cnt         int COMMENT '付费(支付1元)量pv',
-    convert_cnt     int COMMENT '转化(加微)量pv'
+    convert_cnt     int COMMENT '转化(加微)量pv',
+    country_code    string COMMENT '国家编码'
 )
     COMMENT '培训主题数仓-投放属性-计划id粒度消耗数据'
     PARTITIONED BY (dt STRING)
@@ -148,6 +149,7 @@ WITH base AS
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
+               , t3.country_code
           FROM (SELECT cdate                      --抓取日期
                      , platform                   --渠道
                      , advertiser_id              --账户id
@@ -158,6 +160,7 @@ WITH base AS
                      , pay_count                  --付费(支付1元)pv
                      , convert_cnt                --转化(加微)pv
                      , rate_to_cny
+                     , country_id
                 FROM ods.ods_marketing_report --api抓取的原始数据
                 WHERE platform != 10
                    -- 25.03.24 修改手动录入消耗的范围，避免消耗录入错误
@@ -202,6 +205,8 @@ WITH base AS
                       FROM dim.dim_place_costname) tmp
                 WHERE rnum = 1) t2
                ON t1.advertiser_id = t2.cost_id
+               LEFT JOIN ods.ods_geotargets t3
+               ON t1.country_id = t3.criteria_id
           -- 24.11.23  过滤ADQ账户，避免影响日报
           WHERE t1.advertiser_id NOT IN (
               --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
@@ -652,5 +657,6 @@ SELECT dt
      , ck
      , pay_count
      , convert_cnt
+     , country_code
 FROM base
 ;

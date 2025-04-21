@@ -107,7 +107,8 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     cac                 float COMMENT '例子消耗',
     cac_real            float COMMENT '例子实际消耗',
     d_date              STRING COMMENT '消耗日期',
-    is_abroad           STRING COMMENT '海外/国内'
+    is_abroad           STRING COMMENT '海外/国内',
+    country_code        string COMMENT '国家编码'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -511,6 +512,7 @@ SELECT a.member_id
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
      , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END          AS is_abroad --20250122添加国内外标签
+     , a.country_code
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
