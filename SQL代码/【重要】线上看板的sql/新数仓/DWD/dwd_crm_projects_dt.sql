@@ -57,7 +57,6 @@ FROM ods.ods_crm_projects a
 WHERE a.name NOT LIKE '%测试%'
   -- 25.4.20日 跟尉中哲确定，去掉删除的数据,去掉end_time在期次之后的数据
   AND a.deleted_at = 0
-  AND TO_DATE(a.end_time) >= FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(b.goods_name, 2, 6), 'yyMMdd'), 'yyyy-MM-dd')
   -- state=3不生效，is_debug=1为测试
 --   AND state = 1
   AND (a.is_debug = 0 OR (a.training_camp_id = 'p_67dcfed0e4b0694c5aaea2e9' AND a.userids IN (
