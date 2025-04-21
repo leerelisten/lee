@@ -116,6 +116,6 @@ FROM (SELECT id
            , is_debug
            , ai_version
            , room_emoji
-           , ROW_NUMBER() OVER (PARTITION BY training_camp_id,name ORDER BY end_time DESC) AS rnk
+           , ROW_NUMBER() OVER (PARTITION BY training_camp_id,name ORDER BY id DESC) AS rnk
       FROM crm_projects) a
 WHERE rnk = 1
