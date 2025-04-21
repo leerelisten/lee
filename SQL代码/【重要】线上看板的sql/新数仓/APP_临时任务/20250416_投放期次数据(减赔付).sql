@@ -102,16 +102,17 @@ CREATE TEMPORARY TABLE cost AS
 DROP TABLE compensation;
 CREATE TEMPORARY TABLE compensation AS
 SELECT account_id
-     , substr(start_date,1,10) as start_date
-     , substr(end_date,1,10) as end_date
+     , substr(CAST(from_unixtime(CAST(substr(start_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10) as start_date
+     , substr(CAST(from_unixtime(CAST(substr(end_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10) as end_date
      ,sum(compensation_amount) as compensation_amount
 FROM ods.ods_compensation_records
 where dt = '${datebuf}'
   and account_id <> ''
 GROUP BY
     account_id
-       , substr(start_date,1,10)
-       , substr(end_date,1,10)
+       , substr(CAST(from_unixtime(CAST(substr(start_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10)
+       , substr(CAST(from_unixtime(CAST(substr(end_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10)
+;
 ;
 
 

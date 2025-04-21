@@ -157,6 +157,7 @@ SELECT a.member_id
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN a.pos = '快手信息流下载' THEN '非标-太极APP（快手）' --20250407增加快手信息流下载
+           WHEN a.pos = '应用商店下载' AND TO_DATE(a.created_at) >= '2025-04-18' THEN '太极APP-应用商店下载' --20250418增加太极app-应用商店下载
            WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
@@ -193,76 +194,86 @@ SELECT a.member_id
      , NVL(b.pay_num, 0)                                                             AS pay_num
      , NVL(b.pay_sum, 0)                                                             AS pay_sum
      , NVL(CASE
-               -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
-               WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                    b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
-                            3 * 24 * 3600) < 79020
-                   , 1, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-               WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < 21.5
-                   , 1, 0) -- 改为直播结束后30分钟
-               WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                   , 1, 0)
-               WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < 8.5
-                   , 1, 0) -- 0910起有晨课班,时间节点为早上8.30
+               WHEN d.special_id IS NULL
+                   THEN CASE
+                   -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
+                            WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
+                                 b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
+                                         3 * 24 * 3600) < 79020
+                                , 1, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
+                            WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                         3 * 24) < 21.5
+                                , 1, 0) -- 改为直播结束后30分钟
+                            WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                         3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
+                                , 1, 0)
+                            WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                         3 * 24) < 8.5
+                                , 1, 0) -- 0910起有晨课班,时间节点为早上8.30
+                            ELSE 0 END
                ELSE 0 END, 0)                                                        AS pay_user_num_D4
 
      , NVL(CASE
-               -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
-               WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                    b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
-                            3 * 24 * 3600) < 79020
-                   , b.first_pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-               WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < 21.5
-                   , b.first_pay_num, 0) -- 改为直播结束后30分钟
-               WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                   , b.first_pay_num, 0)
-               WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < 8.5
-                   , b.first_pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
+               WHEN d.special_id IS NULL
+                   THEN
+                   CASE
+                       -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
+                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
+                            b.first_pay_time IS NOT NULL
+                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
+                                    3 * 24 * 3600) < 79020
+                           , b.first_pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
+                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                    3 * 24) < 21.5
+                           , b.first_pay_num, 0) -- 改为直播结束后30分钟
+                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                    3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
+                           , b.first_pay_num, 0)
+                       WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
+                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                    3 * 24) < 8.5
+                           , b.first_pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
+                       ELSE 0 END
                ELSE 0 END, 0)                                                        AS pay_num_D4
      , NVL(CASE
-               WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                    b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
-                            3 * 24 * 3600) < 79020
-                   , b.first_pay_sum, 0) -- 21点57后30分钟，24.10.16张远要求，改成921点57分
-               WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < 21.5
-                   , b.first_pay_sum, 0)
-               WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                   , b.first_pay_sum, 0)
-               WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                   THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                            3 * 24) < 8.5
-                   , b.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
+               WHEN d.special_id IS NULL
+                   THEN CASE
+                            WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
+                                 b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
+                                         3 * 24 * 3600) < 79020
+                                , b.first_pay_sum, 0) -- 21点57后30分钟，24.10.16张远要求，改成921点57分
+                            WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                         3 * 24) < 21.5
+                                , b.first_pay_sum, 0)
+                            WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                         3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
+                                , b.first_pay_sum, 0)
+                            WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
+                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
+                                         3 * 24) < 8.5
+                                , b.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
+                            ELSE 0 END
                ELSE 0 END, 0)                                                        AS pay_sum_D4
 
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
@@ -484,7 +495,7 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '快手信息流下载','百度信息流下载')
+                          '千川直播（虚拟）', '快手信息流下载', '百度信息流下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
@@ -517,6 +528,9 @@ FROM (SELECT *
          LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
                    ON a.xe_id = b.user_id
                        AND a.special_id = b.owner_class
+    -- 25.4.18 新增逻辑：如果D4前下单未支付超过10分钟，则会通知销售追单，追到的单子，哪怕是D4前，也算作销售业绩
+         LEFT JOIN dwd.dwd_crm_ai_notifications d
+                   ON a.special_id = d.special_id AND a.member_id = d.member_id
          LEFT JOIN (SELECT id
                          , goods_id
                          , ifcome0
