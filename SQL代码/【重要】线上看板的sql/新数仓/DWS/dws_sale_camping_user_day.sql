@@ -158,8 +158,16 @@ SELECT a.member_id
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN a.pos = '快手信息流下载' THEN '非标-太极APP（快手）' --20250407增加快手信息流下载
-           WHEN a.pos = '应用商店下载' AND TO_DATE(a.created_at) >= '2025-04-18'
-               THEN '太极APP-应用商店下载' --20250418增加太极app-应用商店下载
+    --20250418增加太极app-应用商店下载  20250422 由 应用商店下载调整为 oppo 商店下载
+           WHEN a.platform_name = '太极APP' AND  a.pos = 'oppo商店下载' AND TO_DATE(a.created_at) >= '2025-04-18'THEN '太极APP-oppo商店下载'
+    --20250422 新增  oppo信息流下载 vivo商店下载 vivo信息流下载 华为商店下载 华为ads下载
+           WHEN a.platform_name = '太极APP' AND  a.pos = 'oppo信息流下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-oppo信息流下载'
+           WHEN a.platform_name = '太极APP' AND  a.pos = 'vivo商店下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-vivo商店下载'
+           WHEN a.platform_name = '太极APP' AND  a.pos = 'vivo信息流下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-vivo信息流下载'
+           WHEN a.platform_name = '太极APP' AND  a.pos = '华为商店下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-华为商店下载'
+           WHEN a.platform_name = '太极APP' AND  a.pos = '华为ads下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-华为ads下载'
+
+
            WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
