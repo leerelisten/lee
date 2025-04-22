@@ -174,9 +174,9 @@ SELECT a.member_id
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（东南亚）'
            WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（北美）'
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) >= '2025-04-19'
-               THEN CONCAT(a.ad_id, '&', a.country_code)
+               THEN CONCAT(a.cost_id, '&', a.country_code)
            WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) >= '2025-04-19'
-               THEN CONCAT(a.ad_id, '&', a.country_code)
+               THEN CONCAT(a.cost_id, '&', a.country_code)
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
            WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-14' AND '2025-03-17'
