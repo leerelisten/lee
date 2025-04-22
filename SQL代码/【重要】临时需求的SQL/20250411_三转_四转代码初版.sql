@@ -1,0 +1,170 @@
+
+-- 订单底表处理
+drop TABLE order_data_all;
+CREATE TEMPORARY TABLE order_data_all as
+SELECT
+    c.goods_name as order_period_name
+     , d.id  as member_id
+     , a.h5_id
+     , a.user_id
+     , d.contact_ex_nickname
+     , d.mobile
+     , a.created_at
+     , a.pay_time
+     , a.resource_id
+     , CASE when a.resource_id RLIKE '^course' then '糖豆舞蹈私教课-月卡' else b.goods_name end as goods_name
+     , CASE
+           WHEN a.pay_way = 0 THEN '微信支付'
+           WHEN a.pay_way = 1 THEN '支付宝支付'
+           WHEN a.pay_way = 2 THEN 'IOS波币支付'
+           WHEN a.pay_way = 3 THEN '安卓波币支付'
+           WHEN a.pay_way = 4 THEN '线下支付'
+           WHEN a.pay_way = 5 THEN '百度支付'
+           WHEN a.pay_way = 6 THEN '微信收付通'
+           WHEN a.pay_way = 14 THEN '支付宝-花呗分期'
+           WHEN a.pay_way = 100 THEN '微信支付-豆豆直播'
+           WHEN a.pay_way = 101 THEN '支付宝扫码'
+           WHEN a.pay_way = 102 THEN '对公账户付款'
+           WHEN a.pay_way = 103 THEN '拆单混合支付'
+           WHEN a.pay_way = 203 THEN '微信h5支付'
+           WHEN a.pay_way = 204 THEN '支付宝手机支付'
+           WHEN a.pay_way = 205 THEN '支付宝花呗'
+           WHEN a.pay_way = 206 THEN '微信公众号支付'
+           WHEN a.pay_way = 207 THEN '余额支付'
+           WHEN a.pay_way = 208 THEN '虚拟币支付'
+           ELSE a.pay_way
+    END AS pay_way
+     , a.price
+     , a.transaction_id
+     , a.out_order_id
+     , a.xe_order_id
+     , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name
+     , dept.name as department
+     ,grp.name  as user_group
+     , a.refund_money
+     , a.refund_created_at
+     ,  CASE a.order_state
+            WHEN 0 THEN '未支付'
+            WHEN 1 THEN '支付成功'
+            WHEN 2 THEN '支付失败'
+            WHEN 3 THEN '已退款'
+            WHEN 4 THEN '预付款'
+            WHEN 5 THEN '支付处理中'
+            WHEN 6 THEN '过期自动取消'
+            WHEN 7 THEN '用户手动取消'
+            WHEN 8 THEN '主动全部退款中'
+            WHEN 9 THEN '主动全部退款失败'
+            WHEN 10 THEN '主动全部退款成功'
+            WHEN 11 THEN '发起过部分退款'
+            ELSE '未知状态'
+    END AS order_status_description
+     ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type
+
+FROM (
+         SELECT
+
+             a.user_id
+              , a.xe_order_id
+              , a.out_order_id
+              , a.resource_id
+              , a.resource_type
+              , a.transaction_id
+              , a.price
+              , a.order_state
+              , a.pay_time
+              , a.refund_money
+              , a.created_at
+              , a.pay_way
+              , a.refund_created_at
+              , a.department
+              , a.user_group
+              , a.parent_orderno
+              , a.parent_price
+--               , a.department
+              , a.h5_id
+              ,a.order_type
+--               , a.user_group
+              , a.owner_class
+         FROM (
+                  SELECT
+                      user_id
+                       , xe_id as xe_order_id
+                       , out_order_id
+                       , resource_id
+                       , resource_type
+                       , transaction_id
+                       , price
+                       , order_state
+                       , pay_time
+                       , refund_money
+                       , created_at
+                       , pay_way
+                       , refund_created_at
+                       , department
+                       , user_group
+                       , parent_orderno
+                       , parent_price
+--                        , department
+                       , h5_id
+                       ,order_type
+--                        , user_group
+                       , owner_class
+                  FROM dw.tdlive_xiaoe_order
+                  WHERE order_state IN (1, 10, 11) --订单成功的
+                    AND xiaoe_order_type != '开放API导入订单'
+                    AND price > 0
+                    AND pay_time >= '2025-02-23 00:00:00'
+                    AND pay_time <= '2025-03-31 23:59:59'
+                    and xe_app_id = 'appcafhwq5q8671' --太极
+                    AND  resource_type in ('6', '100006', '8', '100008')
+              ) a
+     ) a
+         LEFT JOIN dw.tdlive_xiaoe_special b --购买商品
+                   ON a.resource_id = b.xe_id
+         left join dw.tdlive_xiaoe_special c --成单期次
+                   on a.owner_class = c.xe_id
+         left join dw.tdlive_xiaoe_member d --获取member_id、mobile、sales_id
+                   on a.user_id = d.xe_id
+         left join dw.tdlive_place_sales e --获取销售名称 部门 组
+                   on d.sales_id = e.id
+         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+                   ON e.department = dept.id
+         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+                   ON e.user_group = grp.id
+;
+
+
+
+
+
+
+SELECT
+    a.xiaoe_member_id
+     ,a.xiaoe_order_resource_id
+     ,d.goods_name
+     ,b.title
+     , c.mobile
+     , c.contact_ex_nickname
+     , e.name
+     ,case when  a.class_wx_relation_status = '1' then '未添加微信'
+           when  a.class_wx_relation_status = '2' then '已添加微信'
+           when  a.class_wx_relation_status = '3' then '用户单删'
+           when a.class_wx_relation_status = '4' then '内部单删'
+           else '未知' end as class_wx_relation_raltion
+
+FROM dw.tdlive_xiaoe_vip_member a
+         join  dw.tdlive_xiaoe_class b
+               on a.class_id = b.id
+         left join dw.tdlive_xiaoe_member c
+                   on a.xiaoe_member_id = c.id
+         left join dw.tdlive_xiaoe_special d
+                   on a.xiaoe_order_resource_id = d.xe_id
+         left join dw.tdlive_place_sales e
+                   on a.class_sales_id = e.id
+where b.title like '%250124%'
+  and b.title like '%42天扶正固本%'
+  and a.order_state in ('1')  --订单状态成功
+  and `delay_status` = '0'--延期状态正常
+  and a.pay_time >= '2025-02-23 00:00:00'
+  and a.pay_time <= '2025-03-31 23:59:59'
+;
