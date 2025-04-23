@@ -63,7 +63,19 @@ FROM (SELECT *
                LEFT JOIN
            dw.tdlive_xiaoe_class b
            ON a.xe_id = b.resource_id
-      WHERE b.type IN (112, 113)) t1
+      WHERE b.type IN (112, 113)
+      union all
+--添加女儿情 中国舞
+      SELECT a.*
+      FROM dw.tdlive_xiaoe_special a
+               LEFT JOIN
+           dw.tdlive_xiaoe_class b
+           ON a.xe_id = b.resource_id
+      WHERE b.type IN (110, 6)
+        AND a.goods_name RLIKE '中国舞'
+        AND a.is_deleted = 0
+        AND a.price_high > 19900
+    ) t1
          LEFT JOIN
      (SELECT id
            , xe_app_id
