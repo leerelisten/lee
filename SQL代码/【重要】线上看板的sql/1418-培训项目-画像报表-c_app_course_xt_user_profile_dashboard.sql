@@ -91,8 +91,8 @@ WHERE dt = '${datebuf}'
 --   AND goods_name NOT LIKE '%测试%'
   AND goods_name IS NOT NULL
   AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
-                     SUBSTR(goods_name, 6, 2))) BETWEEN DATE_SUB(CURRENT_DATE, 12) AND DATE_SUB(CURRENT_DATE, 1)
-;
+                     SUBSTR(goods_name, 6, 2))) BETWEEN DATE_SUB(CURRENT_DATE, 30) AND CURRENT_DATE
+; -- 20240423 调整为最近15期
 
 
 CREATE TEMPORARY TABLE c_app_course_xt_user_profile_dashboard_tmp AS
