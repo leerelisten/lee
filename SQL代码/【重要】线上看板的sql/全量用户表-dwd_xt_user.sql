@@ -459,7 +459,6 @@ WITH base_user_row_data
               FROM (SELECT REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
                                           '')                                                 tx_sucai_id
                          , GET_JSON_OBJECT(report_link_json, '$.impression_id')               impression_id
-                         , GET_JSON_OBJECT(report_link_json, '$.request_id')               request_id
                          , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
@@ -467,7 +466,7 @@ WITH base_user_row_data
                       AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
                       AND platform = 'tencent') temp
               WHERE rank = 1) t3
-             ON t3.impression_id = t1.gdt_vid or t3.request_id = t1.gdt_vid
+             ON t3.impression_id = t1.gdt_vid
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
