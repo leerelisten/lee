@@ -109,6 +109,9 @@ WITH base AS
                      when cdate >= '2025-04-07'
                          and cost_id = '1803724961072330'
                          then '二类'
+                     when cdate >= '2025-04-23'
+                         and cost_id in ('1824381427477594','1824381430018059','1824381428546041','1824381428014276')
+                         THEN '二类'
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'              AS douyin_flag
@@ -318,6 +321,24 @@ SELECT dt                                                                       
                                         WHEN open_agent = '广知' THEN NVL(cost, 0)
                                         ELSE NVL(cost, 0) END
                                 WHEN pos = '快手信息流下载' THEN NVL(cost, 0) / (1 + 0.03)
+                                when pos = 'oppo商店下载' then NVL(cost, 0) / (1 + 0.05)
+                                when pos = 'oppo信息流下载' then NVL(cost, 0) / (1 + 0.08)
+                                when pos = 'vivo商店下载' then NVL(cost, 0) / (1 + 0.05)
+                                when pos = 'vivo信息流下载' then NVL(cost, 0) / (1 + 0.08)
+                                when pos = '华为商店下载' then NVL(cost, 0) / (1 + 0.00)
+                                when pos = '华为ads下载' then NVL(cost, 0) / (1 + 0.03)
+                                when pos = '百度搜索或信息流下载' then 
+                                    case when type = '自投'
+                                            then CASE
+                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
+                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
+                                                 ELSE NVL(cost, 0) END
+                                         when type = '代投'
+                                            then CASE
+                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
+                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
+                                                 ELSE NVL(cost, 0) END
+                                         else NVL(cost, 0) end
                                 ELSE NVL(cost, 0) END
 
                    -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费

@@ -60,7 +60,7 @@ FROM (SELECT od.user_id
            effective_order od
            ON od.resource_id = pg.xe_id
       WHERE pg.xe_id IS NOT NULL
-        AND pg.goods_name RLIKE '筑基|变美|八段锦|中医三维驻颜|古典舞|瑜伽') a
+        AND pg.goods_name RLIKE '筑基|变美|八段锦|中医三维驻颜|舞|瑜伽') a  --古典舞 可能会有其他名称 这里调整为匹配舞
 WHERE rnum = 1;
 
 
