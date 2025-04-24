@@ -415,13 +415,13 @@ WITH base_user_row_data
              , wx_add_time
              , CASE
                    WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-                       THEN t3.tx_adid
+                       THEN COALESCE(t3.tx_adid,t5.tx_adid,t6.tx_adid)
                    WHEN t1.platform = 'douyin'
                        THEN t4.adid
                    WHEN t1.platform = 'baidu'
                        THEN t2.adid
             END ad_id
-             , t3.tx_sucai_id
+             , COALESCE(t3.tx_sucai_id,t5.tx_sucai_id,t6.tx_sucai_id) tx_sucai_id
              , t2.baidu_sucai_id
         FROM (SELECT *
                    , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
@@ -442,7 +442,7 @@ WITH base_user_row_data
                       AND platform = 'baidu') temp
               WHERE rank = 1) t2
              ON t1.bd_vid = t2.click_id
-                 /*LEFT JOIN
+                 LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
                          , get_json_object(report_link_json, '$.dynamic_creative_id')         tx_sucai_id
@@ -450,10 +450,10 @@ WITH base_user_row_data
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id is not null
-                      AND get_json_object(report_link_json, '$.dynamic_creative_id') is not null
+                      AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
                       AND platform = 'tencent') temp
-              WHERE rank = 1) t3
-             ON t1.qz_gdt = t3.click_id*/
+              WHERE rank = 1) t5
+             ON t1.qz_gdt = t5.click_id
                  LEFT JOIN
              (SELECT *
               FROM (SELECT REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
@@ -467,6 +467,19 @@ WITH base_user_row_data
                       AND platform = 'tencent') temp
               WHERE rank = 1) t3
              ON t3.impression_id = t1.gdt_vid
+                 LEFT JOIN
+             (SELECT *
+              FROM (SELECT REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
+                                          '')                                                 tx_sucai_id
+                         , GET_JSON_OBJECT(report_link_json, '$.request_id')               request_id
+                         , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
+                         , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
+                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    WHERE click_id IS NOT NULL
+                      AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
+                      AND platform = 'tencent') temp
+              WHERE rank = 1) t6
+             ON t6.request_id = t1.gdt_vid
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
@@ -963,8 +976,8 @@ WITH base_user_row_data
                                       19 --19位
                                   THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'material_id') + 12, 19)
                               END
-                      WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual')
-                          AND t1.report_link LIKE '%gdt_vid%'
+                      WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual','wxyoulianghui', 'wxyoulianhui')
+                          AND (t1.report_link LIKE '%gdt_vid%' or t1.report_link LIKE '%qz_gdt%')
                           AND t1.tx_sucai_id IS NOT NULL
                           THEN t1.tx_sucai_id
 
