@@ -159,16 +159,22 @@ SELECT a.member_id
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN a.pos = '快手信息流下载' THEN '非标-太极APP（快手）' --20250407增加快手信息流下载
     --20250418增加太极app-应用商店下载  20250422 由 应用商店下载调整为 oppo 商店下载
-           WHEN a.platform_name = '太极APP' AND  a.pos = 'oppo商店下载' AND TO_DATE(a.created_at) >= '2025-04-18'THEN '太极APP-oppo商店下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = 'oppo商店下载' AND TO_DATE(a.created_at) >= '2025-04-18'
+               THEN '太极APP-oppo商店下载'
     --20250422 新增  oppo信息流下载 vivo商店下载 vivo信息流下载 华为商店下载 华为ads下载
-           WHEN a.platform_name = '太极APP' AND  a.pos = 'oppo信息流下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-oppo信息流下载'
-           WHEN a.platform_name = '太极APP' AND  a.pos = 'vivo商店下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-vivo商店下载'
-           WHEN a.platform_name = '太极APP' AND  a.pos = 'vivo信息流下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-vivo信息流下载'
-           WHEN a.platform_name = '太极APP' AND  a.pos = '华为商店下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-华为商店下载'
-           WHEN a.platform_name = '太极APP' AND  a.pos = '华为ads下载' AND TO_DATE(a.created_at) >= '2025-04-22'THEN '太极APP-华为ads下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = 'oppo信息流下载' AND TO_DATE(a.created_at) >= '2025-04-22'
+               THEN '太极APP-oppo信息流下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = 'vivo商店下载' AND TO_DATE(a.created_at) >= '2025-04-22'
+               THEN '太极APP-vivo商店下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = 'vivo信息流下载' AND TO_DATE(a.created_at) >= '2025-04-22'
+               THEN '太极APP-vivo信息流下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = '华为商店下载' AND TO_DATE(a.created_at) >= '2025-04-22'
+               THEN '太极APP-华为商店下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = '华为ads下载' AND TO_DATE(a.created_at) >= '2025-04-22'
+               THEN '太极APP-华为ads下载'
 
 
-           WHEN cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
+           WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（东南亚）'
@@ -211,7 +217,6 @@ SELECT a.member_id
                -- 25.4.21日修改：从250420期开始，使用D4新口径，如果有下单10分未支付订单，则消息提醒销售，若购买，则D4前单子算作人工
                WHEN (d.special_id IS NULL) OR (SUBSTR(a.goods_name, 2, 6) < '250420')
                    THEN CASE
-                   -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                             WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                                  b.first_pay_time IS NOT NULL
                                 THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
@@ -219,10 +224,7 @@ SELECT a.member_id
                                          3 * 24 * 3600) < 79020
                                 , 1, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
                             WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                         3 * 24) < 21.5
-                                , 1, 0) -- 改为直播结束后30分钟
+                                THEN IF(b.first_pay_time < xs.d4_end_time, 1, 0)
                             WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
                                 THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
                                           TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
@@ -240,6 +242,9 @@ SELECT a.member_id
                WHEN (d.special_id IS NULL) OR (SUBSTR(a.goods_name, 2, 6) < '250420')
                    THEN
                    CASE
+                       --25.04.24更新，海外使用 d4_end_time 计算
+                       WHEN xs.is_abroad = 1 AND xs.cat = '太极' AND b.first_pay_time IS NOT NULL
+                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_num, 0)
                        -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
                        WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                             b.first_pay_time IS NOT NULL
@@ -248,10 +253,7 @@ SELECT a.member_id
                                     3 * 24 * 3600) < 79020
                            , b.first_pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                    3 * 24) < 21.5
-                           , b.first_pay_num, 0) -- 改为直播结束后30分钟
+                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_num, 0)
                        WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
                            THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
                                      TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
@@ -269,6 +271,9 @@ SELECT a.member_id
                WHEN (d.special_id IS NULL) OR (SUBSTR(a.goods_name, 2, 6) < '250420')
                    THEN
                    CASE
+                       --25.04.24更新，海外使用 d4_end_time 计算
+                       WHEN xs.is_abroad = 1 AND xs.cat = '太极' AND b.first_pay_time IS NOT NULL
+                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_sum, 0)
                        WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
                             b.first_pay_time IS NOT NULL
                            THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
@@ -276,10 +281,7 @@ SELECT a.member_id
                                     3 * 24 * 3600) < 79020
                            , b.first_pay_sum, 0) -- 21点57后30分钟，24.10.16张远要求，改成921点57分
                        WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                    3 * 24) < 21.5
-                           , b.first_pay_sum, 0)
+                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_sum, 0)
                        WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
                            THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
                                      TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
@@ -547,6 +549,8 @@ FROM (SELECT *
          LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
                    ON a.xe_id = b.user_id
                        AND a.special_id = b.owner_class
+         LEFT JOIN dwd.dwd_xiaoe_special xs
+                   ON a.special_id = xs.special_id
     -- 25.4.18 新增逻辑：如果D4前下单未支付超过10分钟，则会通知销售追单，追到的单子，哪怕是D4前，也算作销售业绩
          LEFT JOIN dwd.dwd_crm_ai_notifications d
                    ON a.special_id = d.special_id AND a.member_id = d.member_id

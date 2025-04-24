@@ -26,13 +26,13 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
     `sys_shop_id`        string COMMENT '店铺ID',
     `type`               int COMMENT '类型',
     `order_coefficient`  decimal(8, 2) COMMENT '订单系数',
-    `order_amount`       decimal(8, 2) COMMENT '订单金额'
+    `order_amount`       decimal(8, 2) COMMENT '订单金额',
+    `d4_end_time`        timestamp COMMENT 'D4 直播下课时间'
 )
     COMMENT 'DWD层xiaoe_special'
     STORED AS orcfile;
 
-
-
+DROP TABLE IF EXISTS xiaoe_special_1;
 CREATE TEMPORARY TABLE xiaoe_special_1 AS
 SELECT a.id
      , a.special_id
@@ -117,52 +117,75 @@ FROM (SELECT *
      ON b.type = c.id;
 
 
-
+-- 25.4.24 关联直播课开始时间，计算D4下课时间
+DROP TABLE IF EXISTS xiaoe_special_2;
 CREATE TEMPORARY TABLE xiaoe_special_2 AS
-SELECT id
-     , special_id
-     , goods_name
+SELECT xs.id
+     , xs.special_id
+     , xs.goods_name
      , CASE
     -- 处理6位日期 (yyMMdd -> yyyy-mm-dd)
-           WHEN LENGTH(goods_date) = 6 THEN
-               CONCAT('20', SUBSTRING(goods_date, 1, 2), '-',
-                      SUBSTRING(goods_date, 3, 2), '-',
-                      SUBSTRING(goods_date, 5, 2))
+           WHEN LENGTH(xs.goods_date) = 6 THEN
+               CONCAT('20', SUBSTRING(xs.goods_date, 1, 2), '-',
+                      SUBSTRING(xs.goods_date, 3, 2), '-',
+                      SUBSTRING(xs.goods_date, 5, 2))
     -- 处理8位日期 (yyyyMMdd -> yyyy-mm-dd)
-           WHEN LENGTH(goods_date) = 8 THEN
-               CONCAT(SUBSTRING(goods_date, 1, 4), '-',
-                      SUBSTRING(goods_date, 5, 2), '-',
-                      SUBSTRING(goods_date, 7, 2))
+           WHEN LENGTH(xs.goods_date) = 8 THEN
+               CONCAT(SUBSTRING(xs.goods_date, 1, 4), '-',
+                      SUBSTRING(xs.goods_date, 5, 2), '-',
+                      SUBSTRING(xs.goods_date, 7, 2))
            ELSE NULL -- 处理无效日期
-    END AS goods_date
-     , img_url_compressed
-     , sync_time
-     , sale_status
-     , is_deleted
-     , created_at
-     , resource_type
-     , xe_app_id
-     , price_high
-     , sale_at
-     , label_name
-     , begin_time
-     , detail_content
-     , page_url
-     , period_type
-     , period_value
-     , is_abroad
-     , cat
-     , sys_version
-     , sys_shop_id
-     , type
-     , order_coefficient
-     , order_amount
-FROM xiaoe_special_1;
+    END                                                                          AS goods_date
+     , xs.img_url_compressed
+     , xs.sync_time
+     , xs.sale_status
+     , xs.is_deleted
+     , xs.created_at
+     , xs.resource_type
+     , xs.xe_app_id
+     , xs.price_high
+     , xs.sale_at
+     , xs.label_name
+     , xs.begin_time
+     , xs.detail_content
+     , xs.page_url
+     , xs.period_type
+     , xs.period_value
+     , xs.is_abroad
+     , xs.cat
+     , xs.sys_version
+     , xs.sys_shop_id
+     , xs.type
+     , xs.order_coefficient
+     , xs.order_amount
+     , FROM_UNIXTIME(UNIX_TIMESTAMP(NVL(b.alive_start_at, b.sale_at)) + 95 * 60) AS d4_end_time
+FROM xiaoe_special_1 xs
+         LEFT JOIN
+     (SELECT *
+      FROM (SELECT xr.goods_id                                                                     special_id
+                 , xs.sale_at
+                 , xs.label_name
+                 , xr.resource_id
+                 , xl.alive_start_at
+                 , xl.alive_stop_at
+                 , ROW_NUMBER() OVER (PARTITION BY xr.goods_id ORDER BY xl.alive_start_at DESC) AS rnk
+            FROM dw.tdlive_xiaoe_special xs
+                     LEFT JOIN
+                 dwd.dwd_xiaoe_relation xr
+                 ON xs.xe_id = xr.resource_id
+                     LEFT JOIN
+                 dwd.dwd_xiaoe_live xl
+                 ON xr.resource_id = xl.special_id
+            WHERE xs.label_name = 'D4') aa
+      WHERE rnk = 1) b ON xs.special_id = b.special_id
+;
+/*
+SELECT *
+FROM xiaoe_special_2
+WHERE goods_name = '【250311期】•武当秘传太极养生功•5天训练营';*/
 
-
-TRUNCATE TABLE dwd.dwd_xiaoe_special;
 -- 增加goods_start_date，并处理特殊期次
-INSERT INTO dwd.dwd_xiaoe_special
+INSERT OVERWRITE TABLE dwd.dwd_xiaoe_special
 SELECT id
      , special_id
      , goods_name
@@ -198,4 +221,5 @@ SELECT id
      , type
      , order_coefficient
      , order_amount
+     , d4_end_time
 FROM xiaoe_special_2;

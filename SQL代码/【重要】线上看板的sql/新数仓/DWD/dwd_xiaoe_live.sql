@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_live
 (
     `id`                   bigint,
-    `xe_id`                string COMMENT 'xiaoe id',
+    `special_id`           string COMMENT 'special_id',
     `title`                string COMMENT '标题',
     `alive_type`           bigint COMMENT '直播类型',
     `purchase_count`       string COMMENT '订阅量',
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_live
 
 INSERT OVERWRITE TABLE dwd.dwd_xiaoe_live
 SELECT id
-     , xe_id
+     , xe_id                                                     AS special_id
      , title
      , alive_type
      , purchase_count
@@ -61,3 +61,4 @@ SELECT id
      , sys_shop_id
 FROM ods.ods_xiaoe_live
 WHERE is_deleted = 0
+  AND recycle_bin_state = 0
