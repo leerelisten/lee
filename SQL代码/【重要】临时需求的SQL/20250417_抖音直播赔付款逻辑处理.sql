@@ -1,38 +1,38 @@
-
 --处理计划表
-drop TABLE ad_id_compenstate_data;
-CREATE TEMPORARY TABLE  ad_id_compenstate_data  as
-SELECT
-    t1.advertiser_id
+DROP TABLE ad_id_compenstate_data;
+CREATE TEMPORARY TABLE ad_id_compenstate_data AS
+SELECT t1.advertiser_id
      , t1.promotion_id
      , t2.compensate_amount
      , t1.start_date
      , t2.end_date
-from
-    (
-        SELECT DISTINCT
-            advertiser_id
-                      , promotion_id
-                      , compensate_amount
-                      , MIN(cdate) OVER (PARTITION BY advertiser_id,promotion_id) AS start_date
-        FROM ods.marketing_cost_protect_status_log
-        WHERE compensate_amount = 0
-          and compensate_status <> 'ENDED' --剔除掉ENDED状态
-    )t1
-        left join
-    (
-        SELECT
-            DISTINCT
-            advertiser_id
-                   ,promotion_id
-                   , compensate_amount
-                   , max(cdate) OVER (PARTITION BY advertiser_id,promotion_id) AS end_date
-        FROM  ods.marketing_cost_protect_status_log
-        WHERE compensate_amount > 0
-          and compensate_status <> 'ENDED' --剔除掉ENDED状态
-    )t2
-    on t1.advertiser_id = t2.advertiser_id
-        and t2.promotion_id = t2.promotion_id
+FROM (
+         -- 取 状态在 DEFAULT_STATUS: IN_EFFECT: 成本保障生效中    INVALID: 成本保障已失效 CONFIRMING: 成本保障确认中 ENDED: 成本保障已结束 中的数据
+         SELECT advertiser_id
+              , promotion_id
+              , MIN(cdate) AS start_date
+         FROM ods.marketing_cost_protect_status_log
+         WHERE compensate_amount = 0
+           AND compensate_status <> 'PAID'
+         GROUP BY advertiser_id
+                , promotion_id
+     ) t1
+         LEFT JOIN
+     (
+         --取paid 赔款到账的最小时间
+         SELECT advertiser_id
+              , promotion_id
+              , compensate_amount
+              , MIN(cdate) end_date
+         FROM ods.marketing_cost_protect_status_log
+         WHERE compensate_amount > 0
+           AND compensate_status = 'PAID'
+         GROUP BY advertiser_id
+                , promotion_id
+                , compensate_amount
+     ) t2
+     ON t1.advertiser_id = t2.advertiser_id
+         AND t1.promotion_id = t2.promotion_id
 ;
 
 
@@ -46,6 +46,7 @@ SELECT
      ,start_date
      ,end_date
 FROM (
+         --按照账户维度聚合   SUM(赔付金额)	MIN(开始日期)	MAX(结束日期)
          SELECT advertiser_id
               , SUM(compensate_amount) AS compensate_amount
               , MIN(start_date)        AS start_date
@@ -69,10 +70,11 @@ FROM (
               ON a.advertiser_id = b.cost_id
 ;
 
+
+
 SELECT
     *
 from cost_info_compensate_data
 where compensate_amount  is not null
-
-
+;
 
