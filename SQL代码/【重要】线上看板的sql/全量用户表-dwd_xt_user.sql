@@ -445,7 +445,8 @@ WITH base_user_row_data
                  LEFT JOIN
              (SELECT *
               FROM (SELECT click_id
-                         , get_json_object(report_link_json, '$.element_info')         tx_sucai_id
+                         , REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
+                                          '')          tx_sucai_id
                          , get_json_object(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
