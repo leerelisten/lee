@@ -1040,7 +1040,7 @@ WITH base_user_row_data
               LEFT JOIN
           (SELECT advertiser_id AS cost_id
                 , promotion_id  AS ad_id
-           FROM dw.hd2016_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
+           FROM ods.ods_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
            WHERE cdate <= '${datebuf}'
            GROUP BY advertiser_id
                   , promotion_id) t2
