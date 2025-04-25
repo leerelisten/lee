@@ -490,7 +490,7 @@ SELECT dt
                                 when pos = 'vivo信息流下载' then NVL(cost, 0) / (1 + 0.08)
                                 when pos = '华为商店下载' then NVL(cost, 0) / (1 + 0.00)
                                 when pos = '华为ads下载' then NVL(cost, 0) / (1 + 0.03)
-                                when pos = '百度搜索或信息流下载' then 
+                                when pos = '百度信息流下载' then 
                                     case when type = '自投'
                                             then CASE
                                                  WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
@@ -500,6 +500,18 @@ SELECT dt
                                             then CASE
                                                  WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
                                                  WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
+                                                 ELSE NVL(cost, 0) END
+                                         else NVL(cost, 0) end
+                                when pos = '百度搜索下载' then 
+                                    case when type = '自投'
+                                            then CASE
+                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
+                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
+                                                 ELSE NVL(cost, 0) END
+                                         when type = '代投'
+                                            then CASE
+                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
+                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
                                                  ELSE NVL(cost, 0) END
                                          else NVL(cost, 0) end
                                 ELSE NVL(cost, 0) END
