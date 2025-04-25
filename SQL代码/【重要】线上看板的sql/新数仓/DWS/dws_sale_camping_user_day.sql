@@ -154,9 +154,11 @@ SELECT a.member_id
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（腾讯）'
     -- 25.4.14日新增，太极APP-百度搜索或信息流下载
-           WHEN a.pos = '百度信息流下载' AND TO_DATE(a.created_at) >= '2025-04-14' THEN '非标-太极APP（百度）'
+           --WHEN a.pos = '百度信息流下载' AND TO_DATE(a.created_at) >= '2025-04-14' THEN '非标-太极APP（百度）'
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
+           WHEN a.pos = '百度信息流下载' THEN '太极APP-百度信息流下载'
+           WHEN a.pos = '百度搜索下载' THEN '太极APP-百度搜索下载'
            WHEN a.pos = '快手信息流下载' THEN '非标-太极APP（快手）' --20250407增加快手信息流下载
     --20250418增加太极app-应用商店下载  20250422 由 应用商店下载调整为 oppo 商店下载
            WHEN a.platform_name = '太极APP' AND a.pos = 'oppo商店下载' AND TO_DATE(a.created_at) >= '2025-04-18'
