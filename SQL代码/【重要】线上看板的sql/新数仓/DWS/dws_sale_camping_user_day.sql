@@ -521,7 +521,7 @@ SELECT a.member_id
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
-                (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-13')
+                (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-19')
                OR
                 (a.pos IN ('抖音信息流下载', '腾讯信息流下载') AND TO_DATE(a.created_at) < '2025-03-30')
                THEN CONCAT_WS(
