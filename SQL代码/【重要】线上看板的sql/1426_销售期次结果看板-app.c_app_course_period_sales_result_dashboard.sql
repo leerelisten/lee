@@ -1,6 +1,8 @@
 -- 1426:销售期次结果看板
 -- 汪娇需求：销售期次结果看板开发
 -- 25.3.19日销售分层上线，根据 过去两期次目标达成率均值 s:>=120% A:>=90% B:>=55% C:<55%
+-- 25.4.26日销售架构变动，0424、0426两期小组销售架构按照组员匹配出小组结果
+
 
 SET mapred.job.name="c_app_course_period_sales_result_dashboard#${datebuf}";
 USE app;
@@ -319,6 +321,7 @@ SELECT this.goods_name
      , this.pay_user_num
      , this.pay_num
      , this.pay_sum
+     , this.goal_R_Squared
 
 
      , last.L1_goods_name
@@ -332,6 +335,7 @@ SELECT this.goods_name
      , last.L1_pay_user_num
      , last.L1_pay_sum
      , last.L1_pay_num
+     , last.L1_goal_R_Squared
 
 
      , last2.L2_goods_name
@@ -408,8 +412,64 @@ FROM this_period_group_result a
          LEFT JOIN
      last_period_group_result b
      ON a.department = b.department
-         AND a.user_group = b.user_group;
+         AND a.user_group = b.user_group
+WHERE SUBSTR(a.goods_name, 2, 6) NOT IN ('250424', '250426');
 
+-- 计算小组结果（临时，0424、0426期）
+DROP TABLE IF EXISTS temp_group_result;
+CREATE TEMPORARY TABLE temp_group_result AS
+SELECT goods_name
+     , department
+     , user_group
+     , 'ALL-汇总'                                      AS sales_name
+     , (SUM(pay_sum_d8 - pay_sum_D4) +
+        SUM(NVL(L1_pay_sum_d8 - L1_pay_sum_D4, 0))) /
+       (SUM(user_num - pay_user_num_d4) +
+        SUM(NVL(L1_user_num - L1_pay_user_num_d4, 0))) AS 2period_R_Squared
+
+
+     , (SUM(goal_R_Squared * (user_num - pay_user_num_d4)) +
+        SUM(NVL(l1_goal_R_Squared * (l1_user_num - l1_pay_user_num_d4), 0))) /
+       (SUM(user_num - pay_user_num_d4) +
+        SUM(NVL(l1_user_num - l1_pay_user_num_d4, 0))) AS 2period_goal_R_Squared
+
+     , SUM(user_num)                                   AS user_num
+     , SUM(pay_user_num_d4)                            AS pay_user_num_d4
+     , SUM(pay_num_D4)                                 AS pay_num_D4
+     , SUM(pay_sum_D4)                                 AS pay_sum_D4
+     , SUM(pay_user_num_d8)                            AS pay_user_num_d8
+     , SUM(pay_num_d8)                                 AS pay_num_d8
+     , SUM(pay_sum_d8)                                 AS pay_sum_d8
+     , SUM(pay_user_num)                               AS pay_user_num
+     , SUM(pay_num)                                    AS pay_num
+     , SUM(pay_sum)                                    AS pay_sum
+
+     , CAST(NULL AS string)                            AS L1_goods_name
+     , SUM(L1_user_num)                                AS L1_user_num
+     , SUM(L1_pay_user_num_d4)                         AS L1_pay_user_num_d4
+     , SUM(L1_pay_num_D4)                              AS L1_pay_num_D4
+     , SUM(L1_pay_sum_D4)                              AS L1_pay_sum_D4
+     , SUM(L1_pay_user_num_d8)                         AS L1_pay_user_num_d8
+     , SUM(L1_pay_num_d8)                              AS L1_pay_num_d8
+     , SUM(L1_pay_sum_d8)                              AS L1_pay_sum_d8
+     , SUM(L1_pay_user_num)                            AS L1_pay_user_num
+     , SUM(L1_pay_num)                                 AS L1_pay_num
+     , SUM(L1_pay_sum)                                 AS L1_pay_sum
+
+     , CAST(NULL AS string)                            AS L2_goods_name
+     , CAST(NULL AS int)                               AS L2_user_num
+     , CAST(NULL AS int)                               AS L2_pay_user_num_d4
+     , CAST(NULL AS float)                             AS L2_pay_num_d4
+     , CAST(NULL AS float)                             AS L2_pay_sum_d4
+     , CAST(NULL AS int)                               AS L2_pay_user_num_d8
+     , CAST(NULL AS float)                             AS L2_pay_num_d8
+     , CAST(NULL AS float)                             AS L2_pay_sum_d8
+     , CAST(NULL AS int)                               AS L2_pay_user_num
+     , CAST(NULL AS float)                             AS L2_pay_sum
+     , CAST(NULL AS float)                             AS L2_pay_num
+FROM result
+WHERE SUBSTR(goods_name, 2, 6) IN ('250424', '250426')
+GROUP BY goods_name, department, user_group;
 
 INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
 SELECT '${datebuf}'                                 AS d_date
@@ -504,4 +564,48 @@ SELECT '${datebuf}'                                 AS d_date
      , l2_pay_sum
      , l2_pay_num
 FROM result_group
-;
+-- 单独处理0424、0426两个期次
+UNION ALL
+SELECT '${datebuf}'                                 AS d_date
+     , '2_期次x小组（0424、0426单独处理）'             AS grouptype
+     , goods_name
+     , department
+     , user_group
+     , NULL                                         AS sales_name
+     , CAST(NULL AS string)                         AS sales_level
+     , (2period_R_Squared / 2period_goal_R_Squared) AS R_value_reach_rate
+     , 2period_r_squared                            AS avg_period_r_squared
+     , 2period_goal_r_squared                       AS avg_period_goal_r_squared
+     , user_num
+     , pay_user_num_d4
+     , pay_num_d4
+     , pay_sum_d4
+     , pay_user_num_d8
+     , pay_num_d8
+     , pay_sum_d8
+     , pay_user_num
+     , pay_num
+     , pay_sum
+     , l1_goods_name
+     , l1_user_num
+     , l1_pay_user_num_d4
+     , l1_pay_num_d4
+     , l1_pay_sum_d4
+     , l1_pay_user_num_d8
+     , l1_pay_num_d8
+     , l1_pay_sum_d8
+     , l1_pay_user_num
+     , l1_pay_sum
+     , l1_pay_num
+     , CAST(NULL AS string)                         AS l2_goods_name
+     , CAST(NULL AS int)                            AS l2_user_num
+     , CAST(NULL AS int)                            AS l2_pay_user_num_d4
+     , CAST(NULL AS float)                          AS l2_pay_num_d4
+     , CAST(NULL AS float)                          AS l2_pay_sum_d4
+     , CAST(NULL AS int)                            AS l2_pay_user_num_d8
+     , CAST(NULL AS float)                          AS l2_pay_num_d8
+     , CAST(NULL AS float)                          AS l2_pay_sum_d8
+     , CAST(NULL AS int)                            AS l2_pay_user_num
+     , CAST(NULL AS float)                          AS l2_pay_sum
+     , CAST(NULL AS float)                          AS l2_pay_num
+FROM temp_group_result
