@@ -71,8 +71,43 @@ SET mapreduce.reduce.memory.mb=8192;
 
 
 SET hive.execution.engine = tez;
+--处理计划表  --API拉取的数据
+DROP TABLE ad_id_compenstate_data;
+CREATE TEMPORARY TABLE ad_id_compenstate_data AS
+SELECT t1.advertiser_id
+     , t1.promotion_id
+     , t2.compensate_amount
+     , t1.start_date
+     , t1.end_date
+FROM (
+         -- 取 状态在 DEFAULT_STATUS: IN_EFFECT: 成本保障生效中    INVALID: 成本保障已失效 CONFIRMING: 成本保障确认中 ENDED: 成本保障已结束 中的数据
+         SELECT advertiser_id
+              , promotion_id
+              , MIN(cdate) start_date
+              , max(cdate)  as end_date
+         FROM ods.marketing_cost_protect_status_log
+         WHERE compensate_amount = 0
+           AND compensate_status  in ('IN_EFFECT')
+         GROUP BY advertiser_id
+                , promotion_id
+     ) t1
+         LEFT JOIN
+     (
+         --取paid 赔款到金额
+         SELECT advertiser_id
+              , promotion_id
+              , compensate_amount
+         FROM ods.marketing_cost_protect_status_log
+         WHERE compensate_amount > 0
+           AND compensate_status = 'PAID'
+         GROUP BY advertiser_id
+                , promotion_id
+                , compensate_amount
+     ) t2
+     ON t1.advertiser_id = t2.advertiser_id
+         AND t1.promotion_id = t2.promotion_id
+;
 
---API拉取的数据
 DROP TABLE cost_info_compensate_data;
 CREATE TEMPORARY TABLE cost_info_compensate_data AS
 SELECT
