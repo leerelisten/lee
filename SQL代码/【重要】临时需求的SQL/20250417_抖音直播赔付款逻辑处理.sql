@@ -5,15 +5,16 @@ SELECT t1.advertiser_id
      , t1.promotion_id
      , t2.compensate_amount
      , t1.start_date
-     , t2.end_date
+     , t1.end_date
 FROM (
          -- 取 状态在 DEFAULT_STATUS: IN_EFFECT: 成本保障生效中    INVALID: 成本保障已失效 CONFIRMING: 成本保障确认中 ENDED: 成本保障已结束 中的数据
          SELECT advertiser_id
               , promotion_id
-              , MIN(cdate) AS start_date
+              , MIN(cdate) start_date
+              , max(cdate)  as end_date
          FROM ods.marketing_cost_protect_status_log
          WHERE compensate_amount = 0
-           AND compensate_status <> 'PAID'
+           AND compensate_status  in ('IN_EFFECT')
          GROUP BY advertiser_id
                 , promotion_id
      ) t1
@@ -23,7 +24,6 @@ FROM (
          SELECT advertiser_id
               , promotion_id
               , compensate_amount
-              , MIN(cdate) end_date
          FROM ods.marketing_cost_protect_status_log
          WHERE compensate_amount > 0
            AND compensate_status = 'PAID'
@@ -36,7 +36,8 @@ FROM (
 ;
 
 
---处理到账户
+
+
 
 DROP TABLE cost_info_compensate_data;
 CREATE TEMPORARY TABLE cost_info_compensate_data AS
@@ -46,13 +47,18 @@ SELECT
      ,start_date
      ,end_date
 FROM (
-         --按照账户维度聚合   SUM(赔付金额)	MIN(开始日期)	MAX(结束日期)
+         --按照账户维度聚合   S
          SELECT advertiser_id
+              , start_date
+              , end_date
               , SUM(compensate_amount) AS compensate_amount
-              , MIN(start_date)        AS start_date
-              , MAX(end_date)          AS end_date
+
          FROM ad_id_compenstate_data
+         where compensate_amount  is not null
+--            and (start_date != '2025-04-18' or end_date != '2025-04-18')
          GROUP BY advertiser_id
+                , start_date
+                , end_date
      ) a
          JOIN (
     --只取抖音账户
@@ -69,12 +75,3 @@ FROM (
 ) b
               ON a.advertiser_id = b.cost_id
 ;
-
-
-
-SELECT
-    *
-from cost_info_compensate_data
-where compensate_amount  is not null
-;
-

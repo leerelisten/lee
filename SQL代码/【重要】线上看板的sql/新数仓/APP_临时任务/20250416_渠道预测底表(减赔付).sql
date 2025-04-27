@@ -72,6 +72,43 @@ SET mapreduce.reduce.memory.mb=8192;
 
 SET hive.execution.engine = tez;
 
+--API拉取的数据
+DROP TABLE cost_info_compensate_data;
+CREATE TEMPORARY TABLE cost_info_compensate_data AS
+SELECT
+    advertiser_id
+     ,compensate_amount
+     ,start_date
+     ,end_date
+FROM (
+         --按照账户维度聚合   SUM(赔付金额)	MIN(开始日期)	MAX(结束日期)
+         SELECT advertiser_id
+              , start_date
+              , end_date
+              , SUM(compensate_amount) AS compensate_amount
+
+         FROM ad_id_compenstate_data
+         where compensate_amount  is not null
+         GROUP BY advertiser_id
+                , start_date
+                , end_date
+     ) a
+         JOIN (
+    --只取抖音账户
+    SELECT cost_id
+    FROM (
+             SELECT *
+                  , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
+             FROM dim.dim_place_costname) tmp
+    WHERE rnum = 1
+      --抖音直播账户
+      AND d_pos IN (
+                    '头条直播付费流', '本地推直播', '头条直播免费流'
+        )
+) b
+              ON a.advertiser_id = b.cost_id
+;
+
 WITH tmp1 AS (SELECT m.member_id
               FROM dw.tdlive_xiaoe_special_member_relation m
                        LEFT JOIN dw.tdlive_xiaoe_special xs
@@ -100,17 +137,36 @@ WITH tmp1 AS (SELECT m.member_id
 -- 直播一部赔付
    , compensation AS
     (
-        SELECT account_id
-             , substr(CAST(from_unixtime(CAST(substr(start_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10) as start_date
-             , substr(CAST(from_unixtime(CAST(substr(end_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10) as end_date
-             ,sum(compensation_amount) as compensation_amount
-        FROM ods.ods_compensation_records
-        where dt = '${datebuf}'
-          and account_id <> ''
-        GROUP BY
+        --API数据
+        SELECT
+            advertiser_id as  account_id
+             ,start_date
+             ,end_date
+             ,compensate_amount as compensation_amount
+        from cost_info_compensate_data
+        union all
+--飞书表格数据 以2025-04-18 作为分界点
+        SELECT
             account_id
-               , substr(CAST(from_unixtime(CAST(substr(start_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10)
-               , substr(CAST(from_unixtime(CAST(substr(end_date,1,10) AS BIGINT), 'yyyy-MM-dd') AS STRING),1,10)
+             ,start_date
+             ,end_date
+             ,compensation_amount
+        from (
+                 SELECT account_id
+                      , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(start_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1,
+                               10)                                                                                          AS start_date
+                      , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(end_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1,
+                               10)                                                                                          AS end_date
+                      , SUM(compensation_amount)                                                                            AS compensation_amount
+                 FROM ods.ods_compensation_records
+                 WHERE dt = '${datebuf}'
+                   AND account_id <> ''
+                 GROUP BY account_id
+                        , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(start_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1, 10)
+                        , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(end_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1, 10)
+             )a
+        where end_date  <= '2025-04-18'
+
     )
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
