@@ -108,7 +108,8 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     cac_real            float COMMENT '例子实际消耗',
     d_date              STRING COMMENT '消耗日期',
     is_abroad           STRING COMMENT '海外/国内',
-    country_code        string COMMENT '国家编码'
+    country_code        string COMMENT '国家编码',
+    xff                 string COMMENT '用户公网IP'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -154,7 +155,7 @@ SELECT a.member_id
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（腾讯）'
     -- 25.4.14日新增，太极APP-百度搜索或信息流下载
-           --WHEN a.pos = '百度信息流下载' AND TO_DATE(a.created_at) >= '2025-04-14' THEN '非标-太极APP（百度）'
+    --WHEN a.pos = '百度信息流下载' AND TO_DATE(a.created_at) >= '2025-04-14' THEN '非标-太极APP（百度）'
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-抖音信息流下载'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
            WHEN a.pos = '百度信息流下载' THEN '太极APP-百度信息流下载'
@@ -532,6 +533,7 @@ SELECT a.member_id
            ELSE TO_DATE(a.created_at) END                                            AS d_date
      , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END          AS is_abroad --20250122添加国内外标签
      , a.country_code
+     , a.ip                                                                          AS xff
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
