@@ -200,8 +200,8 @@ SELECT goods_name      AS L1_goods_name
      , pay_num_d4      AS L1_pay_num_d4
 
      , pay_user_num_d8 AS L1_pay_user_num_d8
-     , pay_num_d8      AS L1_pay_sum_d8
-     , pay_sum_d8      AS L1_pay_num_d8
+     , pay_num_d8      AS L1_pay_num_d8
+     , pay_sum_d8      AS L1_pay_sum_d8
 
      , pay_user_num    AS L1_pay_user_num
      , pay_num         AS L1_pay_num
