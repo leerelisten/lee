@@ -156,14 +156,14 @@ WITH base_user_row_data
           , t1.sales_id
           , t2.name                                             AS sales_name
           , SPLIT(ps.clean_name, '_')[0]                        AS sales_real_name
-          -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组
+          -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组。4月25日再次调整，口径为0424、0426期次按照最新架构处理
           , CASE
-                WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
+                WHEN SUBSTR(t3.goods_name, 2, 6) IN ('250309', '250311', '250313', '250424', '250426')
                     THEN NVL(dept2.name, '其他')
                 ELSE NVL(dept.name, '其他')
             END                                                 AS department
           , CASE
-                WHEN SUBSTR(t3.goods_name, 2, 6) BETWEEN '250309' AND '250313'
+                WHEN SUBSTR(t3.goods_name, 2, 6) IN ('250309', '250311', '250313', '250424', '250426')
                     THEN NVL(grp2.name, '其他')
                 ELSE NVL(grp.name, '其他')
             END                                                 AS user_group
