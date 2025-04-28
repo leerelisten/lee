@@ -144,8 +144,8 @@ FROM (
                   WHERE order_state IN (1, 10, 11) --订单成功的
                     AND xiaoe_order_type != '开放API导入订单'
                     AND price > 0
-                    AND pay_time >= '2025-02-23 00:00:00'
-                    AND pay_time <= '2025-03-31 23:59:59'
+                    AND pay_time >= '2025-03-17 00:00:00'
+                    AND pay_time <= '2025-04-30 23:59:59'
                     and xe_app_id = 'appcafhwq5q8671' --太极
                     AND  resource_type in ('6', '100006', '8', '100008')
               ) a
@@ -166,7 +166,7 @@ FROM (
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
                    ON e.user_group = grp.id
 ;
-INSERT OVERWRITE TABLE dwd.dwd_edu_service_payment_orders PARTITION (dt = '2025-03')
+INSERT OVERWRITE TABLE dwd.dwd_edu_service_payment_orders PARTITION (dt = '2025-04')
 SELECT
        order_period_name
      , member_id

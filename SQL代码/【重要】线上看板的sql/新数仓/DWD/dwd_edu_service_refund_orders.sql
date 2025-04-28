@@ -142,8 +142,8 @@ FROM (
                        , owner_class
                   FROM dw.tdlive_xiaoe_order
                   WHERE
-                          refund_created_at >= '2025-02-23 00:00:00'
-                    AND refund_created_at <= '2025-03-31 23:59:59'
+                          refund_created_at >= '2025-03-17 00:00:00'
+                    AND refund_created_at <= '2025-04-30 23:59:59'
                     and xe_app_id = 'appcafhwq5q8671' --太极
                     AND  resource_type in ('6', '100006', '8', '100008', '41')
               ) a
@@ -164,7 +164,7 @@ FROM (
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
                    ON e.user_group = grp.id
 ;
-INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-03')
+INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-04')
 SELECT
     order_period_name
      , member_id
