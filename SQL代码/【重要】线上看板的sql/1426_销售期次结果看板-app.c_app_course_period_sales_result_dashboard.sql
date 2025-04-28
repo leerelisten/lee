@@ -300,7 +300,7 @@ SELECT this.goods_name
 
 
      , ((this.pay_sum_d8 - this.pay_sum_D4) +
-        NVL(last.L1_pay_num_d8 - last.L1_pay_sum_d4, 0)) /
+        NVL(last.L1_pay_sum_d8 - last.L1_pay_sum_d4, 0)) /
        ((this.user_num - this.pay_user_num_d4) +
         NVL(last.L1_user_num - last.L1_pay_user_num_d4, 0)) AS 2period_R_Squared
 
