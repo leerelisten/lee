@@ -16,7 +16,7 @@ from dwd.dwd_xiaoe_order_dt xo
      on xc.type = pt.id
 where xo.dt = '2025-04-26'
   and pt.business = 'appcafhwq5q8671'
-  and xo.conversion_stage in ('二转', '三转', '四转')
+  and xo.conversion_stage in ('二转', '三转', '四转') -- 直接用处理后的订单表中的转化阶段，太极课无问题
 ;
 
 drop table if exists order2;
@@ -24,16 +24,16 @@ create temporary table if not exists order2 as
 select member_id
      , sum(if(conversion_stage = '二转', order_coefficient, 0)) as lv2_pay_num
      , sum(if(conversion_stage = '三转', order_coefficient, 0)) as lv3_pay_num
-     , sum(if(conversion_stage = '四转', 1, 0))                 as lv4_pay_num
+     , sum(if(conversion_stage = '四转', 1, 0))                 as lv4_pay_num --处理后的订单表中，四转课的订单系数为0，手动设为1
 from order1
-where rnum = 1
+where rnum = 1 -- 只取二三四转的第一笔订单
 group by member_id
 ;
 
 
 drop table if exists user_mark1;
 create temporary table if not exists user_mark1 as
-select *, row_number() over (partition by member_id order by created_at asc) as rnum
+select *, row_number() over (partition by member_id order by created_at asc) as rnum -- 用来判断第一笔一转订单对应的期次
 from dw.dws_sale_camping_user_day
 where dt = '2025-04-26'
   and member_status = 1
