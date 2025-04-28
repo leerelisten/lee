@@ -210,7 +210,7 @@ SELECT a.member_id
      , a.xff
 FROM (SELECT *
       FROM dw.dws_sale_camping_user_day
-      WHERE dt = '${datebu}') a
+      WHERE dt = '${datebuf}') a
          LEFT JOIN
      (SELECT *
       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY xff ORDER BY request_time ASC) AS rnk
