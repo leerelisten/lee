@@ -59,7 +59,9 @@ INSERT
 SELECT TO_DATE(ui.created_at)                         AS d_date             --领课日期
      , ui.member_id                                                         --用户id
      , xm.contact_ex_nickname                                               --用户名
-     , xm.mobile                                                            --联系电话
+     , CONCAT(SUBSTR(xm.mobile, 1, 3)
+    , '****'
+    , SUBSTR(xm.mobile, 8, 4))                        AS mobile             --联系电话
      -- 意向等级 1无 2甲、3已、4丙
      , CASE xm.intention_level
            WHEN 1 THEN '无'
