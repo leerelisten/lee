@@ -186,3 +186,4 @@ SELECT d_date
 FROM app.c_app_course_daily_sucai_dashboard
 WHERE dt = '${datebuf}'
   AND d_date >= '2024-05-01'
+  AND pos IN ('头条信息流', '头条信息流(广州)');
