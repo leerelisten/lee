@@ -470,7 +470,7 @@ SELECT d_date
      , video_outer_play7s_count
 FROM r1
 WHERE platform_name IN ('腾讯')
-  AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流');
+  AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)');
 
 DFS -touchz /dw/app/c_app_course_daily_tencentsucai_dashboard/dt=${datebuf}/_SUCCESS;
 

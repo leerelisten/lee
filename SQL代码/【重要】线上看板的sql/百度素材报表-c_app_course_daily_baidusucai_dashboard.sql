@@ -486,6 +486,6 @@ SELECT d_date
      , autoPlayCount
      , effectivePlayCount
 FROM r1
-WHERE pos IN ('百度搜索', '百度信息流');
+WHERE pos IN ('百度搜索', '百度信息流','百度信息流北京');
 
 DFS -touchz /dw/app/c_app_course_daily_baidusucai_dashboard/dt=${datebuf}/_SUCCESS;

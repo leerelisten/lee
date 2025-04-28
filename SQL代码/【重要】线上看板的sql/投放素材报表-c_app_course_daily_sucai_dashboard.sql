@@ -513,6 +513,6 @@ SELECT d_date
      , completePlayCount
      , play_over_rate
 FROM r1
-WHERE pos IN ('头条信息流', '头条信息流(广州)');
+WHERE pos IN ('头条信息流', '头条信息流(广州)','头条信息流(北京)');
 
 DFS -touchz /dw/app/c_app_course_daily_sucai_dashboard/dt=${datebuf}/_SUCCESS;
