@@ -104,7 +104,9 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day_by_app
     cac                 float COMMENT '例子消耗',
     cac_real            float COMMENT '例子实际消耗',
     d_date              STRING COMMENT '消耗日期',
-    is_abroad           STRING COMMENT '海外/国内'
+    is_abroad           STRING COMMENT '海外/国内',
+    country_code           STRING COMMENT '国家代码',
+    xff           STRING COMMENT '公网地址'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
