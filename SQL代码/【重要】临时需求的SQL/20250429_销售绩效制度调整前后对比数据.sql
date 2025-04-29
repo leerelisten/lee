@@ -35,14 +35,16 @@ where rn = 1
 select a.*, b.past_sales_level, c.`ai_r-squared` as ai_r_squared
 from app.c_app_course_period_sale_deliver_dashboard a
 left join tmp2 b
-on a.sales_name = b.sales_name
+on regexp_replace(a.sales_name,'[a-zA-Z]','') = b.sales_name
     and a.goods_name = b.goods_name
 left join (
               select concat(goods_name, '期') as goods_name, `ai_r-squared`
               from ods.ods_xiaoe_sale_goal_dashboard
           ) c
 on c.goods_name = substr(a.goods_name, 2, 7)
-where a.dt = '2025-04-28'
+where a.dt <= '2025-04-28'
+  and a.dt >= '2025-02-20'
+  and a.dt = date_add(to_date(concat('20',substr(a.goods_name,2,2),'-',substr(a.goods_name,4,2),'-',substr(a.goods_name,6,2))), 7)
   and a.grouptype = '6_海内外x期次x品类x部门x组x销售'
   and a.user_num > 30
 and a.department rlike 'X部|AI'

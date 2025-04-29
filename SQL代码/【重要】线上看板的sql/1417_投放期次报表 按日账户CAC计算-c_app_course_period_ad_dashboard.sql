@@ -839,4 +839,12 @@ GROUP BY a.d_date
      , a.ifok5
      , a.m_olduv_rate
      , a.m_olduv_rate30
-
+     , a.pay_num_d3
+     , a.pay_sum_d3
+     , a.roi_d3
+     , a.pay_num_d6
+     , a.pay_sum_d6
+     , a.roi_d6
+     , a.pay_num_d10
+     , a.pay_sum_d10
+     , a.roi_d10
