@@ -169,8 +169,8 @@ SELECT a.d_date
      , a.manualPlayCount
      , a.autoPlayCount
      , a.effectivePlayCount
-     , a.d_date AS dt
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+     , a.d_date AS dt
 FROM app.c_app_course_daily_baidusucai_dashboard a
          LEFT JOIN (SELECT is_abroad
                          , cat

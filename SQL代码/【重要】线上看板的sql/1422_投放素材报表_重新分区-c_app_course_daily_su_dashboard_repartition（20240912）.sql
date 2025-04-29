@@ -183,8 +183,8 @@ SELECT a.d_date
      , a.average_play_time_per_play
      , a.completePlayCount
      , a.play_over_rate
-     , a.d_date AS dt
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+     , a.d_date AS dt
 FROM app.c_app_course_daily_sucai_dashboard a
          LEFT JOIN (SELECT is_abroad
                          , cat
