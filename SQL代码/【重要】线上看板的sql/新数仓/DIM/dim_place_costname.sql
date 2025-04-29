@@ -52,5 +52,10 @@ SELECT id
      , created_at
      , updated_at
      , area
-     , IF(ad_department = '', NULL, ad_department) AS ad_department
-FROM ods.ods_place_costname;
+     , IF(b.name = '', NULL, b.name) AS ad_department
+FROM ods.ods_place_costname a
+         LEFT JOIN
+     (SELECT id, name
+      FROM dw.tdlive_crm_department_group
+      WHERE parentid = 700) b
+     ON a.ad_department = b.id
