@@ -92,6 +92,8 @@ SELECT a.member_id
      , a.cac_real
      , a.d_date
      , a.is_abroad
+     , a.country_code
+     , a.xff
 FROM (SELECT * FROM dws.dws_sale_camping_user_day_by_app WHERE dt = '${datebuf}') a
          LEFT JOIN
      ods.ods_ai_parse_app_name b

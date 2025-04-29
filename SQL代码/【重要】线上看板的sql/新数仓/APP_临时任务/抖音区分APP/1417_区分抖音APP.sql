@@ -22,8 +22,7 @@
 
 SET mapred.job.name="c_app_course_period_ad_dashboard#${datebuf}";
 USE app;
-DROP TABLE app.c_app_course_period_ad_dashboard_by_app;
-CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app_temp
+CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
 (
     d_date               string COMMENT '日期',
     is_abroad            STRING COMMENT '海外/国内',
@@ -327,8 +326,7 @@ CREATE TEMPORARY TABLE olduser30 AS
      WHERE timediff <= 30 * 24 * 3600
      GROUP BY member_id, goods_name);
 
-SELECT *
-FROM user_info;
+
 
 CREATE TEMPORARY TABLE mid AS
     ( -- 按期次+投放属性聚合用户
@@ -454,7 +452,7 @@ CREATE TEMPORARY TABLE mid AS
                , CONCAT('id_', cost_id));
 
 
-CREATE TABLE app.c_app_course_period_ad_dashboard_by_app AS
+INSERT OVERWRITE TABLE app.c_app_course_period_ad_dashboard_by_app PARTITION (dt='${datebuf}')
 SELECT '${datebuf}'                                                AS d_date
      , is_abroad
      , goods_name
