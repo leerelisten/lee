@@ -35,7 +35,7 @@ where rn = 1
 select a.*, b.past_sales_level, c.`ai_r-squared` as ai_r_squared
 from app.c_app_course_period_sale_deliver_dashboard a
 left join tmp2 b
-on a.sales_name = b.sales_name
+on regexp_replace(a.sales_name,'[a-zA-Z]','') = b.sales_name
     and a.goods_name = b.goods_name
 left join (
               select concat(goods_name, '期') as goods_name, `ai_r-squared`
