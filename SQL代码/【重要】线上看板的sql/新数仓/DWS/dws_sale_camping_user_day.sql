@@ -436,7 +436,7 @@ SELECT a.member_id
     --20250326 增加百度-非标 45
            WHEN TO_DATE(a.created_at) >= '2025-03-24' AND a.platform_name = '百度' AND a.pos = '非标'
                THEN 45
-    --20250221 增加TMK 30
+    --20250221 增加TMK 30, 25.4.29日新增 TMK-海外召回，CAC也是30。
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30
     --20241211小糖私域CAC 45-->30
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
