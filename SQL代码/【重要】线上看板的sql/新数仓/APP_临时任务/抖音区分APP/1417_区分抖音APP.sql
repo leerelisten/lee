@@ -22,6 +22,8 @@
 
 SET mapred.job.name="c_app_course_period_ad_dashboard#${datebuf}";
 USE app;
+
+
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
 (
     d_date               string COMMENT '日期',
@@ -31,6 +33,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     ad_department        string COMMENT '投放部门',     --20250313新增投放部门
     platform_name        string COMMENT '渠道',
     pos                  string COMMENT '版位',
+    douyin_app_type      string COMMENT '抖音APP类型',
     cost                 float COMMENT '账面消耗(元)',
     cost_real            float COMMENT '实际消耗(元)',
     submit_num           int COMMENT '表单填写例子数(个)',
@@ -92,8 +95,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     ifcome5              int COMMENT 'D5到课例子数(个)',
     ifok5                int COMMENT 'D5完课例子数(个)',
     m_olduv_rate         float COMMENT '重复例子占比(%)',
-    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
-    permission           string COMMENT '权限用户'
+    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
     PARTITIONED BY (dt STRING)
@@ -451,8 +453,7 @@ CREATE TEMPORARY TABLE mid AS
                , user_info.h5_id
                , CONCAT('id_', cost_id));
 
-
-INSERT OVERWRITE TABLE app.c_app_course_period_ad_dashboard_by_app PARTITION (dt='${datebuf}')
+INSERT OVERWRITE TABLE app.c_app_course_period_ad_dashboard_by_app PARTITION (dt = '${datebuf}')
 SELECT '${datebuf}'                                                AS d_date
      , is_abroad
      , goods_name
