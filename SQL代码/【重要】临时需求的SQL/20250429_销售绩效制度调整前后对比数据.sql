@@ -42,7 +42,9 @@ left join (
               from ods.ods_xiaoe_sale_goal_dashboard
           ) c
 on c.goods_name = substr(a.goods_name, 2, 7)
-where a.dt = '2025-04-28'
+where a.dt <= '2025-04-28'
+  and a.dt >= '2025-02-20'
+  and a.dt = date_add(to_date(concat('20',substr(a.goods_name,2,2),'-',substr(a.goods_name,4,2),'-',substr(a.goods_name,6,2))), 7)
   and a.grouptype = '6_海内外x期次x品类x部门x组x销售'
   and a.user_num > 30
 and a.department rlike 'X部|AI'
