@@ -138,6 +138,14 @@ SELECT a.member_id
      -- 25.11.26 lyf合并cost_id2逻辑
      , CASE
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+           WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
+         -- 25.4.29 新增 6个录入消耗的版位
+           WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
+           WHEN a.pos = '新浪粉丝通' AND ad_department = '信息流一部' THEN '信息流一部-新浪粉丝通'
+           WHEN a.pos = 'TikTok（东南亚）' THEN '海外投放组-TikTok（东南亚）'
+           WHEN a.pos = 'TikTok（北美）' THEN '海外投放组-TikTok（北美）'
+           WHEN a.pos = '海外召回' THEN '非标-海外召回'
+           WHEN cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播八段锦'
 
     -- 25.4.8日新增，直播二组复投千川直播
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
