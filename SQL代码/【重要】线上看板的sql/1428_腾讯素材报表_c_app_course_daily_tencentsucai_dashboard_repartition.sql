@@ -190,10 +190,10 @@ FROM app.c_app_course_daily_tencentsucai_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1428') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
-WHERE dt = '${datebuf}'
-  AND d_date >= '2024-09-27'
-  AND platform_name IN ('腾讯')
-  AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
+WHERE a.dt = '${datebuf}'
+  AND a.d_date >= '2024-09-27'
+  AND a.platform_name IN ('腾讯')
+  AND a.pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
 GROUP BY a.d_date
        , a.cat
        , a.ad_department
