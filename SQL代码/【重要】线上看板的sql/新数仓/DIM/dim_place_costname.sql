@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_costname
 
 
 INSERT OVERWRITE TABLE dim.dim_place_costname
-SELECT id
+SELECT a.id
      , name_type
      , main_account
      , open_agent
@@ -52,5 +52,10 @@ SELECT id
      , created_at
      , updated_at
      , area
-     , IF(ad_department = '', NULL, ad_department) AS ad_department
-FROM ods.ods_place_costname;
+     , IF(b.name = '', NULL, b.name) AS ad_department
+FROM ods.ods_place_costname a
+         LEFT JOIN
+     (SELECT id, name
+      FROM dw.tdlive_crm_department_group
+      WHERE parentid = 700) b
+     ON a.ad_department = b.id
