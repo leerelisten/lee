@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
     play_100_feed_break        float COMMENT '99%进度播放数(次)',
     average_play_time_per_play float COMMENT '平均单次播放时长(s/次)',
     completePlayCount          float COMMENT '播放完成数(次)',
-    play_over_rate             float COMMENT '完播率(%)'
+    play_over_rate             float COMMENT '完播率(%)',
+    permission                 string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放素材报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -99,91 +100,189 @@ SET hive.exec.max.created.files=1000000;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_sucai_dashboard_repartition PARTITION (dt)
-SELECT d_date
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , price
-     , link_type_v2
-     , mobile
-     , agent
-     , cost_id
-     , ad_id
-     , sucai_id
-     , sucai_name
-     , cost
-     , cost_real
-     , submit_num
-     , payment_num
-     , user_num
-     , wx_num
-     , collect_num
-     , pay_num_D4
-     , pay_sum_D4
-     , roi_D4
-     , pay_user_num
-     , pay_num
-     , pay_sum
-     , roi
-     , conv_rate
-     , cac
-     , wx_rate
-     , wx_active_rate
-     , collect_rate
-     , collect_active_rate
-     , ifcome0_rate
-     , ifok0_rate
-     , ifcome1_rate
-     , ifok1_rate
-     , ifcome2_rate
-     , ifok2_rate
-     , ifcome3_rate
-     , ifok3_rate
-     , ifcome4_rate
-     , ifok4_rate
-     , ifcome5_rate
-     , ifok5_rate
-     , wx_active_num
-     , collect_active_num
-     , ifcome0
-     , ifok0
-     , ifcome1
-     , ifok1
-     , ifcome2
-     , ifok2
-     , ifcome3
-     , ifok3
-     , ifcome4
-     , ifok4
-     , ifcome5
-     , ifok5
-     , show_cnt
-     , click_cnt
-     , cpc_platform
-     , ctr
-     , convert_cnt
-     , conversion_rate
-     , conversion_cost
-     , game_pay_count
-     , game_pay_cost
-     , customer_effective
-     , customer_effective_cost
-     , total_play
-     , valid_play
-     , valid_play_cost
-     , valid_play_rate
-     , play_duration_3s
-     , play_duration_3s_rate
-     , play_25_feed_break
-     , play_50_feed_break
-     , play_75_feed_break
-     , play_100_feed_break
-     , average_play_time_per_play
-     , completePlayCount
-     , play_over_rate
-     , d_date AS dt
-FROM app.c_app_course_daily_sucai_dashboard
-WHERE dt = '${datebuf}'
-  AND d_date >= '2024-05-01'
-  AND pos IN ('头条信息流', '头条信息流(广州)');
+SELECT a.d_date
+     , a.cat
+     , a.ad_department
+     , a.platform_name
+     , a.pos
+     , a.price
+     , a.link_type_v2
+     , a.mobile
+     , a.agent
+     , a.cost_id
+     , a.ad_id
+     , a.sucai_id
+     , a.sucai_name
+     , a.cost
+     , a.cost_real
+     , a.submit_num
+     , a.payment_num
+     , a.user_num
+     , a.wx_num
+     , a.collect_num
+     , a.pay_num_D4
+     , a.pay_sum_D4
+     , a.roi_D4
+     , a.pay_user_num
+     , a.pay_num
+     , a.pay_sum
+     , a.roi
+     , a.conv_rate
+     , a.cac
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.ifcome0_rate
+     , a.ifok0_rate
+     , a.ifcome1_rate
+     , a.ifok1_rate
+     , a.ifcome2_rate
+     , a.ifok2_rate
+     , a.ifcome3_rate
+     , a.ifok3_rate
+     , a.ifcome4_rate
+     , a.ifok4_rate
+     , a.ifcome5_rate
+     , a.ifok5_rate
+     , a.wx_active_num
+     , a.collect_active_num
+     , a.ifcome0
+     , a.ifok0
+     , a.ifcome1
+     , a.ifok1
+     , a.ifcome2
+     , a.ifok2
+     , a.ifcome3
+     , a.ifok3
+     , a.ifcome4
+     , a.ifok4
+     , a.ifcome5
+     , a.ifok5
+     , a.show_cnt
+     , a.click_cnt
+     , a.cpc_platform
+     , a.ctr
+     , a.convert_cnt
+     , a.conversion_rate
+     , a.conversion_cost
+     , a.game_pay_count
+     , a.game_pay_cost
+     , a.customer_effective
+     , a.customer_effective_cost
+     , a.total_play
+     , a.valid_play
+     , a.valid_play_cost
+     , a.valid_play_rate
+     , a.play_duration_3s
+     , a.play_duration_3s_rate
+     , a.play_25_feed_break
+     , a.play_50_feed_break
+     , a.play_75_feed_break
+     , a.play_100_feed_break
+     , a.average_play_time_per_play
+     , a.completePlayCount
+     , a.play_over_rate
+     , a.d_date AS dt
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM app.c_app_course_daily_sucai_dashboard a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1422') pm
+                   ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+WHERE a.dt = '${datebuf}'
+  AND a.d_date >= '2024-05-01'
+  AND a.pos IN ('头条信息流', '头条信息流(广州)','头条信息流(北京)')
+GROUP BY a.d_date
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.agent
+       , a.cost_id
+       , a.ad_id
+       , a.sucai_id
+       , a.sucai_name
+       , a.cost
+       , a.cost_real
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.pay_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi
+       , a.conv_rate
+       , a.cac
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , a.show_cnt
+       , a.click_cnt
+       , a.cpc_platform
+       , a.ctr
+       , a.convert_cnt
+       , a.conversion_rate
+       , a.conversion_cost
+       , a.game_pay_count
+       , a.game_pay_cost
+       , a.customer_effective
+       , a.customer_effective_cost
+       , a.total_play
+       , a.valid_play
+       , a.valid_play_cost
+       , a.valid_play_rate
+       , a.play_duration_3s
+       , a.play_duration_3s_rate
+       , a.play_25_feed_break
+       , a.play_50_feed_break
+       , a.play_75_feed_break
+       , a.play_100_feed_break
+       , a.average_play_time_per_play
+       , a.completePlayCount
+       , a.play_over_rate
+       , a.d_date
+

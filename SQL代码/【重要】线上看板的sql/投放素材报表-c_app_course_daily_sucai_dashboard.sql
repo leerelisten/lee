@@ -120,6 +120,7 @@ WITH cost_api AS
           , sucai_name
           , cost
           , cost_real
+          , ad_department
           , GET_JSON_OBJECT(json_data, '$.show_cnt')                   AS show_cnt                   --曝光量
           , GET_JSON_OBJECT(json_data, '$.click_cnt')                  AS click_cnt                  --点击量
           , GET_JSON_OBJECT(json_data, '$.cpc_platform')               AS cpc_platform               --平均点击单价
@@ -243,7 +244,7 @@ WITH cost_api AS
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                             AS d_date
           , COALESCE(a.cat, '无')                                    AS cat
-          , COALESCE(b.ad_department, '无')                    AS ad_department
+          , COALESCE(b.ad_department,COALESCE(a.ad_department,'信息流一部'),'无')           AS ad_department
           , COALESCE(a.platform, '无')                               AS platform_name
           , COALESCE(a.pos, '无')                                    AS pos
           , COALESCE(a.price, '无')                                  AS price

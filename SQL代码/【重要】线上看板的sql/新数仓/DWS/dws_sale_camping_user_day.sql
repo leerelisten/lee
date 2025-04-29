@@ -109,7 +109,16 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     d_date              STRING COMMENT '消耗日期',
     is_abroad           STRING COMMENT '海外/国内',
     country_code        string COMMENT '国家编码',
-    xff                 string COMMENT '用户公网IP'
+    xff                 string COMMENT '用户公网IP',
+    pay_user_num_D1    float COMMENT 'D1正价课购买人数',  -- 2025-04-29 新增
+    pay_num_D1         float COMMENT 'D1正价课订单数',  -- 2025-04-29 新增
+    pay_sum_D1         float COMMENT 'D1正价课GMV',  -- 2025-04-29 新增
+    pay_user_num_D2    float COMMENT 'D2正价课购买人数',  -- 2025-04-29 新增
+    pay_num_D2         float COMMENT 'D2正价课订单数',  -- 2025-04-29 新增
+    pay_sum_D2         float COMMENT 'D2正价课GMV',  -- 2025-04-29 新增
+    pay_user_num_D3    float COMMENT 'D3正价课购买人数',  -- 2025-04-29 新增
+    pay_num_D3         float COMMENT 'D3正价课订单数',  -- 2025-04-29 新增
+    pay_sum_D3         float COMMENT 'D3正价课GMV' -- 2025-04-29 新增
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -144,7 +153,7 @@ SELECT a.member_id
            WHEN a.pos = '新浪粉丝通' AND ad_department = '信息流一部' THEN '信息流一部-新浪粉丝通'
            WHEN a.pos = 'TikTok（东南亚）' THEN '海外投放组-TikTok（东南亚）'
            WHEN a.pos = 'TikTok（北美）' THEN '海外投放组-TikTok（北美）'
-           WHEN cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播八段锦'
+           WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播八段锦'
 
     -- 25.4.8日新增，直播二组复投千川直播
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
@@ -541,6 +550,33 @@ SELECT a.member_id
      , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END          AS is_abroad --20250122添加国内外标签
      , a.country_code
      , a.ip                                                                          AS xff
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 0 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D1
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 0 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D1
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 0 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D1
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 1 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D2
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 1 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D2
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 1 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D2
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
+    , 1, 0)                                                                          AS pay_user_num_D3
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
+    , b.first_pay_num, 0)                                                            AS pay_num_D3
+     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
+            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
+    , b.first_pay_sum, 0)                                                            AS pay_sum_D3
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
