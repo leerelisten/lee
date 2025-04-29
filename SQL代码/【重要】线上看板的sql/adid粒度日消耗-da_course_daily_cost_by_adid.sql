@@ -81,7 +81,6 @@ WITH base AS
                      WHEN t1.advertiser_id = '海外投放组-TikTok（北美）' THEN '海外投放组-TikTok（北美）'
                      WHEN t1.advertiser_id = '信息流一部-新浪粉丝通' THEN '信息流一部-新浪粉丝通'
                      WHEN t1.advertiser_id = '信息流一部-360网盟' THEN '信息流一部-360网盟'
-                     WHEN t1.advertiser_id = '非标-海外召回' THEN '非标-海外召回'
                      WHEN t1.advertiser_id = '直播二组-视频号直播八段锦' THEN '直播二组-视频号直播八段锦'
                      ELSE t2.d_pos END         AS pos
                , t2.ad_department
@@ -217,7 +216,6 @@ WITH base AS
                                                            '非标-太极APP（快手）',
                                                            '海外投放组-TikTok（东南亚）',
                                                            '海外投放组-TikTok（北美）',
-                                                           '非标-海外召回',
                                                            '信息流一部-360网盟',
                                                            '信息流一部-新浪粉丝通',
                                                            '直播二组-视频号直播八段锦'
