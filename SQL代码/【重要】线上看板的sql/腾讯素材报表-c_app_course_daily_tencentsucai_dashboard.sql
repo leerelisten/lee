@@ -117,6 +117,7 @@ WITH cost_api AS
           , cost
           , cost_real
           , sucai_type
+          , ad_department
           , GET_JSON_OBJECT(json_data, '$.view_count')                  AS view_count--曝光次数
           , GET_JSON_OBJECT(json_data, '$.valid_click_count')           AS valid_click_count --点击次数
           , GET_JSON_OBJECT(json_data, '$.conversions_count')           AS conversions_count --目标转化量
@@ -282,7 +283,7 @@ WITH cost_api AS
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                            AS d_date
           , COALESCE(a.cat, '无')                                   AS cat
-          , COALESCE(b.ad_department, '无')                                   AS ad_department
+          , COALESCE(b.ad_department,COALESCE(a.ad_department,'信息流一部'),'无')           AS ad_department
           , COALESCE(a.platform, '无')                              AS platform_name
           , COALESCE(a.pos, '无')                                   AS pos
           , COALESCE(a.price, '无')                                 AS price

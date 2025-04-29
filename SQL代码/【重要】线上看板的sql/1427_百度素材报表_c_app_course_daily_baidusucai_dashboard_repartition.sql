@@ -75,7 +75,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard_repartiti
     avgPlayTime         float COMMENT '平均播放时长(s/次)',
     manualPlayCount     float COMMENT '主动播放数(次)',
     autoPlayCount       float COMMENT '自动播放数(次)',
-    effectivePlayCount  float COMMENT '有效播放数(次)'
+    effectivePlayCount  float COMMENT '有效播放数(次)',
+    permission          string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-百度素材报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -92,84 +93,174 @@ SET hive.exec.max.created.files=1000000;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_baidusucai_dashboard_repartition PARTITION (dt)
-SELECT d_date
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , price
-     , link_type_v2
-     , mobile
-     , agent
-     , cost_id
-     , ad_id
-     , sucai_id
-     , sucai_name
-     , cost
-     , cost_real
-     , submit_num
-     , payment_num
-     , user_num
-     , wx_num
-     , collect_num
-     , pay_num_D4
-     , pay_sum_D4
-     , roi_D4
-     , pay_user_num
-     , pay_num
-     , pay_sum
-     , roi
-     , conv_rate
-     , cac
-     , wx_rate
-     , wx_active_rate
-     , collect_rate
-     , collect_active_rate
-     , ifcome0_rate
-     , ifok0_rate
-     , ifcome1_rate
-     , ifok1_rate
-     , ifcome2_rate
-     , ifok2_rate
-     , ifcome3_rate
-     , ifok3_rate
-     , ifcome4_rate
-     , ifok4_rate
-     , ifcome5_rate
-     , ifok5_rate
-     , wx_active_num
-     , collect_active_num
-     , ifcome0
-     , ifok0
-     , ifcome1
-     , ifok1
-     , ifcome2
-     , ifok2
-     , ifcome3
-     , ifok3
-     , ifcome4
-     , ifok4
-     , ifcome5
-     , ifok5
-     , impression
-     , click
-     , ctr
-     , cpc
-     , ocpcTargetTrans
-     , ocpcTargetTransCPC
-     , completePlayCount
-     , completePlayCost
-     , completePlayRatio
-     , playCount1
-     , playCount2
-     , playCount3
-     , playCount4
-     , avgPlayTime
-     , manualPlayCount
-     , autoPlayCount
-     , effectivePlayCount
-     , d_date AS dt
-FROM app.c_app_course_daily_baidusucai_dashboard
-WHERE dt = '${datebuf}'
-  AND pos IN ('百度搜索', '百度信息流')
-  AND d_date >= '2024-08-21'
+SELECT a.d_date
+     , a.cat
+     , a.ad_department
+     , a.platform_name
+     , a.pos
+     , a.price
+     , a.link_type_v2
+     , a.mobile
+     , a.agent
+     , a.cost_id
+     , a.ad_id
+     , a.sucai_id
+     , a.sucai_name
+     , a.cost
+     , a.cost_real
+     , a.submit_num
+     , a.payment_num
+     , a.user_num
+     , a.wx_num
+     , a.collect_num
+     , a.pay_num_D4
+     , a.pay_sum_D4
+     , a.roi_D4
+     , a.pay_user_num
+     , a.pay_num
+     , a.pay_sum
+     , a.roi
+     , a.conv_rate
+     , a.cac
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.ifcome0_rate
+     , a.ifok0_rate
+     , a.ifcome1_rate
+     , a.ifok1_rate
+     , a.ifcome2_rate
+     , a.ifok2_rate
+     , a.ifcome3_rate
+     , a.ifok3_rate
+     , a.ifcome4_rate
+     , a.ifok4_rate
+     , a.ifcome5_rate
+     , a.ifok5_rate
+     , a.wx_active_num
+     , a.collect_active_num
+     , a.ifcome0
+     , a.ifok0
+     , a.ifcome1
+     , a.ifok1
+     , a.ifcome2
+     , a.ifok2
+     , a.ifcome3
+     , a.ifok3
+     , a.ifcome4
+     , a.ifok4
+     , a.ifcome5
+     , a.ifok5
+     , a.impression
+     , a.click
+     , a.ctr
+     , a.cpc
+     , a.ocpcTargetTrans
+     , a.ocpcTargetTransCPC
+     , a.completePlayCount
+     , a.completePlayCost
+     , a.completePlayRatio
+     , a.playCount1
+     , a.playCount2
+     , a.playCount3
+     , a.playCount4
+     , a.avgPlayTime
+     , a.manualPlayCount
+     , a.autoPlayCount
+     , a.effectivePlayCount
+     , a.d_date AS dt
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM app.c_app_course_daily_baidusucai_dashboard a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1427') pm
+                   ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+WHERE a.dt = '${datebuf}'
+  AND a.pos IN ('百度搜索', '百度信息流','百度信息流北京')
+  AND a.d_date >= '2024-08-21'
+GROUP BY a.d_date
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.agent
+       , a.cost_id
+       , a.ad_id
+       , a.sucai_id
+       , a.sucai_name
+       , a.cost
+       , a.cost_real
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.pay_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi
+       , a.conv_rate
+       , a.cac
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , a.impression
+       , a.click
+       , a.ctr
+       , a.cpc
+       , a.ocpcTargetTrans
+       , a.ocpcTargetTransCPC
+       , a.completePlayCount
+       , a.completePlayCost
+       , a.completePlayRatio
+       , a.playCount1
+       , a.playCount2
+       , a.playCount3
+       , a.playCount4
+       , a.avgPlayTime
+       , a.manualPlayCount
+       , a.autoPlayCount
+       , a.effectivePlayCount
+       , a.d_date;
