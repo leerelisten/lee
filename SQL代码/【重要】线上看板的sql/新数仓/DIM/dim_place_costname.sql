@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_costname
 
 
 INSERT OVERWRITE TABLE dim.dim_place_costname
-SELECT id
+SELECT a.id
      , name_type
      , main_account
      , open_agent
