@@ -136,8 +136,8 @@ SET mapreduce.reduce.memory.mb=8192;
 CREATE TEMPORARY TABLE cost AS
     (SELECT cost_id
           , d_date
-          , SUM(cost)      AS cost
-          , SUM(cost_real) AS cost_real
+          , NVL(SUM(cost)     ,0) AS cost
+          , NVL(SUM(cost_real),0) AS cost_real
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
      GROUP BY cost_id
@@ -691,13 +691,13 @@ SELECT a.d_date
      , a.wx_rate
      , a.wx_active_rate
      , a.collect_rate
-     , a.collect_active_rate te
+     , a.collect_active_rate
      , a.m_olduv_rate
      , a.m_olduv_rate30
      , a.get_ticket_rate
-     , a.get_ticket_conv_rateate
+     , a.get_ticket_conv_rate
      , a.wx_active_num
-     , a.collect_active_num  m
+     , a.collect_active_num
      , a.pay_num_d3
      , a.pay_sum_d3
      , a.roi_d3
