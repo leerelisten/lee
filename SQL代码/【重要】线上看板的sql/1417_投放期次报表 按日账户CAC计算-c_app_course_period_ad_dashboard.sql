@@ -19,101 +19,103 @@
 
 -- 已兼容人工导入的消耗
 
+-- 20250430调整表格顺序 D4 D7 D8 相关指标统计前移
+
 SET mapred.job.name="c_app_course_period_ad_dashboard#${datebuf}";
 USE app;
-CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
+CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
 (
-    d_date               string COMMENT '日期',
+    d_date               STRING COMMENT '日期',
     is_abroad            STRING COMMENT '海外/国内',
-    goods_name           string COMMENT '期次',
-    grouptype            string COMMENT '分组类型',
-    cat                  string COMMENT '品类',         --20241125新增品类
-    ad_department        string COMMENT '投放部门',     --20250313新增投放部门
-    platform_name        string COMMENT '渠道',
-    pos                  string COMMENT '版位',
-    h5_id                string COMMENT 'h5id',
-    price                string COMMENT '价格',
-    link_type_v2         string COMMENT '链路类型(新)',
-    mobile               string COMMENT '收集手机号',
-    cost_id              string COMMENT '账户',
-    cost                 float COMMENT '账面消耗(元)',
-    cost_real            float COMMENT '实际消耗(元)',
-    submit_num           int COMMENT '表单填写例子数(个)',
-    payment_num          int COMMENT '支付成功例子数(个)',
-    user_num             int COMMENT '例子数(个)',
-    wx_num               int COMMENT '加微例子数(个)',
-    collect_num          int COMMENT '填问卷例子数(个)',
-    get_ticket_num       int COMMENT '领劵例子数(个)',  --新增
-    pay_num_D4           float COMMENT 'D4正价课订单数(单)',
-    pay_sum_D4           float COMMENT 'D4正价课GMV(元)',
-    roi_D4               float COMMENT 'D4ROI',
-    pay_num_D5           float COMMENT 'D5正价课订单数(单)',
-    pay_sum_D5           float COMMENT 'D5正价课GMV(元)',
-    pay_num_D7           float COMMENT 'D7正价课订单数(单)',
-    pay_sum_D7           float COMMENT 'D7正价课GMV(元)',
-    pay_num_D8           float COMMENT 'D8正价课订单数(单)',
-    pay_sum_D8           float COMMENT 'D8正价课GMV(元)',
-    pay_num_D9           float COMMENT 'D9正价课订单数(单)',
-    pay_sum_D9           float COMMENT 'D9正价课GMV(元)',
-    pay_num_D14          float COMMENT 'D14正价课订单数(单)',
-    pay_sum_D14          float COMMENT 'D14正价课GMV(元)',
-    pay_user_num         int COMMENT '购买正价课例子数(个)',
-    pay999_user_num      int COMMENT '购买999正价课例子数(个)',
-    pay1980_user_num     int COMMENT '购买1980正价课例子数(个)',
-    pay_num              float COMMENT '正价课订单数(单)',
-    pay_sum              float COMMENT '正价课GMV(元)',
-    roi_D5               float COMMENT 'D5ROI',
-    roi_D7               float COMMENT 'D7ROI',
-    roi_D8               float COMMENT 'D8ROI',
-    roi_D9               float COMMENT 'D9ROI',
-    roi_D14              float COMMENT 'D14ROI',
-    roi                  float COMMENT 'ROI',
-    conv_rate            float COMMENT '转化率(%)',
-    cac                  float COMMENT 'CAC(元/个)',
-    wx_rate              float COMMENT '加微率(%)',
-    wx_active_rate       float COMMENT '主动加微率(%)',
-    collect_rate         float COMMENT '问卷率(%)',
-    collect_active_rate  float COMMENT '主动问卷率(%)',
-    get_ticket_rate      float COMMENT '领劵率(%)',     --新增
-    get_ticket_conv_rate float COMMENT '领劵转化率(%)', --新增
-    ifcome0_rate         float COMMENT '导学课到课率(%)',
-    ifok0_rate           float COMMENT '导学课完课率(%)',
-    ifcome1_rate         float COMMENT 'D1到课率(%)',
-    ifok1_rate           float COMMENT 'D1完课率(%)',
-    ifcome2_rate         float COMMENT 'D2到课率(%)',
-    ifok2_rate           float COMMENT 'D2完课率(%)',
-    ifcome3_rate         float COMMENT 'D3到课率(%)',
-    ifok3_rate           float COMMENT 'D3完课率(%)',
-    ifcome4_rate         float COMMENT 'D4到课率(%)',
-    ifok4_rate           float COMMENT 'D4完课率(%)',
-    ifcome5_rate         float COMMENT 'D5到课率(%)',
-    ifok5_rate           float COMMENT 'D5完课率(%)',
-    wx_active_num        int COMMENT '主动加微例子数(个)',
-    collect_active_num   int COMMENT '主动填问卷例子数(个)',
-    ifcome0              int COMMENT '导学课到课例子数(个)',
-    ifok0                int COMMENT '导学课完课例子数(个)',
-    ifcome1              int COMMENT 'D1到课例子数(个)',
-    ifok1                int COMMENT 'D1完课例子数(个)',
-    ifcome2              int COMMENT 'D2到课例子数(个)',
-    ifok2                int COMMENT 'D2完课例子数(个)',
-    ifcome3              int COMMENT 'D3到课例子数(个)',
-    ifok3                int COMMENT 'D3完课例子数(个)',
-    ifcome4              int COMMENT 'D4到课例子数(个)',
-    ifok4                int COMMENT 'D4完课例子数(个)',
-    ifcome5              int COMMENT 'D5到课例子数(个)',
-    ifok5                int COMMENT 'D5完课例子数(个)',
-    m_olduv_rate         float COMMENT '重复例子占比(%)',
-    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
-    pay_num_d3           int COMMENT 'D3正价课订单数(单)',
-    pay_sum_d3           int COMMENT 'D3正价课GMV(元)',
-    roi_d3               decimal(10,6) COMMENT 'D3ROI',
-    pay_num_d6           int COMMENT 'D6正价课订单数(单)',
-    pay_sum_d6           int COMMENT 'D6正价课GMV(元)',
-    roi_d6               decimal(10,6) COMMENT 'D6ROI',
-    pay_num_d10          int COMMENT 'D10正价课订单数(单)',
-    pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10,6) COMMENT 'D10ROI',
-    permission           string COMMENT '权限用户'
+    goods_name           STRING COMMENT '期次',
+    grouptype            STRING COMMENT '分组类型',
+    cat                  STRING COMMENT '品类',                  --20241125新增品类
+    ad_department        STRING COMMENT '投放部门',              --20250313新增投放部门
+    platform_name        STRING COMMENT '渠道',
+    pos                  STRING COMMENT '版位',
+    h5_id                STRING COMMENT 'h5id',
+    price                STRING COMMENT '价格',
+    link_type_v2         STRING COMMENT '链路类型(新)',
+    mobile               STRING COMMENT '收集手机号',
+    cost_id              STRING COMMENT '账户',
+    submit_num           INT COMMENT '表单填写例子数(个)',
+    payment_num          INT COMMENT '支付成功例子数(个)',
+    user_num             INT COMMENT '例子数(个)',
+    wx_num               INT COMMENT '加微例子数(个)',
+    collect_num          INT COMMENT '填问卷例子数(个)',
+    get_ticket_num       INT COMMENT '领劵例子数(个)',           --新增
+    pay_user_num         INT COMMENT '购买正价课例子数(个)',
+    pay999_user_num      INT COMMENT '购买999正价课例子数(个)',
+    pay1980_user_num     INT COMMENT '购买1980正价课例子数(个)',
+    cost                 DECIMAL(10, 6) COMMENT '账面消耗(元)',
+    cost_real            DECIMAL(10, 6) COMMENT '实际消耗(元)',
+    cac                  DECIMAL(10, 6) COMMENT 'CAC(元/个)',
+    pay_num              INT COMMENT '正价课订单数(单)',
+    pay_sum              INT COMMENT '正价课GMV(元)',
+    pay_num_D4           INT COMMENT 'D4正价课订单数(单)',
+    pay_sum_D4           INT COMMENT 'D4正价课GMV(元)',
+    roi_D4               DECIMAL(10, 6) COMMENT 'D4ROI',
+    pay_num_D7           INT COMMENT 'D7正价课订单数(单)',
+    pay_sum_D7           INT COMMENT 'D7正价课GMV(元)',
+    roi_D7               DECIMAL(10, 6) COMMENT 'D7ROI',
+    pay_num_D8           INT COMMENT 'D8正价课订单数(单)',
+    pay_sum_D8           INT COMMENT 'D8正价课GMV(元)',
+    roi_D8               DECIMAL(10, 6) COMMENT 'D8ROI',
+    roi                  DECIMAL(10, 6) COMMENT 'ROI',
+    conv_rate            DECIMAL(10, 6) COMMENT '转化率(%)',
+    wx_rate              DECIMAL(10, 6) COMMENT '加微率(%)',
+    wx_active_rate       DECIMAL(10, 6) COMMENT '主动加微率(%)',
+    collect_rate         DECIMAL(10, 6) COMMENT '问卷率(%)',
+    collect_active_rate  DECIMAL(10, 6) COMMENT '主动问卷率(%)',
+    m_olduv_rate         DECIMAL(10, 6) COMMENT '重复例子占比(%)',
+    m_olduv_rate30       DECIMAL(10, 6) COMMENT '重复例子占比(30天)(%)',
+    get_ticket_rate      DECIMAL(10, 6) COMMENT '领劵率(%)',     --新增
+    get_ticket_conv_rate DECIMAL(10, 6) COMMENT '领劵转化率(%)', --新增
+    wx_active_num        INT COMMENT '主动加微例子数(个)',
+    collect_active_num   INT COMMENT '主动填问卷例子数(个)',
+    pay_num_d3           INT COMMENT 'D3正价课订单数(单)',
+    pay_sum_d3           INT COMMENT 'D3正价课GMV(元)',
+    roi_d3               DECIMAL(10, 6) COMMENT 'D3ROI',
+    pay_num_D5           INT COMMENT 'D5正价课订单数(单)',
+    pay_sum_D5           INT COMMENT 'D5正价课GMV(元)',
+    roi_D5               DECIMAL(10, 6) COMMENT 'D5ROI',
+    pay_num_d6           INT COMMENT 'D6正价课订单数(单)',
+    pay_sum_d6           INT COMMENT 'D6正价课GMV(元)',
+    roi_d6               DECIMAL(10, 6) COMMENT 'D6ROI',
+    pay_num_D9           INT COMMENT 'D9正价课订单数(单)',
+    pay_sum_D9           INT COMMENT 'D9正价课GMV(元)',
+    roi_D9               DECIMAL(10, 6) COMMENT 'D9ROI',
+    pay_num_d10          INT COMMENT 'D10正价课订单数(单)',
+    pay_sum_d10          INT COMMENT 'D10正价课GMV(元)',
+    roi_d10              DECIMAL(10, 6) COMMENT 'D10ROI',
+    pay_num_D14          INT COMMENT 'D14正价课订单数(单)',
+    pay_sum_D14          INT COMMENT 'D14正价课GMV(元)',
+    roi_D14              DECIMAL(10, 6) COMMENT 'D14ROI',
+    ifcome0_rate         DECIMAL(10, 6) COMMENT '导学课到课率(%)',
+    ifok0_rate           DECIMAL(10, 6) COMMENT '导学课完课率(%)',
+    ifcome1_rate         DECIMAL(10, 6) COMMENT 'D1到课率(%)',
+    ifok1_rate           DECIMAL(10, 6) COMMENT 'D1完课率(%)',
+    ifcome2_rate         DECIMAL(10, 6) COMMENT 'D2到课率(%)',
+    ifok2_rate           DECIMAL(10, 6) COMMENT 'D2完课率(%)',
+    ifcome3_rate         DECIMAL(10, 6) COMMENT 'D3到课率(%)',
+    ifok3_rate           DECIMAL(10, 6) COMMENT 'D3完课率(%)',
+    ifcome4_rate         DECIMAL(10, 6) COMMENT 'D4到课率(%)',
+    ifok4_rate           DECIMAL(10, 6) COMMENT 'D4完课率(%)',
+    ifcome5_rate         DECIMAL(10, 6) COMMENT 'D5到课率(%)',
+    ifok5_rate           DECIMAL(10, 6) COMMENT 'D5完课率(%)',
+    ifcome0              INT COMMENT '导学课到课例子数(个)',
+    ifok0                INT COMMENT '导学课完课例子数(个)',
+    ifcome1              INT COMMENT 'D1到课例子数(个)',
+    ifok1                INT COMMENT 'D1完课例子数(个)',
+    ifcome2              INT COMMENT 'D2到课例子数(个)',
+    ifok2                INT COMMENT 'D2完课例子数(个)',
+    ifcome3              INT COMMENT 'D3到课例子数(个)',
+    ifok3                INT COMMENT 'D3完课例子数(个)',
+    ifcome4              INT COMMENT 'D4到课例子数(个)',
+    ifok4                INT COMMENT 'D4完课例子数(个)',
+    ifcome5              INT COMMENT 'D5到课例子数(个)',
+    ifok5                INT COMMENT 'D5完课例子数(个)',
+    permission           STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
     PARTITIONED BY (dt STRING)
@@ -661,46 +663,59 @@ SELECT a.d_date
      , a.link_type_v2
      , a.mobile
      , a.cost_id
-     , a.cost
-     , a.cost_real
      , a.submit_num
      , a.payment_num
      , a.user_num
      , a.wx_num
      , a.collect_num
      , a.get_ticket_num
-     , a.pay_num_D4
-     , a.pay_sum_D4
-     , a.roi_D4
-     , a.pay_num_D5
-     , a.pay_sum_D5
-     , a.pay_num_D7
-     , a.pay_sum_D7
-     , a.pay_num_D8
-     , a.pay_sum_D8
-     , a.pay_num_D9
-     , a.pay_sum_D9
-     , a.pay_num_D14
-     , a.pay_sum_D14
      , a.pay_user_num
      , a.pay999_user_num
      , a.pay1980_user_num
+     , a.cost
+     , a.cost_real
+     , a.cac
      , a.pay_num
      , a.pay_sum
-     , a.roi_D5
+     , a.pay_num_D4
+     , a.pay_sum_D4
+     , a.roi_D4
+     , a.pay_num_D7
+     , a.pay_sum_D7
      , a.roi_D7
+     , a.pay_num_D8
+     , a.pay_sum_D8
      , a.roi_D8
-     , a.roi_D9
-     , a.roi_D14
      , a.roi
      , a.conv_rate
-     , a.cac
      , a.wx_rate
      , a.wx_active_rate
      , a.collect_rate
-     , a.collect_active_rate
+     , a.collect_active_rate te
+     , a.m_olduv_rate
+     , a.m_olduv_rate30
      , a.get_ticket_rate
-     , a.get_ticket_conv_rate
+     , a.get_ticket_conv_rateate
+     , a.wx_active_num
+     , a.collect_active_num  m
+     , a.pay_num_d3
+     , a.pay_sum_d3
+     , a.roi_d3
+     , a.pay_num_D5
+     , a.pay_sum_D5
+     , a.roi_D5
+     , a.pay_num_d6
+     , a.pay_sum_d6
+     , a.roi_d6
+     , a.pay_num_D9
+     , a.pay_sum_D9
+     , a.roi_D9
+     , a.pay_num_d10
+     , a.pay_sum_d10
+     , a.roi_d10
+     , a.pay_num_D14
+     , a.pay_sum_D14
+     , a.roi_D14
      , a.ifcome0_rate
      , a.ifok0_rate
      , a.ifcome1_rate
@@ -713,8 +728,6 @@ SELECT a.d_date
      , a.ifok4_rate
      , a.ifcome5_rate
      , a.ifok5_rate
-     , a.wx_active_num
-     , a.collect_active_num
      , a.ifcome0
      , a.ifok0
      , a.ifcome1
@@ -727,17 +740,6 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
-     , a.m_olduv_rate
-     , a.m_olduv_rate30
-     , a.pay_num_d3
-     , a.pay_sum_d3
-     , a.roi_d3
-     , a.pay_num_d6
-     , a.pay_sum_d6
-     , a.roi_d6
-     , a.pay_num_d10
-     , a.pay_sum_d10
-     , a.roi_d10
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM c_app_course_period_ad_dashboard_temp a
          LEFT JOIN (SELECT is_abroad
@@ -758,92 +760,92 @@ FROM c_app_course_period_ad_dashboard_temp a
                        AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
 
 GROUP BY a.d_date
-     , a.is_abroad
-     , a.goods_name
-     , a.grouptype
-     , a.cat
-     , a.ad_department
-     , a.platform_name
-     , a.pos
-     , a.h5_id
-     , a.price
-     , a.link_type_v2
-     , a.mobile
-     , a.cost_id
-     , a.cost
-     , a.cost_real
-     , a.submit_num
-     , a.payment_num
-     , a.user_num
-     , a.wx_num
-     , a.collect_num
-     , a.get_ticket_num
-     , a.pay_num_D4
-     , a.pay_sum_D4
-     , a.roi_D4
-     , a.pay_num_D5
-     , a.pay_sum_D5
-     , a.pay_num_D7
-     , a.pay_sum_D7
-     , a.pay_num_D8
-     , a.pay_sum_D8
-     , a.pay_num_D9
-     , a.pay_sum_D9
-     , a.pay_num_D14
-     , a.pay_sum_D14
-     , a.pay_user_num
-     , a.pay999_user_num
-     , a.pay1980_user_num
-     , a.pay_num
-     , a.pay_sum
-     , a.roi_D5
-     , a.roi_D7
-     , a.roi_D8
-     , a.roi_D9
-     , a.roi_D14
-     , a.roi
-     , a.conv_rate
-     , a.cac
-     , a.wx_rate
-     , a.wx_active_rate
-     , a.collect_rate
-     , a.collect_active_rate
-     , a.get_ticket_rate
-     , a.get_ticket_conv_rate
-     , a.ifcome0_rate
-     , a.ifok0_rate
-     , a.ifcome1_rate
-     , a.ifok1_rate
-     , a.ifcome2_rate
-     , a.ifok2_rate
-     , a.ifcome3_rate
-     , a.ifok3_rate
-     , a.ifcome4_rate
-     , a.ifok4_rate
-     , a.ifcome5_rate
-     , a.ifok5_rate
-     , a.wx_active_num
-     , a.collect_active_num
-     , a.ifcome0
-     , a.ifok0
-     , a.ifcome1
-     , a.ifok1
-     , a.ifcome2
-     , a.ifok2
-     , a.ifcome3
-     , a.ifok3
-     , a.ifcome4
-     , a.ifok4
-     , a.ifcome5
-     , a.ifok5
-     , a.m_olduv_rate
-     , a.m_olduv_rate30
-     , a.pay_num_d3
-     , a.pay_sum_d3
-     , a.roi_d3
-     , a.pay_num_d6
-     , a.pay_sum_d6
-     , a.roi_d6
-     , a.pay_num_d10
-     , a.pay_sum_d10
-     , a.roi_d10
+       , a.is_abroad
+       , a.goods_name
+       , a.grouptype
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.h5_id
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.cost_id
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.get_ticket_num
+       , a.pay_user_num
+       , a.pay999_user_num
+       , a.pay1980_user_num
+       , a.cost
+       , a.cost_real
+       , a.cac
+       , a.pay_num
+       , a.pay_sum
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.pay_num_D7
+       , a.pay_sum_D7
+       , a.roi_D7
+       , a.pay_num_D8
+       , a.pay_sum_D8
+       , a.roi_D8
+       , a.roi
+       , a.conv_rate
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+       , a.get_ticket_rate
+       , a.get_ticket_conv_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.pay_num_d3
+       , a.pay_sum_d3
+       , a.roi_d3
+       , a.pay_num_D5
+       , a.pay_sum_D5
+       , a.roi_D5
+       , a.pay_num_d6
+       , a.pay_sum_d6
+       , a.roi_d6
+       , a.pay_num_D9
+       , a.pay_sum_D9
+       , a.roi_D9
+       , a.pay_num_d10
+       , a.pay_sum_d10
+       , a.roi_d10
+       , a.pay_num_D14
+       , a.pay_sum_D14
+       , a.roi_D14
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
