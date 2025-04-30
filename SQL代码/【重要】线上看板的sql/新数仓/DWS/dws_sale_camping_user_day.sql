@@ -110,15 +110,15 @@ CREATE TABLE IF NOT EXISTS dw.dws_sale_camping_user_day
     is_abroad           STRING COMMENT '海外/国内',
     country_code        string COMMENT '国家编码',
     xff                 string COMMENT '用户公网IP',
-    pay_user_num_D1    float COMMENT 'D1正价课购买人数',  -- 2025-04-29 新增
-    pay_num_D1         float COMMENT 'D1正价课订单数',  -- 2025-04-29 新增
-    pay_sum_D1         float COMMENT 'D1正价课GMV',  -- 2025-04-29 新增
-    pay_user_num_D2    float COMMENT 'D2正价课购买人数',  -- 2025-04-29 新增
-    pay_num_D2         float COMMENT 'D2正价课订单数',  -- 2025-04-29 新增
-    pay_sum_D2         float COMMENT 'D2正价课GMV',  -- 2025-04-29 新增
-    pay_user_num_D3    float COMMENT 'D3正价课购买人数',  -- 2025-04-29 新增
-    pay_num_D3         float COMMENT 'D3正价课订单数',  -- 2025-04-29 新增
-    pay_sum_D3         float COMMENT 'D3正价课GMV' -- 2025-04-29 新增
+    pay_user_num_D1     float COMMENT 'D1正价课购买人数', -- 2025-04-29 新增
+    pay_num_D1          float COMMENT 'D1正价课订单数',   -- 2025-04-29 新增
+    pay_sum_D1          float COMMENT 'D1正价课GMV',      -- 2025-04-29 新增
+    pay_user_num_D2     float COMMENT 'D2正价课购买人数', -- 2025-04-29 新增
+    pay_num_D2          float COMMENT 'D2正价课订单数',   -- 2025-04-29 新增
+    pay_sum_D2          float COMMENT 'D2正价课GMV',      -- 2025-04-29 新增
+    pay_user_num_D3     float COMMENT 'D3正价课购买人数', -- 2025-04-29 新增
+    pay_num_D3          float COMMENT 'D3正价课订单数',   -- 2025-04-29 新增
+    pay_sum_D3          float COMMENT 'D3正价课GMV'       -- 2025-04-29 新增
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -148,7 +148,7 @@ SELECT a.member_id
      , CASE
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
-         -- 25.4.29 新增 6个录入消耗的版位
+    -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
            WHEN a.pos = '新浪粉丝通' AND ad_department = '信息流一部' THEN '信息流一部-新浪粉丝通'
            WHEN a.pos = 'TikTok（东南亚）' THEN '海外投放组-TikTok（东南亚）'
@@ -531,16 +531,17 @@ SELECT a.member_id
            WHEN a.pos = '达人KOC' THEN 80
            WHEN a.platform_name = '小糖私域' THEN 50
     END                                                                              AS cac_real
-     -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。
+     -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '快手信息流下载', '百度信息流下载')
+                          '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', 'TikTok（东南亚）', 'TikTok（北美）')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
                 (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-19')
                OR
                 (a.pos IN ('抖音信息流下载', '腾讯信息流下载') AND TO_DATE(a.created_at) < '2025-03-30')
+               OR (a.pos = '腾讯视频号直播付费流' AND a.cat = '道门八段锦')
                THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
