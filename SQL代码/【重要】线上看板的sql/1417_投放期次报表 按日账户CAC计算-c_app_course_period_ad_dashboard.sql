@@ -104,7 +104,6 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     ifok5                int COMMENT 'D5完课例子数(个)',
     m_olduv_rate         float COMMENT '重复例子占比(%)',
     m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
-    permission           string COMMENT '权限用户',
     pay_num_d3           int COMMENT 'D3正价课订单数(单)',
     pay_sum_d3           int COMMENT 'D3正价课GMV(元)',
     roi_d3               decimal(10,6) COMMENT 'D3ROI',
@@ -113,7 +112,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     roi_d6               decimal(10,6) COMMENT 'D6ROI',
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10,6) COMMENT 'D10ROI'
+    roi_d10              decimal(10,6) COMMENT 'D10ROI',
+    permission           string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
     PARTITIONED BY (dt STRING)
@@ -729,17 +729,16 @@ SELECT a.d_date
      , a.ifok5
      , a.m_olduv_rate
      , a.m_olduv_rate30
+     , a.pay_num_d3
+     , a.pay_sum_d3
+     , a.roi_d3
+     , a.pay_num_d6
+     , a.pay_sum_d6
+     , a.roi_d6
+     , a.pay_num_d10
+     , a.pay_sum_d10
+     , a.roi_d10
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
-     ,a.pay_num_d3
-     ,a.pay_sum_d3
-     ,a.roi_d3
-     ,a.pay_num_d6
-     ,a.pay_sum_d6
-     ,a.roi_d6
-     ,a.pay_num_d10
-     ,a.pay_sum_d10
-     ,a.roi_d10
-
 FROM c_app_course_period_ad_dashboard_temp a
          LEFT JOIN (SELECT is_abroad
                          , cat
