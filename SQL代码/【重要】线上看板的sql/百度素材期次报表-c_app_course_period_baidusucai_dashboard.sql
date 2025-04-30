@@ -5,6 +5,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_baidusucai_dashboard
     d_date              string COMMENT '日期',
     period              string COMMENT '期次',
     cat                 string COMMENT '品类',
+    ad_department       string COMMENT '投放部门',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -97,6 +98,7 @@ WITH cost AS
     (SELECT
          a.member_id
           ,a.cat
+          ,a.ad_department
           ,a.platform
           ,a.platform_name
           ,a.department
@@ -148,7 +150,7 @@ WITH cost AS
        AND a.created_at >= '2024-05-01'
        --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
 --        AND a.goods_name NOT LIKE '%测试%'
-       AND a.pos IN ('百度搜索', '百度信息流')
+       AND a.pos IN ('百度搜索', '百度信息流','百度信息流北京')
     )
    -- cost_id2是为了是处理手工导入消耗，百度信息流这里不涉及，不需要
    , user_num AS
@@ -185,6 +187,7 @@ WITH cost AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
+             , if(COALESCE(a.ad_department,'无')='信息流四部','信息流一部',COALESCE(a.ad_department,'无'))  AS ad_department
              , a.platform_name
              , a.h5_id
              , a.p_source
@@ -236,6 +239,7 @@ WITH cost AS
     ( -- 按期次+投放属性聚合用户
         SELECT  goods_name
              , cat
+             , ad_department
              , platform_name
              , price
              , link_type_v2
@@ -311,6 +315,7 @@ WITH cost AS
         GROUP BY
             goods_name
                , cat
+               , ad_department
                , platform_name
                , price
                , link_type_v2
@@ -333,6 +338,7 @@ dt = '${datebuf}'
 SELECT '${datebuf}'                                          AS d_date
      , goods_name
      , cat
+     , ad_department
      , platform_name
      , pos
      , price

@@ -5,6 +5,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_tencentsucai_dashboa
     d_date              string COMMENT '日期',
     period              string COMMENT '期次',
     cat                 string COMMENT '品类',
+    ad_department       string COMMENT '投放部门',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -100,6 +101,7 @@ WITH cost AS
     (SELECT
          a.member_id
           ,a.cat
+          ,a.ad_department
           ,a.platform
           ,a.platform_name
           ,a.department
@@ -151,6 +153,7 @@ WITH cost AS
        AND a.created_at >= '2024-05-01'
        AND a.goods_name NOT LIKE '%测试%'
        AND a.platform_name IN ('腾讯')
+       AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
     )
    -- 腾讯渠道素材id有多个，将素材id炸开
    , users_1 AS
@@ -193,6 +196,7 @@ WITH cost AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
+             , if(COALESCE(a.ad_department,'无')='信息流四部','信息流一部',COALESCE(a.ad_department,'无'))  AS ad_department
              , a.platform_name
              , a.h5_id
              , a.p_source
@@ -245,6 +249,7 @@ WITH cost AS
     ( -- 按期次+投放属性聚合用户
         SELECT  goods_name
              , cat
+             , ad_department
              , platform_name
              , price
              , link_type_v2
@@ -321,6 +326,7 @@ WITH cost AS
         GROUP BY
                goods_name
                , cat
+               , ad_department
                , platform_name
                , price
                , link_type_v2
@@ -344,6 +350,7 @@ INSERT
 SELECT '${datebuf}'                                          AS d_date
      , goods_name
      , cat
+     , ad_department
      , platform_name
      , pos
      , price
