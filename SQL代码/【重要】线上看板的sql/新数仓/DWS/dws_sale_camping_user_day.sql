@@ -144,9 +144,8 @@ SELECT a.member_id
      , a.link_type_v1
      , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
      , a.cost_id
-     -- 25.11.26 lyf合并cost_id2逻辑
+     -- 24.11.26 lyf合并cost_id2逻辑
      , CASE
-           WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
     -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
