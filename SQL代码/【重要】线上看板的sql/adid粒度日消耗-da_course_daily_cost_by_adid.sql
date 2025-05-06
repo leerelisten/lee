@@ -83,6 +83,7 @@ WITH base AS
                      WHEN t1.advertiser_id = '信息流一部-360网盟' THEN '信息流一部-360网盟'
                      WHEN t1.advertiser_id = '直播二组-视频号直播八段锦' THEN '直播二组-视频号直播八段锦'
                      WHEN t1.advertiser_id = '海外投放组-腾讯东南亚'  THEN '海外投放组-腾讯东南亚'
+                     WHEN t1.advertiser_id = '直播二组-千川直播八段锦'  THEN '直播二组-千川直播八段锦'
                      ELSE t2.d_pos END         AS pos
                , t2.ad_department
                , t2.open_agent                 AS open_agent
@@ -219,7 +220,8 @@ WITH base AS
                                                            '海外投放组-TikTok（北美）',
                                                            '信息流一部-360网盟',
                                                            '信息流一部-新浪粉丝通',
-                                                           '直播二组-视频号直播八段锦'
+                                                           '直播二组-视频号直播八段锦',
+                                                          '直播二组-千川直播八段锦'
                     ))
                    -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
                ) t1

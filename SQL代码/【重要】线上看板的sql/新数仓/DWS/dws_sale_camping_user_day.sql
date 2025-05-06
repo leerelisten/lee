@@ -155,6 +155,7 @@ SELECT a.member_id
            WHEN a.pos = 'TikTok（北美）' THEN '海外投放组-TikTok（北美）'
            WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播八段锦'
            WHEN a.pos = '腾讯东南亚'  THEN '海外投放组-腾讯东南亚'
+           WHEN a.pos = '道门八段锦' and a.pos = '千川直播' then '直播二组-千川直播八段锦' --2025-05-06 新增直播二组-千川直播八段锦
 
     -- 25.4.8日新增，直播二组复投千川直播
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
