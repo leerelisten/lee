@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     d_date               string COMMENT '日期',
     is_abroad            STRING COMMENT '海外/国内',
     goods_name           string COMMENT '期次',
+    grouptype            string COMMENT '分组类型',
     cat                  string COMMENT '品类',         --20241125新增品类
     ad_department        string COMMENT '投放部门',     --20250313新增投放部门
     platform_name        string COMMENT '渠道',
@@ -457,6 +458,18 @@ INSERT OVERWRITE TABLE app.c_app_course_period_ad_dashboard_by_app PARTITION (dt
 SELECT '${datebuf}'                                                AS d_date
      , is_abroad
      , goods_name
+     , CASE GROUPING__ID
+           WHEN 255 THEN '1_海内外x期次x品类'
+           WHEN 127 THEN '2_海内外x期次x品类X投放部门'
+           WHEN 63 THEN '3_海内外x期次x品类x投放部门x渠道'
+           WHEN 31 THEN '4_海内外x期次x品类x投放部门x渠道x版位'
+           WHEN 15 THEN '5_海内外x期次x品类x投放部门x渠道x版位xh5_id'
+           WHEN 247 THEN '6_海内外x期次x品类x价格'
+           WHEN 23 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格'
+           WHEN 19 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
+           WHEN 17 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
+           WHEN 16 THEN '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
+    END                                                            AS grouptype
      , cat
      , ad_department
      , platform_name
@@ -532,4 +545,18 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , douyin_app_type;
+       , douyin_app_type
+    GROUPING SETS (
+       (is_abroad, goods_name, cat)                                                           -- 00011111111
+       , (is_abroad, goods_name, cat, ad_department)                                          -- 00001111111
+       , (is_abroad, goods_name, cat, ad_department, platform_name)                           -- 00000111111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                      -- 00000011111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, h5_id)               -- 00000001111
+       , (is_abroad, goods_name, cat, price)                                                  -- 00011110111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 00000010111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 00000010011
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2
+       , mobile)                                                                              -- 00000010001
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
+       , cost_id)                                                                             -- 00000010000
+    );
