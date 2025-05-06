@@ -19,11 +19,8 @@
 
 -- 已兼容人工导入的消耗
 
-
-SET mapred.job.name="c_app_course_period_ad_dashboard#${datebuf}";
+SET mapred.job.name="c_app_course_period_ad_dashboard_by_app#${datebuf}";
 USE app;
-
-
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
 (
     d_date               string COMMENT '日期',
@@ -34,7 +31,11 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     ad_department        string COMMENT '投放部门',     --20250313新增投放部门
     platform_name        string COMMENT '渠道',
     pos                  string COMMENT '版位',
-    douyin_app_type      string COMMENT '抖音APP类型',
+    h5_id                string COMMENT 'h5id',
+    price                string COMMENT '价格',
+    link_type_v2         string COMMENT '链路类型(新)',
+    mobile               string COMMENT '收集手机号',
+    cost_id              string COMMENT '账户',
     cost                 float COMMENT '账面消耗(元)',
     cost_real            float COMMENT '实际消耗(元)',
     submit_num           int COMMENT '表单填写例子数(个)',
@@ -46,10 +47,14 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     pay_num_D4           float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4           float COMMENT 'D4正价课GMV(元)',
     roi_D4               float COMMENT 'D4ROI',
+    pay_num_D5           float COMMENT 'D5正价课订单数(单)',
+    pay_sum_D5           float COMMENT 'D5正价课GMV(元)',
     pay_num_D7           float COMMENT 'D7正价课订单数(单)',
     pay_sum_D7           float COMMENT 'D7正价课GMV(元)',
     pay_num_D8           float COMMENT 'D8正价课订单数(单)',
     pay_sum_D8           float COMMENT 'D8正价课GMV(元)',
+    pay_num_D9           float COMMENT 'D9正价课订单数(单)',
+    pay_sum_D9           float COMMENT 'D9正价课GMV(元)',
     pay_num_D14          float COMMENT 'D14正价课订单数(单)',
     pay_sum_D14          float COMMENT 'D14正价课GMV(元)',
     pay_user_num         int COMMENT '购买正价课例子数(个)',
@@ -57,8 +62,10 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     pay1980_user_num     int COMMENT '购买1980正价课例子数(个)',
     pay_num              float COMMENT '正价课订单数(单)',
     pay_sum              float COMMENT '正价课GMV(元)',
+    roi_D5               float COMMENT 'D5ROI',
     roi_D7               float COMMENT 'D7ROI',
     roi_D8               float COMMENT 'D8ROI',
+    roi_D9               float COMMENT 'D9ROI',
     roi_D14              float COMMENT 'D14ROI',
     roi                  float COMMENT 'ROI',
     conv_rate            float COMMENT '转化率(%)',
@@ -96,7 +103,17 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     ifcome5              int COMMENT 'D5到课例子数(个)',
     ifok5                int COMMENT 'D5完课例子数(个)',
     m_olduv_rate         float COMMENT '重复例子占比(%)',
-    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)'
+    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
+    pay_num_d3           int COMMENT 'D3正价课订单数(单)',
+    pay_sum_d3           int COMMENT 'D3正价课GMV(元)',
+    roi_d3               decimal(10, 6) COMMENT 'D3ROI',
+    pay_num_d6           int COMMENT 'D6正价课订单数(单)',
+    pay_sum_d6           int COMMENT 'D6正价课GMV(元)',
+    roi_d6               decimal(10, 6) COMMENT 'D6ROI',
+    pay_num_d10          int COMMENT 'D10正价课订单数(单)',
+    pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
+    roi_d10              decimal(10, 6) COMMENT 'D10ROI',
+    permission           string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
     PARTITIONED BY (dt STRING)
@@ -137,7 +154,6 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.h5_id
           , a.p_source
           , a.pos
-          , a.douyin_app_type
           , a.price
           , a.mobile
           , a.link_type_v1
@@ -171,6 +187,8 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.pay_sum_D7
           , a.pay_num_D8
           , a.pay_sum_D8
+          , a.pay_num_D9
+          , a.pay_sum_D9
           , a.pay_num_D14
           , a.pay_sum_D14
           , a.ifcome0
@@ -193,7 +211,15 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.dt
           , a.is_get_ticket
           , a.is_abroad
-     FROM dws.dws_sale_camping_user_day_by_app a
+          , a.pay_num_D1
+          , a.pay_sum_D1
+          , a.pay_num_D2
+          , a.pay_sum_D2
+          , a.pay_num_D3
+          , a.pay_sum_D3
+          , a.pay_num_D10
+          , a.pay_sum_D10
+     FROM dw.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -241,7 +267,6 @@ CREATE TEMPORARY TABLE user_info AS
              , a.h5_id
              , a.p_source
              , a.pos
-             , a.douyin_app_type
              , a.mobile
              , a.price
              , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
@@ -276,14 +301,28 @@ CREATE TEMPORARY TABLE user_info AS
              , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
              , a.pay_num_D4
              , a.pay_sum_D4
+             , a.pay_num_D5
+             , a.pay_sum_D5
              , a.pay_num_D7
              , a.pay_sum_D7
              , a.pay_num_D8
              , a.pay_sum_D8
+             , a.pay_num_D9
+             , a.pay_sum_D9
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_get_ticket
              , a.is_abroad
+             , a.pay_num_D1
+             , a.pay_sum_D1
+             , a.pay_num_D2
+             , a.pay_sum_D2
+             , a.pay_num_D3
+             , a.pay_sum_D3
+             , a.pay_num_D6
+             , a.pay_sum_D6
+             , a.pay_num_D10
+             , a.pay_sum_D10
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -332,7 +371,7 @@ CREATE TEMPORARY TABLE olduser30 AS
 
 
 CREATE TEMPORARY TABLE mid AS
-    ( -- 按期次+投放属性聚合用户
+    -- 按期次+投放属性聚合用户
         SELECT TO_DATE(user_info.created_at)                                                      AS d_date
              , user_info.is_abroad
              , user_info.goods_name
@@ -343,7 +382,6 @@ CREATE TEMPORARY TABLE mid AS
              , user_info.link_type_v2
              , user_info.mobile
              , user_info.pos
-             , user_info.douyin_app_type
              , user_info.h5_id
              , CONCAT('id_', cost_id)                                                             AS cost_id
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
@@ -392,6 +430,10 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS pay_num_D4         -- 正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
                       0))                                                                         AS pay_sum_D4         -- 正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D5,
+                      0))                                                                         AS pay_num_D5         -- D5正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D5,
+                      0))                                                                         AS pay_sum_D5         -- D5正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
                       0))                                                                         AS pay_num_D7         -- D7正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
@@ -400,7 +442,10 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS pay_num_D8         -- D8正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
                       0))                                                                         AS pay_sum_D8         -- D8正价课GMV
-
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D9,
+                      0))                                                                         AS pay_num_D9         -- D9正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D9,
+                      0))                                                                         AS pay_sum_D9         -- D9正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
                       0))                                                                         AS pay_num_D14        -- D14正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
@@ -435,6 +480,18 @@ CREATE TEMPORARY TABLE mid AS
                         NULL))                                                                    AS olduser_num        -- 老用户例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
                         NULL))                                                                    AS olduser_num30      -- 老用户例子数30
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D3,
+                      0))                                                                         AS pay_num_D3         -- D3正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D3,
+                      0))                                                                         AS pay_sum_D3         -- D3正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D6,
+                      0))                                                                         AS pay_num_D6         -- D6正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D6,
+                      0))                                                                         AS pay_sum_D6         -- D6正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D10,
+                      0))                                                                         AS pay_num_D10        -- D10正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
+                      0))                                                                         AS pay_sum_D10        -- D10正价课GMV
         FROM user_info
                  LEFT JOIN olduser
                            ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
@@ -450,9 +507,10 @@ CREATE TEMPORARY TABLE mid AS
                , user_info.link_type_v2
                , user_info.mobile
                , user_info.pos
-               , user_info.douyin_app_type
                , user_info.h5_id
-               , CONCAT('id_', cost_id));
+               , CONCAT('id_', cost_id);
+
+
 
 INSERT OVERWRITE TABLE app.c_app_course_period_ad_dashboard_by_app PARTITION (dt = '${datebuf}')
 SELECT '${datebuf}'                                                AS d_date
@@ -470,11 +528,15 @@ SELECT '${datebuf}'                                                AS d_date
            WHEN 17 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
            WHEN 16 THEN '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
     END                                                            AS grouptype
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , douyin_app_type
+     , NVL(cat, 'ALL-汇总')                                        AS cat           --20241125新增品类
+     , NVL(ad_department, 'ALL-汇总')                              AS ad_department
+     , NVL(platform_name, 'ALL-汇总')                              AS platform_name
+     , NVL(pos, 'ALL-汇总')                                        AS pos
+     , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
+     , NVL(price, 'ALL-汇总')                                      AS price
+     , NVL(link_type_v2, 'ALL-汇总')                               AS link_type_v2
+     , NVL(mobile, 'ALL-汇总')                                     AS mobile
+     , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
      , SUM(cost)                                                   AS cost
      , SUM(cost_real)                                              AS cost_real
      , SUM(submit_num)                                             AS submit_num
@@ -483,13 +545,23 @@ SELECT '${datebuf}'                                                AS d_date
      , SUM(wx_num)                                                 AS wx_num
      , SUM(collect_num)                                            AS collect_num
      , SUM(get_ticket_num)                                         AS get_ticket_num
+     , SUM(pay_num_D3)                                             AS pay_num_D3
+     , SUM(pay_sum_D3)                                             AS pay_sum_D3
      , SUM(pay_num_D4)                                             AS pay_num_D4
      , SUM(pay_sum_D4)                                             AS pay_sum_D4
      , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                    AS roi_D4
+     , SUM(pay_num_D5)                                             AS pay_num_D5
+     , SUM(pay_sum_D5)                                             AS pay_sum_D5
+     , SUM(pay_num_D6)                                             AS pay_num_D6
+     , SUM(pay_sum_D6)                                             AS pay_sum_D6
      , SUM(pay_num_D7)                                             AS pay_num_D7
      , SUM(pay_sum_D7)                                             AS pay_sum_D7
      , SUM(pay_num_D8)                                             AS pay_num_D8
      , SUM(pay_sum_D8)                                             AS pay_sum_D8
+     , SUM(pay_num_D9)                                             AS pay_num_D9
+     , SUM(pay_sum_D9)                                             AS pay_sum_D9
+     , SUM(pay_num_D10)                                            AS pay_num_D10
+     , SUM(pay_sum_D10)                                            AS pay_sum_D10
      , SUM(pay_num_D14)                                            AS pay_num_D14
      , SUM(pay_sum_D14)                                            AS pay_sum_D14
      , SUM(pay_user_num)                                           AS pay_user_num
@@ -497,8 +569,15 @@ SELECT '${datebuf}'                                                AS d_date
      , SUM(pay1980_user_num)                                       AS pay1980_user_num
      , SUM(pay_num)                                                AS pay_num
      , SUM(pay_sum)                                                AS pay_sum
+     , NVL(SUM(pay_sum_D3) / SUM(cost_real), 0)                    AS roi_D3
+     , NVL(SUM(pay_sum_D5) / SUM(cost_real), 0)                    AS roi_D5
+     , NVL(SUM(pay_sum_D6) / SUM(cost_real), 0)                    AS roi_D6
+
      , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)                    AS roi_D7
      , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                    AS roi_D8
+     , NVL(SUM(pay_sum_D9) / SUM(cost_real), 0)                    AS roi_D9
+
+     , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                   AS roi_D10
      , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)                   AS roi_D14
      , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
      , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
@@ -538,14 +617,17 @@ SELECT '${datebuf}'                                                AS d_date
      , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)              AS m_olduv_rate-- 老用户例子占比
      , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)            AS m_olduv_rate30-- 老用户例子占比30
 FROM mid
---           -- 海内外x期次x品类x投放部门x渠道x版位xAPP类型
 GROUP BY is_abroad
        , goods_name
        , cat
        , ad_department
        , platform_name
        , pos
-       , douyin_app_type
+       , h5_id
+       , price
+       , link_type_v2
+       , mobile
+       , cost_id
     GROUPING SETS (
        (is_abroad, goods_name, cat)                                                           -- 00011111111
        , (is_abroad, goods_name, cat, ad_department)                                          -- 00001111111
