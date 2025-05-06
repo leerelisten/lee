@@ -112,8 +112,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
     roi_d6               decimal(10, 6) COMMENT 'D6ROI',
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10, 6) COMMENT 'D10ROI',
-    permission           string COMMENT '权限用户'
+    roi_d10              decimal(10, 6) COMMENT 'D10ROI'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
     PARTITIONED BY (dt STRING)
