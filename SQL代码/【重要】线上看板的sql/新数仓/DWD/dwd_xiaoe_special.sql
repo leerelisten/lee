@@ -81,12 +81,14 @@ FROM (SELECT *
                  , period_type
                  , IF(period_value = '', NULL, period_value)               AS period_value
                  , CASE
-                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|道门八段锦|太极复学' THEN '太极'
+                       WHEN TRIM(goods_name) RLIKE '道门八段锦' THEN '道门八段锦'
+                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|太极复学' THEN '太极'
                        WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
                        WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                        WHEN TRIM(goods_name) RLIKE '变美|面部三维驻颜' THEN '中医变美'
                        WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
-                       ELSE category END                                   AS cat
+                       ELSE NULL
+              END                                                          AS cat
                  , sys_version
                  , sys_shop_id
                  , ROW_NUMBER() OVER (PARTITION BY xe_id ORDER BY id DESC) AS rn
