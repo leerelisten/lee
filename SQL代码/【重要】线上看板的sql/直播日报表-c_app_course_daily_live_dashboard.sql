@@ -67,7 +67,7 @@ SET hive.execution.engine=tez;
 
 
 -- api抓取的消耗数据
-WITH cost_api AS
+CREATE TEMPORARY TABLE cost_api AS
     (SELECT d_date          -- 投放日期
           , cat             -- 品类
           , platform-- 渠道
@@ -83,8 +83,10 @@ WITH cost_api AS
           , cost_real       -- 实际消耗
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
-       AND d_date <= '${datebuf}')
-   , olduser AS
+       AND d_date <= '${datebuf}');
+
+
+CREATE TEMPORARY TABLE olduser AS
     (SELECT member_id AS oldid
           , goods_name
      FROM (SELECT member_id
@@ -99,8 +101,10 @@ WITH cost_api AS
              AND trade_state IN ('SUCCESS', 'PREPARE')
              AND sales_id > 0) t
      WHERE lasttime IS NOT NULL
-     GROUP BY member_id, goods_name)
-   , olduser30 AS
+     GROUP BY member_id, goods_name);
+
+
+CREATE TEMPORARY TABLE olduser30 AS
     (SELECT member_id AS oldid
           , goods_name
      FROM (SELECT member_id
@@ -116,8 +120,10 @@ WITH cost_api AS
              AND trade_state IN ('SUCCESS', 'PREPARE')
              AND sales_id > 0) t
      WHERE timediff <= 30 * 24 * 3600
-     GROUP BY member_id, goods_name)
-   , mid AS
+     GROUP BY member_id, goods_name);
+
+
+CREATE TEMPORARY TABLE mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
              , cat
@@ -225,10 +231,11 @@ WITH cost_api AS
                , cost_id
                , ad_id -- 2012 5 1234    2012 6 1234
 
-    ) --这里用户的度量是按天、H5ID、adid的粒度算的
+    );
+--这里用户的度量是按天、H5ID、adid的粒度算的
 
 --关联消耗和聚合的用户数
-   , r1 AS
+CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
           , COALESCE(b.cat, a.cat, '无')                           AS cat
           , b.ad_department
@@ -282,103 +289,108 @@ WITH cost_api AS
                             AND a.mobile = b.mobile
                             AND a.pos = b.pos
                             AND a.cost_id = b.cost_id
-                            AND a.ad_id = b.ad_id)
+                            AND a.ad_id = b.ad_id);
 
-   , result_adid AS (SELECT d_date
-                          , CASE
-                                WHEN GROUPING__ID = 7 THEN '0_H5ID'
-                                WHEN GROUPING__ID = 1 THEN '1_账户'
-                                WHEN GROUPING__ID = 0 THEN '2_计划'
-        END                                                                          grouptype
-                          , cat
-                          , ad_department
-                          , platform_name
-                          , pos
-                          , h5_id
-                          , price
-                          , link_type_v2
-                          , mobile
-                          , agent
-                          , cost_id
-                          , ad_id
-                          , SUM(cost)                                             AS cost                -- 账面消耗
-                          , SUM(cost_real)                                        AS cost_real           --实际消耗
-                          , SUM(submit_num)                                       AS submit_num          --提交
-                          , SUM(payment_num)                                      AS payment_num         --支付
-                          , SUM(user_num)                                         AS user_num            --例子数
-                          , SUM(wx_num)                                           AS wx_num              --加微数
-                          --,sum(collect_num) as collect_num --问卷数
-                          -- ,sum(pay_user_num) as pay_user_num --购买正价课例子数
-                          , SUM(pay_num)                                          AS pay_num             --正价课订单数 ？？用哪个
-                          , SUM(pay_sum)                                          AS pay_sum             --正价课GMV
-                          , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi                 -- roi
-                          , NVL(SUM(cost) / SUM(user_num), 0)                     AS cac                 -- 账面cac
-                          , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac_real            -- 实际cac
-                          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate           --转化率
-                          , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate             -- 加微率
-                          , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate      --主动加微率
-                          , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate        -- 问卷率
-                          , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate --主动问卷率
-                          , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
-                          , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
-                          , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
-                          , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
-                          , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
-                          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
-                          , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
-                          , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
-                          , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
-                          , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
-                          , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
-                          , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
-                          , SUM(wx_active_num)                                    AS wx_active_num
-                          , SUM(collect_active_num)                               AS collect_active_num
-                          , SUM(ifcome0)                                          AS ifcome0
-                          , SUM(ifok0)                                            AS ifok0
-                          , SUM(ifcome1)                                          AS ifcome1
-                          , SUM(ifok1)                                            AS ifok1
-                          , SUM(ifcome2)                                          AS ifcome2
-                          , SUM(ifok2)                                            AS ifok2
-                          , SUM(ifcome3)                                          AS ifcome3
-                          , SUM(ifok3)                                            AS ifok3
-                          , SUM(ifcome4)                                          AS ifcome4
-                          , SUM(ifok4)                                            AS ifok4
-                          , SUM(ifcome5)                                          AS ifcome5
-                          , SUM(ifok5)                                            AS ifok5
-                          , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
-                          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
-                     FROM r1
-                     --where cat is not null
+
+
+CREATE TEMPORARY TABLE result_adid AS
+    (SELECT d_date
+          , CASE
+                WHEN GROUPING__ID = 7 THEN '0_H5ID'
+                WHEN GROUPING__ID = 1 THEN '1_账户'
+                WHEN GROUPING__ID = 0 THEN '2_计划'
+            END                                                      grouptype
+          , cat
+          , ad_department
+          , platform_name
+          , pos
+          , h5_id
+          , price
+          , link_type_v2
+          , mobile
+          , agent
+          , cost_id
+          , ad_id
+          , SUM(cost)                                             AS cost                -- 账面消耗
+          , SUM(cost_real)                                        AS cost_real           --实际消耗
+          , SUM(submit_num)                                       AS submit_num          --提交
+          , SUM(payment_num)                                      AS payment_num         --支付
+          , SUM(user_num)                                         AS user_num            --例子数
+          , SUM(wx_num)                                           AS wx_num              --加微数
+          --,sum(collect_num) as collect_num --问卷数
+          -- ,sum(pay_user_num) as pay_user_num --购买正价课例子数
+          , SUM(pay_num)                                          AS pay_num             --正价课订单数 ？？用哪个
+          , SUM(pay_sum)                                          AS pay_sum             --正价课GMV
+          , NVL(SUM(pay_sum) / SUM(cost_real), 0)                 AS roi                 -- roi
+          , NVL(SUM(cost) / SUM(user_num), 0)                     AS cac                 -- 账面cac
+          , NVL(SUM(cost_real) / SUM(user_num), 0)                AS cac_real            -- 实际cac
+          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)            AS conv_rate           --转化率
+          , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)          AS wx_rate             -- 加微率
+          , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate      --主动加微率
+          , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate        -- 问卷率
+          , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate --主动问卷率
+          , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
+          , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
+          , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
+          , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
+          , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
+          , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
+          , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
+          , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
+          , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
+          , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
+          , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
+          , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
+          , SUM(wx_active_num)                                    AS wx_active_num
+          , SUM(collect_active_num)                               AS collect_active_num
+          , SUM(ifcome0)                                          AS ifcome0
+          , SUM(ifok0)                                            AS ifok0
+          , SUM(ifcome1)                                          AS ifcome1
+          , SUM(ifok1)                                            AS ifok1
+          , SUM(ifcome2)                                          AS ifcome2
+          , SUM(ifok2)                                            AS ifok2
+          , SUM(ifcome3)                                          AS ifcome3
+          , SUM(ifok3)                                            AS ifok3
+          , SUM(ifcome4)                                          AS ifcome4
+          , SUM(ifok4)                                            AS ifok4
+          , SUM(ifcome5)                                          AS ifcome5
+          , SUM(ifok5)                                            AS ifok5
+          , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
+          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
+     FROM r1
+     --where cat is not null
 --and cat <> '无'
-                     GROUP BY d_date
-                            , cat
-                            , ad_department
-                            , platform_name
-                            , pos
-                            , h5_id -- add
-                            , price
-                            , link_type_v2
-                            , mobile
-                            , agent
-                            , cost_id
-                            , ad_id
-                         GROUPING SETS (
-                            (d_date, cat, ad_department, platform_name, pos, h5_id, price, link_type_v2, mobile)
-                            , (d_date, cat, ad_department, platform_name, pos, h5_id, price, link_type_v2, mobile, agent
-                            , cost_id)
-                            , (d_date, cat, ad_department, platform_name, pos, h5_id, price, link_type_v2, mobile, agent
-                            , cost_id
-                            , ad_id)
-                         ))
+     GROUP BY d_date
+            , cat
+            , ad_department
+            , platform_name
+            , pos
+            , h5_id -- add
+            , price
+            , link_type_v2
+            , mobile
+            , agent
+            , cost_id
+            , ad_id
+         GROUPING SETS (
+            (d_date, cat, ad_department, platform_name, pos, h5_id, price
+            , link_type_v2, mobile)
+            , (d_date, cat, ad_department, platform_name, pos, h5_id, price
+            , link_type_v2, mobile, agent
+            , cost_id)
+            , (d_date, cat, ad_department, platform_name, pos, h5_id, price
+            , link_type_v2, mobile, agent
+            , cost_id
+            , ad_id)
+         ));
+
+
 
 INSERT
-OVERWRITE
-TABLE
-app.c_app_course_daily_live_dashboard
-PARTITION
-(
-dt = '${datebuf}'
-)
+    OVERWRITE
+    TABLE app.c_app_course_daily_live_dashboard
+    PARTITION
+    (dt = '${datebuf}')
 SELECT d_date
      , grouptype
      , cat
