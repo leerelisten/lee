@@ -517,7 +517,7 @@ SELECT '${datebuf}'                                                AS d_date
      , NVL(ad_department, 'ALL-汇总')                              AS ad_department
      , NVL(platform_name, 'ALL-汇总')                              AS platform_name
      , NVL(pos, 'ALL-汇总')                                        AS pos
-     , NVL(app_name, 'ALL-汇总')                                   AS app_name
+     , app_name
      , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
      , NVL(price, 'ALL-汇总')                                      AS price
      , NVL(link_type_v2, 'ALL-汇总')                               AS link_type_v2
