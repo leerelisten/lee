@@ -23,96 +23,94 @@ SET mapred.job.name="c_app_course_period_ad_dashboard_by_app#${datebuf}";
 USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard_by_app
 (
-    d_date               string COMMENT '日期',
+    d_date               STRING COMMENT '日期',
     is_abroad            STRING COMMENT '海外/国内',
-    goods_name           string COMMENT '期次',
-    grouptype            string COMMENT '分组类型',
-    cat                  string COMMENT '品类',         --20241125新增品类
-    ad_department        string COMMENT '投放部门',     --20250313新增投放部门
-    platform_name        string COMMENT '渠道',
-    pos                  string COMMENT '版位',
-    h5_id                string COMMENT 'h5id',
-    price                string COMMENT '价格',
-    link_type_v2         string COMMENT '链路类型(新)',
-    mobile               string COMMENT '收集手机号',
-    cost_id              string COMMENT '账户',
-    cost                 float COMMENT '账面消耗(元)',
-    cost_real            float COMMENT '实际消耗(元)',
-    submit_num           int COMMENT '表单填写例子数(个)',
-    payment_num          int COMMENT '支付成功例子数(个)',
-    user_num             int COMMENT '例子数(个)',
-    wx_num               int COMMENT '加微例子数(个)',
-    collect_num          int COMMENT '填问卷例子数(个)',
-    get_ticket_num       int COMMENT '领劵例子数(个)',  --新增
-    pay_num_D4           float COMMENT 'D4正价课订单数(单)',
-    pay_sum_D4           float COMMENT 'D4正价课GMV(元)',
-    roi_D4               float COMMENT 'D4ROI',
-    pay_num_D5           float COMMENT 'D5正价课订单数(单)',
-    pay_sum_D5           float COMMENT 'D5正价课GMV(元)',
-    pay_num_D7           float COMMENT 'D7正价课订单数(单)',
-    pay_sum_D7           float COMMENT 'D7正价课GMV(元)',
-    pay_num_D8           float COMMENT 'D8正价课订单数(单)',
-    pay_sum_D8           float COMMENT 'D8正价课GMV(元)',
-    pay_num_D9           float COMMENT 'D9正价课订单数(单)',
-    pay_sum_D9           float COMMENT 'D9正价课GMV(元)',
-    pay_num_D14          float COMMENT 'D14正价课订单数(单)',
-    pay_sum_D14          float COMMENT 'D14正价课GMV(元)',
-    pay_user_num         int COMMENT '购买正价课例子数(个)',
-    pay999_user_num      int COMMENT '购买999正价课例子数(个)',
-    pay1980_user_num     int COMMENT '购买1980正价课例子数(个)',
-    pay_num              float COMMENT '正价课订单数(单)',
-    pay_sum              float COMMENT '正价课GMV(元)',
-    roi_D5               float COMMENT 'D5ROI',
-    roi_D7               float COMMENT 'D7ROI',
-    roi_D8               float COMMENT 'D8ROI',
-    roi_D9               float COMMENT 'D9ROI',
-    roi_D14              float COMMENT 'D14ROI',
-    roi                  float COMMENT 'ROI',
-    conv_rate            float COMMENT '转化率(%)',
-    cac                  float COMMENT 'CAC(元/个)',
-    wx_rate              float COMMENT '加微率(%)',
-    wx_active_rate       float COMMENT '主动加微率(%)',
-    collect_rate         float COMMENT '问卷率(%)',
-    collect_active_rate  float COMMENT '主动问卷率(%)',
-    get_ticket_rate      float COMMENT '领劵率(%)',     --新增
-    get_ticket_conv_rate float COMMENT '领劵转化率(%)', --新增
-    ifcome0_rate         float COMMENT '导学课到课率(%)',
-    ifok0_rate           float COMMENT '导学课完课率(%)',
-    ifcome1_rate         float COMMENT 'D1到课率(%)',
-    ifok1_rate           float COMMENT 'D1完课率(%)',
-    ifcome2_rate         float COMMENT 'D2到课率(%)',
-    ifok2_rate           float COMMENT 'D2完课率(%)',
-    ifcome3_rate         float COMMENT 'D3到课率(%)',
-    ifok3_rate           float COMMENT 'D3完课率(%)',
-    ifcome4_rate         float COMMENT 'D4到课率(%)',
-    ifok4_rate           float COMMENT 'D4完课率(%)',
-    ifcome5_rate         float COMMENT 'D5到课率(%)',
-    ifok5_rate           float COMMENT 'D5完课率(%)',
-    wx_active_num        int COMMENT '主动加微例子数(个)',
-    collect_active_num   int COMMENT '主动填问卷例子数(个)',
-    ifcome0              int COMMENT '导学课到课例子数(个)',
-    ifok0                int COMMENT '导学课完课例子数(个)',
-    ifcome1              int COMMENT 'D1到课例子数(个)',
-    ifok1                int COMMENT 'D1完课例子数(个)',
-    ifcome2              int COMMENT 'D2到课例子数(个)',
-    ifok2                int COMMENT 'D2完课例子数(个)',
-    ifcome3              int COMMENT 'D3到课例子数(个)',
-    ifok3                int COMMENT 'D3完课例子数(个)',
-    ifcome4              int COMMENT 'D4到课例子数(个)',
-    ifok4                int COMMENT 'D4完课例子数(个)',
-    ifcome5              int COMMENT 'D5到课例子数(个)',
-    ifok5                int COMMENT 'D5完课例子数(个)',
-    m_olduv_rate         float COMMENT '重复例子占比(%)',
-    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
-    pay_num_d3           int COMMENT 'D3正价课订单数(单)',
-    pay_sum_d3           int COMMENT 'D3正价课GMV(元)',
-    roi_d3               decimal(10, 6) COMMENT 'D3ROI',
-    pay_num_d6           int COMMENT 'D6正价课订单数(单)',
+    goods_name           STRING COMMENT '期次',
+    grouptype            STRING COMMENT '分组类型',
+    cat                  STRING COMMENT '品类',
+    ad_department        STRING COMMENT '投放部门',
+    platform_name        STRING COMMENT '渠道',
+    pos                  STRING COMMENT '版位',
+    app_name             STRING COMMENT 'APP名称',
+    h5_id                STRING COMMENT 'h5id',
+    price                STRING COMMENT '价格',
+    link_type_v2         STRING COMMENT '链路类型(新)',
+    mobile               STRING COMMENT '收集手机号',
+    cost_id              STRING COMMENT '账户',
+    COST                 decimal(10, 6) COMMENT '账面消耗(元)',
+    cost_real            decimal(10, 6) COMMENT '实际消耗(元)',
+    submit_num           INT COMMENT '表单填写例子数(个)',
+    payment_num          INT COMMENT '支付成功例子数(个)',
+    user_num             INT COMMENT '例子数(个)',
+    wx_num               INT COMMENT '加微例子数(个)',
+    collect_num          INT COMMENT '填问卷例子数(个)',
+    get_ticket_num       INT COMMENT '领劵例子数(个)',
+    pay_num_d4           decimal(10, 2) COMMENT 'D4正价课订单数(单)',
+    pay_sum_d4           int COMMENT 'D4正价课GMV(元)',
+    roi_d4               decimal(10, 6) COMMENT 'D4ROI',
+    pay_num_d5           decimal(10, 2) COMMENT 'D5正价课订单数(单)',
+    pay_sum_d5           int COMMENT 'D5正价课GMV(元)',
+    pay_num_d6           decimal(10, 2) COMMENT 'D6正价课订单数(单)',
     pay_sum_d6           int COMMENT 'D6正价课GMV(元)',
-    roi_d6               decimal(10, 6) COMMENT 'D6ROI',
-    pay_num_d10          int COMMENT 'D10正价课订单数(单)',
-    pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10, 6) COMMENT 'D10ROI'
+    pay_num_d7           decimal(10, 2) COMMENT 'D7正价课订单数(单)',
+    pay_sum_d7           int COMMENT 'D7正价课GMV(元)',
+    pay_num_d8           decimal(10, 2) COMMENT 'D8正价课订单数(单)',
+    pay_sum_d8           int COMMENT 'D8正价课GMV(元)',
+    pay_num_d9           decimal(10, 2) COMMENT 'D9正价课订单数(单)',
+    pay_sum_d9           int COMMENT 'D9正价课GMV(元)',
+    pay_num_d10          decimal(10, 2) COMMENT 'D10正价课订单数(单)',
+    pay_sum_d10          INT COMMENT 'D10正价课GMV(元)',
+    pay_num_d14          decimal(10, 2) COMMENT 'D14正价课订单数(单)',
+    pay_sum_d14          int COMMENT 'D14正价课GMV(元)',
+    pay_user_num         INT COMMENT '购买正价课例子数(个)',
+    pay999_user_num      INT COMMENT '购买999正价课例子数(个)',
+    pay1980_user_num     INT COMMENT '购买1980正价课例子数(个)',
+    pay_num              decimal(10, 2) COMMENT '正价课订单数(单)',
+    pay_sum              int COMMENT '正价课GMV(元)',
+    roi_d5               decimal(10, 6) COMMENT 'D5ROI',
+    roi_d6               DECIMAL(10, 6) COMMENT 'D6ROI',
+    roi_d7               decimal(10, 6) COMMENT 'D7ROI',
+    roi_d8               decimal(10, 6) COMMENT 'D8ROI',
+    roi_d9               decimal(10, 6) COMMENT 'D9ROI',
+    roi_d10              DECIMAL(10, 6) COMMENT 'D10ROI',
+    roi_d14              decimal(10, 6) COMMENT 'D14ROI',
+    roi                  decimal(10, 6) COMMENT 'ROI',
+    conv_rate            decimal(10, 6) COMMENT '转化率(%)',
+    cac                  decimal(10, 6) COMMENT 'CAC(元/个)',
+    wx_rate              decimal(10, 6) COMMENT '加微率(%)',
+    wx_active_rate       decimal(10, 6) COMMENT '主动加微率(%)',
+    collect_rate         decimal(10, 6) COMMENT '问卷率(%)',
+    collect_active_rate  decimal(10, 6) COMMENT '主动问卷率(%)',
+    get_ticket_rate      decimal(10, 6) COMMENT '领劵率(%)',
+    get_ticket_conv_rate decimal(10, 6) COMMENT '领劵转化率(%)',
+    ifcome0_rate         decimal(10, 6) COMMENT '导学课到课率(%)',
+    ifok0_rate           decimal(10, 6) COMMENT '导学课完课率(%)',
+    ifcome1_rate         decimal(10, 6) COMMENT 'D1到课率(%)',
+    ifok1_rate           decimal(10, 6) COMMENT 'D1完课率(%)',
+    ifcome2_rate         decimal(10, 6) COMMENT 'D2到课率(%)',
+    ifok2_rate           decimal(10, 6) COMMENT 'D2完课率(%)',
+    ifcome3_rate         decimal(10, 6) COMMENT 'D3到课率(%)',
+    ifok3_rate           decimal(10, 6) COMMENT 'D3完课率(%)',
+    ifcome4_rate         decimal(10, 6) COMMENT 'D4到课率(%)',
+    ifok4_rate           decimal(10, 6) COMMENT 'D4完课率(%)',
+    ifcome5_rate         decimal(10, 6) COMMENT 'D5到课率(%)',
+    ifok5_rate           decimal(10, 6) COMMENT 'D5完课率(%)',
+    wx_active_num        INT COMMENT '主动加微例子数(个)',
+    collect_active_num   INT COMMENT '主动填问卷例子数(个)',
+    ifcome0              INT COMMENT '导学课到课例子数(个)',
+    ifok0                INT COMMENT '导学课完课例子数(个)',
+    ifcome1              INT COMMENT 'D1到课例子数(个)',
+    ifok1                INT COMMENT 'D1完课例子数(个)',
+    ifcome2              INT COMMENT 'D2到课例子数(个)',
+    ifok2                INT COMMENT 'D2完课例子数(个)',
+    ifcome3              INT COMMENT 'D3到课例子数(个)',
+    ifok3                INT COMMENT 'D3完课例子数(个)',
+    ifcome4              INT COMMENT 'D4到课例子数(个)',
+    ifok4                INT COMMENT 'D4完课例子数(个)',
+    ifcome5              INT COMMENT 'D5到课例子数(个)',
+    ifok5                INT COMMENT 'D5完课例子数(个)',
+    m_olduv_rate         decimal(10, 6) COMMENT '重复例子占比(%)',
+    m_olduv_rate30       decimal(10, 6) COMMENT '重复例子占比(30天)(%)'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
     PARTITIONED BY (dt STRING)
@@ -153,6 +151,7 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.h5_id
           , a.p_source
           , a.pos
+          , a.douyin_app_type AS app_name
           , a.price
           , a.mobile
           , a.link_type_v1
@@ -210,15 +209,9 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.dt
           , a.is_get_ticket
           , a.is_abroad
-          , a.pay_num_D1
-          , a.pay_sum_D1
-          , a.pay_num_D2
-          , a.pay_sum_D2
-          , a.pay_num_D3
-          , a.pay_sum_D3
           , a.pay_num_D10
           , a.pay_sum_D10
-     FROM dw.dws_sale_camping_user_day a
+     FROM dws.dws_sale_camping_user_day_by_app a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -266,6 +259,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.h5_id
              , a.p_source
              , a.pos
+             , a.app_name
              , a.mobile
              , a.price
              , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
@@ -312,12 +306,6 @@ CREATE TEMPORARY TABLE user_info AS
              , a.pay_sum_D14
              , a.is_get_ticket
              , a.is_abroad
-             , a.pay_num_D1
-             , a.pay_sum_D1
-             , a.pay_num_D2
-             , a.pay_sum_D2
-             , a.pay_num_D3
-             , a.pay_sum_D3
              , a.pay_num_D6
              , a.pay_sum_D6
              , a.pay_num_D10
@@ -371,143 +359,141 @@ CREATE TEMPORARY TABLE olduser30 AS
 
 CREATE TEMPORARY TABLE mid AS
     -- 按期次+投放属性聚合用户
-        SELECT TO_DATE(user_info.created_at)                                                      AS d_date
-             , user_info.is_abroad
-             , user_info.goods_name
-             , user_info.cat
-             , user_info.ad_department
-             , user_info.platform_name
-             , user_info.price
-             , user_info.link_type_v2
-             , user_info.mobile
-             , user_info.pos
-             , user_info.h5_id
-             , CONCAT('id_', cost_id)                                                             AS cost_id
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
-                      0))                                                                         AS cost
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
-                      0))                                                                         AS cost_real
-             , COUNT(member_id)                                                                   AS submit_num
-             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
-                        NULL))                                                                    AS user_num           -- 例子数
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3, 4), member_id,
-                        NULL))                                                                    AS wx_num             -- 加微uv
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
-                        wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
-                        NULL))                                                                    AS wx_active_num      -- 主动加微uv
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
-                        member_id,
-                        NULL))                                                                    AS collect_num        -- 填问卷uv
-             , COUNT(IF(
-                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                collect_active = 1, member_id,
-                NULL))                                                                            AS collect_active_num -- 主动问卷uv
-             , COUNT(IF(
-                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
+SELECT TO_DATE(user_info.created_at)                                                      AS d_date
+     , user_info.is_abroad
+     , user_info.goods_name
+     , user_info.cat
+     , user_info.ad_department
+     , user_info.platform_name
+     , user_info.price
+     , user_info.link_type_v2
+     , user_info.mobile
+     , user_info.pos
+     , user_info.app_name
+     , user_info.h5_id
+     , CONCAT('id_', cost_id)                                                             AS cost_id
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
+              0))                                                                         AS cost
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
+              0))                                                                         AS cost_real
+     , COUNT(member_id)                                                                   AS submit_num
+     , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
+     , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                NULL))                                                                    AS user_num           -- 例子数
+     , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                wx_rel_status IN (2, 3, 4), member_id,
+                NULL))                                                                    AS wx_num             -- 加微uv
+     , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                wx_rel_status IN (2, 3, 4) AND wx_active = 1, member_id,
+                NULL))                                                                    AS wx_active_num      -- 主动加微uv
+     , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1,
                 member_id,
-                NULL))                                                                            AS get_ticket_num     -- 领券uv
+                NULL))                                                                    AS collect_num        -- 填问卷uv
+     , COUNT(IF(
+        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+        collect_active = 1, member_id,
+        NULL))                                                                            AS collect_active_num -- 主动问卷uv
+     , COUNT(IF(
+        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
+        member_id,
+        NULL))                                                                            AS get_ticket_num     -- 领券uv
 
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
-                      0))                                                                         AS pay_user_num       -- 购买正价课uv
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
-                      ifbuy,
-                      0))                                                                         AS pay999_user_num    -- 购买999正价课uv
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
-                      ifbuy,
-                      0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
-                      0))                                                                         AS pay_num            -- 正价课订单数
-             , SUM(IF(
-                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
-                pay_num,
-                0))                                                                               AS get_ticket_pay_num -- 领券订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
-                      0))                                                                         AS pay_sum            -- 正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
-                      0))                                                                         AS pay_num_D4         -- 正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
-                      0))                                                                         AS pay_sum_D4         -- 正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D5,
-                      0))                                                                         AS pay_num_D5         -- D5正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D5,
-                      0))                                                                         AS pay_sum_D5         -- D5正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
-                      0))                                                                         AS pay_num_D7         -- D7正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
-                      0))                                                                         AS pay_sum_D7         -- D7正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
-                      0))                                                                         AS pay_num_D8         -- D8正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
-                      0))                                                                         AS pay_sum_D8         -- D8正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D9,
-                      0))                                                                         AS pay_num_D9         -- D9正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D9,
-                      0))                                                                         AS pay_sum_D9         -- D9正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
-                      0))                                                                         AS pay_num_D14        -- D14正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
-                      0))                                                                         AS pay_sum_D14        -- D14正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
+              0))                                                                         AS pay_user_num       -- 购买正价课uv
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
+              ifbuy,
+              0))                                                                         AS pay999_user_num    -- 购买999正价课uv
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
+              ifbuy,
+              0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
+              0))                                                                         AS pay_num            -- 正价课订单数
+     , SUM(IF(
+        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
+        pay_num,
+        0))                                                                               AS get_ticket_pay_num -- 领券订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
+              0))                                                                         AS pay_sum            -- 正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
+              0))                                                                         AS pay_num_D4         -- 正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
+              0))                                                                         AS pay_sum_D4         -- 正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D5,
+              0))                                                                         AS pay_num_D5         -- D5正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D5,
+              0))                                                                         AS pay_sum_D5         -- D5正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D7,
+              0))                                                                         AS pay_num_D7         -- D7正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D7,
+              0))                                                                         AS pay_sum_D7         -- D7正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
+              0))                                                                         AS pay_num_D8         -- D8正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
+              0))                                                                         AS pay_sum_D8         -- D8正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D9,
+              0))                                                                         AS pay_num_D9         -- D9正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D9,
+              0))                                                                         AS pay_sum_D9         -- D9正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D14,
+              0))                                                                         AS pay_num_D14        -- D14正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
+              0))                                                                         AS pay_sum_D14        -- D14正价课GMV
 
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
-                      0))                                                                         AS ifcome0            -- 导学课到课
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
-                      0))                                                                         AS ifok0              -- 导学课完课
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome1,
-                      0))                                                                         AS ifcome1            -- D1到课
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok1,
-                      0))                                                                         AS ifok1              -- D1完课
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome2,
-                      0))                                                                         AS ifcome2
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok2,
-                      0))                                                                         AS ifok2
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome3,
-                      0))                                                                         AS ifcome3
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok3,
-                      0))                                                                         AS ifok3
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome4,
-                      0))                                                                         AS ifcome4
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok4,
-                      0))                                                                         AS ifok4
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
-                      0))                                                                         AS ifcome5
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
-                      0))                                                                         AS ifok5
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
+              0))                                                                         AS ifcome0            -- 导学课到课
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok0,
+              0))                                                                         AS ifok0              -- 导学课完课
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome1,
+              0))                                                                         AS ifcome1            -- D1到课
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok1,
+              0))                                                                         AS ifok1              -- D1完课
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome2,
+              0))                                                                         AS ifcome2
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok2,
+              0))                                                                         AS ifok2
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome3,
+              0))                                                                         AS ifcome3
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok3,
+              0))                                                                         AS ifok3
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome4,
+              0))                                                                         AS ifcome4
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok4,
+              0))                                                                         AS ifok4
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
+              0))                                                                         AS ifcome5
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
+              0))                                                                         AS ifok5
 
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
-                        NULL))                                                                    AS olduser_num        -- 老用户例子数
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
-                        NULL))                                                                    AS olduser_num30      -- 老用户例子数30
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D3,
-                      0))                                                                         AS pay_num_D3         -- D3正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D3,
-                      0))                                                                         AS pay_sum_D3         -- D3正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D6,
-                      0))                                                                         AS pay_num_D6         -- D6正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D6,
-                      0))                                                                         AS pay_sum_D6         -- D6正价课GMV
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D10,
-                      0))                                                                         AS pay_num_D10        -- D10正价课订单数
-             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
-                      0))                                                                         AS pay_sum_D10        -- D10正价课GMV
-        FROM user_info
-                 LEFT JOIN olduser
-                           ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
-                 LEFT JOIN olduser30
-                           ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
-        GROUP BY TO_DATE(user_info.created_at)
-               , user_info.is_abroad
-               , user_info.goods_name
-               , user_info.cat
-               , user_info.ad_department
-               , user_info.platform_name
-               , user_info.price
-               , user_info.link_type_v2
-               , user_info.mobile
-               , user_info.pos
-               , user_info.h5_id
-               , CONCAT('id_', cost_id);
+     , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
+                NULL))                                                                    AS olduser_num        -- 老用户例子数
+     , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
+                NULL))                                                                    AS olduser_num30      -- 老用户例子数30
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D6,
+              0))                                                                         AS pay_num_D6         -- D6正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D6,
+              0))                                                                         AS pay_sum_D6         -- D6正价课GMV
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D10,
+              0))                                                                         AS pay_num_D10        -- D10正价课订单数
+     , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
+              0))                                                                         AS pay_sum_D10        -- D10正价课GMV
+FROM user_info
+         LEFT JOIN olduser
+                   ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
+         LEFT JOIN olduser30
+                   ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
+GROUP BY TO_DATE(user_info.created_at)
+       , user_info.is_abroad
+       , user_info.goods_name
+       , user_info.cat
+       , user_info.ad_department
+       , user_info.platform_name
+       , user_info.price
+       , user_info.link_type_v2
+       , user_info.mobile
+       , user_info.pos
+       , user_info.app_name
+       , user_info.h5_id
+       , CONCAT('id_', cost_id);
 
 
 
@@ -516,21 +502,22 @@ SELECT '${datebuf}'                                                AS d_date
      , is_abroad
      , goods_name
      , CASE GROUPING__ID
-           WHEN 255 THEN '1_海内外x期次x品类'
-           WHEN 127 THEN '2_海内外x期次x品类X投放部门'
-           WHEN 63 THEN '3_海内外x期次x品类x投放部门x渠道'
-           WHEN 31 THEN '4_海内外x期次x品类x投放部门x渠道x版位'
-           WHEN 15 THEN '5_海内外x期次x品类x投放部门x渠道x版位xh5_id'
-           WHEN 247 THEN '6_海内外x期次x品类x价格'
-           WHEN 23 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格'
-           WHEN 19 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
-           WHEN 17 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
-           WHEN 16 THEN '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
+           WHEN 511 THEN '1_海内外x期次x品类'
+           WHEN 255 THEN '2_海内外x期次x品类X投放部门'
+           WHEN 127 THEN '3_海内外x期次x品类x投放部门x渠道'
+           WHEN 31 THEN '4_海内外x期次x品类x投放部门x渠道x版位xAPP'
+           WHEN 15 THEN '5_海内外x期次x品类x投放部门x渠道x版位xh5_idxAPP'
+           WHEN 495 THEN '6_海内外x期次x品类x价格'
+           WHEN 55 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格'
+           WHEN 51 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
+           WHEN 49 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
+           WHEN 16 THEN '10_海内外x期次x品类x投放部门x渠道x版位xAPPx价格x新链路x手机号x账户'
     END                                                            AS grouptype
      , NVL(cat, 'ALL-汇总')                                        AS cat           --20241125新增品类
      , NVL(ad_department, 'ALL-汇总')                              AS ad_department
      , NVL(platform_name, 'ALL-汇总')                              AS platform_name
      , NVL(pos, 'ALL-汇总')                                        AS pos
+     , NVL(app_name, 'ALL-汇总')                                   AS app_name
      , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
      , NVL(price, 'ALL-汇总')                                      AS price
      , NVL(link_type_v2, 'ALL-汇总')                               AS link_type_v2
@@ -544,8 +531,6 @@ SELECT '${datebuf}'                                                AS d_date
      , SUM(wx_num)                                                 AS wx_num
      , SUM(collect_num)                                            AS collect_num
      , SUM(get_ticket_num)                                         AS get_ticket_num
-     , SUM(pay_num_D3)                                             AS pay_num_D3
-     , SUM(pay_sum_D3)                                             AS pay_sum_D3
      , SUM(pay_num_D4)                                             AS pay_num_D4
      , SUM(pay_sum_D4)                                             AS pay_sum_D4
      , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                    AS roi_D4
@@ -568,7 +553,6 @@ SELECT '${datebuf}'                                                AS d_date
      , SUM(pay1980_user_num)                                       AS pay1980_user_num
      , SUM(pay_num)                                                AS pay_num
      , SUM(pay_sum)                                                AS pay_sum
-     , NVL(SUM(pay_sum_D3) / SUM(cost_real), 0)                    AS roi_D3
      , NVL(SUM(pay_sum_D5) / SUM(cost_real), 0)                    AS roi_D5
      , NVL(SUM(pay_sum_D6) / SUM(cost_real), 0)                    AS roi_D6
 
@@ -622,22 +606,23 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
+       , app_name
        , h5_id
        , price
        , link_type_v2
        , mobile
        , cost_id
     GROUPING SETS (
-       (is_abroad, goods_name, cat)                                                           -- 00011111111
-       , (is_abroad, goods_name, cat, ad_department)                                          -- 00001111111
-       , (is_abroad, goods_name, cat, ad_department, platform_name)                           -- 00000111111
-       , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                      -- 00000011111
-       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, h5_id)               -- 00000001111
-       , (is_abroad, goods_name, cat, price)                                                  -- 00011110111
-       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 00000010111
-       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 00000010011
+       (is_abroad, goods_name, cat)                                                           -- 000111111111
+       , (is_abroad, goods_name, cat, ad_department)                                          -- 000011111111
+       , (is_abroad, goods_name, cat, ad_department, platform_name)                           -- 000001111111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, app_name)            -- 000000011111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, app_name, h5_id)     -- 000000001111
+       , (is_abroad, goods_name, cat, price)                                                  -- 000111101111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 000000110111
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 000000110011
        , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2
-       , mobile)                                                                              -- 00000010001
-       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-       , cost_id)                                                                             -- 00000010000
+       , mobile)                                                                              -- 000000110001
+       , (is_abroad, goods_name, cat, ad_department, platform_name, pos, app_name, price, link_type_v2, mobile
+       , cost_id)                                                                             -- 000000010000
     );
