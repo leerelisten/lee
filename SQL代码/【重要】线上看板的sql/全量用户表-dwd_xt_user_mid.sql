@@ -672,9 +672,6 @@ WITH base_user_row_data
    -- 24.10.16新增几个不解析的账号
    , mid_v3 AS -- 合并并补充账户id
     (SELECT t0.*
-          , t0.cost_id_fb --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
-          , t0.ad_id
-          , t0.sucai_id
           , t6.country_code
      FROM (SELECT t1.id
                 , t1.member_id
