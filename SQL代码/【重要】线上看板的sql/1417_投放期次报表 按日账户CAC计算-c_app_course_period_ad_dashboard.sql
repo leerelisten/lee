@@ -526,6 +526,7 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
                 WHEN 19  THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
                 WHEN 17  THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
                 WHEN 16  THEN '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
+                WHEN 0  THEN '11_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户xh5_id'
             END                                                         AS grouptype
           , NVL(cat, 'ALL-汇总')                                        AS cat           --20241125新增品类
           , NVL(ad_department, 'ALL-汇总')                              AS ad_department
@@ -640,6 +641,8 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
             , mobile)                                                                              -- 00000010001
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
             , cost_id)                                                                             -- 00000010000
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
+            , cost_id, h5_id)                                                                      -- 00000000000
          ));
 
 
