@@ -863,11 +863,8 @@ WITH base_user_row_data
                       WHEN t1.platform = 'baidu' AND t1.pos IN ('百度信息流', '百度信息流北京')
                           THEN t1.baidu_sucai_id -- 20240926 汤文奇 百度信息流用click表里的aid(创意id)
              END                                                                                   sucai_id
-                , CASE
-                      WHEN t1.platform = 'facebook'
-                          AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16) RLIKE '^\\d+$'--数字
-                          AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)) = 16
-                          THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'zh_id=') + 6, 16)
+                , CASE WHEN t1.platform = 'facebook'
+                       THEN REGEXP_EXTRACT(t1.report_link, '&zh_id=(\\d+)', 1)
              END                                                                                   cost_id_fb
                 , REGEXP_EXTRACT(t1.report_link, '&loc_physical_ms=(\\d+)', 1)                     loc_physical_ms
                 -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
