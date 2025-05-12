@@ -332,7 +332,7 @@ with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
             when h5_id=12 and platform='share' then '前端裂变（转介绍）'
             else '投放'
         end d_toufang_source
-    from dw.tdlive_place_member_history --member_id,platform,h5_id,report_link_json,special_id
+    from ods.ods_place_member_history --member_id,platform,h5_id,report_link_json,special_id
     group by member_id,special_id,
         case when h5_id=12 and platform='staff_share' then '海报裂变'
             when h5_id=38 then '激活（回捞）'

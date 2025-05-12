@@ -155,7 +155,7 @@ with base as (select member_id           id
 		, case when platform IN('wx','wxmini','wxpcad','manual') and report_link like '%qz_gdt%'
 		  then get_json_object(report_link_json,'$.qz_gdt') end qz_gdt ---20240401新增腾讯素材ID
 		, case when platform = 'douyin' then regexp_extract(report_link,'clickid=([a-zA-Z0-9.]+)',1) end clickid --20240702增加抖音(直播)投放id
-              from dw.tdlive_place_member_history --课程用户表-老用户
+              from ods.ods_place_member_history --课程用户表-老用户
               where to_date(created_at) <= '${datebuf}'
 			  and h5_id<>1)
 
