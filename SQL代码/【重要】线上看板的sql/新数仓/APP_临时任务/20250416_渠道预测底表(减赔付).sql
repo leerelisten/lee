@@ -358,7 +358,7 @@ WITH tmp1 AS (SELECT m.member_id
                             AND e.special_id = a.special_id
               LEFT JOIN (SELECT a.ex_unionid
                               , MIN(a.created_at) AS created_at -- 取用户微信的首次加微时间(旧逻辑)
-                         FROM dw.tdlive_place_contact a
+                         FROM ods.ods_place_contact a
                                   LEFT JOIN ods.ods_place_sales b
                                             ON a.userid = b.corp_userid
                          WHERE a.ex_unionid IS NOT NULL

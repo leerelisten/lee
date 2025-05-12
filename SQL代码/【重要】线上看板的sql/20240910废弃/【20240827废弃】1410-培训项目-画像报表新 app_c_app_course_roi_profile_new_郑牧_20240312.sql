@@ -398,7 +398,7 @@ FROM
 			       ,add_way
 			       ,created_at created_at_1
 			       ,ROW_NUMBER() OVER (PARTITION BY ex_unionid ORDER BY  created_at) row_1
-			FROM dw.tdlive_place_contact --加v表
+			FROM ods.ods_place_contact --加v表
 			WHERE ex_unionid is not null
 			AND trim(ex_unionid) <> ''
 			GROUP BY  ex_unionid
@@ -621,7 +621,7 @@ FROM
 			       ,add_way
 			       ,created_at created_at_1
 			       ,ROW_NUMBER() OVER (PARTITION BY ex_unionid ORDER BY created_at) row_1
-			FROM dw.tdlive_place_contact --加v表
+			FROM ods.ods_place_contact --加v表
 			WHERE ex_unionid is not null
 			AND trim(ex_unionid) <> ''
 			GROUP BY  ex_unionid

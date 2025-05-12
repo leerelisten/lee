@@ -164,7 +164,7 @@ WITH cost AS
                             ) t1
                                 left join
                             (select ex_unionid
-                             from dw.tdlive_place_contact --加v表
+                             from ods.ods_place_contact --加v表
                              where to_date(created_at) <= '${datebuf}'
                                --    and to_date(created_at) >= '${datebuf}'
                                and ex_unionid is not null

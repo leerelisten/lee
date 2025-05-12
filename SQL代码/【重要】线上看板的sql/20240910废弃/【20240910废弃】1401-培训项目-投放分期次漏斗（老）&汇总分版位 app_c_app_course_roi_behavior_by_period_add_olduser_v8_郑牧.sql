@@ -208,7 +208,7 @@ WITH cost AS
                                           add_way,
                                           created_at                                                      wx_created_at,
                                           row_number() OVER (PARTITION BY ex_unionid ORDER BY created_at) row_1
-                                   from dw.tdlive_place_contact --加v表
+                                   from ods.ods_place_contact --加v表
                                    where to_date(created_at) <= '${datebuf}'
                                      and ex_unionid is not null
                                      and trim(ex_unionid) <> ''
@@ -297,7 +297,7 @@ WITH cost AS
                                               add_way,
                                               created_at                                                      wx_created_at,
                                               row_number() OVER (PARTITION BY ex_unionid ORDER BY created_at) row_1
-                                       from dw.tdlive_place_contact --加v表
+                                       from ods.ods_place_contact --加v表
                                        where to_date(created_at) <= '${datebuf}'
                                          and ex_unionid is not null
                                          and trim(ex_unionid) <> ''

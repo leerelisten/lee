@@ -284,7 +284,7 @@ WITH buycourse AS
 		select  a.ex_unionid
 		        -- ,b.id
 		        ,min(a.created_at) as created_at -- 取用户微信的首次加微时间(旧逻辑)
-		from dw.tdlive_place_contact a 
+		from ods.ods_place_contact a
 		left join ods.ods_place_sales b
 		on a.userid = b.corp_userid
 		where a.ex_unionid is not null 
@@ -433,7 +433,7 @@ WITH buycourse AS
 		select  a.ex_unionid
 		        -- ,b.id
 		        ,min(a.created_at) as created_at -- 取用户微信的首次加微时间(旧逻辑)
-		from dw.tdlive_place_contact a 
+		from ods.ods_place_contact a
 		left join ods.ods_place_sales b
 		on a.userid = b.corp_userid
 		where a.ex_unionid is not null 

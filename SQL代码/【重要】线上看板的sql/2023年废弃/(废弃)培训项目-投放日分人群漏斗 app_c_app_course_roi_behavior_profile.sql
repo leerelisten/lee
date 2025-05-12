@@ -164,7 +164,7 @@ with collect AS
                             ON t2.id = t1.id
                                 left join
                             (select ex_unionid
-                             from dw.tdlive_place_contact --加v表
+                             from ods.ods_place_contact --加v表
                              where to_date(created_at) >= '${datebuf}'
                                and to_date(created_at) <= date_add('${datebuf}', 11)
                              group by ex_unionid) t3

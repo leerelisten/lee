@@ -128,7 +128,7 @@ FROM (SELECT ex_unionid, member_id, special_id, sales_id FROM dw.dws_place_order
      ON a.sales_id = c.id
          LEFT JOIN
      (SELECT *
-      FROM dw.tdlive_place_contact
+      FROM ods.ods_place_contact
       WHERE ex_unionid IS NOT NULL
         AND ex_unionid <> '') b
      ON a.ex_unionid = b.ex_unionid
@@ -208,7 +208,7 @@ FROM place_order t1
          LEFT JOIN (SELECT ex_unionid
                          , userid
                          , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
-                    FROM dw.tdlive_place_contact
+                    FROM ods.ods_place_contact
                     WHERE ex_unionid IS NOT NULL
                       AND ex_unionid <> ''
                     GROUP BY ex_unionid
@@ -219,7 +219,7 @@ FROM place_order t1
          LEFT JOIN (SELECT ex_unionid
                          , MAX(wx_relation_status) AS wx_rel_status
                          , MIN(created_at)         AS created_at -- 取用户微信的首次加微时间
-                    FROM dw.tdlive_place_contact
+                    FROM ods.ods_place_contact
                     WHERE ex_unionid IS NOT NULL
                       AND ex_unionid <> ''
                     GROUP BY ex_unionid) t3

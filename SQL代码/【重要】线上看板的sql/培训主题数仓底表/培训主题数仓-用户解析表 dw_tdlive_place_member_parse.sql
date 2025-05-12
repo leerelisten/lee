@@ -181,7 +181,7 @@ WITH place_order AS
     ( --单用户出现多次的，天域抽取部分核验为销售
         SELECT ex_unionid
              , TO_DATE(created_at) dt
-        FROM dw.tdlive_place_contact --加v表
+        FROM ods.ods_place_contact --加v表
         WHERE LENGTH(TRIM(ex_unionid)) > 1 --排除空
         GROUP BY ex_unionid
                , TO_DATE(created_at))

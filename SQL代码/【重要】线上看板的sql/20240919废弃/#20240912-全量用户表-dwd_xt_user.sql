@@ -271,7 +271,7 @@ WITH base_user AS
         select  ex_unionid
                 ,userid
                 ,min(created_at) as created_at -- 取用户微信+销售id的首次加微时间
-        from dw.tdlive_place_contact 
+        from ods.ods_place_contact
         where ex_unionid is not null 
         and ex_unionid <> ''
         group by ex_unionid
@@ -283,7 +283,7 @@ WITH base_user AS
         select  ex_unionid
 				,max(wx_relation_status) as wx_rel_status
                 ,min(created_at) as created_at -- 取用户微信+销售id的首次加微时间
-        from dw.tdlive_place_contact 
+        from ods.ods_place_contact
         where ex_unionid is not null 
         and ex_unionid <> ''
         group by ex_unionid
@@ -984,7 +984,7 @@ WITH base_user AS
         select  ex_unionid
                 ,userid
                 ,min(created_at) as created_at -- 取用户微信+销售id的首次加微时间
-        from dw.tdlive_place_contact 
+        from ods.ods_place_contact
         where ex_unionid is not null 
         and ex_unionid <> ''
         group by ex_unionid
@@ -996,7 +996,7 @@ WITH base_user AS
         select  ex_unionid
 				,max(wx_relation_status) as wx_rel_status
                 ,min(created_at) as created_at -- 取用户微信+销售id的首次加微时间
-        from dw.tdlive_place_contact 
+        from ods.ods_place_contact
         where ex_unionid is not null 
         and ex_unionid <> ''
         group by ex_unionid

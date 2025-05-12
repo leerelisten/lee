@@ -17,7 +17,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_place_order_firstsale
 DROP TABLE aaa;
 CREATE TEMPORARY TABLE aaa AS
 SELECT ex_unionid
-FROM dw.tdlive_place_contact
+FROM ods.ods_place_contact
 WHERE ex_unionid IS NOT NULL
   AND ex_unionid <> ''
   AND add_way = 202

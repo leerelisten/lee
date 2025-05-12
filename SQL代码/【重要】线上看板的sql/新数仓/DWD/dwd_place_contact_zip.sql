@@ -58,7 +58,7 @@ SELECT id
      , avatar
      , corpid
      , add_way
-FROM dw.tdlive_place_contact
+FROM ods.ods_place_contact
 ;
 
 

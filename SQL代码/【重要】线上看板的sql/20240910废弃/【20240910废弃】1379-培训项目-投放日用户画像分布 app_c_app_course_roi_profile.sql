@@ -88,7 +88,7 @@ WITH collect AS
           ON t2.id = t1.id
               LEFT JOIN
           (SELECT ex_unionid
-           FROM dw.tdlive_place_contact
+           FROM ods.ods_place_contact
            WHERE to_date(created_at) >= '${datebuf}'
              AND to_date(created_at) <= date_add('${datebuf}', 11)
            GROUP BY ex_unionid) t3

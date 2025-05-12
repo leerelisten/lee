@@ -509,7 +509,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                                           add_way,
                                           created_at   wx_created_at,
                                           row_number() OVER (PARTITION BY ex_unionid ORDER BY created_at) row_1
-                                   from dw.tdlive_place_contact --加v表
+                                   from ods.ods_place_contact --加v表
                                    where
                                       ex_unionid is not null
                                      and trim(ex_unionid) <> ''
