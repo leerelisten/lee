@@ -201,11 +201,11 @@ with tab_1 as (select case
                        on t1.member_id = t2.id
              left join dw.tdlive_xiaoe_order t3
                        on t2.xe_id = t3.user_id
-             left join dw.tdlive_xiaoe_special t4
+             left join ods.ods_xiaoe_special t4
                        on t1.curr_class = t4.xe_id
              left join dw.tdlive_place_sales t5
                        on t1.curr_class_sale_id = t5.id
-             left join dw.tdlive_xiaoe_special t6
+             left join ods.ods_xiaoe_special t6
                        on t3.resource_id = t6.xe_id
     where t3.order_state = 1
       and t3.price > 0
@@ -238,7 +238,7 @@ with tab_1 as (select case
                                   on t1.member_id = t2.id
                         left join dw.tdlive_xiaoe_order t3
                                   on t2.xe_id = t3.user_id
-                        left join dw.tdlive_xiaoe_special t4
+                        left join ods.ods_xiaoe_special t4
                                   on t1.new_class = t4.xe_id
                         left join dw.tdlive_place_sales t5
                                   on t1.new_class_sale_id = t5.id

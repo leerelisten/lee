@@ -23,7 +23,7 @@ WITH buycourse AS
 		             WHEN trim(goods_name) rlike '唤活养生|形韵课|瑜伽' THEN 1980
 		             WHEN trim(goods_name) rlike '系统课$' THEN 3980
 		             WHEN trim(goods_name) rlike '试学课$' THEN 999  ELSE 0 END     AS pay_sum
-		FROM dw.tdlive_xiaoe_special
+		FROM ods.ods_xiaoe_special
 		WHERE goods_name not rlike '测试|定金|占座|老学员|回放'
 		AND goods_name rlike '筑基'
 		AND price_high > 19900 
@@ -44,7 +44,7 @@ WITH buycourse AS
 ,tmp1 as ( 
 			    SELECT m.member_id 
 			    FROM dw.tdlive_xiaoe_special_member_relation m 
-			    LEFT JOIN dw.tdlive_xiaoe_special xs 
+			    LEFT JOIN ods.ods_xiaoe_special xs
 			    ON m.special_xe_id = xs.xe_id 
 			    WHERE xs.goods_name LIKE '%训练营%' 
 			    AND xs.goods_name NOT LIKE '%老学员%' 
@@ -267,7 +267,7 @@ WITH buycourse AS
        				,m.member_id
        				,ROW_NUMBER() over(PARTITION BY m.member_id ORDER BY  m.addtime asc) AS rnum
 			FROM dw.tdlive_xiaoe_special_member_relation m -- 学员和专栏关系
-			LEFT JOIN dw.tdlive_xiaoe_special xs
+			LEFT JOIN ods.ods_xiaoe_special xs
 			ON m.special_xe_id = xs.xe_id
 			WHERE xs.goods_name LIKE '%训练营%'
 			AND xs.goods_name NOT LIKE '%老学员%'
@@ -416,7 +416,7 @@ WITH buycourse AS
        				,m.member_id
        				,ROW_NUMBER() over(PARTITION BY m.member_id ORDER BY  m.addtime asc) AS rnum
 			FROM dw.tdlive_xiaoe_special_member_relation m -- 学员和专栏关系
-			LEFT JOIN dw.tdlive_xiaoe_special xs
+			LEFT JOIN ods.ods_xiaoe_special xs
 			ON m.special_xe_id = xs.xe_id
 			WHERE xs.goods_name LIKE '%训练营%'
 			AND xs.goods_name NOT LIKE '%老学员%'

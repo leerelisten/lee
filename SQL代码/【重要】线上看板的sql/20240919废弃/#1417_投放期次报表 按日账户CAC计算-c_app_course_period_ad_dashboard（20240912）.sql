@@ -174,7 +174,7 @@ WITH cost AS
                          WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
                          ELSE 0 END                                                              AS pay_sum
-              FROM dw.tdlive_xiaoe_special
+              FROM ods.ods_xiaoe_special
               WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
                 AND goods_name RLIKE '筑基|唤活养生|瑜伽|形韵课|(系统课|试学课)$'
                 AND price_high > 19900) b
@@ -220,7 +220,7 @@ WITH cost AS
                          WHEN TRIM(goods_name) RLIKE '系统课$' THEN 3980
                          WHEN TRIM(goods_name) RLIKE '试学课$' THEN 999
                          ELSE 0 END                                                              AS pay_sum
-              FROM dw.tdlive_xiaoe_special
+              FROM ods.ods_xiaoe_special
               WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放'
                 AND goods_name RLIKE '筑基'
                 AND price_high > 19900) b

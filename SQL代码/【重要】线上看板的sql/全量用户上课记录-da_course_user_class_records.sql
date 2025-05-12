@@ -97,7 +97,7 @@ WITH base AS
                  LEFT JOIN
              (SELECT xe_id                                            courseid
                    , REPLACE(REPLACE(label_name, 'L', 'D'), 'A', 'D') courseday
-              FROM dw.tdlive_xiaoe_special
+              FROM ods.ods_xiaoe_special
               GROUP BY xe_id
                      , REPLACE(REPLACE(label_name, 'L', 'D'), 'A', 'D')) b
              ON a.courseid = b.courseid

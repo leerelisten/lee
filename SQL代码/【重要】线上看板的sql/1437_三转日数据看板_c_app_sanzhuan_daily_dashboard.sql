@@ -143,7 +143,7 @@ DROP TABLE xiaoe_order;
 CREATE TEMPORARY TABLE xiaoe_order AS
 select a.*, c.goods_name
 from ods.ods_xiaoe_order_dt a
-         left join dw.tdlive_xiaoe_special c
+         left join ods.ods_xiaoe_special c
                    on a.resource_id = c.xe_id
 where a.dt = '${datebuf}'
   and a.resource_type in ( '8', '100008')

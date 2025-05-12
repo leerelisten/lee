@@ -172,7 +172,7 @@ WITH place_order AS
                        LEFT JOIN
                    (SELECT xe_id
                          , goods_name
-                    FROM dw.tdlive_xiaoe_special
+                    FROM ods.ods_xiaoe_special
                     GROUP BY xe_id
                            , goods_name) t3
                    ON t1.special_id = t3.xe_id)

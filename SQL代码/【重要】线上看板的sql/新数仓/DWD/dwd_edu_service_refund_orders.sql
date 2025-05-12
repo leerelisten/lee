@@ -148,9 +148,9 @@ FROM (
                     AND  resource_type in ('6', '100006', '8', '100008', '41')
               ) a
      ) a
-         LEFT JOIN dw.tdlive_xiaoe_special b --购买商品
+         LEFT JOIN ods.ods_xiaoe_special b --购买商品
                    ON a.resource_id = b.xe_id
-         left join dw.tdlive_xiaoe_special c --成单期次
+         left join ods.ods_xiaoe_special c --成单期次
                    on a.owner_class = c.xe_id
          left join dw.tdlive_xiaoe_member d --获取member_id、mobile、sales_id
                    on a.user_id = d.xe_id

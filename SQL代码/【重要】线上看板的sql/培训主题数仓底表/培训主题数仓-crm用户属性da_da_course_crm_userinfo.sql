@@ -96,7 +96,7 @@ with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
                         FROM dw.tdlive_xiaoe_special_member_relation) a
                            join
                        (select xe_id, goods_name
-                        from dw.tdlive_xiaoe_special
+                        from ods.ods_xiaoe_special
                         group by xe_id, goods_name) b
                        on a.special_xe_id = b.xe_id
                   group by a.member_id, b.goods_name,a.special_xe_id)
