@@ -87,7 +87,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                                 , t3.level
                                 , t1.id
                            from dw.tdlive_place_member t1
-                                    left join dw.tdlive_place_order t2
+                                    left join ods.ods_place_order t2
                                               on t2.member_id = t1.id
                                     left join dw.tdlive_place_sales t3
                                               on t1.sales_id = t3.id
@@ -161,7 +161,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                                end cat
                                 , t1.xe_id
                            from dw.tdlive_place_member t1
-                                    left join dw.tdlive_place_order t2
+                                    left join ods.ods_place_order t2
                                               on t2.member_id = t1.id
                                     left join dw.tdlive_place_sales t3
                                               on t1.sales_id = t3.id

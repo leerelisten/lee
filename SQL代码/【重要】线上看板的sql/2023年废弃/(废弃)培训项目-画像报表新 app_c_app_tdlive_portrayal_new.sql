@@ -78,7 +78,7 @@ with tab_1 as (select TRIM(goods_name) goods_name
                           , t1.id
                           , t1.xe_id
                      from dw.tdlive_place_member t1
-                              left join dw.tdlive_place_order t2
+                              left join ods.ods_place_order t2
                                         on t2.member_id = t1.id
                               left join dw.tdlive_place_sales t3
                                         on t1.sales_id = t3.id

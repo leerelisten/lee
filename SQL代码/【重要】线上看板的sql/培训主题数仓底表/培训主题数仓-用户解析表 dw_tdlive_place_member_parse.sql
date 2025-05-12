@@ -84,7 +84,7 @@ WITH place_order AS
           , price
           , refunds --退款大概24小时窗口，所以会有延迟
           , trade_state
-     FROM dw.tdlive_place_order --存在单用户出现多次
+     FROM ods.ods_place_order --存在单用户出现多次
      WHERE trade_state IS NOT NULL
        AND TRIM(trade_state) <> ''
      GROUP BY TO_DATE(created_at)

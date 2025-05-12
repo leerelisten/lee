@@ -220,7 +220,7 @@ WITH tab_1 AS
 		       ,'未填写' basics_gudian
 		       ,'未填写' cause_taiji --2024-06-26新增
 		FROM dw.tdlive_place_member t1
-		LEFT JOIN dw.tdlive_place_order t2
+		LEFT JOIN ods.ods_place_order t2
 		ON t2.member_id = t1.id
 		LEFT JOIN dw.tdlive_place_sales t3
 		ON t1.sales_id = t3.id

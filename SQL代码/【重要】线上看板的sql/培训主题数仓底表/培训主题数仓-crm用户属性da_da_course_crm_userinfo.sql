@@ -103,7 +103,7 @@ with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
 
 
    , ordertime as (select member_id id, created_at
-                   from dw.tdlive_place_order
+                   from ods.ods_place_order
                    where refunds = 0
 				   and trade_state IN('SUCCESS','PREPARE') --20240626新增条件筛选已成功支付
                    group by member_id, created_at)
