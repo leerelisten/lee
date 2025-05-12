@@ -897,7 +897,7 @@ CREATE TEMPORARY TABLE  mid_v3 AS
            FROM mid_v2 t1
 /*                    -- 20250218 新增从report_log表中优先获取h5_id
                     LEFT JOIN (SELECT *
-                               FROM dw.tdlive_place_report_log
+                               FROM ods.ods_place_report_log
                                WHERE place_order_id != 0
                                  AND event_type = 'EVENT_ADD_WX') t33
                               ON t1.id = t33.place_order_id*/

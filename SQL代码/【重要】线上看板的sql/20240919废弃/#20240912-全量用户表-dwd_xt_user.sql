@@ -786,7 +786,7 @@ WITH base_user AS
 		-- 	) t1 
 		-- 20240902 全部使用线上维表
 		from mid_v2 t1 
-		left join dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
+		left join ods.ods_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
 		on t1.member_id=t3.member_id and t3.created_at >= t1.wx_add_time and (unix_timestamp(t3.created_at)-unix_timestamp(t1.wx_add_time))<=60 and t3.event_type ='EVENT_ADD_WX'
 		LEFT JOIN
 		(

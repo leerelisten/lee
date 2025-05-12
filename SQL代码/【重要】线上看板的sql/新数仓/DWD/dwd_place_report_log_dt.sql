@@ -105,7 +105,7 @@ FROM (SELECT id
                  , place_order_id
                  , h5_id
                  , TO_DATE(created_at) AS dt
-            FROM dw.tdlive_place_report_log) a
+            FROM ods.ods_place_report_log) a
       WHERE dt = '${datebuf}') a;
 
 CREATE TEMPORARY TABLE report_log AS
