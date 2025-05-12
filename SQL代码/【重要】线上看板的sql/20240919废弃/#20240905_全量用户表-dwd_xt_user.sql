@@ -211,7 +211,7 @@ WITH base_user AS
 	       ,t1.mch_id
 		   ,t4.xe_id
 		   ,t2.corp_userid
-	FROM (select * from dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
+	FROM (select * from ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
 	LEFT JOIN dw.tdlive_place_sales t2
 	ON t1.sales_id = t2.id
 	LEFT JOIN ods.ods_xiaoe_special t3

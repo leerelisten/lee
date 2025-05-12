@@ -38,7 +38,7 @@ GROUP BY ex_unionid;
 --                      ON a.ex_unionid = b.unionid
 --             GROUP BY a.ex_unionid, b.id) aa
 --                LEFT JOIN (SELECT *
---                           FROM dw.tdlive_place_order_dt
+--                           FROM ods.ods_place_order_dt
 --                           WHERE dt >= '2024-11-28'
 --                             AND TO_DATE(created_at) >= '2024-11-28'
 --                             AND member_status = 1
