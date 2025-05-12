@@ -110,7 +110,7 @@ FROM (SELECT *
         AND sales_id > 0
         --11.13日新增剔除小糖私域-私域群活码链路
         AND (platform_name != '小糖私域' OR pos != '私域群活码')) ui
-         LEFT JOIN dw.tdlive_xiaoe_member xm
+         LEFT JOIN ods.ods_xiaoe_member xm
                    ON ui.member_id = xm.id
          LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') bc
                    ON ui.xe_id = bc.user_id

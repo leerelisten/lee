@@ -51,7 +51,7 @@ with tab_1 as (select TRIM(goods_name) goods_name
                           , t2.level
                           , t1.id
                           , t1.xe_id
-                     from dw.tdlive_xiaoe_member t1
+                     from ods.ods_xiaoe_member t1
                               left join ods.ods_place_sales t2
                                         on t1.sales_id = t2.id
                               left join ods.ods_xiaoe_special t3

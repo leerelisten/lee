@@ -138,7 +138,7 @@ WITH tab_1 AS
 		       ,'未填写' original
 		       ,'未填写' basics_gudian
 		       ,'未填写' cause_taiji --2024-06-26新增
-		FROM dw.tdlive_xiaoe_member t1
+		FROM ods.ods_xiaoe_member t1
 		LEFT JOIN ods.ods_place_sales t2
 		ON t1.sales_id = t2.id
 		LEFT JOIN ods.ods_xiaoe_special t3

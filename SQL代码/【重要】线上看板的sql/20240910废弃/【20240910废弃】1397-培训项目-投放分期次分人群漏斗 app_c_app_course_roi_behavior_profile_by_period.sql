@@ -199,7 +199,7 @@ WITH cost AS
                                            group by user_id) a
                                               join
                                           (select xe_id, id
-                                           from dw.tdlive_xiaoe_member
+                                           from ods.ods_xiaoe_member
                                            group by xe_id, id) b
                                           on a.user_id = b.xe_id
                                      group by b.id, a.yuan) t4

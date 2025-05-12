@@ -126,7 +126,7 @@ WITH cost AS
         (
             SELECT  xe_id
                    ,id
-            FROM dw.tdlive_xiaoe_member
+            FROM ods.ods_xiaoe_member
             GROUP BY  xe_id
                      ,id
         ) b

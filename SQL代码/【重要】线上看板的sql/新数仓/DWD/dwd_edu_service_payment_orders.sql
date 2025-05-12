@@ -154,7 +154,7 @@ FROM (
                    ON a.resource_id = b.xe_id
          left join ods.ods_xiaoe_special c --成单期次
                    on a.owner_class = c.xe_id
-         left join dw.tdlive_xiaoe_member d --获取member_id、mobile、sales_id
+         left join ods.ods_xiaoe_member d --获取member_id、mobile、sales_id
                    on a.user_id = d.xe_id
          left join  ods.ods_xiaoe_vip_member f
                     on d.id = f.xiaoe_member_id

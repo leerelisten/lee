@@ -112,7 +112,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                ,regexp_replace(contact_ex_nickname, '\n|\t|\r', '') contact_ex_nickname
                , mobile
                , special_id goods_id--关联xiaoe_relation的goods_id(大课) 获取resource_id(子课)
-          from dw.tdlive_xiaoe_member) t1
+          from ods.ods_xiaoe_member) t1
              left join
          (select xe_id goods_id, goods_name
           from ods.ods_xiaoe_special
@@ -251,7 +251,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
          ) a
              join
          (select xe_id, id
-          from dw.tdlive_xiaoe_member
+          from ods.ods_xiaoe_member
           group by xe_id, id) b
          on a.user_id = b.xe_id
     -- group by b.id,a.yuan

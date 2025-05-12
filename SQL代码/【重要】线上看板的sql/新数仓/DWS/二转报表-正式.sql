@@ -19,7 +19,7 @@ FROM (SELECT *
      ods.ods_xiaoe_vip_member vm
      ON xc.resource_id = vm.xiaoe_order_resource_id
          LEFT JOIN
-     dw.tdlive_xiaoe_member mb
+     ods.ods_xiaoe_member mb
      ON vm.xiaoe_member_id = mb.id;
 
 
@@ -45,7 +45,7 @@ FROM (SELECT *
         AND price > 0) od
      ON xc.resource_id = od.owner_class
          LEFT JOIN
-     dw.tdlive_xiaoe_member mb
+     ods.ods_xiaoe_member mb
      ON od.user_id = mb.xe_id
          --去掉od里延期的数据
          LEFT JOIN dw.tdlive_crm_vip_apply_delay dl
@@ -90,7 +90,7 @@ FROM (SELECT *
       FROM hh_member) vm
      ON xc.resource_id = vm.special_id
          LEFT JOIN
-     dw.tdlive_xiaoe_member mb
+     ods.ods_xiaoe_member mb
      ON vm.member_id = mb.id
          LEFT JOIN
      -- 购买

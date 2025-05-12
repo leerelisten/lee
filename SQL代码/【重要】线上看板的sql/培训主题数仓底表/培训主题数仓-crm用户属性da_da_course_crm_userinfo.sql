@@ -318,7 +318,7 @@ with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
                              report_link,
 
                              h5_id
-                      from dw.tdlive_xiaoe_member)
+                      from ods.ods_xiaoe_member)
 
 , olduser as (
 -- 投放:其他

@@ -136,7 +136,7 @@ FROM (SELECT od.user_id
               AND order_state IN (1, 10, 11)
               AND xiaoe_order_type != '开放API导入订单'
               AND price > 0) od
-               LEFT JOIN dw.tdlive_xiaoe_member xm
+               LEFT JOIN ods.ods_xiaoe_member xm
                          ON od.user_id = xm.xe_id
           -- 关联出延期前订单
                LEFT JOIN
@@ -187,7 +187,7 @@ WHERE hh.relate_member_id IS NULL
 --         -- 江哥确认换号场景，price=0
 --         AND price = 0) od
 --          LEFT JOIN
---      dw.tdlive_xiaoe_member mb
+--      ods.ods_xiaoe_member mb
 --      ON od.user_id = mb.xe_id
 --          --TODO 换号+延期场景暂时无法统计
 --          --去掉od里延期的数据:将xiaoe_order里面延期前的课程匹配上的，与延期后的课程匹配上的都剔除
@@ -267,7 +267,7 @@ FROM (SELECT *
                     AND xiaoe_order_type != '开放API导入订单'
                     AND price > 0
               ) a
-                  LEFT JOIN dw.tdlive_xiaoe_member b
+                  LEFT JOIN ods.ods_xiaoe_member b
                             ON a.user_id = b.xe_id
                   LEFT JOIN (
              SELECT relate_member_id, -- 新会员ID

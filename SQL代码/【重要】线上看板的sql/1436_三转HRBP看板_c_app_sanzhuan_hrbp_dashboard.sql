@@ -142,7 +142,7 @@ DROP TABLE xiaoe_order;
 CREATE TEMPORARY TABLE xiaoe_order AS
 select a.*, b.id as member_id, c.goods_name
 from ods.ods_xiaoe_order_dt a
-         left join dw.tdlive_xiaoe_member b
+         left join ods.ods_xiaoe_member b
                    on a.user_id = b.xe_id
          left join ods.ods_xiaoe_special c
                    on a.resource_id = c.xe_id

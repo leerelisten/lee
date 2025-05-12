@@ -53,7 +53,7 @@ with tab_1 as (select case
                                         t0.xiaoe_member_id, null))                                       cnt_3
                     , sum(if(t2.order_state IN (10, 11) and t2.resource_type IN (6, 8), t2.price, 0))    cnt_4
                from ods.ods_xiaoe_vip_member t0
-                        left join dw.tdlive_xiaoe_member t1
+                        left join ods.ods_xiaoe_member t1
                                   on t0.xiaoe_member_id = t1.id
                         left join dw.tdlive_xiaoe_order t2
                                   on t1.xe_id = t2.user_id
@@ -82,7 +82,7 @@ with tab_1 as (select case
                from dw.tdlive_xiaoe_order t1
                         left join ods.ods_xiaoe_class t2
                                   on t1.resource_id = t2.resource_id
-                        LEFT JOIN dw.tdlive_xiaoe_member t3
+                        LEFT JOIN ods.ods_xiaoe_member t3
                                   ON t1.user_id = t3.xe_id
                where t1.xiaoe_order_type != '开放API导入订单'
                  and t1.price > 0
@@ -161,7 +161,7 @@ with tab_1 as (select case
                                    from dw.tdlive_xiaoe_order t1
                                             left join ods.ods_xiaoe_class t2
                                                       on t1.resource_id = t2.resource_id
-                                            LEFT JOIN dw.tdlive_xiaoe_member t3
+                                            LEFT JOIN ods.ods_xiaoe_member t3
                                                       ON t1.user_id = t3.xe_id
                                    where t1.xiaoe_order_type != '开放API导入订单'
                                      and t1.price > 0
@@ -197,7 +197,7 @@ with tab_1 as (select case
          , count(distinct t1.member_id)                               cnt_1
          , count(distinct if(t1.new_class <> '', t1.member_id, null)) cnt_2
     from dw.tdlive_crm_vip_apply_delay t1
-             left join dw.tdlive_xiaoe_member t2
+             left join ods.ods_xiaoe_member t2
                        on t1.member_id = t2.id
              left join dw.tdlive_xiaoe_order t3
                        on t2.xe_id = t3.user_id
@@ -234,7 +234,7 @@ with tab_1 as (select case
                     --,case when t3.order_state IN(1,10,11) and t3.resource_type IN (6, 8) then t3.price end price
                     , count(distinct t1.member_id) cnt_1
                from dw.tdlive_crm_vip_apply_delay t1
-                        left join dw.tdlive_xiaoe_member t2
+                        left join ods.ods_xiaoe_member t2
                                   on t1.member_id = t2.id
                         left join dw.tdlive_xiaoe_order t3
                                   on t2.xe_id = t3.user_id

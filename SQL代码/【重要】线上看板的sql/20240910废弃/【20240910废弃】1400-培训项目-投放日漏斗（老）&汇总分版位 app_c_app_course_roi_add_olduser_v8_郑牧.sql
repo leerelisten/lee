@@ -192,7 +192,7 @@ with cost_row as (--dt,cat,platform,d_linktype,d_pos,costid,name,adid,cost
                                       group by user_id,xe_id) a
                                          join
                                      (select xe_id, id
-                                      from dw.tdlive_xiaoe_member
+                                      from ods.ods_xiaoe_member
                                       group by xe_id, id) b
                                      on a.user_id = b.xe_id
                                 group by b.id)

@@ -460,7 +460,7 @@ from tab_7 a
                left join ods.ods_place_sales t3
                          on t1.class_sales_id = t3.id
 
-               left join dw.tdlive_xiaoe_member t5
+               left join ods.ods_xiaoe_member t5
                          on t1.xiaoe_member_id = t5.id
 
                left join dw.tdlive_xiaoe_order t4

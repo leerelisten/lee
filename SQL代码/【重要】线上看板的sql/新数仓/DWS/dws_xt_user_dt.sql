@@ -103,7 +103,7 @@ FROM (SELECT *
                     ON t1.special_id = t3.special_id
          LEFT JOIN dw.tdlive_place_member t4
                    ON t1.member_id = t4.id
-         LEFT JOIN dw.tdlive_xiaoe_member t5
+         LEFT JOIN ods.ods_xiaoe_member t5
                    ON t1.member_id = t5.id
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
                    ON t1.department = dept.id

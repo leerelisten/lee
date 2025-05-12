@@ -806,7 +806,7 @@ WITH base_user AS
 	       ,nvl(t3.collect_time,'未填写') collect_time
 	       ,nvl(t3.extra,'未填写') extra
 	FROM mid_v3 t1
-	LEFT JOIN dw.tdlive_xiaoe_member t2
+	LEFT JOIN ods.ods_xiaoe_member t2
 	ON t1.member_id = t2.id
 	LEFT JOIN collect t3
 	ON t2.xe_id = t3.user_id

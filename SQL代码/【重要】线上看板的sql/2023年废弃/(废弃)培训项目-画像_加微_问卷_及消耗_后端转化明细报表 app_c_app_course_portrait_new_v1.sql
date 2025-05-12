@@ -232,7 +232,7 @@ from (select 1 type_v1
             group by user_id, resource_id) a
                join
            (select xe_id, id
-            from dw.tdlive_xiaoe_member
+            from ods.ods_xiaoe_member
             group by xe_id, id) b
            on a.user_id = b.xe_id
                left join ods.ods_xiaoe_class c

@@ -90,7 +90,7 @@ SELECT id
      , last_h5_id
      , sys_version
      , sys_shop_id
-FROM dw.tdlive_xiaoe_member
+FROM ods.ods_xiaoe_member
 WHERE ID  NOT IN (
     --去除测试账号
      1019064

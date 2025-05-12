@@ -216,7 +216,7 @@ WITH base_user AS
 	ON t1.special_id = t3.xe_id
 	LEFT JOIN dw.tdlive_place_member t4
 	ON t1.member_id = t4.id
-	LEFT JOIN dw.tdlive_xiaoe_member t5
+	LEFT JOIN ods.ods_xiaoe_member t5
 	ON t1.member_id = t5.id
 	-- where t4.id is not null -- 必须记录在place_member中
 	-- WHERE t1.dt = '${datebuf}'
@@ -918,7 +918,7 @@ WITH base_user AS
 	       ,nvl(t3.collect_time,'未填写') collect_time
 	       ,nvl(t3.extra,'未填写') extra
 	FROM mid_v3 t1
-	LEFT JOIN dw.tdlive_xiaoe_member t2
+	LEFT JOIN ods.ods_xiaoe_member t2
 	ON t1.member_id = t2.id
 	LEFT JOIN collect t3
 	ON t2.xe_id = t3.user_id

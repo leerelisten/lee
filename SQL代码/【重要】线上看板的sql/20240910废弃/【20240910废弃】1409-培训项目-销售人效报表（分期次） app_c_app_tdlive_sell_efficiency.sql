@@ -61,7 +61,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                                 , t2.name
                                 , t2.level
                                 , t1.id
-                           from dw.tdlive_xiaoe_member t1
+                           from ods.ods_xiaoe_member t1
                                     left join ods.ods_place_sales t2
                                               on t1.sales_id = t2.id
                                     left join ods.ods_xiaoe_special t3
@@ -135,7 +135,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                                       when t1.xe_app_id = 'appkphtrc9e6132' then '古典舞'
                              end cat
                                 , t1.xe_id
-                           from dw.tdlive_xiaoe_member t1
+                           from ods.ods_xiaoe_member t1
                                     left join ods.ods_place_sales t2
                                               on t1.sales_id = t2.id
                                     left join ods.ods_xiaoe_special t3
