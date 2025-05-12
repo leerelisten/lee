@@ -19,7 +19,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_sale_buy_course_day
 
 CREATE TEMPORARY TABLE effective_order AS
 SELECT *
-FROM dw.tdlive_xiaoe_order_dt
+FROM ods.ods_xiaoe_order_dt
 WHERE dt = '${datebuf}'
   AND TO_DATE(pay_time) <= '${datebuf}'
   AND resource_type IN (8, 100008)

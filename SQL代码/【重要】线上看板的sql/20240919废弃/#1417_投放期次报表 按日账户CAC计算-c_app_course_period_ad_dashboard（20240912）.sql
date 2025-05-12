@@ -153,7 +153,7 @@ WITH cost AS
              -- ,b.cat -- 20240821去掉人为定义的品类
              , SUM(pay_num) pay_num
              , SUM(pay_sum) pay_sum
-        FROM dw.tdlive_xiaoe_order_dt a
+        FROM dw.ods_xiaoe_order_dt a
                  JOIN
              (SELECT xe_id
                    , CASE
@@ -199,7 +199,7 @@ WITH cost AS
              , b.pay_num
              , b.pay_sum
              , ROW_NUMBER() OVER (PARTITION BY a.user_id,a.owner_class ORDER BY a.pay_time ASC) AS rnum -- 如果同一期支付多次 只取首次支付成功时间
-        FROM dw.tdlive_xiaoe_order_dt a
+        FROM dw.ods_xiaoe_order_dt a
                  JOIN
              (SELECT xe_id
                    , CASE

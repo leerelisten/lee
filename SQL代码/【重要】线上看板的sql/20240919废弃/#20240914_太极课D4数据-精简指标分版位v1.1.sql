@@ -6,7 +6,7 @@ WITH buycourse AS
 	       ,min(a.pay_time) pay_time -- 如果同一期支付多次 只取首次支付成功时间
 	       ,sum(b.pay_num) pay_num
 	       ,sum(b.pay_sum) pay_sum
-	FROM dw.tdlive_xiaoe_order_dt a
+	FROM ods.ods_xiaoe_order_dt a
 	JOIN
 	(
 		SELECT  xe_id

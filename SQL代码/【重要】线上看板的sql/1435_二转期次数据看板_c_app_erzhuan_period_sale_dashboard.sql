@@ -130,7 +130,7 @@ FROM (SELECT od.user_id
            , IF(dl.member_id IS NULL, 0, 1) is_delay
       -- 先关联delay表，获取学院是否延期信息。
       FROM (SELECT *
-            FROM dw.tdlive_xiaoe_order_dt
+            FROM ods.ods_xiaoe_order_dt
             WHERE dt = '${datebuf}'
               AND resource_type IN (8, 100008)
               AND order_state IN (1, 10, 11)
@@ -180,7 +180,7 @@ WHERE hh.relate_member_id IS NULL
 -- --      , od.order_state
 -- --      , od.owner_id    AS class_sales_id
 -- FROM (SELECT *
---       FROM dw.tdlive_xiaoe_order_dt
+--       FROM ods.ods_xiaoe_order_dt
 --       WHERE dt = '${datebuf}'
 --         AND resource_type IN (8, 100008)
 --         AND order_state IN (1, 10, 11)
@@ -260,7 +260,7 @@ FROM (SELECT *
                       a.refund_money
          FROM (
                   SELECT *
-                  FROM dw.tdlive_xiaoe_order_dt -- 订单表
+                  FROM ods.ods_xiaoe_order_dt -- 订单表
                   WHERE dt = '${datebuf}'
                     AND resource_type IN (8, 100008)
                     AND order_state IN (1, 10, 11)

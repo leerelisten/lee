@@ -37,7 +37,7 @@ FROM (SELECT *
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN
      (SELECT *
-      FROM dw.tdlive_xiaoe_order_dt
+      FROM ods.ods_xiaoe_order_dt
       WHERE dt = '2024-11-13'
         AND resource_type IN (8, 100008)
         AND order_state IN (1, 10, 11)
@@ -95,7 +95,7 @@ FROM (SELECT *
          LEFT JOIN
      -- 购买
          (SELECT *
-          FROM dw.tdlive_xiaoe_order_dt
+          FROM ods.ods_xiaoe_order_dt
           WHERE dt = '2024-11-13'
             AND resource_type IN (8, 100008)
             AND order_state IN (1, 10, 11)

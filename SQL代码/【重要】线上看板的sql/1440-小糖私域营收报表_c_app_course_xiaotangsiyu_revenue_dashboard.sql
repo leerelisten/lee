@@ -165,7 +165,7 @@ WITH user_info AS
                    b.refund_price
             FROM (
                      SELECT *
-                     FROM dw.tdlive_xiaoe_order_dt
+                     FROM ods.ods_xiaoe_order_dt
                      WHERE dt = '${datebuf}'
                        AND resource_type IN (8, 100008)
                        AND order_state IN (1, 10, 11)

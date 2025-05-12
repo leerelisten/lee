@@ -141,7 +141,7 @@ WHERE b.relate_member_id IS NULL
 DROP TABLE xiaoe_order;
 CREATE TEMPORARY TABLE xiaoe_order AS
 select a.*, b.id as member_id, c.goods_name
-from dw.tdlive_xiaoe_order_dt a
+from ods.ods_xiaoe_order_dt a
          left join dw.tdlive_xiaoe_member b
                    on a.user_id = b.xe_id
          left join dw.tdlive_xiaoe_special c

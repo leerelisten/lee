@@ -89,7 +89,7 @@ SELECT id
      , h5_id
      , channel_pagestat_id
      , sys_shop_id
-FROM dw.tdlive_xiaoe_order_dt
+FROM ods.ods_xiaoe_order_dt
 WHERE dt = '${datebuf}'
   AND resource_type IN (8, 100008)
   AND order_state IN (1, 10, 11)
