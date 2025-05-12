@@ -139,7 +139,7 @@ WITH base AS
                      , pay_count     --付费(支付1元)pv
                      , convert_cnt   --转化(加微)pv
                      , json_data
-                FROM dw.hd2016_marketing_report_material --api抓取的原始数据
+                FROM ods.ods_marketing_report_material --api抓取的原始数据
                 WHERE cdate >= '2024-06-29'
                   AND material_name <> '--' --过滤这个是基于什么原因不明确，先沿用之前的
                ) t1

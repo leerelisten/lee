@@ -274,7 +274,7 @@ THEN '自投'
                            pay_count,
                            convert_cnt
                     -- from dw.hd2016_marketing_report
-                    from dw.hd2016_marketing_report_material
+                    from ods.ods_marketing_report_material
                     where cdate = '${datebuf}'
                         and cdate>='2024-01-24'
                         and material_name<>'--' ) t1
