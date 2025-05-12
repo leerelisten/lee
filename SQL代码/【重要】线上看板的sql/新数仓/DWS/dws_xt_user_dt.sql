@@ -452,12 +452,12 @@ FROM parse_users a
                  , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC)                  rn            --取更新后的最新一条
             FROM dim.dim_place_h5 h5
                      LEFT JOIN (SELECT full_name, long_name
-                                FROM dw.tdlive_place_config
+                                FROM ods.ods_place_config
                                 WHERE type = 'platform'
                                   AND parent_name = '') pltf
                                ON h5.platform = pltf.full_name
                      LEFT JOIN (SELECT full_name, long_name
-                                FROM dw.tdlive_place_config
+                                FROM ods.ods_place_config
                                 WHERE type = 'link_type') lt
                                ON h5.link_type = lt.full_name
             WHERE TO_DATE(updated_at) <= '${datebuf}') tt

@@ -40,7 +40,7 @@ SELECT  '${datebuf}' as d_date
        ,coalesce(b.long_name,'')                                            AS parent_platform
        ,'' as remark
        ,a.create_time
-FROM dw.tdlive_place_config a
-LEFT JOIN dw.tdlive_place_config b
+FROM ods.ods_place_config a
+LEFT JOIN ods.ods_place_config b
 ON a.parent_name = b.full_name
 where a.type not in ('area')
