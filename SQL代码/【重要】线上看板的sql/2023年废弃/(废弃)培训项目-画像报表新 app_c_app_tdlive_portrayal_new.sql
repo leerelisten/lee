@@ -84,7 +84,7 @@ with tab_1 as (select TRIM(goods_name) goods_name
                                         on t1.sales_id = t3.id
                               left join ods.ods_xiaoe_special t4
                                         on t1.special_id = t4.xe_id
-                              left join dw.tdlive_place_h5 t5
+                              left join ods.ods_place_h5 t5
                                         on t1.h5_id = t5.id
                      where t2.trade_state = 'PREPARE'
                        and t1.mobile <> ''

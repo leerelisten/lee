@@ -226,7 +226,7 @@ WITH tab_1 AS
 		ON t1.sales_id = t3.id
 		LEFT JOIN ods.ods_xiaoe_special t4
 		ON t1.special_id = t4.xe_id
-		LEFT JOIN dw.tdlive_place_h5 t5
+		LEFT JOIN ods.ods_place_h5 t5
 		ON t1.h5_id = t5.id
 		WHERE t2.trade_state = 'PREPARE'
 		AND t1.mobile <> ''
