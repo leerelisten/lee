@@ -229,7 +229,7 @@ SELECT xc.type
      , od.refund_money
 -- 1 取二筑基999-18 和1980-12例子
 FROM (SELECT *
-      FROM dw.tdlive_xiaoe_class
+      FROM ods.ods_xiaoe_class
       WHERE type IN (12, 18)
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN

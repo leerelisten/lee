@@ -105,7 +105,7 @@ select title
      , date_format(
         add_months(date_add(from_unixtime(unix_timestamp(concat('20', substr(title, 2, 6)), 'yyyyMMdd')), 43), 1),
         'yyyy-MM-01')                          AS caculate_end_date-- 追单到月末时间
-from dw.tdlive_xiaoe_class
+from ods.ods_xiaoe_class
 where type = 13 -- 42天炼气
   and title not like '%测试%';
 

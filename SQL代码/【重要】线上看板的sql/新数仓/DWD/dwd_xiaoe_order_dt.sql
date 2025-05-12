@@ -171,7 +171,7 @@ FROM result a
            , created_at
            , updated_at
            , type
-      FROM dw.tdlive_xiaoe_class --班级表
+      FROM ods.ods_xiaoe_class --班级表
      ) xc1
      ON a.owner_class = xc1.resource_id
          LEFT JOIN
@@ -193,7 +193,7 @@ FROM result a
            , created_at
            , updated_at
            , type
-      FROM dw.tdlive_xiaoe_class --班级表
+      FROM ods.ods_xiaoe_class --班级表
      ) xc
      ON a.special_id = xc.resource_id
          LEFT JOIN

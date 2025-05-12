@@ -41,7 +41,7 @@ with tab_1 as (select t2.title
                     , t3.name
                     , count(distinct t4.user_id) user_1
                from ods.ods_xiaoe_vip_member t1
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
@@ -64,7 +64,7 @@ with tab_1 as (select t2.title
                     , t3.name
                     , count(distinct t4.user_id) user_2
                from ods.ods_xiaoe_vip_member t1
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
@@ -89,7 +89,7 @@ with tab_1 as (select t2.title
                     , count(distinct if(t4.order_state IN (10, 11) AND t4.refund_money <> 4000, t4.user_id,
                                         null))                                                            user_3 ---退费学员数
                from ods.ods_xiaoe_vip_member t1
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
 
                         left join ods.ods_place_sales t3
@@ -119,7 +119,7 @@ with tab_1 as (select t2.title
           , count(distinct if(t4.member_id is not null, t4.member_id, null)) user_4 ---已延期学员
      from ods.ods_xiaoe_vip_member t1
 
-              left join dw.tdlive_xiaoe_class t2
+              left join ods.ods_xiaoe_class t2
                         on t1.class_id = t2.id
 
               left join ods.ods_place_sales t3
@@ -158,7 +158,7 @@ with tab_1 as (select t2.title
 
      from ods.ods_xiaoe_vip_member t1
 
-              left join dw.tdlive_xiaoe_class t2
+              left join ods.ods_xiaoe_class t2
                         on t1.class_id = t2.id
 
               left join ods.ods_place_sales t3
@@ -198,7 +198,7 @@ with tab_1 as (select t2.title
                         left join ods.ods_place_sales t4
                                   on t3.new_class_sale_id = t4.id
 
-                        left join dw.tdlive_xiaoe_class t5
+                        left join ods.ods_xiaoe_class t5
                                   on t3.new_class = t5.resource_id
 
                         left join dw.tdlive_xiaoe_order t1
@@ -227,7 +227,7 @@ with tab_1 as (select t2.title
                     , count(distinct t1.xiaoe_member_id) user_7
                from ods.ods_xiaoe_vip_member t1
 
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
 
                         left join ods.ods_place_sales t3
@@ -261,7 +261,7 @@ with tab_1 as (select t2.title
                     , count(distinct t4.member_id) user_8
                from ods.ods_xiaoe_vip_member t1
 
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
 
                         left join ods.ods_place_sales t3

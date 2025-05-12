@@ -90,7 +90,7 @@ from (select user_id
          left join
      ods.ods_xiaoe_vip_member t2
      on t1.xe_id = t2.xiaoe_order_id
-         left join dw.tdlive_xiaoe_class t3
+         left join ods.ods_xiaoe_class t3
                    on t2.class_id = t3.id
          left join ods.ods_place_sales t4
                    on t2.class_sales_id = t4.id

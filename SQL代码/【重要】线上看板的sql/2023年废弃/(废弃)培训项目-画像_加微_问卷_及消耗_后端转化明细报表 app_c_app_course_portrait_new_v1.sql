@@ -235,7 +235,7 @@ from (select 1 type_v1
             from dw.tdlive_xiaoe_member
             group by xe_id, id) b
            on a.user_id = b.xe_id
-               left join dw.tdlive_xiaoe_class c
+               left join ods.ods_xiaoe_class c
                          on a.resource_id = c.resource_id
       group by b.id, c.title) t4
      on t0.id = t4.id

@@ -385,7 +385,7 @@ FROM
 	FROM tab_2 D
 	LEFT JOIN dw.tdlive_xiaoe_order E
 	ON D.xe_id = E.user_id
-	LEFT JOIN dw.tdlive_xiaoe_class F
+	LEFT JOIN ods.ods_xiaoe_class F
 	ON E.resource_id = F.resource_id
 	LEFT JOIN
 	(
@@ -608,7 +608,7 @@ FROM
 	) A
 	LEFT JOIN dw.tdlive_xiaoe_order B --20240627这里可能需要调整 当前取了所有订单进行关联，需要在查询中做较为复杂的处理
 	ON A.xe_id = B.user_id
-	LEFT JOIN dw.tdlive_xiaoe_class C
+	LEFT JOIN ods.ods_xiaoe_class C
 	ON B.resource_id = C.resource_id
 	LEFT JOIN
 	(

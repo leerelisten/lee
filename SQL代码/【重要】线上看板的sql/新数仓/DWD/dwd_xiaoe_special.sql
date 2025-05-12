@@ -112,7 +112,7 @@ FROM (SELECT *
            ) aa
       WHERE rn = 1) a
          LEFT JOIN
-     dw.tdlive_xiaoe_class b
+     ods.ods_xiaoe_class b
      ON a.special_id = b.resource_id
          LEFT JOIN
      dw.tdlive_crm_product_types c

@@ -57,7 +57,7 @@ with tab_1 as (select case
                                   on t0.xiaoe_member_id = t1.id
                         left join dw.tdlive_xiaoe_order t2
                                   on t1.xe_id = t2.user_id
-                        left join dw.tdlive_xiaoe_class t3
+                        left join ods.ods_xiaoe_class t3
                                   on t0.class_id = t3.id
                         left join ods.ods_place_sales t4
                                   on t0.class_sales_id = t4.id
@@ -80,7 +80,7 @@ with tab_1 as (select case
 
    , tab_4 as (select t2.title, t1.order_state, t1.price, t3.id
                from dw.tdlive_xiaoe_order t1
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.resource_id = t2.resource_id
                         LEFT JOIN dw.tdlive_xiaoe_member t3
                                   ON t1.user_id = t3.xe_id
@@ -111,7 +111,7 @@ with tab_1 as (select case
                                   case when t5.title like '%56天%' then t5.price else 0 end
                               else 0 end)               sum_1
                from ods.ods_xiaoe_vip_member t1
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
@@ -151,7 +151,7 @@ with tab_1 as (select case
                                   case when t5.type = 5 then t5.price else 0 end
                               else 0 end)               sum_1
                from ods.ods_xiaoe_vip_member t1
-                        left join dw.tdlive_xiaoe_class t2
+                        left join ods.ods_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
@@ -159,7 +159,7 @@ with tab_1 as (select case
                                   on t1.xiaoe_order_id = t4.xe_id
                         left join (select t2.title, t2.type, t1.price, t3.id
                                    from dw.tdlive_xiaoe_order t1
-                                            left join dw.tdlive_xiaoe_class t2
+                                            left join ods.ods_xiaoe_class t2
                                                       on t1.resource_id = t2.resource_id
                                             LEFT JOIN dw.tdlive_xiaoe_member t3
                                                       ON t1.user_id = t3.xe_id

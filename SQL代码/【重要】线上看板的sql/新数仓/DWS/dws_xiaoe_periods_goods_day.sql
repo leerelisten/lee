@@ -61,7 +61,7 @@ FROM (SELECT *
       SELECT a.*
       FROM ods.ods_xiaoe_special a
                LEFT JOIN
-           dw.tdlive_xiaoe_class b
+           ods.ods_xiaoe_class b
            ON a.xe_id = b.resource_id
       WHERE b.type IN (112, 113)
       union all
@@ -69,7 +69,7 @@ FROM (SELECT *
       SELECT a.*
       FROM ods.ods_xiaoe_special a
                LEFT JOIN
-           dw.tdlive_xiaoe_class b
+           ods.ods_xiaoe_class b
            ON a.xe_id = b.resource_id
       WHERE b.type IN (110, 6)
         AND a.goods_name RLIKE '中国舞'
@@ -85,7 +85,7 @@ FROM (SELECT *
            , created_at
            , updated_at
            , type
-      FROM dw.tdlive_xiaoe_class --班级表
+      FROM ods.ods_xiaoe_class --班级表
      ) t2
      ON t1.xe_id = t2.resource_id
          LEFT JOIN

@@ -184,7 +184,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                      group by goods_name, cat, xe_id) A
                         left join dw.tdlive_xiaoe_order B
                                   on A.xe_id = B.user_id
-                        left join dw.tdlive_xiaoe_class C
+                        left join ods.ods_xiaoe_class C
                                   on B.resource_id = C.resource_id
                                       and B.xiaoe_order_type <> '开放API导入订单'
                                       and B.price > 0

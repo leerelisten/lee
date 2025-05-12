@@ -108,7 +108,7 @@ select title
      , date_format(
         add_months(date_add(from_unixtime(unix_timestamp(concat('20', substr(title, 2, 6)), 'yyyyMMdd')), 56), 1),
         'yyyy-MM-01')                          AS caculate_end_date-- 追单到月末时间
-from dw.tdlive_xiaoe_class
+from ods.ods_xiaoe_class
 where type in (15,16) -- 线上班+全栈班
   and title not like '%测试%';
 

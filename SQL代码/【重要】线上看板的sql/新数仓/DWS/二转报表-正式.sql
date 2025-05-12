@@ -12,7 +12,7 @@ SELECT vm.xiaoe_order_resource_id AS special_id
      , vm.class_sales_id          AS sale_id
      , vm.created_at
 FROM (SELECT *
-      FROM dw.tdlive_xiaoe_class
+      FROM ods.ods_xiaoe_class
       WHERE type IN (12, 18)
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN
@@ -32,7 +32,7 @@ SELECT od.owner_class AS special_id
      , od.owner_id    AS sale_id
      , od.created_at
 FROM (SELECT *
-      FROM dw.tdlive_xiaoe_class
+      FROM ods.ods_xiaoe_class
       WHERE type IN (12, 18)
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN
@@ -79,7 +79,7 @@ SELECT xc.type
      , od.refund_created_at
      , od.refund_money
 FROM (SELECT *
-      FROM dw.tdlive_xiaoe_class
+      FROM ods.ods_xiaoe_class
       WHERE type IN (12, 18)
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN

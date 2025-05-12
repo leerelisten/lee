@@ -356,7 +356,7 @@ FROM xiaoe_order t1
      dwd.dwd_xiaoe_special xs
      ON t1.special_id = xs.special_id
          LEFT JOIN
-     dw.tdlive_xiaoe_class xc
+     ods.ods_xiaoe_class xc
      ON t1.special_id = xc.resource_id
          LEFT JOIN
      dwd.dwd_xiaoe_member a

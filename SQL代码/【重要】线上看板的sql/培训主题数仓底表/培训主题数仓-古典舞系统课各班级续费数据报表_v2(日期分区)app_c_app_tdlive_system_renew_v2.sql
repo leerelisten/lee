@@ -47,7 +47,7 @@ with tab_1 AS
               left join ods.ods_place_sales t4
                         on t3.new_class_sale_id = t4.id
 
-              left join dw.tdlive_xiaoe_class t5
+              left join ods.ods_xiaoe_class t5
                         on t3.new_class = t5.resource_id
 
               left join dw.tdlive_xiaoe_order t1
@@ -88,7 +88,7 @@ with tab_1 AS
 
      from ods.ods_xiaoe_vip_member t1
 
-              left join dw.tdlive_xiaoe_class t2
+              left join ods.ods_xiaoe_class t2
                         on t1.class_id = t2.id
 
               left join ods.ods_place_sales t3
@@ -130,7 +130,7 @@ with tab_1 AS
           , t3.name
           , count(distinct t4.user_id) user_3 --付费学员
      from ods.ods_xiaoe_vip_member t1
-              left join dw.tdlive_xiaoe_class t2
+              left join ods.ods_xiaoe_class t2
                         on t1.class_id = t2.id
               left join ods.ods_place_sales t3
                         on t1.class_sales_id = t3.id
@@ -165,7 +165,7 @@ with tab_1 AS
           , t3.name
           , count(distinct t4.user_id)    user_4--退费学员
      from ods.ods_xiaoe_vip_member t1
-              left join dw.tdlive_xiaoe_class t2
+              left join ods.ods_xiaoe_class t2
                         on t1.class_id = t2.id
               left join ods.ods_place_sales t3
                         on t1.class_sales_id = t3.id
@@ -200,7 +200,7 @@ with tab_1 AS
                           , t3.name
                           , t4.user_id
                      from ods.ods_xiaoe_vip_member t1
-                              left join dw.tdlive_xiaoe_class t2
+                              left join ods.ods_xiaoe_class t2
                                         on t1.class_id = t2.id
 
                               left join ods.ods_place_sales t3
@@ -223,7 +223,7 @@ with tab_1 AS
                     (select to_date(t1.pay_time) dt
                           , t1.user_id
                      from dw.tdlive_xiaoe_order t1
-                              left join dw.tdlive_xiaoe_class t2
+                              left join ods.ods_xiaoe_class t2
                                         on t1.resource_id = t2.resource_id
                      where t1.xiaoe_order_type <> '开放API导入订单'
                        and t1.order_state = 1
@@ -248,7 +248,7 @@ with tab_1 AS
                           , t3.name
                           , t4.user_id
                      from ods.ods_xiaoe_vip_member t1
-                              left join dw.tdlive_xiaoe_class t2
+                              left join ods.ods_xiaoe_class t2
                                         on t1.class_id = t2.id
 
                               left join ods.ods_place_sales t3
@@ -271,7 +271,7 @@ with tab_1 AS
                     (select to_date(t1.pay_time) dt
                           , t1.user_id
                      from dw.tdlive_xiaoe_order t1
-                              left join dw.tdlive_xiaoe_class t2
+                              left join ods.ods_xiaoe_class t2
                                         on t1.resource_id = t2.resource_id
                      where t1.xiaoe_order_type <> '开放API导入订单'
                        and t1.order_state = 1
