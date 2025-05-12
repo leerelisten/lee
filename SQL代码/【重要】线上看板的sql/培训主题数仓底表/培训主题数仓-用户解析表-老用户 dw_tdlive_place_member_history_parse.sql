@@ -409,7 +409,7 @@ left join --20240108增加百度投放id信息
               (
                      select click_id,get_json_object(report_link_json,'$.pid') adid,
                             row_number() over(partition by click_id order by created_at desc) rank
-                     from dw.hd2016_marketing_ad_click--一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                     from ods.ods_marketing_ad_click--一个click_id仅对应一条记录，防止存在脏数据取最新记录
                      where click_id is not null and get_json_object(report_link_json,'$.pid') is not null
               ) temp
               where rank=1
@@ -423,7 +423,7 @@ left join --20240108增加百度投放id信息
                        get_json_object(report_link_json, '$.dynamic_creative_id')       tx_sucai_id,
 					   get_json_object(report_link_json, '$.adgroup_id')    tx_adid,
                        row_number() over (partition by click_id order by created_at desc) rank
-                from dw.hd2016_marketing_ad_click--一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                from ods.ods_marketing_ad_click--一个click_id仅对应一条记录，防止存在脏数据取最新记录
                 where click_id is not null
                   and get_json_object(report_link_json, '$.dynamic_creative_id') is not null
 				  and platform='tencent') temp
@@ -435,7 +435,7 @@ left join --20240108增加百度投放id信息
               (
                      select click_id,get_json_object(report_link_json,'$.promotion_id') adid,
                             row_number() over(partition by click_id order by created_at desc) rank
-                     from dw.hd2016_marketing_ad_click--一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                     from ods.ods_marketing_ad_click--一个click_id仅对应一条记录，防止存在脏数据取最新记录
                      where click_id is not null and get_json_object(report_link_json,'$.promotion_id') is not null
               ) temp
               where rank=1

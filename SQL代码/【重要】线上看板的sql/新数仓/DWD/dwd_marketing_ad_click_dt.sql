@@ -83,7 +83,7 @@ FROM (SELECT id
                  -- 避免大小写问题，eg：避免promotionId有大写字母解析不出来的情况
                  , report_link_json AS report_link_json
                  , created_at
-            FROM dw.hd2016_marketing_ad_click
+            FROM ods.ods_marketing_ad_click
             WHERE TO_DATE(created_at) = '${datebuf}') a) aa;
 
 

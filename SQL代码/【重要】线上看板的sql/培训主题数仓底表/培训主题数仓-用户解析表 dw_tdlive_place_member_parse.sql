@@ -247,7 +247,7 @@ WITH place_order AS
               FROM (SELECT click_id
                          , GET_JSON_OBJECT(report_link_json, '$.pid')                         adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.pid') IS NOT NULL
                       AND platform = 'baidu') temp
@@ -259,7 +259,7 @@ WITH place_order AS
                          , GET_JSON_OBJECT(report_link_json, '$.dynamic_creative_id')         tx_sucai_id
                          , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.dynamic_creative_id') IS NOT NULL
                       --and get_json_object(report_link_json, '$.account_id') <> '-'
@@ -271,7 +271,7 @@ WITH place_order AS
               FROM (SELECT click_id
                          , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
                       AND platform = 'douyin') temp
