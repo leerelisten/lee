@@ -177,7 +177,7 @@ WITH user_info AS
                      SELECT xiaoe_order_xe_id
                           , MAX(refund_time)  AS refund_time
                           , SUM(refund_price) AS refund_price
-                     FROM dw.tdlive_xiaoe_order_refund_info
+                     FROM ods.ods_xiaoe_order_refund_info
                      WHERE state = 2 --退款成功
                      GROUP BY xiaoe_order_xe_id
                  ) b
