@@ -53,7 +53,7 @@ SELECT a.id
      , updated_at
      , area
      , IF(b.name = '', NULL, b.name) AS ad_department
-FROM ods.ods_place_costname a
+FROM ods.ods_dim_place_costname a
          LEFT JOIN
      (SELECT id, name
       FROM dw.tdlive_crm_department_group
