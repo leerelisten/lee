@@ -187,7 +187,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                         , resource_id          courseid
                         , max(total_play_time) total_play_time
                         , max(homework_status) homework_status
-                   from dw.tdlive_xiaoe_special_course
+                   from ods.ods_xiaoe_special_course
                    group by member_id, special_xe_id, resource_id)
 
    , watch as (select member_id,

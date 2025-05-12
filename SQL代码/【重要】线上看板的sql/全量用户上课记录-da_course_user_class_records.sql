@@ -131,7 +131,7 @@ WITH base AS
           , resource_id          courseid
           , MAX(total_play_time) total_play_time
           , MAX(homework_status) homework_status
-     FROM dw.tdlive_xiaoe_special_course
+     FROM ods.ods_xiaoe_special_course
      GROUP BY member_id
             , special_xe_id
             , resource_id)
