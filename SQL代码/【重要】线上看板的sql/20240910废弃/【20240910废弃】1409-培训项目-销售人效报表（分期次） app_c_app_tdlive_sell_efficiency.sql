@@ -62,7 +62,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                                 , t2.level
                                 , t1.id
                            from dw.tdlive_xiaoe_member t1
-                                    left join dw.tdlive_place_sales t2
+                                    left join ods.ods_place_sales t2
                                               on t1.sales_id = t2.id
                                     left join ods.ods_xiaoe_special t3
                                               on t1.special_id = t3.xe_id
@@ -89,7 +89,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                            from dw.tdlive_place_member t1
                                     left join ods.ods_place_order t2
                                               on t2.member_id = t1.id
-                                    left join dw.tdlive_place_sales t3
+                                    left join ods.ods_place_sales t3
                                               on t1.sales_id = t3.id
                                     left join ods.ods_xiaoe_special t4
                                               on t1.special_id = t4.xe_id
@@ -136,7 +136,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                              end cat
                                 , t1.xe_id
                            from dw.tdlive_xiaoe_member t1
-                                    left join dw.tdlive_place_sales t2
+                                    left join ods.ods_place_sales t2
                                               on t1.sales_id = t2.id
                                     left join ods.ods_xiaoe_special t3
                                               on t1.special_id = t3.xe_id
@@ -163,7 +163,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                            from dw.tdlive_place_member t1
                                     left join ods.ods_place_order t2
                                               on t2.member_id = t1.id
-                                    left join dw.tdlive_place_sales t3
+                                    left join ods.ods_place_sales t3
                                               on t1.sales_id = t3.id
                                     left join ods.ods_xiaoe_special t4
                                               on t1.special_id = t4.xe_id

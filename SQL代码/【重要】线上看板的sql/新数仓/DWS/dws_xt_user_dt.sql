@@ -124,7 +124,7 @@ SELECT a.ex_unionid
      , MIN(b.created_at) AS created_at
 FROM (SELECT ex_unionid, member_id, special_id, sales_id FROM dw.dws_place_order_firstsale) a
          LEFT JOIN
-     dw.tdlive_place_sales c
+     ods.ods_place_sales c
      ON a.sales_id = c.id
          LEFT JOIN
      (SELECT *

@@ -191,7 +191,7 @@ select a.title
 from xiaoe_class a
          left join vip_member b
                    on a.id = b.class_id
-         left join dw.tdlive_place_sales c
+         left join ods.ods_place_sales c
                    on b.class_sales_id = c.id
 group by a.title, b.class_sales_id, c.name;
 

@@ -685,7 +685,7 @@ WITH place_order AS
                ELSE '其他'
         END user_group
 
-    FROM dw.tdlive_place_sales
+    FROM ods.ods_place_sales
     -- where status=1??
 )
 

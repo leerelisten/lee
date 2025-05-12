@@ -176,7 +176,7 @@ select substr(a.title, 2, 7) as period
 from xiaoe_class a
          left join vip_member b
                    on a.id = b.class_id
-         left join dw.tdlive_place_sales c
+         left join ods.ods_place_sales c
                    on b.class_sales_id = c.id
 where a.type in (15,16)
 group by substr(a.title, 2, 7), b.class_sales_id, c.nickname;
@@ -191,7 +191,7 @@ select substr(a.title, 2, 7) as period
 from xiaoe_class a
          left join vip_member b
                    on a.id = b.class_id
-         left join dw.tdlive_place_sales c
+         left join ods.ods_place_sales c
                    on b.class_sales_id = c.id
          left join (select * from vip_member where class_id in ('194','288')) d
                    on b.xiaoe_member_id = d.xiaoe_member_id

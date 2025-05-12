@@ -108,7 +108,7 @@ with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
 				   and trade_state IN('SUCCESS','PREPARE') --20240626新增条件筛选已成功支付
                    group by member_id, created_at)
    , sale as (select id, name
-              from dw.tdlive_place_sales
+              from ods.ods_place_sales
               group by id, name)
 
    , collect as (select user_id

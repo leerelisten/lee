@@ -157,7 +157,7 @@ FROM (
          left join  ods.ods_xiaoe_vip_member f
                     on d.id = f.xiaoe_member_id
                         and a.owner_class = f.xiaoe_order_resource_id
-         left join dw.tdlive_place_sales e --获取销售名称 部门 组
+         left join ods.ods_place_sales e --获取销售名称 部门 组
                    on f.class_sales_id = e.id
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
                    ON e.department = dept.id

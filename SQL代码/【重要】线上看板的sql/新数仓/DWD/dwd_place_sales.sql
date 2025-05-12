@@ -77,7 +77,7 @@ WITH base AS (
          , ROW_NUMBER() OVER (PARTITION BY split(email,'_')[0] ORDER BY uptime ASC )               AS rn
          , SUBSTRING(REGEXP_REPLACE(name, '[^\\u4e00-\\u9fa5]', ''), 1, 3)                         AS clean_name
          , split(email,'_')[0] as clean_email
-    FROM dw.tdlive_place_sales
+    FROM ods.ods_place_sales
     WHERE name NOT RLIKE '测试'
 )
 

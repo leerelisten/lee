@@ -236,7 +236,7 @@ FROM (SELECT *
      normal_member nm
      ON xc.resource_id = nm.special_id
          LEFT JOIN
-     dw.tdlive_place_sales ps
+     ods.ods_place_sales ps
      ON ps.id = nm.class_sales_id
          LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
                    ON ps.department = dept.id

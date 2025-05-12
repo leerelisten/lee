@@ -59,7 +59,7 @@ with tab_1 as (select case
                                   on t1.xe_id = t2.user_id
                         left join dw.tdlive_xiaoe_class t3
                                   on t0.class_id = t3.id
-                        left join dw.tdlive_place_sales t4
+                        left join ods.ods_place_sales t4
                                   on t0.class_sales_id = t4.id
                where --t3.title='【231226期】迪迪老师·零基础·古典舞系统课'
                    t2.xiaoe_order_type != '开放API导入订单'
@@ -113,7 +113,7 @@ with tab_1 as (select case
                from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
                         left join dw.tdlive_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
@@ -153,7 +153,7 @@ with tab_1 as (select case
                from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
                         left join dw.tdlive_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
@@ -203,7 +203,7 @@ with tab_1 as (select case
                        on t2.xe_id = t3.user_id
              left join ods.ods_xiaoe_special t4
                        on t1.curr_class = t4.xe_id
-             left join dw.tdlive_place_sales t5
+             left join ods.ods_place_sales t5
                        on t1.curr_class_sale_id = t5.id
              left join ods.ods_xiaoe_special t6
                        on t3.resource_id = t6.xe_id
@@ -240,7 +240,7 @@ with tab_1 as (select case
                                   on t2.xe_id = t3.user_id
                         left join ods.ods_xiaoe_special t4
                                   on t1.new_class = t4.xe_id
-                        left join dw.tdlive_place_sales t5
+                        left join ods.ods_place_sales t5
                                   on t1.new_class_sale_id = t5.id
                where t3.order_state = 1
                  and t3.price > 0

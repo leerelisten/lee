@@ -43,7 +43,7 @@ with tab_1 as (select t2.title
                from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
                         left join dw.tdlive_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
@@ -66,7 +66,7 @@ with tab_1 as (select t2.title
                from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
                         left join dw.tdlive_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
@@ -92,7 +92,7 @@ with tab_1 as (select t2.title
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
 
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
 
                         left join dw.tdlive_xiaoe_order t4
@@ -122,7 +122,7 @@ with tab_1 as (select t2.title
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
 
-              left join dw.tdlive_place_sales t3
+              left join ods.ods_place_sales t3
                         on t1.class_sales_id = t3.id
 
               left join dw.tdlive_crm_vip_apply_delay t4
@@ -161,7 +161,7 @@ with tab_1 as (select t2.title
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
 
-              left join dw.tdlive_place_sales t3
+              left join ods.ods_place_sales t3
                         on t1.class_sales_id = t3.id
 
               left join dw.tdlive_crm_vip_apply_delay t4
@@ -195,7 +195,7 @@ with tab_1 as (select t2.title
 
                from dw.tdlive_crm_vip_apply_delay t3
 
-                        left join dw.tdlive_place_sales t4
+                        left join ods.ods_place_sales t4
                                   on t3.new_class_sale_id = t4.id
 
                         left join dw.tdlive_xiaoe_class t5
@@ -230,7 +230,7 @@ with tab_1 as (select t2.title
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
 
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
 
                         left join dw.tdlive_xiaoe_member t5
@@ -264,7 +264,7 @@ with tab_1 as (select t2.title
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
 
-                        left join dw.tdlive_place_sales t3
+                        left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
 
                         left join dw.tdlive_xiaoe_member_follow_up t4

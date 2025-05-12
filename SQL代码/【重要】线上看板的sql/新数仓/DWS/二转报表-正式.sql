@@ -104,7 +104,7 @@ FROM (SELECT *
      ON vm.special_id = od.owner_class
          AND mb.xe_id = od.user_id
          LEFT JOIN
-     dw.tdlive_place_sales ps
+     ods.ods_place_sales ps
      ON ps.id = vm.sale_id;
 
 
