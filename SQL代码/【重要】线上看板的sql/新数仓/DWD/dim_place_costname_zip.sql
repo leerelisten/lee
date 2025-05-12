@@ -76,7 +76,7 @@ SELECT id
      , old_name
      , operator_man
      , DATE_FORMAT(updated_at, 'yyyy-MM-dd HH:mm:ss') as updated_at
-FROM dw.tdlive_dim_place_costname
+FROM ods.ods_crm_vip_apply_delay
 ;
 
 
