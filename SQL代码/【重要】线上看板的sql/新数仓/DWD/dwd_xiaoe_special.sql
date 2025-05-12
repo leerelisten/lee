@@ -115,7 +115,7 @@ FROM (SELECT *
      ods.ods_xiaoe_class b
      ON a.special_id = b.resource_id
          LEFT JOIN
-     dw.tdlive_crm_product_types c
+     ods.ods_crm_product_types c
      ON b.type = c.id;
 
 

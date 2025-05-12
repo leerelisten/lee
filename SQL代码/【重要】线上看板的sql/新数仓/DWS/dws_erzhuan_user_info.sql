@@ -141,7 +141,7 @@ FROM (SELECT *
      ON a.special_id = b.owner_class
          AND a.user_id = b.user_id
          LEFT JOIN
-     dw.tdlive_crm_product_types pt
+     ods.ods_crm_product_types pt
      ON b.special_type = pt.id
          -- 关联退款提交时间
          LEFT JOIN

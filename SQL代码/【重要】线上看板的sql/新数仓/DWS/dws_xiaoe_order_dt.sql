@@ -365,7 +365,7 @@ FROM xiaoe_order t1
      dwd.dwd_place_sales b
      ON t1.curr_class_sale_id = b.id
          LEFT JOIN
-     dw.tdlive_crm_product_types pt
+     ods.ods_crm_product_types pt
      ON xc.type = pt.id
          AND (t1.price - t1.refund_money / 100) = pt.order_amount
          AND t1.refund_money > 0;

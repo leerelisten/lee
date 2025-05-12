@@ -94,6 +94,6 @@ FROM (SELECT *
          SELECT id
               , order_coefficient --订单系数
               , order_amount      --订单金额
-         FROM dw.tdlive_crm_product_types) t3
+         FROM ods.ods_crm_product_types) t3
      ON t2.type = t3.id
 ;

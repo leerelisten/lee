@@ -51,4 +51,4 @@ SELECT   id
               when name='太极炼气营【海内外同修】' then '三转'
               when name='太极炼气营精简版【海内外同修】' then '三转'
          end as conversion_stage
-    FROM dw.tdlive_crm_product_types;
+    FROM ods.ods_crm_product_types;
