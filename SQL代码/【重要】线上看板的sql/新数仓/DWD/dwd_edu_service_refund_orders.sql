@@ -140,7 +140,7 @@ FROM (
                        ,order_type
 --                        , user_group
                        , owner_class
-                  FROM dw.tdlive_xiaoe_order
+                  FROM ods.ods_xiaoe_order
                   WHERE
                           refund_created_at >= '2025-03-17 00:00:00'
                     AND refund_created_at <= '2025-04-30 23:59:59'

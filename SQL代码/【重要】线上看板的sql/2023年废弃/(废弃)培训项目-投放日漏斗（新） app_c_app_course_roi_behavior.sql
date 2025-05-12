@@ -227,7 +227,7 @@ with cost as (--dt,cat,platform,d_linktype,d_pos,costid,name,adid,cost
                                 select b.id, a.yuan
                                 from (select user_id --匹配 xiaoe_member表的xe_id 获取id字段（就是place_member的id字段）
                                            , sum(price - refund_money / 100) yuan
-                                      from dw.tdlive_xiaoe_order --小鹅通订单表
+                                      from ods.ods_xiaoe_order --小鹅通订单表
                                       where to_date(pay_time) >= '${datebuf}'
                                         and to_date(pay_time) <= date_add('${datebuf}', 11)
                                         and resource_type IN (6, 8) --正价课

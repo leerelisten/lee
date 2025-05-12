@@ -55,7 +55,7 @@ with tab_1 as (select case
                from ods.ods_xiaoe_vip_member t0
                         left join ods.ods_xiaoe_member t1
                                   on t0.xiaoe_member_id = t1.id
-                        left join dw.tdlive_xiaoe_order t2
+                        left join ods.ods_xiaoe_order t2
                                   on t1.xe_id = t2.user_id
                         left join ods.ods_xiaoe_class t3
                                   on t0.class_id = t3.id
@@ -79,7 +79,7 @@ with tab_1 as (select case
 ---太极续费
 
    , tab_4 as (select t2.title, t1.order_state, t1.price, t3.id
-               from dw.tdlive_xiaoe_order t1
+               from ods.ods_xiaoe_order t1
                         left join ods.ods_xiaoe_class t2
                                   on t1.resource_id = t2.resource_id
                         LEFT JOIN ods.ods_xiaoe_member t3
@@ -115,7 +115,7 @@ with tab_1 as (select case
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
-                        left join dw.tdlive_xiaoe_order t4
+                        left join ods.ods_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
                         left join tab_4 t5
                                   on t1.xiaoe_member_id = t5.id and t4.price < t5.price
@@ -155,10 +155,10 @@ with tab_1 as (select case
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
-                        left join dw.tdlive_xiaoe_order t4
+                        left join ods.ods_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
                         left join (select t2.title, t2.type, t1.price, t3.id
-                                   from dw.tdlive_xiaoe_order t1
+                                   from ods.ods_xiaoe_order t1
                                             left join ods.ods_xiaoe_class t2
                                                       on t1.resource_id = t2.resource_id
                                             LEFT JOIN ods.ods_xiaoe_member t3
@@ -199,7 +199,7 @@ with tab_1 as (select case
     from dw.tdlive_crm_vip_apply_delay t1
              left join ods.ods_xiaoe_member t2
                        on t1.member_id = t2.id
-             left join dw.tdlive_xiaoe_order t3
+             left join ods.ods_xiaoe_order t3
                        on t2.xe_id = t3.user_id
              left join ods.ods_xiaoe_special t4
                        on t1.curr_class = t4.xe_id
@@ -236,7 +236,7 @@ with tab_1 as (select case
                from dw.tdlive_crm_vip_apply_delay t1
                         left join ods.ods_xiaoe_member t2
                                   on t1.member_id = t2.id
-                        left join dw.tdlive_xiaoe_order t3
+                        left join ods.ods_xiaoe_order t3
                                   on t2.xe_id = t3.user_id
                         left join ods.ods_xiaoe_special t4
                                   on t1.new_class = t4.xe_id

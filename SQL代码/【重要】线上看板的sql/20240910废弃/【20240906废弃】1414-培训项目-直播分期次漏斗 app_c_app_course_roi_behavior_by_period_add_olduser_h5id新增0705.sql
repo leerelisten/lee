@@ -114,7 +114,7 @@ WITH cost AS
             SELECT  user_id --匹配 xiaoe_member表的xe_id 获取id字段（就是place_member的id字段 ）
                    ,COUNT(DISTINCT IF(price > 0,xe_id,NULL)) xe_id_1
                    ,SUM(price - refund_money / 100) yuan
-            FROM dw.tdlive_xiaoe_order --小鹅通订单表
+            FROM ods.ods_xiaoe_order --小鹅通订单表
             WHERE to_date(pay_time) <= '${datebuf}'
             --and to_date(pay_time) >= '${datebuf}'
             AND resource_type IN (6, 8, 100008) --正价课

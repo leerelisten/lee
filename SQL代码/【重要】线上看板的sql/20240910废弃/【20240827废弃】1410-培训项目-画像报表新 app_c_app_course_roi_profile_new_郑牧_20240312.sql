@@ -383,7 +383,7 @@ FROM
 	       ,COUNT(distinct if(E.xe_app_id = 'appcafhwq5q8671' AND (title LIKE '%筑基营%' OR title LIKE '%炼气联学营%') AND xiaoe_order_type <> '开放API导入订单' AND price > 0 AND resource_type = 8 AND title not LIKE '%测试%' AND to_date(pay_time) BETWEEN date_sub(concat(substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),1,4),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),5,2),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),7,2)),3) AND date_add(concat(substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),1,4),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),5,2),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),7,2)),7) AND order_state IN(1,10,11) AND title not LIKE '%占座%' ,E.xe_id,null) ) cnt_4
 	       ,SUM(if(E.xe_app_id = 'appcafhwq5q8671' AND (title LIKE '%筑基营%' OR title LIKE '%炼气联学营%') AND xiaoe_order_type <> '开放API导入订单' AND price > 0 AND resource_type = 8 AND title not LIKE '%测试%' AND to_date(pay_time) BETWEEN date_sub(concat(substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),1,4),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),5,2),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),7,2)),3) AND date_add(concat(substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),1,4),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),5,2),'-',substr(cast(CONCAT(20,regexp_extract(D.goods_name,'\\d+',0)) AS string),7,2)),7) AND order_state IN(1,10,11) AND title not LIKE '%占座%' ,price,0) ) cnt_5
 	FROM tab_2 D
-	LEFT JOIN dw.tdlive_xiaoe_order E
+	LEFT JOIN ods.ods_xiaoe_order E
 	ON D.xe_id = E.user_id
 	LEFT JOIN ods.ods_xiaoe_class F
 	ON E.resource_id = F.resource_id
@@ -606,7 +606,7 @@ FROM
 		         ,collect_age
 		         ,extra
 	) A
-	LEFT JOIN dw.tdlive_xiaoe_order B --20240627这里可能需要调整 当前取了所有订单进行关联，需要在查询中做较为复杂的处理
+	LEFT JOIN ods.ods_xiaoe_order B --20240627这里可能需要调整 当前取了所有订单进行关联，需要在查询中做较为复杂的处理
 	ON A.xe_id = B.user_id
 	LEFT JOIN ods.ods_xiaoe_class C
 	ON B.resource_id = C.resource_id

@@ -182,7 +182,7 @@ with tab_1 as (select TRIM(d_goods_name_period) goods_name
                                         when t5.bussiness_line = 'appkphtrc9e6132' then '古典舞'
                                         end, t1.xe_id) T
                      group by goods_name, cat, xe_id) A
-                        left join dw.tdlive_xiaoe_order B
+                        left join ods.ods_xiaoe_order B
                                   on A.xe_id = B.user_id
                         left join ods.ods_xiaoe_class C
                                   on B.resource_id = C.resource_id

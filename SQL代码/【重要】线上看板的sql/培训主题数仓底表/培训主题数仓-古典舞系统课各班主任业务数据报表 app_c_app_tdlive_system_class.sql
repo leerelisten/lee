@@ -45,7 +45,7 @@ with tab_1 as (select t2.title
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
-                        left join dw.tdlive_xiaoe_order t4
+                        left join ods.ods_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
                where t4.xe_app_id = 'appkphtrc9e6132'
                  and t4.order_state IN (1, 10, 11)
@@ -68,7 +68,7 @@ with tab_1 as (select t2.title
                                   on t1.class_id = t2.id
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
-                        left join dw.tdlive_xiaoe_order t4
+                        left join ods.ods_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
                where t4.xe_app_id = 'appkphtrc9e6132'
                  and t4.order_state IN (1, 10, 11)
@@ -95,7 +95,7 @@ with tab_1 as (select t2.title
                         left join ods.ods_place_sales t3
                                   on t1.class_sales_id = t3.id
 
-                        left join dw.tdlive_xiaoe_order t4
+                        left join ods.ods_xiaoe_order t4
                                   on t1.xiaoe_order_id = t4.xe_id
 
                where t4.xiaoe_order_type <> '开放API导入订单'
@@ -131,7 +131,7 @@ with tab_1 as (select t2.title
               left join ods.ods_xiaoe_member t5
                         on t1.xiaoe_member_id = t5.id
 
-              left join dw.tdlive_xiaoe_order t6
+              left join ods.ods_xiaoe_order t6
                         on t5.xe_id = t6.user_id
      where t6.xiaoe_order_type <> '开放API导入订单'
        and t6.price > 0
@@ -170,7 +170,7 @@ with tab_1 as (select t2.title
               left join ods.ods_xiaoe_member t5
                         on t1.xiaoe_member_id = t5.id
 
-              left join dw.tdlive_xiaoe_order t6
+              left join ods.ods_xiaoe_order t6
                         on t5.xe_id = t6.user_id
      where t6.order_state = 1
        and t6.xiaoe_order_type <> '开放API导入订单'
@@ -201,7 +201,7 @@ with tab_1 as (select t2.title
                         left join ods.ods_xiaoe_class t5
                                   on t3.new_class = t5.resource_id
 
-                        left join dw.tdlive_xiaoe_order t1
+                        left join ods.ods_xiaoe_order t1
                                   on t3.order_id = t1.id
 
                where t3.new_class <> ''
@@ -236,7 +236,7 @@ with tab_1 as (select t2.title
                         left join ods.ods_xiaoe_member t5
                                   on t1.xiaoe_member_id = t5.id
 
-                        left join dw.tdlive_xiaoe_order t6
+                        left join ods.ods_xiaoe_order t6
                                   on t5.xe_id = t6.user_id
                where t6.order_state = 1
                  and class_wx_relation_status = 2
@@ -273,7 +273,7 @@ with tab_1 as (select t2.title
                         left join ods.ods_xiaoe_member t5
                                   on t1.xiaoe_member_id = t5.id
 
-                        left join dw.tdlive_xiaoe_order t6
+                        left join ods.ods_xiaoe_order t6
                                   on t5.xe_id = t6.user_id
 
                where t6.order_state = 1

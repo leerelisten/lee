@@ -236,7 +236,7 @@ from (select goods_name
                  , E.xe_id
                  , D.id
             from tab_2 D
-                     LEFT JOIN dw.tdlive_xiaoe_order E
+                     LEFT JOIN ods.ods_xiaoe_order E
                                on D.xe_id = E.user_id
                      left join ods.ods_xiaoe_class F
                                on E.resource_id = F.resource_id
@@ -292,7 +292,7 @@ from (select goods_name
                                      , '9、您的age区间', 'age_1')
                              , '您来小糖课堂学习太极的核心原因是什么呢？', 'cause_taiji') extra_2
                   from da.da_course_crm_userinfo) A
-                     left join dw.tdlive_xiaoe_order B
+                     left join ods.ods_xiaoe_order B
                                on A.xe_id = B.user_id
                      left join ods.ods_xiaoe_class C
                                on B.resource_id = C.resource_id

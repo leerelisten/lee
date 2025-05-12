@@ -241,7 +241,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                  order_state,
                  resource_id
 
-          from dw.tdlive_xiaoe_order --小鹅通订单表
+          from ods.ods_xiaoe_order --小鹅通订单表
           where resource_type IN (6, 8,100008)    --正价课 ---20240428 新增新系统枚举
             and order_state IN (1, 11, 10) --支付成功和部分退款，新增10-全部退款
             and price > 100--3980、999、2981[有拆单情况，如3980=2980+1000]

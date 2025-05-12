@@ -140,7 +140,7 @@ FROM (
                        ,order_type
 --                        , user_group
                        , owner_class
-                  FROM dw.tdlive_xiaoe_order
+                  FROM ods.ods_xiaoe_order
                   WHERE order_state IN (1, 10, 11) --订单成功的
                     AND xiaoe_order_type != '开放API导入订单'
                     AND price > 0

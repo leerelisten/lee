@@ -82,7 +82,7 @@ from (select user_id
            , to_date(refund_created_at) refund_created --退款时间
            , order_state                               --订单状态
            , refund_money
-      from dw.tdlive_xiaoe_order
+      from ods.ods_xiaoe_order
       where xe_app_id = 'appkphtrc9e6132'
         and xiaoe_order_type <> '开放API导入订单'
         and price > 0

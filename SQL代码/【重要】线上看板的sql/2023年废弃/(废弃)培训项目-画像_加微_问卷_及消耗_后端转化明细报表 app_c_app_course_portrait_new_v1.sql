@@ -223,7 +223,7 @@ from (select 1 type_v1
                  , COUNT(DISTINCT IF(price > 0, xe_id, NULL)) xe_id_1
                  , sum(price - refund_money / 100)            yuan
                  , max(pay_time)                              pay_time
-            from dw.tdlive_xiaoe_order --小鹅通订单表
+            from ods.ods_xiaoe_order --小鹅通订单表
             where to_date(pay_time) <= date_sub(current_date, 1)
               and resource_type IN (6, 8) --正价课
               and order_state IN (1, 11)  --支付成功和部分退款
