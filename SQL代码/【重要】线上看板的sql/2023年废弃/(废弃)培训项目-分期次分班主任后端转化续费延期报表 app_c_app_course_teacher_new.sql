@@ -196,7 +196,7 @@ with tab_1 as (select case
 --end  price
          , count(distinct t1.member_id)                               cnt_1
          , count(distinct if(t1.new_class <> '', t1.member_id, null)) cnt_2
-    from dw.tdlive_crm_vip_apply_delay t1
+    from ods.ods_crm_vip_apply_delay t1
              left join ods.ods_xiaoe_member t2
                        on t1.member_id = t2.id
              left join ods.ods_xiaoe_order t3
@@ -233,7 +233,7 @@ with tab_1 as (select case
                     , t5.name
                     --,case when t3.order_state IN(1,10,11) and t3.resource_type IN (6, 8) then t3.price end price
                     , count(distinct t1.member_id) cnt_1
-               from dw.tdlive_crm_vip_apply_delay t1
+               from ods.ods_crm_vip_apply_delay t1
                         left join ods.ods_xiaoe_member t2
                                   on t1.member_id = t2.id
                         left join ods.ods_xiaoe_order t3

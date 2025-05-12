@@ -48,7 +48,7 @@ FROM (SELECT *
      ods.ods_xiaoe_member mb
      ON od.user_id = mb.xe_id
          --去掉od里延期的数据
-         LEFT JOIN dw.tdlive_crm_vip_apply_delay dl
+         LEFT JOIN ods.ods_crm_vip_apply_delay dl
                    ON mb.id = dl.member_id
                        AND od.owner_class = dl.curr_class
          LEFT JOIN

@@ -140,7 +140,7 @@ FROM (SELECT od.user_id
                          ON od.user_id = xm.xe_id
           -- 关联出延期前订单
                LEFT JOIN
-           dw.tdlive_crm_vip_apply_delay dl
+           ods.ods_crm_vip_apply_delay dl
            ON od.resource_id = dl.curr_class
                AND xm.id = dl.member_id
          -- 需要计算延期率，故原本那条要保留
@@ -148,7 +148,7 @@ FROM (SELECT od.user_id
      ) normal_user
          -- 再关联一次delay表，如果od表的resource_id是被延期之后的，则以delay表的延期班主任信息为主。
          LEFT JOIN
-     dw.tdlive_crm_vip_apply_delay dl2
+     ods.ods_crm_vip_apply_delay dl2
      ON normal_user.resource_id = dl2.new_class
          AND normal_user.member_id = dl2.member_id
          -- 正常订单关联vip_member，获取班主任信息。
@@ -191,10 +191,10 @@ WHERE hh.relate_member_id IS NULL
 --      ON od.user_id = mb.xe_id
 --          --TODO 换号+延期场景暂时无法统计
 --          --去掉od里延期的数据:将xiaoe_order里面延期前的课程匹配上的，与延期后的课程匹配上的都剔除
---          LEFT JOIN dw.tdlive_crm_vip_apply_delay dl
+--          LEFT JOIN ods.ods_crm_vip_apply_delay dl
 --                    ON mb.id = dl.member_id
 --                        AND od.resource_id = dl.curr_class
---          LEFT JOIN dw.tdlive_crm_vip_apply_delay dl2
+--          LEFT JOIN ods.ods_crm_vip_apply_delay dl2
 --                    ON mb.id = dl2.member_id
 --                        AND od.resource_id = dl2.new_class
 --     -- 在vip_member里面没有记录的，才是没有走认领的异常换号

@@ -42,7 +42,7 @@ with tab_1 AS
           , t4.name
           , count(distinct t3.member_id)     user_1 ---延期到本期次且已开课
 
-     from dw.tdlive_crm_vip_apply_delay t3
+     from ods.ods_crm_vip_apply_delay t3
 
               left join ods.ods_place_sales t4
                         on t3.new_class_sale_id = t4.id
@@ -94,7 +94,7 @@ with tab_1 AS
               left join ods.ods_place_sales t3
                         on t1.class_sales_id = t3.id
 
-              left join dw.tdlive_crm_vip_apply_delay t4
+              left join ods.ods_crm_vip_apply_delay t4
                         on t1.xiaoe_member_id = t4.member_id
 
               left join ods.ods_xiaoe_order t6
