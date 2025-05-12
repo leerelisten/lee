@@ -238,9 +238,9 @@ FROM (SELECT *
          LEFT JOIN
      ods.ods_place_sales ps
      ON ps.id = nm.class_sales_id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
                    ON ps.department = dept.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
                    ON ps.user_group = grp.id
     -- 2 购买炼气学员
          LEFT JOIN

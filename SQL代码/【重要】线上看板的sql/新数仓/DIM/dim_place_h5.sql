@@ -106,6 +106,6 @@ SELECT a.id
 FROM ods.ods_dim_place_h5 a
          LEFT JOIN
      (SELECT id, name
-      FROM dw.tdlive_crm_department_group
+      FROM ods.ods_crm_department_group
       WHERE parentid = 700) b
      ON a.ad_department = b.id

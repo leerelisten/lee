@@ -159,9 +159,9 @@ FROM (
                         and a.owner_class = f.xiaoe_order_resource_id
          left join ods.ods_place_sales e --获取销售名称 部门 组
                    on f.class_sales_id = e.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
                    ON e.department = dept.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
                    ON e.user_group = grp.id
 ;
 INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-04')

@@ -105,13 +105,13 @@ FROM (SELECT *
                    ON t1.member_id = t4.id
          LEFT JOIN ods.ods_xiaoe_member t5
                    ON t1.member_id = t5.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
                    ON t1.department = dept.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
                    ON t1.user_group = grp.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
                    ON ps.department = dept2.id
-         LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp2
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp2
                    ON ps.user_group = grp2.id;
 
 
