@@ -7,7 +7,7 @@ create temporary function city_parse as 'com.td.bigdata.udf.city.CityParse' usin
 -- alter table da.da_course_crm_userinfo change column col1 d_newuser string  comment '扩展-是否新用户(1新,2老),20230918开始';
 -- alter table da.da_course_crm_userinfo change column col2 d_toufang_source string comment '扩展-例子来源,20230918开始';
 
--- SELECT unicode2string(extra) FROM dw.tdlive_xiaoe_info_collect limit 10;
+-- SELECT unicode2string(extra) FROM ods.ods_xiaoe_info_collect limit 10;
 -- alter table da.da_course_crm_userinfo drop PARTITION(dt='2023-09-04');
 -- drop table da.da_course_crm_userinfo;
 set mapred.job.name="da_course_crm_userinfo#${datebuf}";
@@ -169,7 +169,7 @@ with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
                                                 , '性别', 'sex')
                                         , '职业', 'work') extra
                                     ,form_id
-                             from dw.tdlive_xiaoe_info_collect
+                             from ods.ods_xiaoe_info_collect
                              where form_id IN( 'in_aitPUzd9GWs37HZ5','in_jsSBKhDAmYgsERFQ','in_Yj5KZFMUVn66uoqw','in_V2MV5uHAnVyDbWPv','in_pKWDfqVi97kzsKRG','in_ugmjfklXOMiE6WQv','in_chJFUHyf7Ni0YUig','in_66151f08a42a9','in_662b8f0e7afd8')
 							 )t6
 							 )temp---2024-06-25 关联城市等级维表

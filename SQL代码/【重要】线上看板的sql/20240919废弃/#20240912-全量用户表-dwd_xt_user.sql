@@ -873,7 +873,7 @@ WITH base_user AS
 												WHEN form_name rLIKE '瑜伽' THEN '瑜伽' END
 										order by collect_time desc
 										) as rnum
-			FROM dw.tdlive_xiaoe_info_collect
+			FROM ods.ods_xiaoe_info_collect
 			WHERE form_id IN (
 					 'in_aitPUzd9GWs37HZ5'	-- 《古典舞训练营》入学档案
 					,'in_jsSBKhDAmYgsERFQ'	-- 武当秘传太极养生入学登记
