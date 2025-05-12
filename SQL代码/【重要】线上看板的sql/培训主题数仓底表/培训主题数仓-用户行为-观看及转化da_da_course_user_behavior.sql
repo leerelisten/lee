@@ -152,7 +152,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
            unix_timestamp(alive_stop_at) - unix_timestamp(alive_start_at) coursetime
             ,
            to_date(alive_start_at)                                        alive_start_at
-    from dw.tdlive_xiaoe_live
+    from ods.ods_xiaoe_live
     where is_deleted=0
     ) a left join (select xe_id courseid, replace(replace(label_name,'L','D'),'A','D') courseday
           from ods.ods_xiaoe_special

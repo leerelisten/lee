@@ -92,7 +92,7 @@ WITH base AS
         FROM (SELECT xe_id                                                          courseid --小课
                    , UNIX_TIMESTAMP(alive_stop_at) - UNIX_TIMESTAMP(alive_start_at) coursetime
                    , TO_DATE(alive_start_at)                                        alive_start_at
-              FROM dw.tdlive_xiaoe_live
+              FROM ods.ods_xiaoe_live
               WHERE is_deleted = 0) a
                  LEFT JOIN
              (SELECT xe_id                                            courseid

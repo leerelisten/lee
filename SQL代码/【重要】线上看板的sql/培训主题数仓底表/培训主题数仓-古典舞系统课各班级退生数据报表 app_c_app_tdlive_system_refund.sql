@@ -104,7 +104,7 @@ from (select user_id
                LEFT JOIN ods.ods_xiaoe_relation AS sr ON r.resource_id = sr.goods_id
                LEFT JOIN ods.ods_xiaoe_special AS s ON s.xe_id = sr.resource_id
                LEFT JOIN ods.ods_xiaoe_special as srs ON srs.xe_id = r.goods_id
-               LEFT JOIN dw.tdlive_xiaoe_live AS l ON sr.resource_id = l.xe_id
+               LEFT JOIN ods.ods_xiaoe_live AS l ON sr.resource_id = l.xe_id
       WHERE r.goods_type = 8
         and s.is_deleted = 0
         and l.alive_start_at is not NULL
