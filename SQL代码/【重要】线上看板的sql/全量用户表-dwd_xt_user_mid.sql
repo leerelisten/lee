@@ -95,6 +95,7 @@ SET hive.exec.parallel.thread.number=12;
 -- 腾讯账户计划解析办法可能需要调整qz_gdt|gdt_vid,先和click表中的clickid关联,然后再和click表中report_link中的request_id|impression_id关联
 
 
+drop TABLE IF EXISTS chage_id;
 CREATE TEMPORARY TABLE chage_id AS
 SELECT a.ex_unionid
      --, a.sales_id
@@ -102,11 +103,11 @@ SELECT a.ex_unionid
      , MIN(b.created_at) AS created_at
 FROM (SELECT ex_unionid, member_id, special_id, sales_id FROM dw.dws_place_order_firstsale) a
          LEFT JOIN
-     dw.tdlive_place_sales c
+     ods.ods_place_sales c
      ON a.sales_id = c.id
          LEFT JOIN
      (SELECT *
-      FROM dw.tdlive_place_contact
+      FROM ods.ods_place_contact
       WHERE ex_unionid IS NOT NULL
         AND ex_unionid <> '') b
      ON a.ex_unionid = b.ex_unionid
@@ -115,9 +116,9 @@ GROUP BY a.ex_unionid
        --, a.sales_id
        , a.special_id;
 
-WITH base_user_row_data
-    AS
-    (SELECT t1.id
+drop TABLE IF EXISTS base_user_row_data;
+CREATE TEMPORARY TABLE base_user_row_data as
+   SELECT t1.id
           , t1.member_id
           , t3.cat
           , t1.platform
@@ -185,26 +186,32 @@ WITH base_user_row_data
           , t1.mch_id
           , t5.xe_id
           , t2.corp_userid
-     FROM (SELECT * FROM dw.tdlive_place_order_dt WHERE dt = '${datebuf}') t1
-              LEFT JOIN dw.tdlive_place_sales t2
+     FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
+              LEFT JOIN ods.ods_place_sales t2
                         ON t1.sales_id = t2.id
               INNER JOIN dwd.dwd_xiaoe_special t3
                          ON t1.special_id = t3.special_id
               LEFT JOIN dwd.dwd_place_sales ps
                         ON t2.id = ps.id
-              LEFT JOIN dw.tdlive_place_member t4
+              LEFT JOIN ods.ods_place_member t4
                         ON t1.member_id = t4.id
-              LEFT JOIN dw.tdlive_xiaoe_member t5
+              LEFT JOIN ods.ods_xiaoe_member t5
                         ON t1.member_id = t5.id
-              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept
+              LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
                         ON t1.department = dept.id
-              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp
+              LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
                         ON t1.user_group = grp.id
-              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
+              LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept2 -- 0309 ~0313 销售使用最新的部门
                         ON t2.department = dept2.id
-              LEFT JOIN (SELECT * FROM dw.tdlive_crm_department_group WHERE parentid != 0) grp2
-                        ON t2.user_group = grp2.id)
-   , base_user AS (SELECT t1.id
+              LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp2
+                        ON t2.user_group = grp2.id
+
+;
+
+
+DROP TABLE IF EXISTS base_user;
+CREATE TEMPORARY TABLE base_user as
+SELECT t1.id
                         , t1.member_id
                         , t1.platform
                         , t1.h5_id
@@ -261,11 +268,13 @@ WITH base_user_row_data
                                           AND t1.goods_name = ai.goods_name
                             LEFT JOIN dim.dim_sales_ai_250321_temp tmp -- 20250320增加陈雪萍AI标签
                                       ON t1.goods_name = tmp.goods_name
-                                          AND t1.sales_real_name = tmp.sales_real_name)
+                                          AND t1.sales_real_name = tmp.sales_real_name
+;
 
 -- 20240912 汤文奇 将加微的处理逻辑前置，后面头条直播例子解析会用到加微时间
-   , base_user_add_wx AS
-    ( -- 添加加微时间
+DROP  TABLE IF EXISTS base_user_add_wx;
+CREATE TEMPORARY TABLE base_user_add_wx AS
+  -- 添加加微时间
         SELECT t1.id
              , t1.member_id
              , t1.platform
@@ -313,7 +322,7 @@ WITH base_user_row_data
                  LEFT JOIN (SELECT ex_unionid
                                  , userid
                                  , MIN(created_at) AS created_at -- 取用户微信+销售id的首次加微时间
-                            FROM dw.tdlive_place_contact
+                            FROM ods.ods_place_contact
                             WHERE ex_unionid IS NOT NULL
                               AND ex_unionid <> ''
                             GROUP BY ex_unionid
@@ -323,14 +332,16 @@ WITH base_user_row_data
                  LEFT JOIN (SELECT ex_unionid
                                  , MAX(wx_relation_status) AS wx_rel_status
                                  , MIN(created_at)         AS created_at -- 取用户微信的首次加微时间
-                            FROM dw.tdlive_place_contact
+                            FROM ods.ods_place_contact
                             WHERE ex_unionid IS NOT NULL
                               AND ex_unionid <> ''
                             GROUP BY ex_unionid) t3
-                           ON t1.unionid = t3.ex_unionid)
+                           ON t1.unionid = t3.ex_unionid
+;
 
-   , base_user_add_adid AS
-    ( -- 补充百度、抖音的计划id，腾讯的计划id和素材id
+DROP TABLE IF EXISTS base_user_add_adid;
+CREATE TEMPORARY TABLE base_user_add_adid  AS
+    -- 补充百度、抖音的计划id，腾讯的计划id和素材id
         SELECT id
              , member_id
              , platform
@@ -440,7 +451,7 @@ WITH base_user_row_data
                          , GET_JSON_OBJECT(report_link_json, '$.pid')                         adid
                          , GET_JSON_OBJECT(report_link_json, '$.aid')                         baidu_sucai_id
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.pid') IS NOT NULL
                       AND platform = 'baidu') temp
@@ -453,7 +464,7 @@ WITH base_user_row_data
                                           '')                                                 tx_sucai_id
                          , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
                       AND platform = 'tencent') temp
@@ -466,7 +477,7 @@ WITH base_user_row_data
                          , GET_JSON_OBJECT(report_link_json, '$.impression_id')               impression_id
                          , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
                       AND platform = 'tencent') temp
@@ -479,7 +490,7 @@ WITH base_user_row_data
                          , GET_JSON_OBJECT(report_link_json, '$.request_id')                  request_id
                          , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
                       AND platform = 'tencent') temp
@@ -491,12 +502,13 @@ WITH base_user_row_data
                          , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
                          , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                    FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                    FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
                       AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
                       AND platform = 'douyin') temp
               WHERE rank = 1) t4
-             ON t1.clickid = t4.click_id)
+             ON t1.clickid = t4.click_id
+;
 -- 20240902 全部使用线上维表
 -- , mid_v1 AS -- 关联h5手工维表
 -- (
@@ -573,8 +585,10 @@ WITH base_user_row_data
 -- 	AND t1.dbt_live_aid_formtype = t2.dbt_live_aid_formtype
 -- 	WHERE t1.h5_id <= 295
 -- )
-   , mid_v2 AS -- 关联h5线上维表
-    (SELECT t1.id
+-- 关联h5线上维表
+DROP TABLE IF EXISTS  mid_v2;
+CREATE TEMPORARY TABLE mid_v2 AS
+    SELECT t1.id
           , t1.member_id
           , t1.platform
           , t1.h5_id
@@ -658,20 +672,23 @@ WITH base_user_row_data
                       , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY updated_at DESC)                  row_1            --取更新后的最新一条
                  FROM dim.dim_place_h5 h5
                           LEFT JOIN (SELECT full_name, long_name
-                                     FROM dw.tdlive_place_config
+                                     FROM ods.ods_place_config
                                      WHERE type = 'platform'
                                        AND parent_name = '') pltf
                                     ON h5.platform = pltf.full_name
                           LEFT JOIN (SELECT full_name, long_name
-                                     FROM dw.tdlive_place_config
+                                     FROM ods.ods_place_config
                                      WHERE type = 'link_type') lt
                                     ON h5.link_type = lt.full_name
                  WHERE TO_DATE(updated_at) <= '${datebuf}') tt
            WHERE row_1 = 1) t2
-          ON t1.h5_id = t2.h5_id)
+          ON t1.h5_id = t2.h5_id
+;
    -- 24.10.16新增几个不解析的账号
-   , mid_v3 AS -- 合并并补充账户id
-    (SELECT t0.*
+   -- 合并并补充账户id
+DROP TABLE IF EXISTS mid_v3;
+CREATE TEMPORARY TABLE  mid_v3 AS
+    SELECT t0.*
           , t6.country_code
      FROM (SELECT t1.id
                 , t1.member_id
@@ -884,7 +901,7 @@ WITH base_user_row_data
                                WHERE place_order_id != 0
                                  AND event_type = 'EVENT_ADD_WX') t33
                               ON t1.id = t33.place_order_id*/
-                    LEFT JOIN dw.tdlive_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
+                    LEFT JOIN ods.ods_place_report_log t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
                               ON t1.member_id = t3.member_id
                                   AND t3.created_at >= t1.wx_add_time
                                   AND t3.created_at >= t1.created_at
@@ -896,7 +913,7 @@ WITH base_user_row_data
                             , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
                             , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
                             , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-                       FROM dw.hd2016_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+                       FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                        WHERE click_id IS NOT NULL
                          AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
                          AND platform = 'douyin') temp
@@ -916,10 +933,14 @@ WITH base_user_row_data
            FROM ods.ods_geotargets
           ) t6
           ON t0.loc_physical_ms = t6.criteria_id
-     WHERE t0.rn = 1)
+     WHERE t0.rn = 1
+;
 
-   , mid_v4 AS -- 关联xiaoe_member和问卷表获取问卷信息
-    (SELECT t1.*
+-- 关联xiaoe_member和问卷表获取问卷信息
+DROP TABLE IF EXISTS mid_v4;
+CREATE TEMPORARY TABLE  mid_v4 AS
+
+    SELECT t1.*
           , REGEXP_REPLACE(t2.contact_ex_nickname, '\n|\t|\r', '')           contact_ex_nickname
           , CASE
                 WHEN t2.is_get_ticket = 2 AND
@@ -938,11 +959,13 @@ WITH base_user_row_data
           , NVL(t3.collect_time, '未填写')                                   collect_time
           , NVL(t3.extra_original, '未填写')                                 extra
      FROM mid_v3 t1
-              LEFT JOIN dw.tdlive_xiaoe_member t2
+              LEFT JOIN ods.ods_xiaoe_member t2
                         ON t1.member_id = t2.id
               LEFT JOIN (SELECT * FROM dw.dws_sale_questionnaire_day WHERE dt = '${datebuf}') t3
                         ON t2.xe_id = t3.xe_id
-                            AND t1.cat = t3.form_cat)
+                            AND t1.cat = t3.form_cat
+;
+
 /* ,mid_v5 as
 ( -- 添加加微时间
 	select   t1.member_id
