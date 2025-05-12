@@ -604,7 +604,7 @@ WITH base_user AS
 				   ,if(mobile_show IN(1,2),'有手机号','无手机号') mobile
 				   ,concat(cast(CASE WHEN pmod(price,100) = 0 THEN cast(round(price/100,0) AS int) ELSE cast(round(price/100,2) AS string) END AS string),'元') price
 			       ,ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY  updated_at DESC) row_1 --取更新后的最新一条
-			FROM dw.tdlive_dim_place_h5
+			FROM ods.ods_dim_place_h5
 			WHERE to_date(updated_at) <= '${datebuf}'
 		)tt
 		WHERE row_1 = 1
