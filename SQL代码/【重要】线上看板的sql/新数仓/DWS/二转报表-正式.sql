@@ -16,7 +16,7 @@ FROM (SELECT *
       WHERE type IN (12, 18)
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN
-     dw.tdlive_xiaoe_vip_member vm
+     ods.ods_xiaoe_vip_member vm
      ON xc.resource_id = vm.xiaoe_order_resource_id
          LEFT JOIN
      dw.tdlive_xiaoe_member mb
@@ -52,7 +52,7 @@ FROM (SELECT *
                    ON mb.id = dl.member_id
                        AND od.owner_class = dl.curr_class
          LEFT JOIN
-     dw.tdlive_xiaoe_vip_member vm
+     ods.ods_xiaoe_vip_member vm
      ON od.owner_class = vm.xiaoe_order_resource_id AND vm.xiaoe_member_id = mb.id
 WHERE dl.member_id IS NULL
   AND vm.xiaoe_member_id IS NULL

@@ -400,7 +400,7 @@ from base_v3 t1
      on t1.h5_id = t2.id
          left join
      (select xe_id, goods_name
-      from dw.tdlive_xiaoe_special
+      from ods.ods_xiaoe_special
       group by xe_id, goods_name) t3
      on t1.special_id = t3.xe_id
 left join --20240108增加百度投放id信息

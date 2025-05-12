@@ -115,7 +115,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
           from dw.tdlive_xiaoe_member) t1
              left join
          (select xe_id goods_id, goods_name
-          from dw.tdlive_xiaoe_special
+          from ods.ods_xiaoe_special
           group by xe_id, goods_name) t2
          on t1.goods_id = t2.goods_id)
 
@@ -155,7 +155,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
     from dw.tdlive_xiaoe_live
     where is_deleted=0
     ) a left join (select xe_id courseid, replace(replace(label_name,'L','D'),'A','D') courseday
-          from dw.tdlive_xiaoe_special
+          from ods.ods_xiaoe_special
           group by xe_id, replace(replace(label_name,'L','D'),'A','D')) b
     on a.courseid=b.courseid
     group by a.courseid,b.courseday,a.coursetime,a.alive_start_at
@@ -187,7 +187,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                         , resource_id          courseid
                         , max(total_play_time) total_play_time
                         , max(homework_status) homework_status
-                   from dw.tdlive_xiaoe_special_course
+                   from ods.ods_xiaoe_special_course
                    group by member_id, special_xe_id, resource_id)
 
    , watch as (select member_id,
@@ -413,7 +413,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                     left join
                 (
 				select xe_id goods_id, goods_name
-                 from dw.tdlive_xiaoe_special
+                 from ods.ods_xiaoe_special
                  group by xe_id, goods_name
 				 ) r4
                 on r2.goods_id = r4.goods_id
@@ -479,7 +479,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                             else '其他'
                             end buy_course_class
                  from (select xiaoe_order_resource_id goods_id, class_sales_id user_group
-                       from dw.tdlive_xiaoe_vip_member
+                       from ods.ods_xiaoe_vip_member
                        group by xiaoe_order_resource_id, class_sales_id) temp) r5
                 on r2.goods_id = r5.goods_id
                     left join (select id, ifcollect

@@ -73,7 +73,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
      ) b
      ON a.relate_member_id = b.xiaoe_member_id
 WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
@@ -152,7 +152,7 @@ FROM (SELECT od.user_id
      ON normal_user.resource_id = dl2.new_class
          AND normal_user.member_id = dl2.member_id
          -- 正常订单关联vip_member，获取班主任信息。
-         LEFT JOIN dw.tdlive_xiaoe_vip_member vm
+         LEFT JOIN ods.ods_xiaoe_vip_member vm
                    ON normal_user.member_id = vm.xiaoe_member_id AND
                       normal_user.resource_id = vm.xiaoe_order_resource_id
 --     排除掉换号后member_id  例子跟订单逻辑保持一致保留换号前做关联
@@ -199,7 +199,7 @@ WHERE hh.relate_member_id IS NULL
 --                        AND od.resource_id = dl2.new_class
 --     -- 在vip_member里面没有记录的，才是没有走认领的异常换号
 --          LEFT JOIN
---      dw.tdlive_xiaoe_vip_member vm
+--      ods.ods_xiaoe_vip_member vm
 --      ON od.owner_class = vm.xiaoe_order_resource_id AND vm.xiaoe_member_id = mb.id
 -- WHERE dl.member_id IS NULL
 --   AND dl2.member_id IS NULL

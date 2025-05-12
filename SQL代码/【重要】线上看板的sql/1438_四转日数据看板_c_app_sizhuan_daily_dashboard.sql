@@ -58,7 +58,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
      ) b
      ON a.relate_member_id = b.xiaoe_member_id
 WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
@@ -125,7 +125,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
          WHERE order_state <> 10 --剔除全额退款 -- 订单状态成功 1成功 11部分退款 10全部退款 5审批中 2审批失败
            AND delay_status = 0 --延期选正常
      )a LEFT JOIN change_account_data b  --关联换号数据 排除掉换号后对应的例子 保留换号前例子
@@ -140,7 +140,7 @@ DROP TABLE xiaoe_order;
 CREATE TEMPORARY TABLE xiaoe_order AS
 select a.*, c.goods_name
 from ods.ods_xiaoe_order_dt a
-         left join dw.tdlive_xiaoe_special c
+         left join ods.ods_xiaoe_special c
                    on a.resource_id = c.xe_id
 where a.dt = '${datebuf}'
   and a.resource_type in ( '8', '100008')

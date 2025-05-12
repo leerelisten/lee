@@ -92,7 +92,7 @@ FROM (SELECT *
                  , sys_version
                  , sys_shop_id
                  , ROW_NUMBER() OVER (PARTITION BY xe_id ORDER BY id DESC) AS rn
-            FROM dw.tdlive_xiaoe_special
+            FROM ods.ods_xiaoe_special
             WHERE goods_name NOT RLIKE '定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架|勿动|属于'
 -- 剔除单节课程
               AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
@@ -171,7 +171,7 @@ FROM xiaoe_special_1 xs
                  , xl.alive_start_at
                  , xl.alive_stop_at
                  , ROW_NUMBER() OVER (PARTITION BY xr.goods_id ORDER BY xl.alive_start_at DESC) AS rnk
-            FROM dw.tdlive_xiaoe_special xs
+            FROM ods.ods_xiaoe_special xs
                      LEFT JOIN
                  dwd.dwd_xiaoe_relation xr
                  ON xs.xe_id = xr.resource_id

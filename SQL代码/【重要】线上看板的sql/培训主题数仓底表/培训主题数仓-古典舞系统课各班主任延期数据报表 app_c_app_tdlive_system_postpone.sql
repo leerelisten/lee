@@ -45,7 +45,7 @@ with tab_1 as (select case
                     , t2.title
                     , t3.name
                     , count(distinct t4.user_id) user_1
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join dw.tdlive_place_sales t3
@@ -85,7 +85,7 @@ with tab_1 as (select case
                     , t3.name
                     , count(distinct if(t4.order_state IN (10, 11) AND t4.refund_money <> 4000, t4.user_id,
                                         null))                                                            user_2 ---退费学员数
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
 
@@ -136,7 +136,7 @@ with tab_1 as (select case
                   if(t6.order_state IN (10, 11) AND t6.refund_money <> 4000 and t4.member_id is not null, t4.member_id,
                      null))                                                                         user_4--延期且退费学员
 
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
 
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
@@ -184,7 +184,7 @@ with tab_1 as (select case
           , count(distinct
                   if(t4.member_id is not null and t4.new_class is not null and t4.new_class <> '', t4.member_id,
                      null)) user_5 ---已开课延期学员
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
 
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
@@ -236,7 +236,7 @@ with tab_1 as (select case
                                   and t4.new_class <> ''
             , t4.member_id, null)) user_6---延期到其他期次且已开课
 
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
 
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
@@ -453,7 +453,7 @@ from tab_7 a
      (select t2.title
            , t3.name
            , count(distinct t4.user_id) user_8 ---付费学员数
-      from dw.tdlive_xiaoe_vip_member t1
+      from ods.ods_xiaoe_vip_member t1
                left join dw.tdlive_xiaoe_class t2
                          on t1.class_id = t2.id
 

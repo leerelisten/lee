@@ -51,7 +51,7 @@ SELECT t1.xe_id
      , NVL(t3.order_amount, 0)                                                                      AS unit_pay_sum
 
 FROM (SELECT *
-      FROM dw.tdlive_xiaoe_special
+      FROM ods.ods_xiaoe_special
       WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享'
         AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
         AND is_deleted = 0
@@ -59,7 +59,7 @@ FROM (SELECT *
       UNION
       -- 添加道门八段锦课程正价课
       SELECT a.*
-      FROM dw.tdlive_xiaoe_special a
+      FROM ods.ods_xiaoe_special a
                LEFT JOIN
            dw.tdlive_xiaoe_class b
            ON a.xe_id = b.resource_id
@@ -67,7 +67,7 @@ FROM (SELECT *
       union all
 --添加女儿情 中国舞
       SELECT a.*
-      FROM dw.tdlive_xiaoe_special a
+      FROM ods.ods_xiaoe_special a
                LEFT JOIN
            dw.tdlive_xiaoe_class b
            ON a.xe_id = b.resource_id

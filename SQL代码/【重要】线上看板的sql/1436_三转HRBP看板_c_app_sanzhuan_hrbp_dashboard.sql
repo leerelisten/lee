@@ -55,7 +55,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
      ) b
      ON a.relate_member_id = b.xiaoe_member_id
 WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
@@ -122,7 +122,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
          WHERE order_state = 1 -- 订单状态成功
            AND delay_status = 0
      ) a
@@ -144,7 +144,7 @@ select a.*, b.id as member_id, c.goods_name
 from ods.ods_xiaoe_order_dt a
          left join dw.tdlive_xiaoe_member b
                    on a.user_id = b.xe_id
-         left join dw.tdlive_xiaoe_special c
+         left join ods.ods_xiaoe_special c
                    on a.resource_id = c.xe_id
 where a.dt = '${datebuf}'
   and a.resource_type in ('6', '100006', '8', '41', '100008')

@@ -141,7 +141,7 @@ WITH tab_1 AS
 		FROM dw.tdlive_xiaoe_member t1
 		LEFT JOIN dw.tdlive_place_sales t2
 		ON t1.sales_id = t2.id
-		LEFT JOIN dw.tdlive_xiaoe_special t3
+		LEFT JOIN ods.ods_xiaoe_special t3
 		ON t1.special_id = t3.xe_id
 		WHERE t1.xe_app_id IN ('appcafhwq5q8671', 'appkphtrc9e6132')
 		AND t3.goods_name LIKE '%训练营%'
@@ -220,11 +220,11 @@ WITH tab_1 AS
 		       ,'未填写' basics_gudian
 		       ,'未填写' cause_taiji --2024-06-26新增
 		FROM dw.tdlive_place_member t1
-		LEFT JOIN dw.tdlive_place_order t2
+		LEFT JOIN ods.ods_place_order t2
 		ON t2.member_id = t1.id
 		LEFT JOIN dw.tdlive_place_sales t3
 		ON t1.sales_id = t3.id
-		LEFT JOIN dw.tdlive_xiaoe_special t4
+		LEFT JOIN ods.ods_xiaoe_special t4
 		ON t1.special_id = t4.xe_id
 		LEFT JOIN dw.tdlive_place_h5 t5
 		ON t1.h5_id = t5.id

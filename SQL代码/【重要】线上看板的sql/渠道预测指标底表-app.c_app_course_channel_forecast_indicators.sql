@@ -69,8 +69,8 @@ SET mapreduce.reduce.memory.mb=8192;
 
 SET hive.execution.engine = tez;
 WITH tmp1 AS (SELECT m.member_id
-              FROM dw.tdlive_xiaoe_special_member_relation m
-                       LEFT JOIN dw.tdlive_xiaoe_special xs
+              FROM ods.ods_xiaoe_special_member_relation m
+                       LEFT JOIN ods.ods_xiaoe_special xs
                                  ON m.special_xe_id = xs.xe_id
               WHERE xs.goods_name LIKE '%训练营%'
                 AND xs.goods_name NOT LIKE '%老学员%'
@@ -209,8 +209,8 @@ WITH tmp1 AS (SELECT m.member_id
                          FROM (SELECT m.special_xe_id                                                     AS special_id
                                     , m.member_id
                                     , ROW_NUMBER() OVER (PARTITION BY m.member_id ORDER BY m.addtime ASC) AS rnum
-                               FROM dw.tdlive_xiaoe_special_member_relation m -- 学员和专栏关系
-                                        LEFT JOIN dw.tdlive_xiaoe_special xs
+                               FROM ods.ods_xiaoe_special_member_relation m -- 学员和专栏关系
+                                        LEFT JOIN ods.ods_xiaoe_special xs
                                                   ON m.special_xe_id = xs.xe_id
                                WHERE xs.goods_name LIKE '%训练营%'
                                  AND xs.goods_name NOT LIKE '%老学员%'
