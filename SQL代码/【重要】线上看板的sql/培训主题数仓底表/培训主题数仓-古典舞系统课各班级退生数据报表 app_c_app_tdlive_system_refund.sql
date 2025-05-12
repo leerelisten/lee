@@ -100,8 +100,8 @@ from (select user_id
              srs.goods_name,
              regexp_extract(replace(replace(s.goods_name, '【', '('), '】', ')'), '\\(([^\\)]+)\\)', 1) goods_names,
              min(to_date(l.alive_start_at)) AS                                                        live__time
-      FROM dw.tdlive_xiaoe_relation AS r
-               LEFT JOIN dw.tdlive_xiaoe_relation AS sr ON r.resource_id = sr.goods_id
+      FROM ods.ods_xiaoe_relation AS r
+               LEFT JOIN ods.ods_xiaoe_relation AS sr ON r.resource_id = sr.goods_id
                LEFT JOIN dw.tdlive_xiaoe_special AS s ON s.xe_id = sr.resource_id
                LEFT JOIN dw.tdlive_xiaoe_special as srs ON srs.xe_id = r.goods_id
                LEFT JOIN dw.tdlive_xiaoe_live AS l ON sr.resource_id = l.xe_id

@@ -118,7 +118,7 @@ WITH base AS
           , MIN(IF(t3.courseday = 'D1', alive_start_at, '9999-99-99')) begindt
      FROM (SELECT goods_id
                 , resource_id courseid
-           FROM dw.tdlive_xiaoe_relation
+           FROM ods.ods_xiaoe_relation
            WHERE is_deleted = 0
            GROUP BY goods_id
                   , resource_id) t1

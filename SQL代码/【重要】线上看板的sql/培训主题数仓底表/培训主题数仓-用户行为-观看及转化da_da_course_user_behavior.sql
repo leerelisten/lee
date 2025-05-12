@@ -175,7 +175,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                        sum(if(t3.courseday = 'D7', coursetime, 0))                coursetime_d7
                         ,
                        min(if(t3.courseday = 'D1', alive_start_at, '9999-99-99')) begindt
-                from (select goods_id, resource_id courseid from dw.tdlive_xiaoe_relation
+                from (select goods_id, resource_id courseid from ods.ods_xiaoe_relation
                            where is_deleted=0
                          group by goods_id, resource_id) t1
                          join course_raw t3--courseid,courseday,coursetime
