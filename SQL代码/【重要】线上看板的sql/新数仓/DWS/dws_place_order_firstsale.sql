@@ -34,7 +34,7 @@ GROUP BY ex_unionid;
 --       FROM (SELECT a.ex_unionid, b.id AS member_id
 --             FROM aaa a
 --                      LEFT JOIN
---                      (SELECT * FROM dw.tdlive_place_member) b
+--                      (SELECT * FROM ods.ods_place_member) b
 --                      ON a.ex_unionid = b.unionid
 --             GROUP BY a.ex_unionid, b.id) aa
 --                LEFT JOIN (SELECT *
@@ -56,7 +56,7 @@ SELECT aa.ex_unionid
 FROM (SELECT a.ex_unionid, b.id AS member_id
       FROM aaa a
                LEFT JOIN
-               (SELECT * FROM dw.tdlive_place_member) b
+               (SELECT * FROM ods.ods_place_member) b
                ON a.ex_unionid = b.unionid
       GROUP BY a.ex_unionid, b.id) aa
          LEFT JOIN

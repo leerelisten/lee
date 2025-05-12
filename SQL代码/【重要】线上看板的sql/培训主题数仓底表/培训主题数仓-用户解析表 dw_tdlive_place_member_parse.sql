@@ -164,7 +164,7 @@ WITH place_order AS
                    , t1.p_source                                 source
                    , ''                                          tx_sucai_id
               FROM (SELECT *
-                    FROM dw.tdlive_place_member --课程用户表
+                    FROM ods.ods_place_member --课程用户表
                     WHERE TO_DATE(created_at) <= '${datebuf}'
                       AND h5_id <> 1) t1
                        LEFT JOIN log_choose t2

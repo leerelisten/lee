@@ -216,7 +216,7 @@ WITH base_user AS
 	ON t1.sales_id = t2.id
 	LEFT JOIN ods.ods_xiaoe_special t3
 	ON t1.special_id = t3.xe_id
-	LEFT JOIN dw.tdlive_place_member t4
+	LEFT JOIN ods.ods_place_member t4
 	ON t1.member_id = t4.id
 	-- where t4.id is not null -- 必须记录在place_member中
 	-- WHERE t1.dt = '${datebuf}'

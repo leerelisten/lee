@@ -101,7 +101,7 @@ FROM (SELECT *
                    ON t1.sales_id = ps.id
          INNER JOIN dwd.dwd_xiaoe_special t3
                     ON t1.special_id = t3.special_id
-         LEFT JOIN dw.tdlive_place_member t4
+         LEFT JOIN ods.ods_place_member t4
                    ON t1.member_id = t4.id
          LEFT JOIN ods.ods_xiaoe_member t5
                    ON t1.member_id = t5.id
