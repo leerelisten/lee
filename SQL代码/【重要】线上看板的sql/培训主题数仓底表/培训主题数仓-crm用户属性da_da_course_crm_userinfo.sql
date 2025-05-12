@@ -93,7 +93,7 @@ set hive.merge.mapredfiles = true;
 
 with zhuanlan as (select a.member_id, b.goods_name,a.special_xe_id
                   from (SELECT member_id, special_xe_id
-                        FROM dw.tdlive_xiaoe_special_member_relation) a
+                        FROM ods.ods_xiaoe_special_member_relation) a
                            join
                        (select xe_id, goods_name
                         from ods.ods_xiaoe_special
