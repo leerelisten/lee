@@ -61,7 +61,7 @@ SELECT id
      , big_course_status
      , delay_status
      , show_delay
-FROM dw.tdlive_xiaoe_vip_member
+FROM ods.ods_xiaoe_vip_member
 -- 去除测试账号
 WHERE xiaoe_member_id NOT IN (
                               '1948363',

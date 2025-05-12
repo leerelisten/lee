@@ -52,7 +52,7 @@ with tab_1 as (select case
                     , count(distinct if(t2.order_state IN (10, 11) and t2.resource_type IN (6, 8),
                                         t0.xiaoe_member_id, null))                                       cnt_3
                     , sum(if(t2.order_state IN (10, 11) and t2.resource_type IN (6, 8), t2.price, 0))    cnt_4
-               from dw.tdlive_xiaoe_vip_member t0
+               from ods.ods_xiaoe_vip_member t0
                         left join dw.tdlive_xiaoe_member t1
                                   on t0.xiaoe_member_id = t1.id
                         left join dw.tdlive_xiaoe_order t2
@@ -110,7 +110,7 @@ with tab_1 as (select case
                               when t2.title like '%42天%' then
                                   case when t5.title like '%56天%' then t5.price else 0 end
                               else 0 end)               sum_1
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join dw.tdlive_place_sales t3
@@ -150,7 +150,7 @@ with tab_1 as (select case
                               when t2.title like '%系统课%' then
                                   case when t5.type = 5 then t5.price else 0 end
                               else 0 end)               sum_1
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join dw.tdlive_place_sales t3

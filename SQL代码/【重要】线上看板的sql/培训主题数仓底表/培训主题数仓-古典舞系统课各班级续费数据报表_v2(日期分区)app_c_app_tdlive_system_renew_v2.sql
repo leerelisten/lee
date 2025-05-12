@@ -86,7 +86,7 @@ with tab_1 AS
                                   and t4.new_class <> ''
             , t4.member_id, null))        user_2---延期到其他期次且已开课
 
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
 
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
@@ -129,7 +129,7 @@ with tab_1 AS
             end                        types
           , t3.name
           , count(distinct t4.user_id) user_3 --付费学员
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
               left join dw.tdlive_place_sales t3
@@ -164,7 +164,7 @@ with tab_1 AS
             end                           types
           , t3.name
           , count(distinct t4.user_id)    user_4--退费学员
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
               left join dw.tdlive_place_sales t3
@@ -199,7 +199,7 @@ with tab_1 AS
                from (select t2.title
                           , t3.name
                           , t4.user_id
-                     from dw.tdlive_xiaoe_vip_member t1
+                     from ods.ods_xiaoe_vip_member t1
                               left join dw.tdlive_xiaoe_class t2
                                         on t1.class_id = t2.id
 
@@ -247,7 +247,7 @@ with tab_1 AS
                from (select t2.title
                           , t3.name
                           , t4.user_id
-                     from dw.tdlive_xiaoe_vip_member t1
+                     from ods.ods_xiaoe_vip_member t1
                               left join dw.tdlive_xiaoe_class t2
                                         on t1.class_id = t2.id
 

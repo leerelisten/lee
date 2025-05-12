@@ -88,7 +88,7 @@ from (select user_id
         and price > 0
         and resource_type = 8) t1
          left join
-     dw.tdlive_xiaoe_vip_member t2
+     ods.ods_xiaoe_vip_member t2
      on t1.xe_id = t2.xiaoe_order_id
          left join dw.tdlive_xiaoe_class t3
                    on t2.class_id = t3.id

@@ -154,7 +154,7 @@ FROM (
                    on a.owner_class = c.xe_id
          left join dw.tdlive_xiaoe_member d --获取member_id、mobile、sales_id
                    on a.user_id = d.xe_id
-         left join  dw.tdlive_xiaoe_vip_member f
+         left join  ods.ods_xiaoe_vip_member f
                     on d.id = f.xiaoe_member_id
                         and a.owner_class = f.xiaoe_order_resource_id
          left join dw.tdlive_place_sales e --获取销售名称 部门 组

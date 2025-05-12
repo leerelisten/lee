@@ -40,7 +40,7 @@ set hive.execution.engine = tez;
 with tab_1 as (select t2.title
                     , t3.name
                     , count(distinct t4.user_id) user_1
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join dw.tdlive_place_sales t3
@@ -63,7 +63,7 @@ with tab_1 as (select t2.title
                     , t2.title
                     , t3.name
                     , count(distinct t4.user_id) user_2
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
                         left join dw.tdlive_place_sales t3
@@ -88,7 +88,7 @@ with tab_1 as (select t2.title
                     , t3.name
                     , count(distinct if(t4.order_state IN (10, 11) AND t4.refund_money <> 4000, t4.user_id,
                                         null))                                                            user_3 ---退费学员数
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
 
@@ -117,7 +117,7 @@ with tab_1 as (select t2.title
           , t2.title
           , t3.name
           , count(distinct if(t4.member_id is not null, t4.member_id, null)) user_4 ---已延期学员
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
 
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
@@ -156,7 +156,7 @@ with tab_1 as (select t2.title
                                   and t4.new_class <> ''
             , t4.member_id, null))           user_5---延期到其他期次且已开课
 
-     from dw.tdlive_xiaoe_vip_member t1
+     from ods.ods_xiaoe_vip_member t1
 
               left join dw.tdlive_xiaoe_class t2
                         on t1.class_id = t2.id
@@ -225,7 +225,7 @@ with tab_1 as (select t2.title
                     , t2.title
                     , t3.name
                     , count(distinct t1.xiaoe_member_id) user_7
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
 
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id
@@ -259,7 +259,7 @@ with tab_1 as (select t2.title
                     , t2.title
                     , t3.name
                     , count(distinct t4.member_id) user_8
-               from dw.tdlive_xiaoe_vip_member t1
+               from ods.ods_xiaoe_vip_member t1
 
                         left join dw.tdlive_xiaoe_class t2
                                   on t1.class_id = t2.id

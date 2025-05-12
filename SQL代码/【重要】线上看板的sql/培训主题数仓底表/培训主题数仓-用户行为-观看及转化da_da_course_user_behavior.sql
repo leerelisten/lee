@@ -479,7 +479,7 @@ with base as (--id,xe_id,unionid,contact_ex_nickname,mobile,goods_id,goods_name,
                             else '其他'
                             end buy_course_class
                  from (select xiaoe_order_resource_id goods_id, class_sales_id user_group
-                       from dw.tdlive_xiaoe_vip_member
+                       from ods.ods_xiaoe_vip_member
                        group by xiaoe_order_resource_id, class_sales_id) temp) r5
                 on r2.goods_id = r5.goods_id
                     left join (select id, ifcollect

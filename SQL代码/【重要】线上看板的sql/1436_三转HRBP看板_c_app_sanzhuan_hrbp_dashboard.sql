@@ -55,7 +55,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
      ) b
      ON a.relate_member_id = b.xiaoe_member_id
 WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
@@ -122,7 +122,7 @@ FROM (
               , xiaoe_member_id -- 用户id
               , xiaoe_order_resource_id
               , class_id        -- 班级id
-         FROM dw.tdlive_xiaoe_vip_member
+         FROM ods.ods_xiaoe_vip_member
          WHERE order_state = 1 -- 订单状态成功
            AND delay_status = 0
      ) a
