@@ -94,7 +94,7 @@ WITH place_order AS
             , trade_state)
 -- 20230908渠道归因
    , log AS
-    (SELECT CAST(TRIM(member_id) AS int) member_id
+    (SELECT member_id
           , platform
           , report_link
           , TO_DATE(created_at)          dt
@@ -106,7 +106,7 @@ WITH place_order AS
            FROM ods.ods_place_report_log
            WHERE TO_DATE(created_at) >= '2023-09-07'
              AND event_type IN ('EVENT_PAY', 'EVENT_PAY_IN', 'EVENT_PAY_IN2')
-             AND CAST(TRIM(member_id) AS int) > 0) a
+             AND member_id  > 0) a
      WHERE rank = 1)
    , refunds AS
     (SELECT dt
