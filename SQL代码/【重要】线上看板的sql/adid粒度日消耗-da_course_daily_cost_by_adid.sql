@@ -82,8 +82,8 @@ WITH base AS
                      WHEN t1.advertiser_id = '信息流一部-新浪粉丝通' THEN '信息流一部-新浪粉丝通'
                      WHEN t1.advertiser_id = '信息流一部-360网盟' THEN '信息流一部-360网盟'
                      WHEN t1.advertiser_id = '直播二组-视频号直播八段锦' THEN '直播二组-视频号直播八段锦'
-                     WHEN t1.advertiser_id = '海外投放组-腾讯东南亚'  THEN '海外投放组-腾讯东南亚'
-                     WHEN t1.advertiser_id = '直播二组-千川直播八段锦'  THEN '直播二组-千川直播八段锦'
+                     WHEN t1.advertiser_id = '海外投放组-腾讯东南亚' THEN '海外投放组-腾讯东南亚'
+                     WHEN t1.advertiser_id = '直播二组-千川直播八段锦' THEN '直播二组-千川直播八段锦'
                      ELSE t2.d_pos END         AS pos
                , t2.ad_department
                , t2.open_agent                 AS open_agent
@@ -93,7 +93,11 @@ WITH base AS
                      WHEN t2.d_pos = '百度信息流北京' AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
                      WHEN t2.d_pos = '腾讯pcad(北京)' AND cdate BETWEEN '2025-03-14' AND '2025-03-17' THEN '腾讯pcad(北京)'
                      WHEN t2.d_pos = '腾讯优量汇(北京)' AND cdate BETWEEN '2025-03-13' AND '2025-03-17' THEN '腾讯优量汇(北京)'
-                     WHEN t2.d_pos = '抖音信息流下载' AND cdate >= '2025-03-30' THEN '太极APP-抖音信息流下载'
+                 -- 2025.5.13  lyf 信息流四部单独处理
+                     WHEN t2.d_pos = '抖音信息流下载' AND cdate >= '2025-03-30' AND
+                          ad_department = '信息流四部' THEN '信息流四部-太极APP-抖音信息流下载'
+                     WHEN t2.d_pos = '抖音信息流下载' AND cdate >= '2025-03-30'
+                         THEN '太极APP-抖音信息流下载'
                      WHEN t2.d_pos = '腾讯信息流下载' AND cdate >= '2025-03-30' THEN '太极APP-腾讯信息流下载'
                      WHEN t2.d_pos = '百度信息流下载' THEN '太极APP-百度信息流下载'
                      WHEN t2.d_pos = '百度搜索下载' THEN '太极APP-百度搜索下载' -- 20250425 百度的使用渠道版位硬关联
@@ -221,7 +225,7 @@ WITH base AS
                                                            '信息流一部-360网盟',
                                                            '信息流一部-新浪粉丝通',
                                                            '直播二组-视频号直播八段锦',
-                                                          '直播二组-千川直播八段锦'
+                                                           '直播二组-千川直播八段锦'
                     ))
                    -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
                ) t1
