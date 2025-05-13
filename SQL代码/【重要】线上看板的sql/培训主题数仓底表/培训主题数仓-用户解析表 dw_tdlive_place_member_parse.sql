@@ -76,7 +76,7 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=4096;
 SET mapreduce.reduce.memory.mb=4096;
-SET hive.execution.engine = tez;
+-- SET hive.execution.engine = tez;
 
 WITH place_order AS
     (SELECT TO_DATE(created_at) dt
