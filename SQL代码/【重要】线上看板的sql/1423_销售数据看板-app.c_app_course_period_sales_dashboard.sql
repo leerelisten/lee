@@ -124,7 +124,6 @@ WITH cost AS
           , a.department
           , a.user_group
           , a.h5_id
-          , a.p_source
           , a.pos
           , a.price
           , a.mobile
@@ -219,7 +218,6 @@ WITH cost AS
              , a.cat
              , a.platform_name
              , a.h5_id
-             , a.p_source
              , a.pos
              , a.mobile
              , a.price
