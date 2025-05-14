@@ -101,40 +101,14 @@ WITH tmp1 AS (SELECT m.member_id
 -- 直播一部赔付
    , compensation AS
     (
-        --API数据
         SELECT
-            advertiser_id as  account_id
+              advertiser_id as  account_id
              ,start_date
              ,end_date
-             ,sum(compensate_amount) as compensation_amount
+             ,compensate_amount as compensation_amount
         from dwd.dwd_douyin_compensate_amount
         WHERE dt = '${datebuf}'
-        GROUP BY
-            advertiser_id
-               ,start_date
-               ,end_date
-        union all
---飞书表格数据 以2025-04-18 作为分界点
-        SELECT
-            account_id
-             ,start_date
-             ,end_date
-             ,compensation_amount
-        from (
-                 SELECT account_id
-                      , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(start_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1,
-                               10)                                                                                          AS start_date
-                      , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(end_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1,
-                               10)                                                                                          AS end_date
-                      , SUM(compensation_amount)                                                                            AS compensation_amount
-                 FROM ods.ods_compensation_records
-                 WHERE dt = '${datebuf}'
-                   AND account_id <> ''
-                 GROUP BY account_id
-                        , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(start_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1, 10)
-                        , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(end_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1, 10)
-             )a
-        where end_date  <= '2025-04-18'
+
 
     )
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
