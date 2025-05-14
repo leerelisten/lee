@@ -106,9 +106,13 @@ WITH tmp1 AS (SELECT m.member_id
             advertiser_id as  account_id
              ,start_date
              ,end_date
-             ,compensate_amount as compensation_amount
+             ,sum(compensate_amount) as compensation_amount
         from dwd.dwd_douyin_compensate_amount
         WHERE dt = '${datebuf}'
+        GROUP BY
+            advertiser_id
+               ,start_date
+               ,end_date
         union all
 --飞书表格数据 以2025-04-18 作为分界点
         SELECT
