@@ -158,7 +158,7 @@ FROM base_user t1
          (SELECT * FROM dw.dws_sale_questionnaire_day WHERE dt = '${datebuf}') t2
          ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
          LEFT JOIN
-         (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
+         (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
          ON t1.xe_id = t3.user_id AND t1.special_id = t3.owner_class
 ;
 

@@ -62,7 +62,7 @@ WITH user_info AS
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                            collect_active
         FROM dw.dwd_xt_user a
-                 LEFT JOIN (SELECT * FROM dw.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
+                 LEFT JOIN (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
                            ON a.xe_id = b.user_id
                                AND a.special_id = b.owner_class
                  LEFT JOIN (SELECT h5_id
