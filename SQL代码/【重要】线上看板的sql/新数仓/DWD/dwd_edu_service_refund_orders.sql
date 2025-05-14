@@ -11,12 +11,16 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_refund_orders
     pay_time                 string COMMENT '支付时间',
     resource_id              STRING COMMENT '资源ID',
     goods_name               STRING COMMENT '商品名称',
+    link_adress              STRING COMMENT '专属链接',
     pay_way                  STRING COMMENT '支付方式',
-    price                    string COMMENT '订单金额',
+    should_pay_price         string COMMENT '应付金额',
+    price                    string COMMENT '实付金额',
+    platform                 string COMMENT '渠道',
     transaction_id           STRING COMMENT '交易ID',
     out_order_id             STRING COMMENT '外部订单ID',
     xe_order_id              STRING COMMENT '系统订单ID',
     sales_name               STRING COMMENT '销售姓名',
+    assistant_order_type     string COMMENT '助手订单类型',
     department               STRING COMMENT '部门',
     user_group               STRING COMMENT '用户组',
     refund_money             string COMMENT '退款金额',
@@ -38,11 +42,12 @@ SELECT
      , a.h5_id
      , a.user_id
      , d.contact_ex_nickname
-     , d.mobile
-     , a.created_at
-     , a.pay_time
-     , a.resource_id
-     , CASE when a.resource_id RLIKE '^course' then '糖豆舞蹈私教课-月卡' else b.goods_name end as goods_name
+     , md5(d.mobile) as mobile
+     , a.created_at  --下单时间
+     , a.pay_time  --支付时间
+     , a.resource_id  --商品id
+     , CASE when a.resource_id RLIKE '^course' then '糖豆舞蹈私教课-月卡' else b.goods_name end as goods_name  --商品
+     ,'' as link_adress   --专属链接  新增
      , CASE
            WHEN a.pay_way = 0 THEN '微信支付'
            WHEN a.pay_way = 1 THEN '支付宝支付'
@@ -63,15 +68,18 @@ SELECT
            WHEN a.pay_way = 207 THEN '余额支付'
            WHEN a.pay_way = 208 THEN '虚拟币支付'
            ELSE a.pay_way
-    END AS pay_way
-     , a.price
-     , a.transaction_id
-     , a.out_order_id
-     , a.xe_order_id
-     , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name
+    END AS pay_way   --支付方式
+     , ROUND(a.unit_price / 100, 2) as should_pay_price  --应付金额 新增
+     , a.price   --实收金额
+     , h5.platform  --渠道  新增
+     , a.transaction_id  --交易id
+     , a.out_order_id   --支付商单号
+     , a.xe_order_id    --订单id
+     , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name --订单归属人
+     , '' as assistant_order_type  --助手订单类型 新增
      , dept.name as department
      ,grp.name  as user_group
-     ,  (a.refund_money/100) as refund_money
+     , (a.refund_money/100) as refund_money
      , a.refund_created_at
      ,  CASE a.order_state
             WHEN 0 THEN '未支付'
@@ -88,8 +96,8 @@ SELECT
             WHEN 11 THEN '发起过部分退款'
             when 100 THEN '交易关闭'
             ELSE '未知状态'
-    END AS order_status_description
-     ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type
+    END AS order_status_description  --订单状态
+     ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type --订单类型
 
 FROM (
          SELECT
@@ -163,29 +171,35 @@ FROM (
                    ON e.department = dept.id
          LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
                    ON e.user_group = grp.id
+         LEFT JOIN (select id,platform from ods.ods_place_h5) h5
+                   on a.h5_id = h5.id
 ;
 INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-04')
 SELECT
-    order_period_name
-     , member_id
-     , h5_id
-     , user_id
-     , contact_ex_nickname
-     , mobile
-     , created_at
-     , pay_time
-     , resource_id
-     , goods_name
-     , pay_way
-     , price
-     , transaction_id
-     , out_order_id
-     , xe_order_id
-     , sales_name
-     , department
-     , user_group
-     , refund_money
-     , refund_created_at
-     , order_status_description
-     , order_type
+     order_period_name
+     ,member_id
+     ,h5_id
+     ,user_id
+     ,contact_ex_nickname
+     ,mobile
+     ,created_at
+     ,pay_time
+     ,resource_id
+     ,goods_name
+     ,link_adress
+     ,pay_way
+     ,should_pay_price
+     ,price
+     ,platform
+     ,transaction_id
+     ,out_order_id
+     ,xe_order_id
+     ,sales_name
+     ,assistant_order_type
+     ,department
+     ,user_group
+     ,refund_money
+     ,refund_created_at
+     ,order_status_description
+     ,order_type
 from refund_order_data_all
