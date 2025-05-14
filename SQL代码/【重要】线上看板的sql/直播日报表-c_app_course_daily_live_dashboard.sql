@@ -212,7 +212,7 @@ CREATE TEMPORARY TABLE mid AS
                        , mobile
                        , pos,cost_id,ad_id)                                                       AS submit_num_all     -- 250120 日+计划粒度的总提交表单用户
 
-        FROM (SELECT * FROM dw.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
+        FROM (SELECT * FROM dws.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
                  LEFT JOIN olduser
                            ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
                  LEFT JOIN olduser30

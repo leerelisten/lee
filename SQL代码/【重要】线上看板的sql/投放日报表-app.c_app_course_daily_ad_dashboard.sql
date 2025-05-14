@@ -182,7 +182,7 @@ WITH cost_api AS
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))                                                                         AS cost_real
-        FROM dw.dws_sale_camping_user_day
+        FROM dws.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
         GROUP BY TO_DATE(created_at)

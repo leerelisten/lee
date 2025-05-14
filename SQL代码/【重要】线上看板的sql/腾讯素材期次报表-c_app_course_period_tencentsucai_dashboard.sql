@@ -146,7 +146,7 @@ WITH cost AS
           ,a.collect_active
           ,a.d_date
           ,a.dt
-     FROM dw.dws_sale_camping_user_day a
+     FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'

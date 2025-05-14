@@ -309,7 +309,7 @@ WITH base AS
 --                   , pos
 --                   , COUNT(member_id) OVER (PARTITION BY pos,d_date) AS cnt     --每个期次对应版位例子
 --                   , COUNT(member_id) OVER (PARTITION BY d_date)     AS all_cnt --每个期次对应例子
---              FROM dw.dws_sale_camping_user_day
+--              FROM dws.dws_sale_camping_user_day
 --              WHERE dt = '${datebuf}'
 --                AND member_status = 1
 --                AND trade_state IN ('SUCCESS', 'PREPARE')

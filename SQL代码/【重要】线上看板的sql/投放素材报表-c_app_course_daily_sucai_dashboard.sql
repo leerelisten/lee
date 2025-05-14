@@ -226,7 +226,7 @@ WITH cost_api AS
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
-        FROM dw.dws_sale_camping_user_day
+        FROM dws.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
         GROUP BY TO_DATE(created_at)
                --     ,cat

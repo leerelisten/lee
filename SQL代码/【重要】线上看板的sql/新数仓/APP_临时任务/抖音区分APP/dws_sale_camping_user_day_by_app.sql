@@ -209,7 +209,7 @@ SELECT a.member_id
      , a.country_code
      , a.xff
 FROM (SELECT *
-      FROM dw.dws_sale_camping_user_day
+      FROM dws.dws_sale_camping_user_day
       WHERE dt = '${datebuf}') a
          LEFT JOIN
      (SELECT *

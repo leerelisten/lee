@@ -95,7 +95,7 @@ WITH tmp1 AS (SELECT m.member_id
             , d_date)
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
-     FROM dw.dws_sale_camping_user_day
+     FROM dws.dws_sale_camping_user_day
      WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
        AND is_abroad = '国内'
        AND (platform_name != '小糖私域'
@@ -196,7 +196,7 @@ WITH tmp1 AS (SELECT m.member_id
                    , NVL(g.city, 0)                                                       city
                    , a.d_date
      FROM (SELECT *
-           FROM dw.dws_sale_camping_user_day
+           FROM dws.dws_sale_camping_user_day
            WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
              AND is_abroad = '国内'
              --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
