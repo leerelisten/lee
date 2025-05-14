@@ -126,6 +126,7 @@ FROM (
               ,a.order_type
 --               , a.user_group
               , a.owner_class
+              , owner_id
          FROM (
                   SELECT
                       user_id
@@ -151,6 +152,7 @@ FROM (
                        ,order_type
 --                        , user_group
                        , owner_class
+                       , owner_id
                   FROM ods.ods_xiaoe_order
                   WHERE order_state IN (1, 10, 11) --订单成功的
                     AND xiaoe_order_type != '开放API导入订单'
@@ -167,11 +169,11 @@ FROM (
                    on a.owner_class = c.xe_id
          left join ods.ods_xiaoe_member d --获取member_id、mobile、sales_id
                    on a.user_id = d.xe_id
-         left join  ods.ods_xiaoe_vip_member f
-                    on d.id = f.xiaoe_member_id
-                        and a.owner_class = f.xiaoe_order_resource_id
+--          left join  ods.ods_xiaoe_vip_member f
+--                     on d.id = f.xiaoe_member_id
+--                         and a.owner_class = f.xiaoe_order_resource_id
          left join ods.ods_place_sales e --获取销售名称 部门 组
-                   on f.class_sales_id = e.id
+                   on a.owner_id = e.id
          LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
                    ON e.department = dept.id
          LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
