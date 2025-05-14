@@ -102,3 +102,25 @@ SELECT advertiser_id
      , start_date
      , end_date
 FROM cost_info_compensate_data
+union all
+SELECT
+    account_id as  advertiser_id
+     ,compensation_amount as compensate_amount
+     ,start_date
+     ,end_date
+
+from (
+         SELECT account_id
+              , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(start_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1,
+                       10)                                                                                          AS start_date
+              , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(end_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1,
+                       10)                                                                                          AS end_date
+              , SUM(compensation_amount)                                                                            AS compensation_amount
+         FROM ods.ods_compensation_records
+         WHERE dt = '2025-05-13'  --这里写固定日期 以后不更新了
+           AND account_id <> ''
+         GROUP BY account_id
+                , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(start_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1, 10)
+                , SUBSTR(CAST(FROM_UNIXTIME(CAST(SUBSTR(end_date, 1, 10) AS BIGINT), 'yyyy-MM-dd') AS STRING), 1, 10)
+     )a
+where end_date  <= '2025-04-18'
