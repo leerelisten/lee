@@ -108,6 +108,7 @@ FROM (
               , a.resource_id
               , a.resource_type
               , a.transaction_id
+              , a.unit_price
               , a.price
               , a.order_state
               , a.pay_time
@@ -132,6 +133,7 @@ FROM (
                        , resource_id
                        , resource_type
                        , transaction_id
+                       ,unit_price
                        , price
                        , order_state
                        , pay_time
@@ -176,7 +178,7 @@ FROM (
 ;
 INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-04')
 SELECT
-     order_period_name
+      order_period_name
      ,member_id
      ,h5_id
      ,user_id
