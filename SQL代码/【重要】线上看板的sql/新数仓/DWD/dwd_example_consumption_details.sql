@@ -94,7 +94,7 @@ WITH cost AS
           , a.department
           , a.user_group
           , a.h5_id
-          , a.p_source
+          -- , a.p_source
           , a.pos
           , a.price
           , a.mobile
@@ -191,7 +191,7 @@ WITH cost AS
              , a.department
              , a.user_group
              , a.h5_id
-             , a.p_source
+              --, a.p_source
              , a.pos
              , a.price
              , a.mobile
@@ -294,7 +294,7 @@ SELECT
      ,department
      ,user_group
      ,h5_id
-     ,p_source
+     ,'' AS p_source
      ,pos
      ,price
      ,mobile
