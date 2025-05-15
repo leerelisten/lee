@@ -278,7 +278,7 @@ SELECT dt                                                                       
                                 THEN CASE
                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
                                     WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
-                                    WHEN open_agent = '赢宝' and dt >= '2025-05-02' THEN NVL(cost, 0) / (1 + 0.30)
+                                    WHEN open_agent = '赢宝' and dt >= '2025-05-14' THEN NVL(cost, 0) / (1 + 0.30)
                                     ELSE NVL(cost, 0) END
                             WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
                                 THEN CASE
@@ -289,7 +289,7 @@ SELECT dt                                                                       
                                 THEN CASE
                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
                                     WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
-                                    WHEN open_agent = '赢宝' and dt >= '2025-05-02' THEN NVL(cost, 0) / (1 + 0.48)
+                                    WHEN open_agent = '赢宝' and dt >= '2025-05-14' THEN NVL(cost, 0) / (1 + 0.48)
                                     ELSE NVL(cost, 0) END
                             WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
                                 THEN CASE
