@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     pay_user_num_D4         int COMMENT 'D4正价课购买人数',
     pay_num_D4              decimal(10, 2) COMMENT 'D4正价课订单数',
     pay_sum_D4              decimal(10, 2) COMMENT 'D4正价课GMV',
+
     pay_user_num_D4_24h     int COMMENT 'D4正价课购买人数(24H)',
     pay_num_D4_24h          decimal(10, 2) COMMENT 'D4正价课订单数(24H)',
     pay_sum_D4_24h          decimal(10, 2) COMMENT 'D4正价课GMV(24H)',
@@ -375,7 +376,7 @@ SELECT a.member_id
 
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
-    , 1, 0)                                                                          AS pay_num_D4_24h
+    , 1, 0)                                                                          AS pay_user_num_D4_24h
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
     , b.first_pay_num, 0)                                                            AS pay_num_D4_24h
