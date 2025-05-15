@@ -215,7 +215,7 @@ SELECT a.member_id
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
            WHEN a.pos = '大屏' THEN '非标-大屏'
-           WHEN a.pos = '千川直播（虚拟）' AND cat = '道门八段锦' THEN '直播一组-千川直播（虚拟）八段锦'
+           WHEN a.pos = '千川直播（虚拟）' AND a.cat = '道门八段锦' THEN '直播一组-千川直播（虚拟）八段锦'
            WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（腾讯）'
