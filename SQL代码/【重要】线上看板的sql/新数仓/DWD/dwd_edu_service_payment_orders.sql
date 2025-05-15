@@ -1,4 +1,4 @@
-
+DROP TABLE IF EXISTS dwd.dwd_edu_service_payment_orders;
 CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_payment_orders
 (
     order_period_name        STRING COMMENT '订单期次名称',
@@ -26,29 +26,38 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_payment_orders
     refund_money             string COMMENT '退款金额',
     refund_created_at        string COMMENT '退款时间',
     order_status_description STRING COMMENT '订单状态描述',
-    order_type               STRING COMMENT '订单类型'
+    order_type               STRING COMMENT '订单类型',
+    sales_name_2             STRING COMMENT '销售姓名（不拼接）'
 )
     COMMENT '教服业绩-支付订单总表'
-    PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
 
-
-drop TABLE order_data_all;
 CREATE TEMPORARY TABLE order_data_all as
+WITH department_cte AS (
+         -- 获取部门信息、组别、主题信息
+         SELECT ps.id,
+                dept.name AS dept_name,
+                grp.name  AS grp_name,
+                ps.name   AS sales_name,
+                corp.name AS corp_name
+         FROM ods.ods_place_sales ps
+                  LEFT JOIN ods.ods_crm_department_group dept ON ps.department = dept.id
+                  LEFT JOIN ods.ods_crm_department_group grp ON ps.user_group = grp.id
+                  LEFT JOIN ods.ods_crm_wxwork_corps corp ON ps.corpid = corp.corpid)
 SELECT
-    c.goods_name as order_period_name
-     , d.id  as member_id
+    c.goods_name                                                              as order_period_name
+     , d.id                                                                   as member_id
      , a.h5_id
      , a.user_id
      , d.contact_ex_nickname
-     , md5(d.mobile) as mobile
-     , a.created_at  --下单时间
-     , a.pay_time  --支付时间
-     , a.resource_id  --商品id
-     , CASE when a.resource_id RLIKE '^course' then '糖豆舞蹈私教课-月卡' else b.goods_name end as goods_name  --商品
-     ,'' as link_adress   --专属链接  新增
+     , md5(d.mobile)                                                          as mobile
+     , a.created_at                                                                                                                                                --下单时间
+     , a.pay_time                                                                                                                                                  --支付时间
+     , a.resource_id                                                                                                                                               --商品id
+     , IF(a.resource_id RLIKE '^course', '糖豆舞蹈私教课-月卡', b.goods_name) as goods_name                                                                        --商品
+     , ''                                                                    as link_adress                                                                       --专属链接  新增
      , CASE
            WHEN a.pay_way = 0 THEN '微信支付'
            WHEN a.pay_way = 1 THEN '支付宝支付'
@@ -69,17 +78,19 @@ SELECT
            WHEN a.pay_way = 207 THEN '余额支付'
            WHEN a.pay_way = 208 THEN '虚拟币支付'
            ELSE a.pay_way
-    END AS pay_way   --支付方式
-     , ROUND(a.unit_price / 100, 2) as should_pay_price  --应付金额 新增
-     , a.price   --实收金额
-     , h5.platform  --渠道  新增
-     , a.transaction_id  --交易id
-     , a.out_order_id   --支付商单号
-     , a.xe_order_id    --订单id
-     , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name --订单归属人
-     , '' as assistant_order_type  --助手订单类型 新增
-     , dept.name as department
-     ,grp.name  as user_group
+    END                                                                       AS pay_way                                                                           --支付方式
+     , ROUND(a.unit_price / 100, 2) as should_pay_price                                                                                                            --应付金额 新增
+     , a.price                                                                                                                                                     --实收金额
+     , h5.platform                                                                                                                                                 --渠道  新增
+     , a.transaction_id                                                                                                                                            --交易id
+     , a.out_order_id                                                                                                                                              --支付商单号
+     , a.xe_order_id                                                                                                                                               --订单id
+     , NVL(CONCAT(department_cte.dept_name, department_cte.grp_name, '_', department_cte.sales_name, '(',
+                     a.owner_id, ')', '_',
+                     REPLACE(department_cte.corp_name, '小糖乐学', '')), '未分配')  as sales_name                                                           --订单归属人
+     , '' as assistant_order_type                                                                                                                                  --助手订单类型 新增
+     , department_cte.dept_name as department
+     , department_cte.grp_name  as user_group
      , (a.refund_money/100) as refund_money
      , a.refund_created_at
      ,  CASE a.order_state
@@ -97,9 +108,9 @@ SELECT
             WHEN 11 THEN '发起过部分退款'
             when 100 THEN '交易关闭'
             ELSE '未知状态'
-    END AS order_status_description  --订单状态
+    END AS order_status_description                                                                                                                        --订单状态
      ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type --订单类型
-
+     , department_cte.sales_name as sales_name_2
 FROM (
          SELECT
 
@@ -157,8 +168,8 @@ FROM (
                   WHERE order_state IN (1, 10, 11) --订单成功的
                     AND xiaoe_order_type != '开放API导入订单'
                     AND price > 0
-                    AND pay_time >= '2025-03-17 00:00:00'
-                    AND pay_time <= '2025-04-30 23:59:59'
+                    -- AND pay_time >= '2025-03-17 00:00:00'
+                    -- AND pay_time <= '2025-04-30 23:59:59'
                     and xe_app_id = 'appcafhwq5q8671' --太极
                     AND  resource_type in ('6', '100006', '8', '100008')
               ) a
@@ -172,16 +183,12 @@ FROM (
 --          left join  ods.ods_xiaoe_vip_member f
 --                     on d.id = f.xiaoe_member_id
 --                         and a.owner_class = f.xiaoe_order_resource_id
-         left join ods.ods_place_sales e --获取销售名称 部门 组
-                   on a.owner_id = e.id
-         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
-                   ON e.department = dept.id
-         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
-                   ON e.user_group = grp.id
+         LEFT JOIN department_cte -- 销售部门信息
+                   ON department_cte.id = a.owner_id
          LEFT JOIN (select id,platform from ods.ods_place_h5) h5
                    on a.h5_id = h5.id
 ;
-INSERT OVERWRITE TABLE dwd.dwd_edu_service_payment_orders PARTITION (dt = '2025-04')
+INSERT OVERWRITE TABLE dwd.dwd_edu_service_payment_orders
 SELECT
     order_period_name
     ,member_id
@@ -209,4 +216,5 @@ SELECT
     ,refund_created_at
     ,order_status_description
     ,order_type
+    ,sales_name_2
 from order_data_all

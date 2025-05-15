@@ -1,4 +1,4 @@
-
+DROP TABLE IF EXISTS dwd.dwd_edu_service_refund_orders;
 CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_refund_orders
 (
     order_period_name        STRING COMMENT '订单期次名称',
@@ -7,8 +7,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_refund_orders
     user_id                  STRING COMMENT '用户ID',
     contact_ex_nickname      STRING COMMENT '用户昵称',
     mobile                   STRING COMMENT '手机号',
-    created_at               string COMMENT '订单创建时间',
-    pay_time                 string COMMENT '支付时间',
+    created_at               STRING COMMENT '订单创建时间',
+    pay_time                 STRING COMMENT '支付时间',
     resource_id              STRING COMMENT '资源ID',
     goods_name               STRING COMMENT '商品名称',
     link_adress              STRING COMMENT '专属链接',
@@ -26,16 +26,27 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_refund_orders
     refund_money             string COMMENT '退款金额',
     refund_created_at        string COMMENT '退款时间',
     order_status_description STRING COMMENT '订单状态描述',
-    order_type               STRING COMMENT '订单类型'
+    order_type               STRING COMMENT '订单类型',
+    sales_name_2             STRING COMMENT '销售姓名(未拼接）'
 )
     COMMENT '教服业绩-退款订单总表'
-    PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
 
 drop TABLE refund_order_data_all;
 CREATE TEMPORARY TABLE refund_order_data_all as
+WITH department_cte AS (
+         -- 获取部门信息、组别、主题信息
+         SELECT ps.id,
+                dept.name AS dept_name,
+                grp.name  AS grp_name,
+                ps.name   AS sales_name,
+                corp.name AS corp_name
+         FROM ods.ods_place_sales ps
+                  LEFT JOIN ods.ods_crm_department_group dept ON ps.department = dept.id
+                  LEFT JOIN ods.ods_crm_department_group grp ON ps.user_group = grp.id
+                  LEFT JOIN ods.ods_crm_wxwork_corps corp ON ps.corpid = corp.corpid)
 SELECT
     c.goods_name as order_period_name
      , d.id  as member_id
@@ -75,10 +86,12 @@ SELECT
      , a.transaction_id  --交易id
      , a.out_order_id   --支付商单号
      , a.xe_order_id    --订单id
-     , REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', '') as sales_name --订单归属人
+     , NVL(CONCAT(department_cte.dept_name, department_cte.grp_name, '_', department_cte.sales_name, '(',
+                     a.owner_id, ')', '_',
+                     REPLACE(department_cte.corp_name, '小糖乐学', '')), '未分配')  as sales_name
      , '' as assistant_order_type  --助手订单类型 新增
-     , dept.name as department
-     ,grp.name  as user_group
+     , department_cte.dept_name as department
+     , department_cte.grp_name  as user_group
      , (a.refund_money/100) as refund_money
      , a.refund_created_at
      ,  CASE a.order_state
@@ -96,9 +109,9 @@ SELECT
             WHEN 11 THEN '发起过部分退款'
             when 100 THEN '交易关闭'
             ELSE '未知状态'
-    END AS order_status_description  --订单状态
+     END AS order_status_description  --订单状态
      ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type --订单类型
-
+     , department_cte.sales_name as sales_name_2
 FROM (
          SELECT
 
@@ -154,9 +167,9 @@ FROM (
                        , owner_id
                   FROM ods.ods_xiaoe_order
                   WHERE
-                          refund_created_at >= '2025-03-17 00:00:00'
-                    AND refund_created_at <= '2025-04-30 23:59:59'
-                    and xe_app_id = 'appcafhwq5q8671' --太极
+--                           refund_created_at >= '2025-03-17 00:00:00'
+--                     AND refund_created_at <= '2025-04-30 23:59:59'
+                        xe_app_id = 'appcafhwq5q8671' --太极
                     AND  resource_type in ('6', '100006', '8', '100008', '41')
               ) a
      ) a
@@ -169,16 +182,12 @@ FROM (
 --          left join  ods.ods_xiaoe_vip_member f
 --                     on d.id = f.xiaoe_member_id
 --                         and a.owner_class = f.xiaoe_order_resource_id
-         left join ods.ods_place_sales e --获取销售名称 部门 组
-                   on a.owner_id = e.id
-         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
-                   ON e.department = dept.id
-         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
-                   ON e.user_group = grp.id
+         LEFT JOIN department_cte -- 销售部门信息
+                   ON department_cte.id = a.owner_id
          LEFT JOIN (select id,platform from ods.ods_place_h5) h5
                    on a.h5_id = h5.id
 ;
-INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders PARTITION (dt = '2025-04')
+INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders
 SELECT
       order_period_name
      ,member_id
@@ -206,4 +215,5 @@ SELECT
      ,refund_created_at
      ,order_status_description
      ,order_type
+     ,sales_name_2
 from refund_order_data_all
