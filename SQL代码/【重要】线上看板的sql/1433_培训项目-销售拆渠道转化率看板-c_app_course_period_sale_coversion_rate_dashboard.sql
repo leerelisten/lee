@@ -121,7 +121,7 @@ WITH cost AS
           , a.department
           , a.user_group
           , a.h5_id
-          , a.p_source
+          -- , a.p_source 2025-05-15 注释掉该字段
           , a.pos
           , a.price
           , a.mobile
@@ -215,7 +215,7 @@ WITH cost AS
              , a.ad_department
              , a.platform_name
              , a.h5_id
-             , a.p_source
+            -- , a.p_source 2025-05-15 注释掉该字段
              , a.pos
              , a.mobile
              , a.price
