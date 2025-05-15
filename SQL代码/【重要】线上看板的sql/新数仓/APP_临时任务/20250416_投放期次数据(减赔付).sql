@@ -124,7 +124,7 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.department
           , a.user_group
           , a.h5_id
-          , a.p_source
+          --, a.p_source
           , a.pos
           , a.price
           , a.mobile
@@ -259,7 +259,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.ad_department
              , a.platform_name
              , a.h5_id
-             , a.p_source
+             -- , a.p_source
              , a.pos
              , a.mobile
              , a.price
