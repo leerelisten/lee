@@ -146,7 +146,7 @@ SELECT t1.d_date
      , NVL(t2.taiji_cause, '未填写')           taiji_cause
      , NVL(t2.taiji_interest, '未填写')        taiji_interest
      , NVL(t2.taiji_influence, '未填写')       taiji_influence
-     , IF(t3.is_abroad = 1, '海外', '国内') AS is_abroad
+     , IF(t4.is_abroad = 1, '海外', '国内') AS is_abroad
 FROM base_user t1
          -- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
 --          INNER JOIN
@@ -158,8 +158,8 @@ FROM base_user t1
          LEFT JOIN
          (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
          ON t1.xe_id = t3.user_id AND t1.special_id = t3.owner_class
-         LEFT JOIN dwd.dwd_xiaoe_special t3
-                   ON t1.special_id = t3.special_id
+         LEFT JOIN dwd.dwd_xiaoe_special t4
+                   ON t1.special_id = t4.special_id
 ;
 
 DFS -touchz /dw/app/c_app_course_xt_user_profile/dt=${datebuf}/_SUCCESS;
