@@ -1,6 +1,6 @@
 SET mapred.job.name="c_app_course_xt_user_profile#${datebuf}";
 USE app;
-CREATE  TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
+CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
 (
     d_date              string COMMENT '创建日期',        --用户最新的领课时间
     cat                 string COMMENT '品类',
@@ -16,7 +16,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     is_get_ticket       string COMMENT '是否领券',
     xe_id               string COMMENT '小鹅通ID',
     h5_id               int COMMENT 'h5_id',
-    ad_department       string COMMENT '投放部门',  --20250313新增投放部门
+    ad_department       string COMMENT '投放部门',        --20250313新增投放部门
     platform_name       string COMMENT '渠道名称',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -53,16 +53,16 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
 
 
 CREATE TEMPORARY TABLE base_user AS
-SELECT TO_DATE(created_at)                                           AS d_date
+SELECT TO_DATE(created_at)                                          AS d_date
      , cat
      , member_id
      , contact_ex_nickname
      , phone
-     , REGEXP_REPLACE(TRIM(goods_name), '【2024', '【24')                 goods_name
+     , REGEXP_REPLACE(TRIM(goods_name), '【2024', '【24')                goods_name
      , department
      , user_group
-     , SPLIT(REGEXP_REPLACE(TRIM(sales_name), '[0-9]', ''), '（')[0]  AS sales_name
-     , CONCAT('id_', COALESCE(cost_id, 'other'))                        cost_id
+     , SPLIT(REGEXP_REPLACE(TRIM(sales_name), '[0-9]', ''), '（')[0] AS sales_name
+     , CONCAT('id_', COALESCE(cost_id, 'other'))                       cost_id
      , wx_rel_status
      , is_get_ticket
      , xe_id
@@ -75,7 +75,6 @@ SELECT TO_DATE(created_at)                                           AS d_date
      , link_type_v2
      , wx_add_time
      , special_id
-     , CASE WHEN goods_name RLIKE '精修' THEN '海外' ELSE '国内' END AS is_abroad --20250123添加国内外标签
 FROM dw.dwd_xt_user
 WHERE dt = '${datebuf}'
   -- -- 25.03.10 由于数据量过大，取最近30天的数据进行展示。
@@ -101,7 +100,6 @@ WHERE dt = '${datebuf}'
 --               AND price_high = 0
 --             ORDER BY created_at DESC) a) aa
 -- WHERE rank <= 10;
-
 
 
 INSERT
@@ -130,25 +128,25 @@ SELECT t1.d_date
      , t1.mobile
      , t1.link_type_v2
      , t1.wx_add_time
-     , NVL(t3.pay_num, 0)                pay_num
-     , NVL(t3.pay_sum, 0)                pay_sum
-     , NVL(t2.collect_time, '未填写')    collect_time
-     , NVL(t2.form_name, '未填写')       form_name
-     , NVL(t2.form_cat, '未填写')        form_cat
-     , NVL(t2.extra_original, '未填写')  extra_original
-     , NVL(t2.sex, '未填写')             sex
-     , NVL(t2.address, '未填写')         address
-     , NVL(t2.city_level, '未填写')      city_level
-     , NVL(t2.age, '未填写')             age
-     , NVL(t2.age_level, '未填写')       age_level
-     , NVL(t2.work, '未填写')            work
-     , NVL(t2.taiji_exp, '未填写')       taiji_exp
-     , NVL(t2.taiji_basic, '未填写')     taiji_basic
-     , NVL(t2.taiji_hope, '未填写')      taiji_hope
-     , NVL(t2.taiji_cause, '未填写')     taiji_cause
-     , NVL(t2.taiji_interest, '未填写')  taiji_interest
-     , NVL(t2.taiji_influence, '未填写') taiji_influence
-     , t1.is_abroad
+     , NVL(t3.pay_num, 0)                      pay_num
+     , NVL(t3.pay_sum, 0)                      pay_sum
+     , NVL(t2.collect_time, '未填写')          collect_time
+     , NVL(t2.form_name, '未填写')             form_name
+     , NVL(t2.form_cat, '未填写')              form_cat
+     , NVL(t2.extra_original, '未填写')        extra_original
+     , NVL(t2.sex, '未填写')                   sex
+     , NVL(t2.address, '未填写')               address
+     , NVL(t2.city_level, '未填写')            city_level
+     , NVL(t2.age, '未填写')                   age
+     , NVL(t2.age_level, '未填写')             age_level
+     , NVL(t2.work, '未填写')                  work
+     , NVL(t2.taiji_exp, '未填写')             taiji_exp
+     , NVL(t2.taiji_basic, '未填写')           taiji_basic
+     , NVL(t2.taiji_hope, '未填写')            taiji_hope
+     , NVL(t2.taiji_cause, '未填写')           taiji_cause
+     , NVL(t2.taiji_interest, '未填写')        taiji_interest
+     , NVL(t2.taiji_influence, '未填写')       taiji_influence
+     , IF(t4.is_abroad = 1, '海外', '国内') AS is_abroad
 FROM base_user t1
          -- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
 --          INNER JOIN
@@ -160,6 +158,8 @@ FROM base_user t1
          LEFT JOIN
          (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
          ON t1.xe_id = t3.user_id AND t1.special_id = t3.owner_class
+         LEFT JOIN dwd.dwd_xiaoe_special t4
+                   ON t1.special_id = t4.special_id
 ;
 
 DFS -touchz /dw/app/c_app_course_xt_user_profile/dt=${datebuf}/_SUCCESS;

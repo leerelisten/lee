@@ -608,7 +608,7 @@ SELECT a.member_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , CASE WHEN a.goods_name RLIKE '精修|同修' THEN '海外' ELSE '国内' END          AS is_abroad --20250122添加国内外标签
+     , IF(xs.is_abroad = 1, '海外', '国内')                                          AS is_abroad --20250122添加国内外标签
      , a.country_code
      , a.ip                                                                          AS xff
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -

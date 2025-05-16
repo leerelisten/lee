@@ -110,7 +110,8 @@ SELECT
             ELSE '未知状态'
     END AS order_status_description                                                                                                                        --订单状态
      ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type --订单类型
-     , department_cte.sales_name as sales_name_2
+     ,  REGEXP_REPLACE(department_cte.sales_name, '[a-zA-Z0-9]', '') as sales_name_2
+
 FROM (
          SELECT
 
