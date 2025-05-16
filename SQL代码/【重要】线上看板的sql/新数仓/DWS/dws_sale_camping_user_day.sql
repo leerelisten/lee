@@ -216,8 +216,7 @@ SELECT a.member_id
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
            WHEN a.pos = '大屏' THEN '非标-大屏'
-           WHEN a.pos = '千川直播（虚拟）' AND a.cat = '道门八段锦' THEN '直播一组-千川直播（虚拟）八段锦'
-           WHEN a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
+           WHEN TO_DATE(a.created_at) <= '2025-05-15' AND a.pos = '千川直播（虚拟）' THEN '直播一组-千川直播（虚拟）'
            WHEN a.pos = '抖音信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（抖音）'
            WHEN a.pos = '腾讯信息流下载' AND TO_DATE(a.created_at) < '2025-03-30' THEN '非标-太极APP（腾讯）'
     -- 25.4.14日新增，太极APP-百度搜索或信息流下载
@@ -593,10 +592,12 @@ SELECT a.member_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', 'TikTok（东南亚）', 'TikTok（北美）',
+                          '快手信息流下载', '360网盟', '新浪粉丝通', 'TikTok（东南亚）', 'TikTok（北美）',
                           '腾讯东南亚')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
+               OR
+                (a.pos IN ('千川直播（虚拟）') AND TO_DATE(a.created_at) <= '2025-05-15')
                OR
                 (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-19')
                OR
