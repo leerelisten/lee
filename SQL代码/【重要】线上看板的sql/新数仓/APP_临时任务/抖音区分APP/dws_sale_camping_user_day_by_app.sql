@@ -121,7 +121,7 @@ SELECT a.member_id
      , a.department
      , a.user_group
      , a.h5_id
-     , a.p_source
+     , null as p_source
      , a.pos
      , ngx.agent
      , NULL AS douyin_app_type
