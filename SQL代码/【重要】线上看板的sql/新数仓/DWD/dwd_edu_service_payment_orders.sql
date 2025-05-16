@@ -85,9 +85,9 @@ SELECT
      , a.transaction_id                                                                                                                                            --交易id
      , a.out_order_id                                                                                                                                              --支付商单号
      , a.xe_order_id                                                                                                                                               --订单id
-     , NVL(CONCAT(department_cte.dept_name, department_cte.grp_name, '_', department_cte.sales_name, '(',
+     , NVL(CONCAT(NVL(department_cte.dept_name,''), NVL(department_cte.grp_name,''), '_', NVL(department_cte.sales_name,''), '(',
                      a.owner_id, ')', '_',
-                     REPLACE(department_cte.corp_name, '小糖乐学', '')), '未分配')  as sales_name                                                           --订单归属人
+                     REPLACE(NVL(department_cte.corp_name,''), '小糖乐学', '')), '未分配')  as sales_name                                                           --订单归属人
      , '' as assistant_order_type                                                                                                                                  --助手订单类型 新增
      , department_cte.dept_name as department
      , department_cte.grp_name  as user_group
