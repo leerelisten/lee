@@ -79,7 +79,7 @@ WITH user_info AS
           AND a.platform_name = '小糖私域'
           --AND pos <> '视频号'
           --AND a.goods_name RLIKE '太极'  --20250320 私域开始导流其他品类；不限制太极，兼容舞蹈、瑜伽等商品
-          AND a.h5_id <> 1)
+          AND a.h5_id not in (1,2316,2360,1887)) -- 2316是异常h5id，例子导错了，不能转化；2360测试筑基学员试学炼气课，不是太极例子;1887复学营也不是太极例子
 
    , mid AS
     (SELECT TO_DATE(created_at)                                     AS d_date
