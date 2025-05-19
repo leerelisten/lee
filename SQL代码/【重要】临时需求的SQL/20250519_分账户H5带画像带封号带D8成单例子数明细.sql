@@ -6,6 +6,106 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 set hive.execution.engine = tez;
 
+DROP TABLE IF EXISTS sale_people_info;
+CREATE TABLE sale_people_info AS
+SELECT a.goods_name
+     , a.sale_name
+     , a.sales_id
+     , c.special_id
+FROM (
+         SELECT DISTINCT t1.goods_name
+                       , t2.clean_name sale_name
+                       , t2.id as      sales_id
+         FROM (
+                  SELECT *
+                  FROM temp.fenghao0516
+                  WHERE goods_name NOT IN ('所属期次', '期次')
+              ) t1
+         LEFT JOIN dwd.dwd_place_sales t2
+         ON t1.sale_id = t2.clean_name
+--          WHERE t2.id NOT IN (
+-- --           有些账户名会对应多个id 找相关负责人确定封号id       剔除乐学互娱账户
+--                              1938, 1249, 845, 2600, 1943, 110, 1944, 348, 2462, 2588, 1941, 1511, 2132, 2780, 2627,
+--                              2381, 2820, 2641, 2655, 2656, 2773, 2721, 2726, 2727, 2724, 2345, 2681, 2457, 2671, 2729,
+--                              2624, 2756, 2720
+--              )
+     ) a
+LEFT JOIN
+(
+    --取期次信息
+    SELECT goods_name
+         , CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
+                  SUBSTR(goods_name, 6, 2)) AS goods_period
+         , special_id
+    FROM dws.dws_sale_camping_user_day
+    WHERE dt = '2025-05-18'
+      AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+                         SUBSTR(goods_name, 6, 2))) >= '2024-11-30'
+      AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+                         SUBSTR(goods_name, 6, 2))) <= '2025-05-18'
+      AND goods_name RLIKE '5天训练营'
+      AND goods_name RLIKE '太极养生功'
+    GROUP BY goods_name, CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
+                                SUBSTR(goods_name, 6, 2))
+           , special_id
+) c
+ON a.goods_name = c.goods_period
+union all
+select b.goods_name
+     , c.clean_name
+     , a.takeover_sales_id
+     , a.special_id
+from ods.ods_crm_project_inherit_record a
+left join dwd.dwd_xiaoe_special b
+on a.special_id = b.special_id
+left join dwd.dwd_place_sales c
+on a.takeover_sales_id = c.id
+;
+
+
+-- SELECT *
+-- FROM sale_people_info;
+--训练营订单和封号数据匹配
+DROP TABLE IF EXISTS place_order_fenghao1;
+CREATE TABLE place_order_fenghao1 AS
+SELECT a.special_id
+     , a.member_id
+     , a.sales_id
+FROM (
+         SELECT *
+         FROM (
+                  select *, ROW_NUMBER() OVER (PARTITION BY member_id,special_id,sales_id ORDER BY dt ASC) AS rn
+                  from (
+                           SELECT special_id
+                                , sales_id
+                                , member_id
+                                , dt
+                           FROM dw.tdlive_place_order_dt
+                           WHERE dt >= '2025-02-22'
+                             and dt <= '2025-03-10'
+                             AND TO_DATE(created_at) >= '2025-02-22'
+                             AND TO_DATE(created_at) < '2025-03-11'
+                           union all
+                           select special_id
+                                , sales_id
+                                , member_id
+                                , dt
+                           from dwd.dwd_place_order_dt
+                           where dt >= '2025-03-11'
+                             and dt <= '2025-05-18'
+                             and TO_DATE(created_at) >= '2025-03-11'
+                             AND TO_DATE(created_at) < '2025-05-19'
+                       ) tmp
+              ) a
+         WHERE rn = 1
+     ) a
+JOIN sale_people_info b
+ON a.special_id = b.special_id
+    AND a.sales_id = b.sales_id
+GROUP BY a.special_id, a.member_id, a.sales_id
+;
+
+
 drop table if exists tmp1;
 create temporary table tmp1 AS
     (
@@ -80,6 +180,8 @@ drop table if exists mid;
 create temporary table mid AS
     (
         SELECT DISTINCT a.goods_name
+                      , a.special_id
+                      , a.sales_id
                       , a.member_id
                       , a.xe_id
                       , a.ad_department
@@ -285,6 +387,7 @@ create temporary table old_user AS
         WHERE timediff > 0
         GROUP BY member_id, goods_name
     )
+;
 
 -- 按h5/cost_id统计头条直播付费流1元
 
@@ -293,6 +396,7 @@ create temporary table if not exists resul250519 AS
 SELECT cat
      , goods_name_period
      , ad_department
+     , department
      , platform_name
      , pos
      , price
@@ -359,13 +463,18 @@ ON a.member_id = b.oldid
 LEFT JOIN old_user_30 c
 ON a.member_id = c.oldid
     AND a.goods_name = c.goods_name
+left join place_order_fenghao1 d
+on d.member_id = a.member_id
+    and d.special_id = a.special_id
+    and d.sales_id = a.sales_id
 WHERE SUBSTR(goods_name_period, 1, 6) >= '250301'
   and SUBSTR(goods_name_period, 1, 6) <= '250510'
-  AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
+--   and d.member_id is null
 --   AND pos IN ('头条直播付费流', '本地推直播', '头条直播免费流')
 --   AND price = '5元'
 GROUP BY cat
        , goods_name_period
+       , department
        , ad_department
        , platform_name
        , pos

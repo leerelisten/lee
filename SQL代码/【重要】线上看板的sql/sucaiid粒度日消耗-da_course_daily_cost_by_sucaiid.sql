@@ -200,7 +200,8 @@ SELECT dt                                                                       
      , sucaitype
      , type
      , cost
-     , CASE WHEN dt >= '2025-01-01'THEN
+     , CASE
+           WHEN dt >= '2025-01-01' THEN
                CASE
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
                        THEN NVL(cost, 0) / (1 + 0.00)
@@ -273,60 +274,71 @@ SELECT dt                                                                       
                    WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
                         material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   
+
 
                    WHEN pos = '百度直播付费流'
-                       THEN NVL(cost, 0) / (1 + 0.59)         
+                       THEN NVL(cost, 0) / (1 + 0.59)
 
                    -- 20250403百度启用新返点规则
                    when platform = '百度' and dt >= '2025-04-03'
                        THEN CASE
-                            WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
-                                THEN CASE
-                                    WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
-                                    WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
-                                    WHEN open_agent = '赢宝' and dt >= '2025-05-14' THEN NVL(cost, 0) / (1 + 0.30)
-                                    ELSE NVL(cost, 0) END
-                            WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
-                                THEN CASE
-                                    WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
-                                    WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
-                                    ELSE NVL(cost, 0) END
-                            WHEN platform = '百度' AND type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
-                                THEN CASE
-                                    WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
-                                    WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
-                                    WHEN open_agent = '赢宝' and dt >= '2025-05-14' THEN NVL(cost, 0) / (1 + 0.48)
-                                    ELSE NVL(cost, 0) END
-                            WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
-                                THEN CASE
-                                    WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
-                                    WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
-                                    ELSE NVL(cost, 0) END
-                            else NVL(cost, 0) end
+                                WHEN platform = '百度' AND type = '代投' AND pos = '百度搜索'
+                                    THEN CASE
+                                             WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
+                                             WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
+                                             WHEN open_agent = '赢宝' THEN NVL(cost, 0) / (1 + 0.30) -- 去掉日期限制，回刷五月以来的数据
+                                             ELSE NVL(cost, 0) END
+                                WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
+                                    THEN CASE
+                                             WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
+                                             WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
+                                             ELSE NVL(cost, 0) END
+                                WHEN platform = '百度' AND type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
+                                    THEN CASE
+                                             WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
+                                             WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
+                                             WHEN open_agent = '赢宝' THEN NVL(cost, 0) / (1 + 0.48) -- 去掉日期限制，回刷五月以来的数据
+                                             ELSE NVL(cost, 0) END
+                                WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
+                                    THEN CASE
+                                             WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
+                                             WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
+                                             ELSE NVL(cost, 0) END
+                                else NVL(cost, 0) end
 
                    when platform = '百度' and dt <= '2025-04-02'
                        THEN CASE
-                            WHEN type = '代投' AND pos = '百度搜索'
-                                THEN NVL(cost, 0) / (1 + 0.26)
-                            WHEN type = '自投' AND pos = '百度搜索'
-                                THEN NVL(cost, 0) / (1 + 0.35)
-                            WHEN type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
-                                THEN NVL(cost, 0) / (1 + 0.32)
-                            WHEN type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
-                                THEN NVL(cost, 0) / (1 + 0.41)
-                            end
+                                WHEN type = '代投' AND pos = '百度搜索'
+                                    THEN NVL(cost, 0) / (1 + 0.26)
+                                WHEN type = '自投' AND pos = '百度搜索'
+                                    THEN NVL(cost, 0) / (1 + 0.35)
+                                WHEN type = '代投' AND pos IN ('百度信息流', '百度信息流北京')
+                                    THEN NVL(cost, 0) / (1 + 0.32)
+                                WHEN type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
+                                    THEN NVL(cost, 0) / (1 + 0.41)
+                       end
 
                    WHEN platform = '太极APP'
                        THEN CASE
                                 WHEN pos = '抖音信息流下载' THEN
-                                            case when open_agent = '广知' and dt >= '2025-03-01' then NVL(cost, 0)
-                                                 when open_agent = '广知' and dt < '2025-03-01' then NVL(cost, 0) / (1 + 0.01)
-                                                 when open_agent in ('云流量','引领') then NVL(cost, 0)
-                                                 when open_agent = '经纬' then NVL(cost, 0) * 1.03
-                                                 when open_agent = '聚拓' then NVL(cost, 0) * 1.04
+                                    case
+                                        when type = '代投' then
+                                            case
+                                                when open_agent = '广知' and dt >= '2025-03-01' then NVL(cost, 0)
+                                                when open_agent = '广知' and dt < '2025-03-01'
+                                                    then NVL(cost, 0) / (1 + 0.01)
+                                                when open_agent in ('云流量', '引领') then NVL(cost, 0)
+                                                when open_agent = '经纬' then NVL(cost, 0) * 1.03
+                                                when open_agent = '聚拓' then NVL(cost, 0) * 1.04
                                                 else NVL(cost, 0)
-                                            end
+                                                end
+                                        when type = '自投' then
+                                            CASE
+                                                WHEN douyin_flag = '自运营' THEN NVL(cost, 0) / (1 + 0.04)
+                                                WHEN douyin_flag = '走量' THEN NVL(cost, 0) / (1 + 0.02)
+                                                ELSE NVL(cost, 0) / (1 + 0.00)
+                                                END
+                                        end
                                 WHEN pos = '腾讯信息流下载' THEN
                                     CASE
                                         WHEN open_agent = '微盟' THEN NVL(cost, 0) / (1 + 0.01)
@@ -340,29 +352,31 @@ SELECT dt                                                                       
                                 when pos = '华为商店下载' then NVL(cost, 0) / (1 + 0.00)
                                 when pos = '华为ads下载' then NVL(cost, 0) / (1 + 0.03)
                                 when pos = '百度搜索或信息流下载' then
-                                    case when type = '自投'
+                                    case
+                                        when type = '自投'
                                             then CASE
-                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
-                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
-                                                 ELSE NVL(cost, 0) END
-                                         when type = '代投'
+                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
+                                                     WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
+                                                     ELSE NVL(cost, 0) END
+                                        when type = '代投'
                                             then CASE
-                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
-                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
-                                                 ELSE NVL(cost, 0) END
-                                         else NVL(cost, 0) end
+                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
+                                                     WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
+                                                     ELSE NVL(cost, 0) END
+                                        else NVL(cost, 0) end
                                 when pos = '百度搜索下载' then
-                                    case when type = '自投'
+                                    case
+                                        when type = '自投'
                                             then CASE
-                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
-                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
-                                                 ELSE NVL(cost, 0) END
-                                         when type = '代投'
+                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
+                                                     WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
+                                                     ELSE NVL(cost, 0) END
+                                        when type = '代投'
                                             then CASE
-                                                 WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
-                                                 WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
-                                                 ELSE NVL(cost, 0) END
-                                         else NVL(cost, 0) end
+                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
+                                                     WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
+                                                     ELSE NVL(cost, 0) END
+                                        else NVL(cost, 0) end
                                 ELSE NVL(cost, 0) END
 
                    -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
