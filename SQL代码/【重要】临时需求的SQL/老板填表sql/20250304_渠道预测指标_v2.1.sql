@@ -28,7 +28,7 @@ WITH tmp1 AS (SELECT m.member_id
             , d_date)
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
-     FROM dw.dws_sale_camping_user_day
+     FROM dws.dws_sale_camping_user_day
      WHERE dt = '${datebuf}'
        -- 剔除海外
        AND is_abroad = '国内'
@@ -129,7 +129,7 @@ WITH tmp1 AS (SELECT m.member_id
                    , NVL(g.city, 0)                                                       city
                    , a.d_date
      FROM (SELECT *
-           FROM dw.dws_sale_camping_user_day
+           FROM dws.dws_sale_camping_user_day
            WHERE dt = '${datebuf}'
              -- 剔除海外
              AND is_abroad = '国内'
