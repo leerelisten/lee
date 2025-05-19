@@ -79,6 +79,7 @@ WITH user_info AS
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
+          AND a.h5_id not in (2316)
           AND a.goods_name RLIKE '艾灸|手诊')
 
    , mid AS
