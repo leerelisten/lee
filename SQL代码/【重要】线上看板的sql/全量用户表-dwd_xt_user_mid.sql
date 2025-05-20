@@ -384,6 +384,7 @@ CREATE TEMPORARY TABLE base_user_add_adid  AS
              , '' AS ad_id
              , '' AS tx_sucai_id
              , '' AS baidu_sucai_id
+             , '' AS dy_sucai_id
         FROM base_user_add_wx
         WHERE platform NOT IN
               ('baidu', 'wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui',
@@ -438,6 +439,7 @@ CREATE TEMPORARY TABLE base_user_add_adid  AS
             END                                                         ad_id
              , COALESCE(t3.tx_sucai_id, t5.tx_sucai_id, t6.tx_sucai_id) tx_sucai_id
              , t2.baidu_sucai_id
+             , t4.dy_sucai_id
         FROM (SELECT *
                    , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
                    , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt  -- 20240816需要调整为qz_gdt|gdt_vid,先和click表中的clickid关联,然后再和click表中report_link中的request_id|impression_id关联
@@ -501,6 +503,7 @@ CREATE TEMPORARY TABLE base_user_add_adid  AS
               FROM (SELECT click_id
                          , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
                          , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
+                         , GET_JSON_OBJECT(report_link_json, '$.video_material_id')           dy_sucai_id
                          , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                     FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                     WHERE click_id IS NOT NULL
@@ -632,6 +635,7 @@ CREATE TEMPORARY TABLE mid_v2 AS
           , t1.ad_id
           , t1.tx_sucai_id
           , t1.baidu_sucai_id
+          , t1.dy_sucai_id
           , t2.ad_department
      FROM base_user_add_adid t1
               LEFT JOIN
@@ -862,6 +866,23 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                                       19 --19位
                                   THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'material_id') + 12, 19)
                               END
+                      WHEN t1.platform = 'douyin' --20240702新增抖音直播
+                          AND t1.dy_sucai_id RLIKE '^\\d+$'--数字
+                          AND LENGTH(t1.dy_sucai_id) = 19
+                          THEN t1.dy_sucai_id
+             --抖音直播渠道下从“click”中关联得到的投放计划id
+                      WHEN t1.platform = 'douyin' AND t1.dy_sucai_id IS NULL AND t3.report_link LIKE '%material_id%'
+                          THEN
+                          CASE
+                              WHEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'material_id') + 12, 19) RLIKE '^\\d+$'
+                                  AND LENGTH(SUBSTR(t3.report_link, INSTR(t3.report_link, 'material_id') + 12, 19)) =
+                                      19 --19位数字
+                                  THEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'material_id') + 12, 19)
+                              END
+             --20240912 抖音直播支付,换直播间加微，place_order回传链接是首次的，但头条直播加微才回传，取第二次加微的回传链接解析
+                      WHEN t1.platform = 'douyin' AND t1.dy_sucai_id IS NULL AND t3.report_link NOT LIKE '%material_id%'
+                          THEN t4.dy_sucai_id
+             --20240912 抖音直播支付,信息流加微，取信息流加微的回传链接解析
                       WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual', 'wxyoulianghui', 'wxyoulianhui')
                           AND (t1.report_link LIKE '%gdt_vid%' OR t1.report_link LIKE '%qz_gdt%')
                           AND t1.tx_sucai_id IS NOT NULL
@@ -912,6 +933,7 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                  FROM (SELECT click_id
                             , GET_JSON_OBJECT(report_link_json, '$.promotion_id')                adid
                             , GET_JSON_OBJECT(report_link_json, '$.creative_id')                 creative_id
+                            , GET_JSON_OBJECT(report_link_json, '$.video_material_id')           dy_sucai_id
                             , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
                        FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
                        WHERE click_id IS NOT NULL
