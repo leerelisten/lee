@@ -870,7 +870,7 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                           AND t1.dy_sucai_id RLIKE '^\\d+$'--数字
                           AND LENGTH(t1.dy_sucai_id) = 19
                           THEN t1.dy_sucai_id
-             --抖音直播渠道下从“click”中关联得到的投放计划id
+             --抖音直播渠道下从“click”中关联得到的投放素材id
                       WHEN t1.platform = 'douyin' AND t1.dy_sucai_id IS NULL AND t3.report_link LIKE '%material_id%'
                           THEN
                           CASE
@@ -879,15 +879,14 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                                       19 --19位数字
                                   THEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'material_id') + 12, 19)
                               END
-             --20240912 抖音直播支付,换直播间加微，place_order回传链接是首次的，但头条直播加微才回传，取第二次加微的回传链接解析
+             --抖音直播支付,信息流加微，取信息流加微的回传链接解析
                       WHEN t1.platform = 'douyin' AND t1.dy_sucai_id IS NULL AND t3.report_link NOT LIKE '%material_id%'
                           THEN t4.dy_sucai_id
-             --20240912 抖音直播支付,信息流加微，取信息流加微的回传链接解析
+             --抖音直播支付,换直播间加微，place_order回传链接是首次的，但头条直播加微才回传，取第二次加微的回传链接解析
                       WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual', 'wxyoulianghui', 'wxyoulianhui')
                           AND (t1.report_link LIKE '%gdt_vid%' OR t1.report_link LIKE '%qz_gdt%')
                           AND t1.tx_sucai_id IS NOT NULL
                           THEN t1.tx_sucai_id
-
              -- 20240821新增百度素材ID,用宏参数解析(百度搜索)
                       WHEN t1.platform = 'baidu' AND t1.pos = '百度搜索'
                           AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 11) RLIKE '^\\d+$'--数字
