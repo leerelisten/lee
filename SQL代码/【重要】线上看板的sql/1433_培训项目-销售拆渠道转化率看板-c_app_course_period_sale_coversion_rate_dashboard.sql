@@ -86,6 +86,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
     ifok4               int COMMENT 'D4完课例子数(个)',
     ifcome5             int COMMENT 'D5到课例子数(个)',
     ifok5               int COMMENT 'D5完课例子数(个)',
+    m_olduv_rate         float COMMENT '重复例子占比(%)',
+    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
     permission          STRING COMMENT '权限用户'
 )
     COMMENT '培训项目-销售拆渠道转化率看板'
@@ -104,7 +106,7 @@ SET mapreduce.reduce.memory.mb=8192;
 
 
 -- 用账户日CAC进行计算
-WITH cost AS
+create temporary table cost AS
     (SELECT cost_id
           , d_date
           , SUM(cost)      AS cost
@@ -113,7 +115,8 @@ WITH cost AS
      WHERE dt = '${datebuf}'
      GROUP BY cost_id
             , d_date)
-   , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+    ;
+create temporary table  users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT a.member_id
           , a.cat
           , a.platform
@@ -183,11 +186,12 @@ WITH cost AS
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
-       --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+       -- 这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
 --        AND a.goods_name NOT LIKE '%测试%'
-       --11.13日新增剔除小糖私域-私域群活码链路
+       -- 11.13日新增剔除小糖私域-私域群活码链路
        AND (platform_name != '小糖私域' OR pos != '私域群活码'))
-   , user_num AS
+    ;
+create temporary table user_num AS
     (SELECT cost_id2
           , d_date
           , COUNT(*) num
@@ -199,7 +203,8 @@ WITH cost AS
      -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
-   , cac AS
+    ;
+create temporary table cac AS
     (SELECT a.cost_id
           , a.d_date
           , NVL(a.cost / b.num, 0)      AS cac
@@ -208,7 +213,8 @@ WITH cost AS
               LEFT JOIN user_num b
                         ON a.cost_id = b.cost_id2
                             AND a.d_date = b.d_date)
-   , user_info AS
+    ;
+create temporary table user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
@@ -272,19 +278,61 @@ WITH cost AS
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
                                AND d.d_date = a.d_date)
-   , mid AS
+;
+
+-- 25.04.14，新增重复用户选项，口径：太极和八段锦一起剃重。
+-- 25.05.20 该看板加入老用户数据
+CREATE TEMPORARY TABLE olduser AS
+    (SELECT member_id AS oldid
+          , goods_name
+     FROM (SELECT member_id
+                , goods_name
+                , created_at
+                , cat
+                , LAG(created_at) OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC) AS lasttime
+           FROM dw.dwd_xt_user
+           WHERE dt = '${datebuf}'
+             AND TO_DATE(created_at) <= '${datebuf}'
+             AND member_status = 1
+             AND trade_state IN ('SUCCESS', 'PREPARE')
+             AND sales_id > 0) t
+     WHERE lasttime IS NOT NULL
+     GROUP BY member_id, goods_name);
+
+
+CREATE TEMPORARY TABLE olduser30 AS
+    (SELECT member_id AS oldid
+          , goods_name
+     FROM (SELECT member_id
+                , goods_name
+                , created_at
+                , cat
+                , UNIX_TIMESTAMP(created_at) -
+                  UNIX_TIMESTAMP(LAG(created_at)
+                                     OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC)) AS timediff
+           FROM dw.dwd_xt_user
+           WHERE dt = '${datebuf}'
+             AND TO_DATE(created_at) <= '${datebuf}'
+             AND member_status = 1
+             AND trade_state IN ('SUCCESS', 'PREPARE')
+             AND sales_id > 0) t
+     WHERE timediff <= 30 * 24 * 3600
+     GROUP BY member_id, goods_name);
+
+
+create temporary table mid AS
     ( -- 按期次+投放属性聚合用户
-        SELECT TO_DATE(created_at)                                                                AS d_date
-             , is_abroad
-             , goods_name
-             , cat
-             , department
-             , user_group
-             , ad_department
-             , platform_name
-             , pos
-             , sales_name
-             , NVL(sales_sop_type, '无')                                                          AS sales_sop_type
+        SELECT TO_DATE(user_info.created_at)                                                                AS d_date
+             , user_info.is_abroad
+             , user_info.goods_name
+             , user_info.cat
+             , user_info.department
+             , user_info.user_group
+             , user_info.ad_department
+             , user_info.platform_name
+             , user_info.pos
+             , user_info.sales_name
+             , NVL(user_info.sales_sop_type, '无')                                                          AS sales_sop_type
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -376,20 +424,29 @@ WITH cost AS
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
-        FROM user_info
-        GROUP BY TO_DATE(created_at)
-               , is_abroad
-               , goods_name
-               , cat
-               , department
-               , user_group
-               , ad_department
-               , platform_name
-               , pos
-               , sales_name
-               , sales_sop_type)
 
-   , r1 AS
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
+                        NULL))                                                                    AS olduser_num        -- 老用户例子数
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
+                        NULL))                                                                    AS olduser_num30
+        FROM user_info
+        LEFT JOIN olduser
+            ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
+        LEFT JOIN olduser30
+            ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
+        GROUP BY TO_DATE(user_info.created_at)
+               , user_info.is_abroad
+               , user_info.goods_name
+               , user_info.cat
+               , user_info.department
+               , user_info.user_group
+               , user_info.ad_department
+               , user_info.platform_name
+               , user_info.pos
+               , user_info.sales_name
+               , user_info.sales_sop_type)
+;
+create temporary table r1 AS
     (SELECT '${datebuf}'                                          AS d_date
           , is_abroad
           , goods_name
@@ -470,6 +527,8 @@ WITH cost AS
           , SUM(ifok4)                                            AS ifok4
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
+          , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)              AS m_olduv_rate-- 老用户例子占比
+          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)            AS m_olduv_rate30-- 老用户例子占比30
      FROM mid
      GROUP BY is_abroad
             , goods_name
@@ -493,6 +552,7 @@ WITH cost AS
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
             , sales_sop_type)                                                                         --0000000000
          ))
+;
 
 
 INSERT
@@ -563,6 +623,8 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
+     , a.m_olduv_rate
+     , a.m_olduv_rate30
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM r1 a
          LEFT JOIN
@@ -645,3 +707,6 @@ GROUP BY a.d_date
        , a.ifok4
        , a.ifcome5
        , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+;
