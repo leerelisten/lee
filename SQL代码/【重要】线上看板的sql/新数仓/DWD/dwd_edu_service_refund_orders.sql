@@ -78,6 +78,7 @@ SELECT
            WHEN a.pay_way = 206 THEN '微信公众号支付'
            WHEN a.pay_way = 207 THEN '余额支付'
            WHEN a.pay_way = 208 THEN '虚拟币支付'
+           WHEN a.pay_way = 1000 THEN '空中云汇支付'
            ELSE a.pay_way
     END AS pay_way   --支付方式
      , ROUND(a.unit_price / 100, 2) as should_pay_price  --应付金额 新增
