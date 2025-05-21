@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_erzhuan_performance_pay_order
     order_type                       STRING COMMENT '订单类型',
     order_period                     STRING COMMENT '筑基营期次_1',
     is_surpass_current_month         STRING COMMENT '期次是否超过本月',
+    pay_date                         STRING COMMENT '支付日期',
     sales_name_2                     STRING COMMENT '订单归属人-分列',
     is_current_month_classer         STRING COMMENT '当月期次+班主任',
     current_month_classer_start_date string COMMENT '当月班主任开始日期',
@@ -295,7 +296,6 @@ FROM (
 
               , price                                          AS order_amount   --订单金额
               , department_comment
-
          FROM process_data
      ) a
 ;
