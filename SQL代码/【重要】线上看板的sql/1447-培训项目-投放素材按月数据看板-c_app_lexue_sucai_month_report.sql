@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
 (
     date_month               STRING COMMENT '月份',
     ad_department            STRING COMMENT '投放部门',
+    cat                      string COMMENT '品类',
     platform_name            STRING COMMENT '平台名称',
     sucai_id                 STRING COMMENT '素材ID',
     sucai_name               STRING COMMENT '素材名称',
@@ -58,6 +59,7 @@ CREATE TEMPORARY TABLE platform_merge_data AS
 --抖音
 SELECT d_date
      , ad_department
+     , cat
      , platform_name
      , sucai_id
      , sucai_name
@@ -83,6 +85,7 @@ UNION ALL
 --百度
 SELECT d_date
      , ad_department
+     , cat
      , platform_name
      , sucai_id
      , sucai_name
@@ -110,6 +113,7 @@ SELECT a.*
 FROM (
          SELECT d_date
               , ad_department
+              , cat
               , platform_name
               , sucai_id
               , sucai_name
@@ -139,7 +143,7 @@ FROM (
          FROM da.da_course_daily_cost_by_sucaiid
          WHERE dt = '${datebuf}'
            AND platform = '腾讯'
-           AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流')
+           AND pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
            AND sucai_type = 'video'
          GROUP BY d_date, CONCAT('id_', sucai_id)
      ) b
@@ -152,6 +156,7 @@ DROP TABLE process_type_data;
 CREATE TEMPORARY TABLE process_type_data AS
 SELECT d_date
      , ad_department
+     , cat
      , platform_name
      , sucai_id
      , sucai_name
@@ -217,6 +222,7 @@ FROM platform_merge_data
 INSERT OVERWRITE TABLE app.c_app_lexue_sucai_month_report PARTITION (dt = '${datebuf}')
 SELECT SUBSTR(d_date, 1, 7)                                          AS date_month
      , CASE  when ad_department = '其他' then '无' else ad_department end as ad_department
+     , cat
      , platform_name
      , sucai_id
      , sucai_name
@@ -260,6 +266,7 @@ FROM process_type_data
 where  SUBSTR(d_date, 1, 7) >= '2025-01'
 GROUP BY SUBSTR(d_date, 1, 7)
        ,  CASE  when ad_department = '其他' then '无' else ad_department end
+       , cat
        , platform_name
        , sucai_id
        , sucai_name
