@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartition
 (
     d_date                     string COMMENT '日期',
+    group_type                 string COMMENT '分组类型',
     cat                        string COMMENT '品类',
     ad_department              string COMMENT '投放部门',
     platform_name              string COMMENT '渠道',
@@ -82,7 +83,11 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartitio
     play_100_feed_break        float COMMENT '99%进度播放数(次)',
     average_play_time_per_play float COMMENT '平均单次播放时长(s/次)',
     completePlayCount          float COMMENT '播放完成数(次)',
-    play_over_rate             float COMMENT '完播率(%)'
+    play_over_rate             float COMMENT '完播率(%)',
+    cpm_platform               float COMMENT '平均千次展现费用(元)',
+    dy_like                    float COMMENT '点赞数(次)',
+    dy_comment                 float COMMENT '评论量(次)',
+    dy_share                   float COMMENT '分享量(次)'
 )
     COMMENT '培训主题数仓-抖音直播素材报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -100,6 +105,7 @@ SET hive.exec.max.created.files=1000000;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dyzbsucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
+     , a.group_type
      , a.cat
      , a.ad_department
      , a.platform_name
@@ -182,6 +188,10 @@ SELECT a.d_date
      , a.average_play_time_per_play
      , a.completePlayCount
      , a.play_over_rate
+     , a.cpm_platform
+     , a.dy_like
+     , a.dy_comment
+     , a.dy_share
      , a.d_date AS dt
 FROM app.c_app_course_daily_dyzbsucai_dashboard a
 WHERE a.dt = '${datebuf}'

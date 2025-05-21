@@ -3,6 +3,7 @@ USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard
 (
     d_date                     string COMMENT '日期',
+    group_type                 string COMMENT '分组类型',
     cat                        string COMMENT '品类',
     ad_department              string COMMENT '投放部门',
     platform_name              string COMMENT '渠道',
@@ -88,7 +89,11 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard
     play_100_feed_break        float COMMENT '99%进度播放数(次)',
     average_play_time_per_play float COMMENT '平均单次播放时长(s/次)',
     completePlayCount          float COMMENT '播放完成数(次)',
-    play_over_rate             float COMMENT '完播率(%)'
+    play_over_rate             float COMMENT '完播率(%)',
+    cpm_platform               float COMMENT '平均千次展现费用(元)',
+    dy_like                    float COMMENT '点赞数(次)',
+    dy_comment                 float COMMENT '评论量(次)',
+    dy_share                   float COMMENT '分享量(次)'
 )
     COMMENT '培训主题数仓-抖音直播素材日报表'
     PARTITIONED BY (dt STRING)
@@ -145,6 +150,10 @@ WITH cost_api AS
           , GET_JSON_OBJECT(json_data, '$.average_play_time_per_play') AS average_play_time_per_play --平均单次播放时长
           --,get_json_object(json_data,'$.completePlayCount') as completePlayCount --播放完成数
           , GET_JSON_OBJECT(json_data, '$.play_over_rate')             AS play_over_rate             --完播率
+          , GET_JSON_OBJECT(json_data, '$.cpm_platform')               AS cpm_platform               --平均千次展现费用(元)
+          , GET_JSON_OBJECT(json_data, '$.dy_like')                    AS dy_like                    --点赞数
+          , GET_JSON_OBJECT(json_data, '$.dy_comment')                 AS dy_comment                 --评论量
+          , GET_JSON_OBJECT(json_data, '$.dy_share')                   AS dy_share                   --分享量
      FROM da.da_course_daily_cost_by_sucaiid
      WHERE dt = '${datebuf}'
        AND d_date <= '${datebuf}')
@@ -318,6 +327,10 @@ WITH cost_api AS
           , NVL(average_play_time_per_play, 0)                       AS average_play_time_per_play--平均单次播放时长
           , NVL(play_over_rate / 100 * total_play, 0)                AS completePlayCount--播放完成数
           , NVL(play_over_rate, 0)                                   AS play_over_rate--完播率
+          , NVL(cpm_platform, 0)                                     AS cpm_platform--平均千次展现费用(元)
+          , NVL(dy_like, 0)                                          AS dy_like --点赞数
+          , NVL(dy_comment, 0)                                       AS dy_comment --评论量
+          , NVL(dy_share, 0)                                         AS dy_share--分享量
      FROM cost_api a
               LEFT JOIN mid b
                         ON a.d_date = b.d_date
@@ -336,93 +349,105 @@ PARTITION
 dt = '${datebuf}'
 )
 SELECT d_date
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , price
-     , link_type_v2
-     , mobile
-     , agent
-     , cost_id
-     , ad_id
-     , sucai_id
-     , sucai_name
-     , cost
-     , cost_real
-     , submit_num
-     , payment_num
-     , user_num
-     , wx_num
-     , collect_num
-     , pay_num_D4
-     , pay_sum_D4
-     , roi_D4
-     ,pay_sum_D7
-    , pay_sum_D8
-     ,pay_sum_D10
-     ,pay_sum_D14
-     , pay_user_num
-     , pay_num
-     , pay_sum
-     , roi
-     , conv_rate
-     , cac
-     , wx_rate
-     , wx_active_rate
-     , collect_rate
-     , collect_active_rate
-     , ifcome0_rate
-     , ifok0_rate
-     , ifcome1_rate
-     , ifok1_rate
-     , ifcome2_rate
-     , ifok2_rate
-     , ifcome3_rate
-     , ifok3_rate
-     , ifcome4_rate
-     , ifok4_rate
-     , ifcome5_rate
-     , ifok5_rate
-     , wx_active_num
-     , collect_active_num
-     , ifcome0
-     , ifok0
-     , ifcome1
-     , ifok1
-     , ifcome2
-     , ifok2
-     , ifcome3
-     , ifok3
-     , ifcome4
-     , ifok4
-     , ifcome5
-     , ifok5
-     , show_cnt
-     , click_cnt
-     , cpc_platform
-     , ctr
-     , convert_cnt
-     , conversion_rate
-     , conversion_cost
-     , game_pay_count
-     , game_pay_cost
-     , customer_effective
-     , customer_effective_cost
-     , total_play
-     , valid_play
-     , valid_play_cost
-     , valid_play_rate
-     , play_duration_3s
-     , play_duration_3s_rate
-     , play_25_feed_break
-     , play_50_feed_break
-     , play_75_feed_break
-     , play_100_feed_break
-     , average_play_time_per_play
-     , completePlayCount
-     , play_over_rate
+     , CASE GROUPING__ID
+           WHEN 0 THEN '1_账户x计划x素材'
+           WHEN 2044 THEN '2_素材'
+        END as group_type
+     , NVL(cat, 'ALL-汇总') as cat
+     , NVL(ad_department, 'ALL-汇总') as ad_department
+     , NVL(platform_name, 'ALL-汇总') as platform_name
+     , NVL(pos, 'ALL-汇总') as pos
+     , NVL(price, 'ALL-汇总') as price
+     , NVL(link_type_v2, 'ALL-汇总') as link_type_v2
+     , NVL(mobile, 'ALL-汇总') as mobile
+     , NVL(agent, 'ALL-汇总') as agent
+     , NVL(cost_id, 'ALL-汇总') as cost_id
+     , NVL(ad_id, 'ALL-汇总') as ad_id
+     , NVL(sucai_id, 'ALL-汇总') as sucai_id
+     , NVL(sucai_name, 'ALL-汇总') as sucai_name
+     , SUM(cost) as cost
+     , SUM(cost_real) as cost_real
+     , SUM(submit_num) as submit_num
+     , SUM(payment_num) as payment_num
+     , SUM(user_num) as user_num
+     , SUM(wx_num) as wx_num
+     , SUM(collect_num) as collect_num
+     , SUM(pay_num_D4) as pay_num_D4
+     , SUM(pay_sum_D4) as pay_sum_D4
+     , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0) as roi_D4
+     , SUM(pay_sum_D7) as pay_sum_D7
+     , SUM(pay_sum_D8) as pay_sum_D8
+     , SUM(pay_sum_D10) as pay_sum_D10
+     , SUM(pay_sum_D14) as pay_sum_D14
+     , SUM(pay_user_num) as pay_user_num
+     , SUM(pay_num) as pay_num
+     , SUM(pay_sum) as pay_sum
+     , NVL(SUM(pay_sum) / SUM(cost_real), 0) as roi
+     , NVL(SUM(pay_num) / SUM(user_num) * 100, 0) as conv_rate
+     , NVL(SUM(cost_real) / SUM(user_num), 0) as cac
+     , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0) as wx_rate
+     , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0) as wx_active_rate
+     , NVL(SUM(collect_num) / SUM(user_num) * 100, 0) as collect_rate
+     , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) as collect_active_rate
+     , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0) as ifcome0_rate
+     , NVL(SUM(ifok0) / SUM(user_num) * 100, 0) as ifok0_rate
+     , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0) as ifcome1_rate
+     , NVL(SUM(ifok1) / SUM(user_num) * 100, 0) as ifok1_rate
+     , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0) as ifcome2_rate
+     , NVL(SUM(ifok2) / SUM(user_num) * 100, 0) as ifok2_rate
+     , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0) as ifcome3_rate
+     , NVL(SUM(ifok3) / SUM(user_num) * 100, 0) as ifok3_rate
+     , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0) as ifcome4_rate
+     , NVL(SUM(ifok4) / SUM(user_num) * 100, 0) as ifok4_rate
+     , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0) as ifcome5_rate
+     , NVL(SUM(ifok5) / SUM(user_num) * 100, 0) as ifok5_rate
+     , SUM(wx_active_num) as wx_active_num
+     , SUM(collect_active_num) as collect_active_num
+     , SUM(ifcome0) as ifcome0
+     , SUM(ifok0) as ifok0
+     , SUM(ifcome1) as ifcome1
+     , SUM(ifok1) as ifok1
+     , SUM(ifcome2) as ifcome2
+     , SUM(ifok2) as ifok2
+     , SUM(ifcome3) as ifcome3
+     , SUM(ifok3) as ifok3
+     , SUM(ifcome4) as ifcome4
+     , SUM(ifok4) as ifok4
+     , SUM(ifcome5) as ifcome5
+     , SUM(ifok5) as ifok5
+     , SUM(show_cnt) as show_cnt
+     , SUM(click_cnt) as click_cnt
+     , NVL(SUM(cost) / SUM(click_cnt), 0) as cpc_platform
+     , NVL(SUM(click_cnt) / SUM(show_cnt), 0) as ctr
+     , SUM(convert_cnt) as convert_cnt
+     , NVL(SUM(convert_cnt) / SUM(click_cnt), 0) as conversion_rate
+     , NVL(SUM(cost) / SUM(convert_cnt), 0) as conversion_cost
+     , SUM(game_pay_count) as game_pay_count
+     , NVL(SUM(cost) / SUM(game_pay_count), 0) as game_pay_cost
+     , SUM(customer_effective) as customer_effective
+     , NVL(SUM(cost) / SUM(customer_effective), 0) as customer_effective_cost
+     , SUM(total_play) as total_play
+     , SUM(valid_play) as valid_play
+     , NVL(SUM(cost) / SUM(valid_play), 0) as valid_play_cost
+     , NVL(SUM(valid_play) / SUM(show_cnt), 0) as valid_play_rate
+     , SUM(play_duration_3s) as play_duration_3s
+     , NVL(SUM(play_duration_3s) / SUM(total_play), 0) as play_duration_3s_rate
+     , SUM(play_25_feed_break) as play_25_feed_break
+     , SUM(play_50_feed_break) as play_50_feed_break
+     , SUM(play_75_feed_break) as play_75_feed_break
+     , SUM(play_100_feed_break) as play_100_feed_break
+     , NVL(SUM(total_play*average_play_time_per_play) / SUM(total_play),0) as average_play_time_per_play
+     , SUM(completePlayCount) as completePlayCount
+     , NVL(SUM(completePlayCount) / SUM(total_play),0) as play_over_rate
+     , NVL(SUM(cost) / SUM(show_cnt) * 1000,0) as cpm_platform
+     , SUM(dy_like) as dy_like
+     , SUM(dy_comment) as dy_comment
+     , SUM(dy_share) as dy_share
 FROM r1
-WHERE pos IN ('头条直播付费流');
+WHERE pos IN ('头条直播付费流')
+group by d_date,cat,ad_department,platform_name,pos,price,link_type_v2,mobile,agent,cost_id,ad_id,sucai_id,sucai_name
+GROUPING SETS (
+              (d_date,cat,sucai_id,sucai_name)      --0011111111100
+            , (d_date,cat,ad_department,platform_name,pos,price,link_type_v2,mobile,agent,cost_id,ad_id,sucai_id,sucai_name));
 
 DFS -touchz /dw/app/c_app_course_daily_dyzbsucai_dashboard/dt=${datebuf}/_SUCCESS;
