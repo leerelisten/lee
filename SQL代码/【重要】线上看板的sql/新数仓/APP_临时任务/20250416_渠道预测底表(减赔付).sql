@@ -1,5 +1,3 @@
-
-
 CREATE TABLE IF NOT EXISTS app.c_app_course_channel_forecast_indicators_0416
 (
     cat               string COMMENT '品类',
@@ -100,17 +98,12 @@ WITH tmp1 AS (SELECT m.member_id
             , d_date)
 -- 直播一部赔付
    , compensation AS
-    (
-        SELECT
-              advertiser_id as  account_id
-             ,start_date
-             ,end_date
-             ,compensate_amount as compensation_amount
-        from dwd.dwd_douyin_compensate_amount
-        WHERE dt = '${datebuf}'
-
-
-    )
+    (SELECT advertiser_id     AS account_id
+          , start_date
+          , end_date
+          , compensate_amount AS compensation_amount
+     FROM dwd.dwd_douyin_compensate_amount
+     WHERE dt = '${datebuf}')
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
      FROM dws.dws_sale_camping_user_day
@@ -134,20 +127,18 @@ WITH tmp1 AS (SELECT m.member_id
           , a.start_date
           , a.end_date
           , b.d_date
-          , sum(num) over (partition by a.account_id,a.start_date,a.end_date) as user_num
+          , SUM(num) OVER (PARTITION BY a.account_id,a.start_date,a.end_date) AS user_num
           , a.compensation_amount
      FROM compensation a
               LEFT JOIN user_num b
-                        ON a.account_id=b.cost_id2 AND a.start_date<=b.d_date and a.end_date>=b.d_date
-    )
+                        ON a.account_id = b.cost_id2 AND a.start_date <= b.d_date AND a.end_date >= b.d_date)
 
    , compensation_2 AS
-    (SELECT account_id as cost_id
+    (SELECT account_id                          AS cost_id
           , d_date
-          , sum(compensation_amount/user_num) as compensation_cac
+          , SUM(compensation_amount / user_num) AS compensation_cac
      FROM compensation_1
-     group by account_id,d_date
-    )
+     GROUP BY account_id, d_date)
    , cac AS
     (SELECT a.cost_id
           , a.d_date
@@ -179,8 +170,8 @@ WITH tmp1 AS (SELECT m.member_id
                    , NVL(a.pay_sum, 0)                                                    pay_sum
                    , NVL(a.cac, c.cac)                                              AS    cac
                    , NVL(a.cac_real, c.cac_real)                                    AS    cac_real
-                   , NVL(cs.compensation_cac,0)                                     AS    compensation_cac
-                   , (NVL(a.cac_real, c.cac_real)-NVL(cs.compensation_cac,0))       as real_consumption
+                   , NVL(cs.compensation_cac, 0)                                    AS    compensation_cac
+                   , (NVL(a.cac_real, c.cac_real) - NVL(cs.compensation_cac, 0))    AS    real_consumption
                    , 1                                                              AS    user_num
                    , a.pay_num_D4
                    , a.pay_sum_D4
@@ -199,15 +190,15 @@ WITH tmp1 AS (SELECT m.member_id
                    , IF(a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) exp_user_status
                    , IF(a.wx_rel_status IN (2, 3, 4), 1, 0)                               wx_rel_status_new
                    , IF(
-                        a.wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-                        0)                                                                        wx_active_new
+                a.wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+                0)                                                                        wx_active_new
                    , a.member_status -- 东雷20241024 23点注：重要，后面处理要用
 
 
                    , IF(a.wx_rel_status IN (2, 3), 1, 0)                                  wx_rel_status
                    , IF(
-                        a.wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-                        0)                                                                        wx_active
+                a.wx_rel_status IN (2, 3) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
+                0)                                                                        wx_active
                    , a.ifcollect
                    , a.collect_active
                    , NVL(a.ifcome0, 0)                                                    ifcome0
@@ -276,8 +267,8 @@ WITH tmp1 AS (SELECT m.member_id
               LEFT JOIN (SELECT member_id
                               , goods_name
                               , IF(
-                     taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                     0)                                                                                                       interest
+                 taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                 0)                                                                                                       interest
                               , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence
                               , IF(sex = '女', 1, 0)                                                                      sex
                               , IF(age_level IN ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
@@ -289,9 +280,9 @@ WITH tmp1 AS (SELECT m.member_id
                          GROUP BY member_id
                                 , goods_name
                                 , IF(
-                                     taiji_interest IN
-                                     ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                                     0)
+                                 taiji_interest IN
+                                 ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
+                                 0)
                                 , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
                                 , IF(sex = '女', 1, 0)
                                 , IF(age_level IN ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
@@ -344,7 +335,14 @@ WITH tmp1 AS (SELECT m.member_id
 
 -- 按h5/cost_id统计头条直播付费流1元
 
-insert OVERWRITE TABLE  app.c_app_course_channel_forecast_indicators_0416 PARTITION (dt ='${datebuf}')
+INSERT
+OVERWRITE
+TABLE
+app.c_app_course_channel_forecast_indicators_0416
+PARTITION
+(
+dt = '${datebuf}'
+)
 SELECT t1.cat
      , t1.goods_name_period
      , t1.platform_name
@@ -407,8 +405,8 @@ FROM (SELECT cat
            , cost_id2
            , SUM(CASE WHEN member_status = 1 THEN NVL(cac, 0) ELSE 0 END)              AS cost
            , SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END)         AS cost_real
-           , SUM(CASE WHEN member_status = 1 THEN NVL(compensation_cac, 0) ELSE 0 END)         AS compensation_cost
-           , SUM(CASE WHEN member_status = 1 THEN NVL(real_consumption, 0) ELSE 0 END)         AS real_consumption
+           , SUM(CASE WHEN member_status = 1 THEN NVL(compensation_cac, 0) ELSE 0 END) AS compensation_cost
+           , SUM(CASE WHEN member_status = 1 THEN NVL(real_consumption, 0) ELSE 0 END) AS real_consumption
            , NVL(SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END) /
                  SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END), 0) AS cac_real
            , SUM(CASE WHEN member_status = 1 THEN NVL(user_num, 0) ELSE 0 END)         AS user_num
@@ -482,11 +480,7 @@ FROM (SELECT cat
      (SELECT DISTINCT pos
                     , pos_1
       FROM ods.ods_pos_transform
-      WHERE dt = DATE_SUB(CURRENT_DATE, 1)
-        AND pos_1 IN
-            (
-             '抖音信息流', '抖音直播', '视频号直播'
-                )) t2
+      WHERE dt = DATE_SUB(CURRENT_DATE, 1)) t2
      ON t1.pos = t2.pos
 ;
 
