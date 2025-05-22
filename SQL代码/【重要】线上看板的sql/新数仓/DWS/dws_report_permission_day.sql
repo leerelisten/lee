@@ -24,6 +24,7 @@ DROP TABLE IF EXISTS explode_detial;
 CREATE TEMPORARY TABLE explode_detial AS
 SELECT report_id
      , email
+     , all_permission
      , is_abroad
      -- 炸开后前面有个空格，需去掉
      , TRIM(category)  AS category
@@ -46,6 +47,7 @@ FROM (SELECT *
 DROP TABLE permission_detail;
 CREATE TEMPORARY TABLE permission_detail AS
 SELECT report_id
+     , all_permission
      , is_abroad
      , category
      , plat_pos
@@ -54,19 +56,18 @@ SELECT report_id
      , sop_type
      , CONCAT_WS(',', COLLECT_SET(email)) AS emails
 FROM explode_detial
-GROUP BY report_id, is_abroad, category, plat_pos, ad_dept, sale_dept, sop_type;
-
+GROUP BY report_id, all_permission, is_abroad, category, plat_pos, ad_dept, sale_dept, sop_type;
 
 -- 关联维表，生成最终表。
 INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '${datebuf}')
 SELECT report_id
-     , NVL(is_abroad, '全部')                                        AS is_abroad
-     , NVL(category, '全部')                                         AS cat
-     , NVL(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0], '全部') AS platform_name
-     , NVL(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1], '全部') AS pos
-     , COALESCE(dept.department, pd.ad_dept, '全部')                 AS ad_department
-     , COALESCE(dept2.department, pd.sale_dept, '全部')              AS sale_department
-     , NVL(sop_type, '全部')                                         AS sop_type
+     , IF(is_abroad IS NULL OR all_permission = 1, '全部', is_abroad) AS is_abroad
+     , IF(category IS NULL OR all_permission = 1, '全部', category) AS cat
+     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] IS NULL OR all_permission = 1, '全部', SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0]) AS platform_name
+     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] IS NULL OR all_permission = 1, '全部', SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1]) AS pos
+     , IF(nvl(dept.department, pd.ad_dept) IS NULL OR all_permission = 1, '全部', nvl(dept.department, pd.ad_dept)) AS ad_department
+     , IF(nvl(dept2.department, pd.sale_dept) IS NULL OR all_permission = 1, '全部', nvl(dept2.department, pd.sale_dept)) AS sale_department
+     , IF(sop_type IS NULL OR all_permission = 1, '全部', sop_type) AS sop_type
      , emails
 FROM permission_detail pd
          LEFT JOIN dim.dim_permission_platform_pos pp
