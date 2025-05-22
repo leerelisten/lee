@@ -22,7 +22,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dws_xiaoe_periods_goods_day
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/olap/db/dws_xiaoe_periods_goods_day/';
-
+-- 【250623期】【武当三丰秘传】舒筋养血·道门八段锦
 
 INSERT
     OVERWRITE
@@ -52,8 +52,8 @@ SELECT t1.xe_id
 
 FROM (SELECT *
       FROM ods.ods_xiaoe_special
-      WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享'
-        AND goods_name RLIKE '柔骨活血|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
+      WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享|内部'
+        AND goods_name RLIKE '柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
         AND is_deleted = 0
         AND price_high > 19900
       UNION
