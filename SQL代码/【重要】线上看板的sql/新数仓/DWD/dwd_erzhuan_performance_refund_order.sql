@@ -188,7 +188,7 @@ WHERE  a.gap not in (3980,2580,2189)
 ;
 
 --数据插入底表
-INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (dt = '2025-04')
+INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (date_month = '2025-04')
 SELECT order_period_name
      , member_id
      , h5_id
