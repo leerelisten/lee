@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_channel_forecast_indicators_0416
 (
     cat               string COMMENT '品类',
     goods_name_period string COMMENT '期次',
+    ad_department     string COMMENT '投放部门',
     platform_name     string COMMENT '渠道',
     pos               string COMMENT '版位',
     pos_type          string COMMENT '版位类型',
@@ -56,9 +57,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_channel_forecast_indicators_0416
 )
     COMMENT '培训主题数仓-渠道预测指标'
     PARTITIONED BY (dt STRING)
-    ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE;
+    STORED AS ORC;
+
+
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -103,7 +104,7 @@ WITH tmp1 AS (SELECT m.member_id
           , end_date
           , compensate_amount AS compensation_amount
      FROM dwd.dwd_douyin_compensate_amount
-     WHERE dt = '${datebuf}')
+     WHERE dt = '2025-05-21')
    , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
      FROM dws.dws_sale_camping_user_day
@@ -152,6 +153,7 @@ WITH tmp1 AS (SELECT m.member_id
     (SELECT DISTINCT a.goods_name
                    , a.member_id
                    , a.xe_id
+                   , a.ad_department
                    , a.platform_name
                    , a.pos
                    , a.price
@@ -341,7 +343,7 @@ TABLE
 app.c_app_course_channel_forecast_indicators_0416
 PARTITION
 (
-dt = '${datebuf}'
+dt = '2025-05-21'
 )
 SELECT t1.cat
      , t1.goods_name_period
@@ -398,6 +400,7 @@ SELECT t1.cat
      , t1.ifok4
 FROM (SELECT cat
            , goods_name_period
+           , ad_department
            , platform_name
            , pos
            , price
