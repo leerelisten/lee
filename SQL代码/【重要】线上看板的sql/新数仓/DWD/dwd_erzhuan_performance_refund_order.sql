@@ -1,6 +1,6 @@
 
 
-CREATE TABLE IF NOT EXISTS dwd.dwd_erzhuan_performance_pay_order
+CREATE TABLE IF NOT EXISTS dwd.dwd_erzhuan_performance_refund_order
 (
     order_period_name                STRING COMMENT '成单期次',
     member_id                        STRING COMMENT '用户id',
