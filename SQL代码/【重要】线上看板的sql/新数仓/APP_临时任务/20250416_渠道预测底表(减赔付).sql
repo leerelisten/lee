@@ -72,20 +72,22 @@ SET mapreduce.reduce.memory.mb=8192;
 -- SET hive.execution.engine = tez;
 
 
-WITH tmp1 AS (SELECT m.member_id
-              FROM ods.ods_xiaoe_special_member_relation m
-                       LEFT JOIN ods.ods_xiaoe_special xs
-                                 ON m.special_xe_id = xs.xe_id
-              WHERE xs.goods_name LIKE '%训练营%'
-                AND xs.goods_name NOT LIKE '%老学员%'
-                AND xs.goods_name LIKE '%太极%'
+CREATE TEMPORARY TABLE tmp1 AS (SELECT m.member_id
+                                FROM ods.ods_xiaoe_special_member_relation m
+                                         LEFT JOIN ods.ods_xiaoe_special xs
+                                                   ON m.special_xe_id = xs.xe_id
+                                WHERE xs.goods_name LIKE '%训练营%'
+                                  AND xs.goods_name NOT LIKE '%老学员%'
+                                  AND xs.goods_name LIKE '%太极%'
 --                 AND xs.goods_name NOT LIKE '%测试%'
-                --  背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
-                AND (xs.goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (xs.goods_name NOT LIKE '%测试%'))
-                AND m.member_sales_id NOT IN (0, 303)
-              GROUP BY m.member_id
-              HAVING COUNT(1) > 1)
-   , cost AS
+                                  --  背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+                                  AND (xs.goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (xs.goods_name NOT LIKE '%测试%'))
+                                  AND m.member_sales_id NOT IN (0, 303)
+                                GROUP BY m.member_id
+                                HAVING COUNT(1) > 1);
+
+
+CREATE TEMPORARY TABLE cost AS
     (SELECT cost_id        AS cost_id
           , d_date
           , SUM(cost)      AS cost
@@ -96,24 +98,30 @@ WITH tmp1 AS (SELECT m.member_id
                WHEN pos = '头条直播付费流' AND price = '1元' THEN d_date >= '2024-07-05'
                ELSE d_date >= '2024-05-28' END
      GROUP BY cost_id
-            , d_date)
+            , d_date);
+
+
 -- 直播一部赔付
-   , compensation AS
+CREATE TEMPORARY TABLE compensation AS
     (SELECT advertiser_id     AS account_id
           , start_date
           , end_date
           , compensate_amount AS compensation_amount
      FROM dwd.dwd_douyin_compensate_amount
-     WHERE dt = '2025-05-21')
-   , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+     WHERE dt = '${datebuf}');
+
+
+CREATE TEMPORARY TABLE users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
      FROM dws.dws_sale_camping_user_day
      WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
        AND is_abroad = '国内'
        AND (platform_name != '小糖私域'
          OR pos != '私域群活码') -- 20241113 剔除私域群活码
-    )
-   , user_num AS
+    );
+
+
+CREATE TEMPORARY TABLE user_num AS
     (SELECT cost_id2
           , d_date
           , COUNT(*) num
@@ -122,8 +130,10 @@ WITH tmp1 AS (SELECT m.member_id
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
      GROUP BY cost_id2
-            , d_date)
-   , compensation_1 AS
+            , d_date);
+
+
+CREATE TEMPORARY TABLE compensation_1 AS
     (SELECT a.account_id
           , a.start_date
           , a.end_date
@@ -132,15 +142,19 @@ WITH tmp1 AS (SELECT m.member_id
           , a.compensation_amount
      FROM compensation a
               LEFT JOIN user_num b
-                        ON a.account_id = b.cost_id2 AND a.start_date <= b.d_date AND a.end_date >= b.d_date)
+                        ON a.account_id = b.cost_id2 AND a.start_date <= b.d_date AND a.end_date >= b.d_date);
 
-   , compensation_2 AS
+
+
+CREATE TEMPORARY TABLE compensation_2 AS
     (SELECT account_id                          AS cost_id
           , d_date
           , SUM(compensation_amount / user_num) AS compensation_cac
      FROM compensation_1
-     GROUP BY account_id, d_date)
-   , cac AS
+     GROUP BY account_id, d_date);
+
+
+CREATE TEMPORARY TABLE cac AS
     (SELECT a.cost_id
           , a.d_date
           , NVL(a.cost / b.num, 0)      AS cac
@@ -148,8 +162,10 @@ WITH tmp1 AS (SELECT m.member_id
      FROM COST a
               LEFT JOIN user_num b
                         ON a.cost_id = b.cost_id2
-                            AND a.d_date = b.d_date)
-   , mid AS
+                            AND a.d_date = b.d_date);
+
+
+CREATE TEMPORARY TABLE mid AS
     (SELECT DISTINCT a.goods_name
                    , a.member_id
                    , a.xe_id
@@ -299,54 +315,60 @@ WITH tmp1 AS (SELECT m.member_id
        AND a.sales_id > 0
        AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 60), 'yyMMdd')
        AND SUBSTR(a.goods_name, 2, 6) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 0), 'yyMMdd')
-       AND a.goods_name RLIKE '太极')
-   , old_user_30 AS (SELECT member_id AS oldid
-                          , goods_name
-                     FROM (SELECT member_id
-                                , goods_name
-                                , created_at
-                                , cat
-                                , UNIX_TIMESTAMP(created_at) -
-                                  UNIX_TIMESTAMP(LAG(created_at)
-                                                     OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
-                           FROM dw.dwd_xt_user
-                           WHERE dt = DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
-                             AND TO_DATE(created_at) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
-                             AND member_status = 1
-                             AND trade_state IN ('SUCCESS', 'PREPARE')
-                             AND sales_id > 0) t
-                     WHERE timediff <= 30 * 24 * 3600
-                     GROUP BY member_id, goods_name)
-   , old_user AS (SELECT member_id AS oldid
-                       , goods_name
-                  FROM (SELECT member_id
-                             , goods_name
-                             , created_at
-                             , cat
-                             , UNIX_TIMESTAMP(created_at) -
-                               UNIX_TIMESTAMP(LAG(created_at)
-                                                  OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
-                        FROM dw.dwd_xt_user
-                        WHERE dt = DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
-                          AND TO_DATE(created_at) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
-                          AND member_status = 1
-                          AND trade_state IN ('SUCCESS', 'PREPARE')
-                          AND sales_id > 0) t
-                  WHERE timediff > 0
-                  GROUP BY member_id, goods_name)
+       AND a.goods_name RLIKE '太极');
+
+
+CREATE TEMPORARY TABLE old_user_30 AS (SELECT member_id AS oldid
+                                            , goods_name
+                                       FROM (SELECT member_id
+                                                  , goods_name
+                                                  , created_at
+                                                  , cat
+                                                  , UNIX_TIMESTAMP(created_at) -
+                                                    UNIX_TIMESTAMP(LAG(created_at)
+                                                                       OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
+                                             FROM dw.dwd_xt_user
+                                             WHERE dt = DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
+                                               AND TO_DATE(created_at) <=
+                                                   DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
+                                               AND member_status = 1
+                                               AND trade_state IN ('SUCCESS', 'PREPARE')
+                                               AND sales_id > 0) t
+                                       WHERE timediff <= 30 * 24 * 3600
+                                       GROUP BY member_id, goods_name);
+
+
+
+CREATE TEMPORARY TABLE old_user AS (SELECT member_id AS oldid
+                                         , goods_name
+                                    FROM (SELECT member_id
+                                               , goods_name
+                                               , created_at
+                                               , cat
+                                               , UNIX_TIMESTAMP(created_at) -
+                                                 UNIX_TIMESTAMP(LAG(created_at)
+                                                                    OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
+                                          FROM dw.dwd_xt_user
+                                          WHERE dt = DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
+                                            AND TO_DATE(created_at) <=
+                                                DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 1), 'yyMMdd')
+                                            AND member_status = 1
+                                            AND trade_state IN ('SUCCESS', 'PREPARE')
+                                            AND sales_id > 0) t
+                                    WHERE timediff > 0
+                                    GROUP BY member_id, goods_name);
+
 
 -- 按h5/cost_id统计头条直播付费流1元
 
 INSERT
-OVERWRITE
-TABLE
-app.c_app_course_channel_forecast_indicators_0416
-PARTITION
-(
-dt = '2025-05-21'
-)
+    OVERWRITE
+    TABLE app.c_app_course_channel_forecast_indicators_0416
+    PARTITION
+    (dt = '${datebuf}')
 SELECT t1.cat
      , t1.goods_name_period
+     , t1.ad_department
      , t1.platform_name
      , t1.pos
      , t2.pos_1 AS pos_type
@@ -474,6 +496,7 @@ FROM (SELECT cat
         AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
       GROUP BY cat
              , goods_name_period
+             , ad_department
              , platform_name
              , pos
              , price
