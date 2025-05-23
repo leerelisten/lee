@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
 (
     d_date                     string COMMENT '日期',
@@ -90,7 +91,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
     COMMENT '培训主题数仓-投放素材期次/日看板-重新分区'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001';
+        FIELDS TERMINATED BY '\001'
+    STORED AS TEXTFILE
+    LOCATION '/dw/app/c_app_course_daily_sucai_dashboard_repartition';
 
 SET hive.exec.dynamic.partition = true;
 SET hive.exec.dynamic.partition.mode = nonstrict;
