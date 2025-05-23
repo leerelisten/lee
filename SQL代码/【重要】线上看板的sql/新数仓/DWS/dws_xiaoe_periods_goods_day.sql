@@ -55,7 +55,8 @@ FROM (SELECT *
       WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享|内部'
         AND goods_name RLIKE '柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
         AND is_deleted = 0
-        AND price_high > 19900
+        -- 2025.5.23 跟贾雷霆沟通，使用螳螂课堂ID匹配螳螂创建的课程
+        AND (price_high > 19900 or xe_id rlike '81136')
       UNION
       -- 添加道门八段锦课程正价课
       SELECT a.*
