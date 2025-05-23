@@ -82,7 +82,7 @@ SELECT
      ,refund_created_at
      ,order_status_description
      ,order_type
-     ,,REGEXP_REPLACE(sales_name_2,'（新）','') as sales_name_2
+     ,REGEXP_REPLACE(sales_name_2,'（新）','') as sales_name_2
      ,concat(SUBSTR(order_period_name, 4, 5),sales_name_2) as goods_period_sales_name
      , (price-refund_money) as gap
 from  dwd.dwd_edu_service_refund_orders
