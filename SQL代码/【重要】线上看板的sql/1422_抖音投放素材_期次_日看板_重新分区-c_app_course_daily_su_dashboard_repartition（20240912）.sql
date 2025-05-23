@@ -1,6 +1,9 @@
+
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
 (
     d_date                     string COMMENT '日期',
+    group_type                 string COMMENT '分组类型',
+    goods_name                 string COMMENT '期次',
     cat                        string COMMENT '品类',
     ad_department              string COMMENT '投放部门',
     platform_name              string COMMENT '渠道',
@@ -85,7 +88,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
     play_over_rate             float COMMENT '完播率(%)',
     permission                 string COMMENT '权限用户'
 )
-    COMMENT '培训主题数仓-投放素材报表-重新分区'
+    COMMENT '培训主题数仓-投放素材期次/日看板-重新分区'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
@@ -98,9 +101,12 @@ SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
+SET mapred.job.name="c_app_course_daily_sucai_dashboard_repartition#${datebuf}";
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_sucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
+     , '日'                                AS group_type
+     , ''                                     AS goods_name
      , a.cat
      , a.ad_department
      , a.platform_name
@@ -184,7 +190,7 @@ SELECT a.d_date
      , a.completePlayCount
      , a.play_over_rate
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
-     , a.d_date AS dt
+     , a.d_date                               AS dt
 FROM app.c_app_course_daily_sucai_dashboard a
          LEFT JOIN (SELECT is_abroad
                          , cat
@@ -195,12 +201,13 @@ FROM app.c_app_course_daily_sucai_dashboard a
                          , sop_type
                          , emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
+                    WHERE dt = '2025-05-22'
                       AND report_id = '1422') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
-WHERE a.dt = '${datebuf}'
+
+WHERE a.dt = '2025-05-22'
   AND a.d_date >= '2024-05-01'
-  AND a.pos IN ('头条信息流', '头条信息流(广州)','头条信息流(北京)')
+  AND a.pos IN ('头条信息流', '头条信息流(广州)', '头条信息流(北京)')
 GROUP BY a.d_date
        , a.cat
        , a.ad_department
@@ -285,4 +292,170 @@ GROUP BY a.d_date
        , a.completePlayCount
        , a.play_over_rate
        , a.d_date
+
+UNION ALL
+
+SELECT b.d_date
+     , '期次'                              AS group_type
+     , b.period                                AS goods_name
+     , b.cat
+     , b.ad_department
+     , b.platform_name
+     , b.pos
+     , b.price
+     , b.link_type_v2
+     , b.mobile
+     , b.agent
+     , b.cost_id
+     , b.ad_id
+     , b.sucai_id
+     , b.sucai_name
+     , b.cost
+     , b.cost_real
+     , b.submit_num
+     , b.payment_num
+     , b.user_num
+     , b.wx_num
+     , b.collect_num
+     , b.pay_num_D4
+     , b.pay_sum_D4
+     , b.roi_D4
+     , b.pay_user_num
+     , b.pay_num
+     , b.pay_sum
+     , b.roi
+     , b.conv_rate
+     , b.cac
+     , b.wx_rate
+     , b.wx_active_rate
+     , b.collect_rate
+     , b.collect_active_rate
+     , b.ifcome0_rate
+     , b.ifok0_rate
+     , b.ifcome1_rate
+     , b.ifok1_rate
+     , b.ifcome2_rate
+     , b.ifok2_rate
+     , b.ifcome3_rate
+     , b.ifok3_rate
+     , b.ifcome4_rate
+     , b.ifok4_rate
+     , b.ifcome5_rate
+     , b.ifok5_rate
+     , b.wx_active_num
+     , b.collect_active_num
+     , b.ifcome0
+     , b.ifok0
+     , b.ifcome1
+     , b.ifok1
+     , b.ifcome2
+     , b.ifok2
+     , b.ifcome3
+     , b.ifok3
+     , b.ifcome4
+     , b.ifok4
+     , b.ifcome5
+     , b.ifok5
+     , null                                      AS show_cnt
+     , null                                      AS click_cnt
+     , null                                      AS cpc_platform
+     , null                                      AS ctr
+     , null                                      AS convert_cnt
+     , null                                      AS conversion_rate
+     , null                                      AS conversion_cost
+     , null                                      AS game_pay_count
+     , null                                      AS game_pay_cost
+     , null                                      AS customer_effective
+     , null                                      AS customer_effective_cost
+     , null                                      AS total_play
+     , null                                      AS valid_play
+     , null                                      AS valid_play_cost
+     , null                                      AS valid_play_rate
+     , null                                      AS play_duration_3s
+     , null                                      AS play_duration_3s_rate
+     , null                                      AS play_25_feed_break
+     , null                                      AS play_50_feed_break
+     , null                                      AS play_75_feed_break
+     , null                                      AS play_100_feed_break
+     , null                                      AS average_play_time_per_play
+     , null                                      AS completePlayCount
+     , null                                      AS play_over_rate
+     , CONCAT_WS(',', COLLECT_SET(pm2.emails)) AS permission
+     , dt
+FROM app.c_app_course_period_douyinsucai_dashboard b
+
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '2025-05-22'
+                      AND report_id = '1422') pm2
+                   ON (pm2.ad_department = '全部' OR b.ad_department = pm2.ad_department)
+WHERE b.dt = '2025-05-22'
+GROUP BY b.d_date
+       , b.period
+       , b.cat
+       , b.ad_department
+       , b.platform_name
+       , b.pos
+       , b.price
+       , b.link_type_v2
+       , b.mobile
+       , b.agent
+       , b.cost_id
+       , b.ad_id
+       , b.sucai_id
+       , b.sucai_name
+       , b.cost
+       , b.cost_real
+       , b.submit_num
+       , b.payment_num
+       , b.user_num
+       , b.wx_num
+       , b.collect_num
+       , b.pay_num_d4
+       , b.pay_sum_d4
+       , b.roi_d4
+       , b.pay_user_num
+       , b.pay_num
+       , b.pay_sum
+       , b.roi
+       , b.conv_rate
+       , b.cac
+       , b.wx_rate
+       , b.wx_active_rate
+       , b.collect_rate
+       , b.collect_active_rate
+       , b.ifcome0_rate
+       , b.ifok0_rate
+       , b.ifcome1_rate
+       , b.ifok1_rate
+       , b.ifcome2_rate
+       , b.ifok2_rate
+       , b.ifcome3_rate
+       , b.ifok3_rate
+       , b.ifcome4_rate
+       , b.ifok4_rate
+       , b.ifcome5_rate
+       , b.ifok5_rate
+       , b.wx_active_num
+       , b.collect_active_num
+       , b.ifcome0
+       , b.ifok0
+       , b.ifcome1
+       , b.ifok1
+       , b.ifcome2
+       , b.ifok2
+       , b.ifcome3
+       , b.ifok3
+       , b.ifcome4
+       , b.ifok4
+       , b.ifcome5
+       , b.ifok5
+       , b.dt
 
