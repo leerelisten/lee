@@ -106,7 +106,7 @@ SET hive.exec.max.created.files=1000000;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dyzbsucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
-     , '日看板' AS group_type
+     , '日' AS group_type
      , ''       AS goods_name
      , a.cat
      , a.ad_department
@@ -204,7 +204,7 @@ WHERE a.dt = '${datebuf}'
 UNION ALL
 
 SELECT b.d_date
-     , '期次看板' AS group_type
+     , '期次' AS group_type
      , b.period     AS goods_name
      , b.cat
      , b.ad_department
