@@ -1,6 +1,8 @@
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_tencentsucai_dashboard_repartition
 (
     d_date                      string COMMENT '日期',
+    group_type                  string COMMENT '分组类型',
+    goods_name                  string COMMENT '期次',
     cat                         string COMMENT '品类',
     ad_department               string COMMENT '投放部门',
     platform_name               string COMMENT '渠道',
@@ -97,6 +99,8 @@ SET hive.exec.max.created.files=1000000;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_tencentsucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
+     , '日' as group_type
+     , null as goods_name
      , a.cat
      , a.ad_department
      , a.platform_name
@@ -273,4 +277,167 @@ GROUP BY a.d_date
        , a.video_outer_play3s_count
        , a.video_outer_play5s_count
        , a.video_outer_play7s_count
-       , a.d_date;
+       , a.d_date
+union all
+select a.d_date
+       ,'期次' as group_type
+       ,a.period
+       ,a.cat
+       ,a.ad_department
+       ,a.platform_name
+       ,a.pos
+       ,a.price
+       ,a.link_type_v2
+       ,a.mobile
+       ,a.agent
+       ,a.cost_id
+       ,a.ad_id
+       ,a.sucai_id
+       ,a.sucai_name
+       ,a.sucai_type
+       ,a.cost
+       ,a.cost_real
+       ,a.submit_num
+       ,a.payment_num
+       ,a.user_num
+       ,a.wx_num
+       ,a.collect_num
+       ,a.pay_num_D4
+       ,a.pay_sum_D4
+       ,a.roi_D4
+       ,a.pay_user_num
+       ,a.pay_num
+       ,a.pay_sum
+       ,a.roi
+       ,a.conv_rate
+       ,a.cac
+       ,a.wx_rate
+       ,a.wx_active_rate
+       ,a.collect_rate
+       ,a.collect_active_rate
+       ,a.ifcome0_rate
+       ,a.ifok0_rate
+       ,a.ifcome1_rate
+       ,a.ifok1_rate
+       ,a.ifcome2_rate
+       ,a.ifok2_rate
+       ,a.ifcome3_rate
+       ,a.ifok3_rate
+       ,a.ifcome4_rate
+       ,a.ifok4_rate
+       ,a.ifcome5_rate
+       ,a.ifok5_rate
+       ,a.wx_active_num
+       ,a.collect_active_num
+       ,a.ifcome0
+       ,a.ifok0
+       ,a.ifcome1
+       ,a.ifok1
+       ,a.ifcome2
+       ,a.ifok2
+       ,a.ifcome3
+       ,a.ifok3
+       ,a.ifcome4
+       ,a.ifok4
+       ,a.ifcome5
+       ,a.ifok5
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      ,null
+      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+      , a.d_date AS dt
+FROM app.c_app_course_period_tencentsucai_dashboard a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1428') pm
+                   ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+WHERE a.dt = '${datebuf}'
+  AND a.platform_name IN ('腾讯')
+  AND a.pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
+GROUP BY a.d_date
+       , a.period
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.agent
+       , a.cost_id
+       , a.ad_id
+       , a.sucai_id
+       , a.sucai_name
+       , a.sucai_type
+       , a.cost
+       , a.cost_real
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.pay_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi
+       , a.conv_rate
+       , a.cac
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , a.d_date
+

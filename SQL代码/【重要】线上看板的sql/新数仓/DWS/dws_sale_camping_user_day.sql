@@ -245,8 +245,10 @@ SELECT a.member_id
                THEN '太极APP-华为商店下载'
            WHEN a.platform_name = '太极APP' AND a.pos = '华为ads下载' AND TO_DATE(a.created_at) >= '2025-04-22'
                THEN '太极APP-华为ads下载'
-
-
+           WHEN a.platform_name = '太极APP' AND a.pos = '谷歌（东南亚）下载' AND ad_department = '信息流三部'
+               THEN '信息流三部-谷歌（东南亚）下载'
+           WHEN a.platform_name = '太极APP' AND a.pos = '脸书（东南亚）下载' AND ad_department = '信息流三部'
+               THEN '信息流三部-脸书（东南亚）下载'
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
@@ -594,7 +596,7 @@ SELECT a.member_id
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
                           '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', 'TikTok（东南亚）', 'TikTok（北美）',
-                          '腾讯东南亚')
+                          '腾讯东南亚','脸书（东南亚）下载','谷歌（东南亚）下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR

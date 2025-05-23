@@ -110,6 +110,7 @@ WITH cost_api AS
           , ad_id           -- 计划id
           , cost            -- 账面消耗
           , cost_real       -- 实际消耗
+         ,  ad_department
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}' -- 20240821改为单pt记录所有数据
 --     and dt >= '2024-07-06'
@@ -202,7 +203,7 @@ WITH cost_api AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
           , COALESCE(b.cat, a.cat, '无')                                                                    AS cat
           , COALESCE(b.is_abroad, IF(a.pos IN ('脸书'), '海外', '国内'))                                    AS is_abroad
-          , b.ad_department
+          , coalesce(b.ad_department,a.ad_department)                                                    AS ad_department
           , COALESCE(b.platform_name, a.platform, '无')                                                     AS platform_name
           , COALESCE(b.price, a.price, '无')                                                                AS price
           , COALESCE(b.link_type_v2, a.link_type_v2, '无')                                                  AS link_type_v2

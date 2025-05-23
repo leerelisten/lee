@@ -82,8 +82,8 @@ SELECT
      ,refund_created_at
      ,order_status_description
      ,order_type
-     ,sales_name_2
-     ,concat(SUBSTR(order_period_name, 4, 5),sales_name_2) as goods_period_sales_name
+    ,REGEXP_REPLACE(sales_name_2,'（新）','') as sales_name_2
+     ,concat(SUBSTR(order_period_name, 4, 5),REGEXP_REPLACE(sales_name_2,'（新）','')) as goods_period_sales_name
 from  dwd.dwd_edu_service_payment_orders
 where   substr(pay_time,1,10) between '2025-03-01'  and '2025-04-30'
   and  goods_name rlike '炼气营|养正营'
