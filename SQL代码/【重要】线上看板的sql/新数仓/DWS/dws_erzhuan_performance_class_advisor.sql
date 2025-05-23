@@ -1,5 +1,5 @@
 
-CREATE TABLE IF NOT EXISTS dwd.dwd_erzhuan_performance_member_info
+CREATE TABLE IF NOT EXISTS dws.dws_erzhuan_performance_class_advisor
 (
 
     goods_name      STRING COMMENT '商品名称',
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_erzhuan_performance_member_info
     refund_cnt      bigint COMMENT '退费学员数',
     delay_cnt       bigint COMMENT '延期学员数',
     vaild_cnt       bigint COMMENT '有效学员数'
-) COMMENT '教服业绩学员信息'
+) COMMENT '教服二转业绩班主任信息'
     PARTITIONED BY (date_month STRING COMMENT '分区') -- 假设有日期分区
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
@@ -84,7 +84,7 @@ GROUP BY title
 
 
 --插入表
-INSERT  OVERWRITE TABLE dwd.dwd_erzhuan_performance_member_info PARTITION (date_month = '2025-04')
+INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-04')
 SELECT
      goods_name
     ,sales_name
