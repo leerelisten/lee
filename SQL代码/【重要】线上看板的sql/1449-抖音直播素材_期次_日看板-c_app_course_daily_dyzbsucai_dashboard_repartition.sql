@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartitio
 (
     d_date                     string COMMENT '日期',
     group_type                 string COMMENT '分组类型',
+    goods_name                 string COMMENT '期次',
     cat                        string COMMENT '品类',
     ad_department              string COMMENT '投放部门',
     platform_name              string COMMENT '渠道',
@@ -89,7 +90,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartitio
     dy_comment                 float COMMENT '评论量(次)',
     dy_share                   float COMMENT '分享量(次)'
 )
-    COMMENT '培训主题数仓-抖音直播素材报表-重新分区'
+    COMMENT '培训主题数仓-抖音直播素材_期次_日看板-重新分区'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
@@ -105,7 +106,8 @@ SET hive.exec.max.created.files=1000000;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dyzbsucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
-     , a.group_type
+     , '日看板' AS group_type
+     , ''       AS goods_name
      , a.cat
      , a.ad_department
      , a.platform_name
@@ -197,4 +199,160 @@ FROM app.c_app_course_daily_dyzbsucai_dashboard a
 WHERE a.dt = '${datebuf}'
   AND a.d_date >= '2025-05-20'
   AND a.pos IN ('头条直播付费流')
+  AND a.group_type = '1_账户x计划x素材'
 
+UNION ALL
+
+SELECT b.d_date
+     , '期次看板' AS group_type
+     , b.period     AS goods_name
+     , b.cat
+     , b.ad_department
+     , b.platform_name
+     , b.pos
+     , b.price
+     , b.link_type_v2
+     , b.mobile
+     , b.agent
+     , b.cost_id
+     , b.ad_id
+     , b.sucai_id
+     , b.sucai_name
+     , b.cost
+     , b.cost_real
+     , b.submit_num
+     , b.payment_num
+     , b.user_num
+     , b.wx_num
+     , b.collect_num
+     , b.pay_num_d4
+     , b.pay_sum_d4
+     , b.roi_d4
+     , b.pay_user_num
+     , b.pay_num
+     , b.pay_sum
+     , b.roi
+     , b.conv_rate
+     , b.cac
+     , b.wx_rate
+     , b.wx_active_rate
+     , b.collect_rate
+     , b.collect_active_rate
+     , b.ifcome0_rate
+     , b.ifok0_rate
+     , b.ifcome1_rate
+     , b.ifok1_rate
+     , b.ifcome2_rate
+     , b.ifok2_rate
+     , b.ifcome3_rate
+     , b.ifok3_rate
+     , b.ifcome4_rate
+     , b.ifok4_rate
+     , b.ifcome5_rate
+     , b.ifok5_rate
+     , b.wx_active_num
+     , b.collect_active_num
+     , b.ifcome0
+     , b.ifok0
+     , b.ifcome1
+     , b.ifok1
+     , b.ifcome2
+     , b.ifok2
+     , b.ifcome3
+     , b.ifok3
+     , b.ifcome4
+     , b.ifok4
+     , b.ifcome5
+     , b.ifok5
+     , NULL       AS show_cnt
+     , NULL       AS click_cnt
+     , NULL       AS cpc_platform
+     , NULL       AS ctr
+     , NULL       AS convert_cnt
+     , NULL       AS conversion_rate
+     , NULL       AS conversion_cost
+     , NULL       AS game_pay_count
+     , NULL       AS game_pay_cost
+     , NULL       AS customer_effective
+     , NULL       AS customer_effective_cost
+     , NULL       AS total_play
+     , NULL       AS valid_play
+     , NULL       AS valid_play_cost
+     , NULL       AS valid_play_rate
+     , NULL       AS play_duration_3s
+     , NULL       AS play_duration_3s_rate
+     , NULL       AS play_25_feed_break
+     , NULL       AS play_50_feed_break
+     , NULL       AS play_75_feed_break
+     , NULL       AS play_100_feed_break
+     , NULL       AS average_play_time_per_play
+     , NULL       AS completePlayCount
+     , NULL       AS play_over_rate
+     , NULL       AS cpm_platform
+     , NULL       AS dy_like
+     , NULL       AS dy_comment
+     , NULL       AS dy_share
+     , b.dt
+FROM app.c_app_course_period_dyzbsucai_dashboard b
+WHERE b.dt = '${datebuf}'
+GROUP BY b.d_date,
+        b.period,
+        b.cat,
+        b.ad_department,
+        b.platform_name,
+        b.pos,
+        b.price,
+        b.link_type_v2,
+        b.mobile,
+        b.agent,
+        b.cost_id,
+        b.ad_id,
+        b.sucai_id,
+        b.sucai_name,
+        b.cost,
+        b.cost_real,
+        b.submit_num,
+        b.payment_num,
+        b.user_num,
+        b.wx_num,
+        b.collect_num,
+        b.pay_num_d4,
+        b.pay_sum_d4,
+        b.roi_d4,
+        b.pay_user_num,
+        b.pay_num,
+        b.pay_sum,
+        b.roi,
+        b.conv_rate,
+        b.cac,
+        b.wx_rate,
+        b.wx_active_rate,
+        b.collect_rate,
+        b.collect_active_rate,
+        b.ifcome0_rate,
+        b.ifok0_rate,
+        b.ifcome1_rate,
+        b.ifok1_rate,
+        b.ifcome2_rate,
+        b.ifok2_rate,
+        b.ifcome3_rate,
+        b.ifok3_rate,
+        b.ifcome4_rate,
+        b.ifok4_rate,
+        b.ifcome5_rate,
+        b.ifok5_rate,
+        b.wx_active_num,
+        b.collect_active_num,
+        b.ifcome0,
+        b.ifok0,
+        b.ifcome1,
+        b.ifok1,
+        b.ifcome2,
+        b.ifok2,
+        b.ifcome3,
+        b.ifok3,
+        b.ifcome4,
+        b.ifok4,
+        b.ifcome5,
+        b.ifok5,
+        b.dt
