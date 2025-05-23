@@ -104,6 +104,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     ifok4               int COMMENT 'D4完课例子数(个)',
     ifcome5             int COMMENT 'D5到课例子数(个)',
     ifok5               int COMMENT 'D5完课例子数(个)',
+    m_olduv_rate        float COMMENT '重复例子占比(%)',
+    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)',
     permission          STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放&销售数据期次报表(添加渠道、版位)'
@@ -195,6 +197,8 @@ WITH cost AS
           , a.dt
           , a.is_abroad
           , a.ad_department
+           ,a.is_old_user
+           ,a.is_old_user_30
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -288,6 +292,8 @@ WITH cost AS
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_abroad
+             , a.is_old_user
+             , a.is_old_user_30
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -402,7 +408,10 @@ WITH cost AS
                       0))             AS pay_num_D14        -- D14正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D14,
                       0))             AS pay_sum_D14        -- D14正价课GMV
-
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user,
+                        0))                                                                    AS olduser_num        -- 老用户例子数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user_30,
+                        0))                                                                    AS olduser_num30     -- 老用户例子数30
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
                       0))             AS ifcome0            -- 导学课到课
@@ -534,6 +543,8 @@ WITH cost AS
           , SUM(ifok4)                                            AS ifok4
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
+          , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
+          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
      FROM mid
      GROUP BY is_abroad
             , goods_name
@@ -649,6 +660,8 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
+     , a.m_olduv_rate
+     , a.m_olduv_rate30
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM r1 a
@@ -749,3 +762,5 @@ GROUP BY a.d_date
        , a.ifok4
        , a.ifcome5
        , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
