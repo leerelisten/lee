@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_baidusucai_dashboard_repartiti
 (
     d_date              string COMMENT '日期',
     group_type          string COMMENT '分组类型',
-    goods_name          string COMMENT '分组类型',
+    goods_name          string COMMENT '期次',
     cat                 string COMMENT '品类',
     ad_department       string COMMENT '投放部门',
     platform_name       string COMMENT '渠道',
@@ -94,7 +94,7 @@ SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
 
-INSERT OVERWRITE TABLE temp.c_app_course_daily_baidusucai_dashboard_repartition PARTITION (dt)
+INSERT OVERWRITE TABLE app.c_app_course_daily_baidusucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
      , '日' as group_type
      , null as goods_name
@@ -366,6 +366,7 @@ WHERE a.dt = '${datebuf}'
   AND a.pos IN ('百度搜索', '百度信息流','百度信息流北京')
 GROUP BY a.d_date
        , a.cat
+       , a.period
        , a.ad_department
        , a.platform_name
        , a.pos
