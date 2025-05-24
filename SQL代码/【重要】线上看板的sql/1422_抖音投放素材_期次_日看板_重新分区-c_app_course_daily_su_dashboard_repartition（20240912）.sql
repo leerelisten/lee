@@ -201,11 +201,11 @@ FROM app.c_app_course_daily_sucai_dashboard a
                          , sop_type
                          , emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '2025-05-22'
+                    WHERE dt = '${datebuf}'
                       AND report_id = '1422') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
 
-WHERE a.dt = '2025-05-22'
+WHERE a.dt = '${datebuf}'
   AND a.d_date >= '2024-05-01'
   AND a.pos IN ('头条信息流', '头条信息流(广州)', '头条信息流(北京)')
 GROUP BY a.d_date
@@ -393,10 +393,10 @@ FROM app.c_app_course_period_douyinsucai_dashboard b
                          , sop_type
                          , emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '2025-05-22'
+                    WHERE dt = '${datebuf}'
                       AND report_id = '1422') pm2
                    ON (pm2.ad_department = '全部' OR b.ad_department = pm2.ad_department)
-WHERE b.dt = '2025-05-22'
+WHERE b.dt = '${datebuf}'
 GROUP BY b.d_date
        , b.period
        , b.cat
