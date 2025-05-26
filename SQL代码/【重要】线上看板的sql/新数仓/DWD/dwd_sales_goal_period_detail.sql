@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_sales_goal_period_detail
     r_value      DOUBLE COMMENT 'R值',
     user_num     INT COMMENT '用户数量',
     cost_real    float COMMENT '实际成本',
-    cac          float COMMENT '客户获取成本'
+    cac          float COMMENT '客户获取成本',
+    start_date   string COMMENT '期次开始时间',
+    end_date     string COMMENT 'D8结束时间'
 )
     COMMENT '部门用户信息分析表'
     PARTITIONED BY (
@@ -52,6 +54,8 @@ SELECT goods_period
      , user_num
      , cost_real
      , cac
+     ,date_format(from_unixtime(unix_timestamp(concat('20',a.goods_period), 'yyyyMMdd')), 'yyyy-MM-dd') as start_date
+     ,date_add(date_format(from_unixtime(unix_timestamp(concat('20',a.goods_period), 'yyyyMMdd')), 'yyyy-MM-dd'),8) as end_date
 FROM department_user_info a
          LEFT JOIN
      (
@@ -75,5 +79,7 @@ SELECT
     ,user_num
     ,cost_real
     ,cac
+    ,start_date
+    ,end_date
 from r_value_data
 
