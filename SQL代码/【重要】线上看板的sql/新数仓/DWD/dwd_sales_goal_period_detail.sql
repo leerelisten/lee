@@ -71,7 +71,7 @@ FROM department_user_info a
 INSERT  OVERWRITE TABLE dwd.dwd_sales_goal_period_detail PARTITION (date_month = '2025-04')
 
 SELECT
-     goods_period
+     concat(goods_period,'期') as goods_period
     ,flag
     ,department
     ,sales_name
