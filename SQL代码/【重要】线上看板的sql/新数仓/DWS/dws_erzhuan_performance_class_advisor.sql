@@ -41,7 +41,7 @@ FROM ods.ods_xiaoe_vip_member a
                    ON a.xiaoe_member_id = c.id
          LEFT JOIN ods.ods_xiaoe_special d
                    ON a.xiaoe_order_resource_id = d.xe_id
-         LEFT JOIN dw.tdlive_place_sales e
+         LEFT JOIN ods.ods_place_sales e
                    ON a.class_sales_id = e.id
          LEFT JOIN (
     --换号学员信息
