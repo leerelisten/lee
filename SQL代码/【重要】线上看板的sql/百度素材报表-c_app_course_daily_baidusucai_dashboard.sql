@@ -229,7 +229,7 @@ WITH cost_api AS
    , r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                             AS d_date
           , COALESCE(a.cat, '无')                                    AS cat
-          , if(COALESCE(b.ad_department,COALESCE(a.ad_department,'信息流一部'),'无')='信息流四部','信息流一部',COALESCE(b.ad_department,COALESCE(a.ad_department,'信息流一部'),'无'))  AS ad_department
+          , COALESCE(a.ad_department,'无')                           AS ad_department
           , COALESCE(a.platform, '无')                               AS platform_name
           , COALESCE(a.pos, '无')                                    AS pos
           , COALESCE(a.price, '无')                                  AS price

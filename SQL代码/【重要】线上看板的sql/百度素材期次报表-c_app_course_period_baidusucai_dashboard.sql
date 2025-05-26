@@ -186,7 +186,7 @@ WITH cost AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
-             , if(COALESCE(a.ad_department,'无')='信息流四部','信息流一部',COALESCE(a.ad_department,'无'))  AS ad_department
+             , COALESCE(a.ad_department,'无') AS ad_department
              , a.platform_name
              , a.h5_id
              , a.pos
