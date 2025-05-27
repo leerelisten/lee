@@ -33,7 +33,7 @@ DROP TABLE IF EXISTS temp.high_lv;
 CREATE TABLE temp.high_lv AS
 SELECT od.*, xs.goods_level, pt.order_amount as o1, xs2.goods_level AS owner_level, od.refund_money / 100 as refund
 FROM (
-         SELECT * FROM dwd.dwd_xiaoe_order_dt WHERE dt = '2025-04-17' AND order_state in (1,10,11) and price > 0
+         SELECT * FROM dwd.dwd_xiaoe_order_dt WHERE dt = '2025-05-25' AND order_state in (1,10,11) and price > 0
      ) od
      LEFT JOIN
      temp.xiaoe_special xs
@@ -53,14 +53,14 @@ CREATE TABLE temp.dim_costname AS
 SELECT *
 FROM (
          SELECT *, ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY id DESC ) AS rk
-         FROM dw.tdlive_dim_place_costname
+         FROM dim.dim_place_costname
      ) a
 WHERE rk = 1;
 
 
 
-DROP TABLE IF EXISTS temp.user_detail_20250328;
-CREATE TABLE temp.user_detail_20250328 AS
+DROP TABLE IF EXISTS temp.user_detail_20250526;
+CREATE TABLE temp.user_detail_20250526 AS
 SELECT SUBSTR(usr.created_at, 1, 7) AS enter_month
      , cn.open_agent
      , cn.operation_agent
@@ -85,8 +85,8 @@ SELECT SUBSTR(usr.created_at, 1, 7) AS enter_month
      , lv4.refund       as lv4_refund
 FROM (
          SELECT *
-         FROM dw.dws_sale_camping_user_day
-         WHERE dt = '2025-04-17'
+         FROM dws.dws_sale_camping_user_day
+         WHERE dt = '2025-05-25'
            AND member_status = 1
            AND trade_state IN ('SUCCESS', 'PREPARE')
            AND sales_id > 0
@@ -170,8 +170,8 @@ SELECT goods_name
      , SUM(cost)      AS cost
      , SUM(cost_real) AS cost_eral
 FROM wuhan_hive.app.c_app_course_period_ad_dashboard
-WHERE dt = '2025-04-17'
-  and grouptype = '3_海内外x期次x品类x投放部门x渠道x版位'
+WHERE dt = '2025-05-25'
+  and grouptype = '4_海内外x期次x品类x投放部门x渠道x版位'
   and cat = '太极'
 GROUP BY goods_name
        , ad_department
@@ -233,7 +233,7 @@ FROM (
      ,sum(lv4_price) as lv4_price
      ,sum(lv4_refund)  as lv4_refund
 
-      FROM temp.user_detail_20250328
+      FROM temp.user_detail_20250526
       GROUP BY goods_name,ad_department
     ,platform,pos) t2
      ON t1.goods_name = t2.goods_name
