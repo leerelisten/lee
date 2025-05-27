@@ -115,7 +115,6 @@ CREATE TEMPORARY TABLE users_1 AS -- 20240914 本地推直播:直播一组,腾�
     (SELECT *
      FROM dws.dws_sale_camping_user_day
      WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
-       AND is_abroad = '国内'
        AND (platform_name != '小糖私域'
          OR pos != '私域群活码') -- 20241113 剔除私域群活码
     );
