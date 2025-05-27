@@ -1,4 +1,3 @@
-
 CREATE TABLE IF NOT EXISTS dwd.dwd_sales_goal_period_detail
 (
     goods_period STRING COMMENT '商品周期/商品名称',
@@ -10,6 +9,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_sales_goal_period_detail
     cost_real    float COMMENT '实际成本',
     cac          float COMMENT '客户获取成本',
     start_date   string COMMENT '期次开始时间',
+    d4_time      STRING COMMENT 'D4截止时间',
     end_date     string COMMENT 'D8结束时间'
 )
     COMMENT '部门用户信息分析表'
@@ -50,12 +50,13 @@ SELECT goods_period
      , flag
      , department
      , sales_name
-     , IF(b.type IS NOT NULL AND b.goods_name IS NOT NULL, b.r_value, 0) AS r_value
+     , IF(b.type IS NOT NULL AND b.goods_name IS NOT NULL, b.r_value, 0)                                  AS r_value
      , user_num
      , cost_real
      , cac
-     ,date_format(from_unixtime(unix_timestamp(concat('20',a.goods_period), 'yyyyMMdd')), 'yyyy-MM-dd') as start_date
-     ,date_add(date_format(from_unixtime(unix_timestamp(concat('20',a.goods_period), 'yyyyMMdd')), 'yyyy-MM-dd'),8) as end_date
+     , DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(CONCAT('20', a.goods_period), 'yyyyMMdd')), 'yyyy-MM-dd') AS start_date
+     , DATE_ADD(DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(CONCAT('20', a.goods_period), 'yyyyMMdd')), 'yyyy-MM-dd'),
+                8)                                                                                        AS end_date
 FROM department_user_info a
          LEFT JOIN
      (
@@ -68,18 +69,18 @@ FROM department_user_info a
          AND a.department <> '其他'
 ;
 
-INSERT  OVERWRITE TABLE dwd.dwd_sales_goal_period_detail PARTITION (date_month = '2025-04')
+INSERT OVERWRITE TABLE dwd.dwd_sales_goal_period_detail PARTITION (date_month = '2025-04')
 
-SELECT
-     concat(goods_period,'期') as goods_period
-    ,flag
-    ,department
-    ,sales_name
-    ,r_value
-    ,user_num
-    ,cost_real
-    ,cac
-    ,start_date
-    ,end_date
-from r_value_data
+SELECT CONCAT(goods_period, '期')                        AS goods_period
+     , flag
+     , department
+     , sales_name
+     , r_value
+     , user_num
+     , cost_real
+     , cac
+     , start_date
+     , CONCAT(DATE_ADD(start_date, 3), ' ', '21:30:00') AS d4_time
+     , end_date
+FROM r_value_data
 
