@@ -13,9 +13,6 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_sales_goal_period_detail
     end_date     string COMMENT 'D8结束时间'
 )
     COMMENT '部门用户信息分析表'
-    PARTITIONED BY (
-        date_month string COMMENT '月份'
-        )
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
@@ -68,7 +65,7 @@ FROM department_user_info a
          AND a.department <> '其他'
 ;
 
-INSERT OVERWRITE TABLE dwd.dwd_sales_goal_period_detail PARTITION (date_month = '2025-04')
+INSERT OVERWRITE TABLE dwd.dwd_sales_goal_period_detail
 
 SELECT CONCAT(goods_period, '期')                        AS goods_period
      , flag
