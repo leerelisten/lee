@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_sales_goal_period_detail
 --销售目标底表
 DROP TABLE IF EXISTS department_user_info;
 CREATE TEMPORARY TABLE department_user_info AS
-SELECT SUBSTR(goods_name, 2, 6)               AS goods_period
+SELECT SUBSTR(TRIM(goods_name), 2, 6)               AS goods_period
      , SPLIT(department, '-')[0]              AS flag
      , SPLIT(department, '-')[1]              AS department
      , sales_name
@@ -31,12 +31,11 @@ SELECT SUBSTR(goods_name, 2, 6)               AS goods_period
      , SUM(cost_real)                         AS cost_real
      , NVL(SUM(cost_real) / SUM(user_num), 0) AS cac
 FROM app.c_app_course_period_sale_deliver_dashboard
-WHERE dt = '2025-05-25'
-  AND SUBSTR(goods_name, 2, 6) >= '250325'
-  AND SUBSTR(goods_name, 2, 6) <= '250422'
+WHERE dt = '${datebuf}'
   AND grouptype = '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
   AND cat = '太极'
   AND sales_name <> 'ALL-汇总'
+  AND SUBSTR(TRIM(goods_name), 2, 6) >= '250101'
 GROUP BY SUBSTR(goods_name, 2, 6)
        , SPLIT(department, '-')[0]
        , SPLIT(department, '-')[1]
