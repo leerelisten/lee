@@ -33,7 +33,7 @@ WHERE dt = '${datebuf}'
   AND cat = '太极'
   AND sales_name <> 'ALL-汇总'
   AND SUBSTR(TRIM(goods_name), 2, 6) >= '250101'
-GROUP BY SUBSTR(goods_name, 2, 6)
+GROUP BY SUBSTR(TRIM(goods_name), 2, 6)
        , SPLIT(department, '-')[0]
        , SPLIT(department, '-')[1]
        , sales_name
