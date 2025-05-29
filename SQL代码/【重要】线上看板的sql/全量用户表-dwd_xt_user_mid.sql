@@ -830,7 +830,7 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                                        THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11,
                                                    9) --20240821新增百度规则:使用宏参数解析
                                    WHEN t1.ad_id RLIKE '^\\d+$'
-                                       AND LENGTH(t1.ad_id) = 9 --数字
+                                       AND (LENGTH(t1.ad_id) = 9 OR LENGTH(t1.ad_id) = 10) -- 20250529 百度计划ID有到10位的匹配新增
                                        THEN t1.ad_id END
 
              --当渠道为“百度”时直接返回已经从“click”中关联得到的投放计划id,未解析clickid的尝试
