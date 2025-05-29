@@ -196,6 +196,9 @@ WITH base AS
                      WHEN cdate >= '2025-04-28'
                          AND cost_id = '1803725152880651'
                          THEN '二类'
+                     when cdate >= '2025-05-28'
+                          and  cost_id = '1810685317483627'
+                          then '二类'
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
