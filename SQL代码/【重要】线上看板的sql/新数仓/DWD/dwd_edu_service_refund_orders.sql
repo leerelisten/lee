@@ -190,7 +190,7 @@ FROM (
 ;
 INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders
 SELECT
-      order_period_name
+    trim(order_period_name) as order_period_name
      ,member_id
      ,h5_id
      ,user_id
@@ -199,7 +199,7 @@ SELECT
      ,created_at
      ,pay_time
      ,resource_id
-     ,goods_name
+     ,trim(goods_name) as goods_name
      ,link_adress
      ,pay_way
      ,should_pay_price

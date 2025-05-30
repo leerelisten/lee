@@ -12,11 +12,17 @@
 -- 有效播放成本(元/次)	账面消耗/有效播放数
 -- 有效播放率(%)	有效播放数/点击次数
 -- 3秒播放率(%)	3s播放完成次数/（抖音分母：总播放数、腾讯、百度分母：曝光）
--- 完播率(%)	100%进度播放次数/（抖音分母：总播放数、腾讯、百度分母：曝光）
+-- 完播率(%)	100%进度播放次数/（抖音分母：总播放数、腾讯、百度分母：曝光0）
+-- 2025-05-22 新增 加微率  =加微例子数/例子数(%)',D1到课率 =到课数/例子数(%),D1完课率 =完课数/例子数(%) 增加周维度 , 月/周、投放部门、品类渠道汇总
+
+
+SET mapred.job.name="c_app_lexue_sucai_month_report#${datebuf}";
 
 CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
 (
-    date_month               STRING COMMENT '月份',
+    d_date                   STRING COMMENT '分区日期',
+    date_dim                 STRING COMMENT '日期维度(月/周)',
+    month_week               STRING COMMENT '时间区间',
     ad_department            STRING COMMENT '投放部门',
     cat                      string COMMENT '品类',
     platform_name            STRING COMMENT '平台名称',
@@ -46,7 +52,10 @@ CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
     valid_play_price         DECIMAL(19,4) COMMENT '有效播放成本(元/次) ',
     valid_rate               DECIMAL(19,4) COMMENT '有效播放率(%)',
     play_3s_rate             DECIMAL(19,4) COMMENT '3秒播放率(%)',
-    play_rate                DECIMAL(19,4) COMMENT '完播率(%)'
+    play_rate                DECIMAL(19,4) COMMENT '完播率(%)',
+    wx_rate                  DECIMAL(19,4) COMMENT '加微率(%)',
+    d1_come_rate             DECIMAL(19,4) COMMENT 'D1到课率(%)',
+    d1_ok_rate               DECIMAL(19,4) COMMENT 'D1完课率(%)'
 )COMMENT '素材看板-月维度'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -70,17 +79,53 @@ SELECT d_date
      , pay_sum_D8
      , pay_sum_D10
      , pay_sum
-     , click_cnt           --点击量
-     , show_cnt            --曝光量
-     , convert_cnt         --转化数
-     , game_pay_count      --付费次数
-     , customer_effective  --有效获客
-     , total_play          --播放数
-     , valid_play          --有效播放数
-     , play_duration_3s    --3s播放数
-     , play_100_feed_break --100%进度播放数
+     , click_cnt           -- 点击量
+     , show_cnt            -- 曝光量
+     , convert_cnt         -- 转化数
+     , game_pay_count      -- 付费次数
+     , customer_effective  -- 有效获客
+     , total_play          -- 播放数
+     , valid_play          -- 有效播放数
+     , play_duration_3s    -- 3s播放数
+     , play_100_feed_break -- 100%进度播放数
+     , user_num            -- 例子数
+     , wx_num              -- 加微数
+     , ifcome1             -- D1到课数
+     , ifok1               -- D1完课数
 FROM app.c_app_course_daily_sucai_dashboard
 WHERE dt = '${datebuf}'
+
+UNION ALL
+-- 抖音直播素材
+SELECT d_date
+     , ad_department
+     , cat
+     , '抖音直播' AS platform_name
+     , sucai_id
+     , sucai_name
+     , cost
+     , cost_real
+     , pay_sum_D4
+     , pay_sum_D7
+     , pay_sum_D8
+     , pay_sum_D10
+     , pay_sum
+     , click_cnt           -- 点击量
+     , show_cnt            -- 曝光量
+     , convert_cnt         -- 转化数
+     , game_pay_count      -- 付费次数
+     , customer_effective  -- 有效获客
+     , total_play          -- 播放数
+     , valid_play          -- 有效播放数
+     , play_duration_3s    -- 3s播放数
+     , play_100_feed_break -- 100%进度播放数
+     , user_num            -- 例子数
+     , wx_num              -- 加微数
+     , ifcome1             -- D1到课数
+     , ifok1               -- D1完课数
+FROM app.c_app_course_daily_dyzbsucai_dashboard
+WHERE dt = '${datebuf}'
+  and group_type ='1_账户x计划x素材'
 UNION ALL
 --百度
 SELECT d_date
@@ -96,15 +141,19 @@ SELECT d_date
      , pay_sum_D8
      , pay_sum_D10
      , pay_sum
-     , click              AS click_cnt           --点击量
-     , impression         AS show_cnt            --曝光量
-     , ocpcTargetTrans    AS convert_cnt         --转化数
-     , NULL               AS game_pay_count      --付费次数
-     , NULL               AS customer_effective  --有效获客
-     , NULL               AS total_play          --播放数
-     , effectivePlayCount AS valid_play          --有效播放数
-     , NULL               AS play_duration_3s    --3s播放数
-     , playCount4         AS play_100_feed_break --100%进度播放数
+     , click              AS click_cnt           -- 点击量
+     , impression         AS show_cnt            -- 曝光量
+     , ocpcTargetTrans    AS convert_cnt         -- 转化数
+     , NULL               AS game_pay_count      -- 付费次数
+     , NULL               AS customer_effective  -- 有效获客
+     , NULL               AS total_play          -- 播放数
+     , effectivePlayCount AS valid_play          -- 有效播放数
+     , NULL               AS play_duration_3s    -- 3s播放数
+     , playCount4         AS play_100_feed_break -- 100%进度播放数
+     , user_num                                  -- 例子数
+     , wx_num                                    -- 加微数
+     , ifcome1                                   -- D1到课数
+     , ifok1                                     -- D1完课数
 FROM app.c_app_course_daily_baidusucai_dashboard
 WHERE dt = '${datebuf}'
 UNION ALL
@@ -133,6 +182,10 @@ FROM (
               , video_outer_play_count    AS valid_play          --有效播放数
               , video_outer_play3s_count  AS play_duration_3s    --3s播放数
               , video_outer_play100_count AS play_100_feed_break --100%进度播放数
+              , user_num                                        -- 例子数
+              , wx_num                                          -- 加微数
+              , ifcome1                                         -- D1到课数
+              , ifok1                                           -- D1完课数
          FROM app.c_app_course_daily_tencentsucai_dashboard a
          WHERE dt = '${datebuf}'
      ) a
@@ -150,7 +203,6 @@ FROM (
      ON a.d_date = b.d_date
          AND a.sucai_id = b.sucai_id
 ;
-
 
 DROP TABLE process_type_data;
 CREATE TEMPORARY TABLE process_type_data AS
@@ -215,21 +267,28 @@ SELECT d_date
      , valid_play          --有效播放数
      , play_duration_3s    --3s播放数
      , play_100_feed_break --100%进度播放数
+     , user_num            -- 例子数
+     , wx_num              -- 加微数
+     , ifcome1             -- D1到课数
+     , ifok1               -- D1完课数
+
 FROM platform_merge_data
 ;
 
 
 INSERT OVERWRITE TABLE app.c_app_lexue_sucai_month_report PARTITION (dt = '${datebuf}')
-SELECT SUBSTR(d_date, 1, 7)                                          AS date_month
-     , CASE  when ad_department = '其他' then '无' else ad_department end as ad_department
+SELECT '${datebuf}'                                                  AS d_date
+     , '月'                                                          AS date_dim
+     , CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date))           AS month_week
+     , IF(ad_department = '其他', '无', ad_department)                AS ad_department
      , cat
      , platform_name
-     , sucai_id
-     , sucai_name
-     , bian_dao
-     , houqi
-     , items
-     , content_type
+     , NVL(sucai_id,'月-汇总')                                        AS sucai_id
+     , NVL(sucai_name,'月-汇总')                                      AS sucai_name
+     , NVL(bian_dao,'月-汇总')                                        AS bian_dao
+     , NVL(houqi,'月-汇总')                                           AS houqi
+     , NVL(items,'月-汇总')                                           AS items
+     , NVL(content_type,'月-汇总')                                    AS content_type
      , SUM(cost)                                                     AS cost
      , SUM(cost_real)                                                AS cost_real
      , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                      AS roi_D4
@@ -240,32 +299,28 @@ SELECT SUBSTR(d_date, 1, 7)                                          AS date_mon
      , SUM(show_cnt)                                                 AS show_cnt                 --曝光
      , SUM(click_cnt)                                                AS click_cnt                --点击
      , NVL(SUM(cost) / SUM(click_cnt), 0)                            AS avg_click_price          --平均点击单价
-     , NVL(SUM(click_cnt) / SUM(show_cnt), 0)                        AS click_rate               --点击率
+     , NVL(SUM(click_cnt) / SUM(show_cnt) * 100, 0)                  AS click_rate               --点击率
      , SUM(convert_cnt)                                              AS convert_cnt              --转化数
-     , NVL(SUM(convert_cnt) / SUM(click_cnt), 0)                     AS cov_rate                 --转化率
-
+     , NVL(SUM(convert_cnt) / SUM(click_cnt) * 100, 0)               AS cov_rate                 --转化率
      , NVL(SUM(cost) / SUM(convert_cnt), 0)                          AS cov_price                --转化成本
      , NVL(SUM(game_pay_count), 0)                                   AS game_pay_count           --付费次数
      , NVL(SUM(cost) / SUM(game_pay_count), 0)                       AS pay_price                --付费成本
      , NVL(SUM(cost) / SUM(customer_effective), 0)                   AS customer_effective_price --有效获客成本
      , NVL(SUM(cost) / SUM(valid_play), 0)                           AS valid_play_price         --有效播放成本
-     , CASE
-           WHEN platform_name = '抖音' THEN NVL(SUM(valid_play) / SUM(total_play), 0)
-           ELSE NVL(SUM(valid_play) / SUM(show_cnt), 0) END          AS valid_rate               --有效播放率
-
-
-     , CASE
-           WHEN platform_name = '抖音' THEN NVL(SUM(play_duration_3s) / SUM(total_play), 0)
-           ELSE NVL(SUM(play_duration_3s) / SUM(show_cnt), 0) END    AS play_3s_rate             --3s播放率
-
-     , CASE
-           WHEN platform_name = '抖音' THEN NVL(SUM(play_100_feed_break) / SUM(total_play), 0)
-           ELSE NVL(SUM(play_100_feed_break) / SUM(show_cnt), 0) END AS play_rate                --完播率
+     , IF(platform_name = '抖音', NVL(SUM(valid_play) / SUM(total_play) * 100, 0), NVL(SUM(valid_play) / SUM(show_cnt) * 100, 0))
+                                                                     AS valid_rate               --有效播放率
+     , IF(platform_name = '抖音', NVL(SUM(play_duration_3s) / SUM(total_play) * 100, 0), NVL(SUM(play_duration_3s) / SUM(show_cnt) * 100, 0))
+                                                                     AS play_3s_rate             --3s播放率
+     , IF(platform_name = '抖音', NVL(SUM(play_100_feed_break) / SUM(total_play) * 100, 0), NVL(SUM(play_100_feed_break) / SUM(show_cnt) * 100, 0))
+                                                                     AS play_rate                --完播率
+     , NVL(SUM(wx_num)  / SUM(user_num) * 100, 0)                    AS wx_rate                  --加微率
+     , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)                    AS d1_come_rate             --D1到课率
+     , NVL(SUM(ifok1)   / SUM(user_num) * 100, 0)                    AS d1_ok_rate               --D1完课率
 
 FROM process_type_data
 where  SUBSTR(d_date, 1, 7) >= '2025-01'
-GROUP BY SUBSTR(d_date, 1, 7)
-       ,  CASE  when ad_department = '其他' then '无' else ad_department end
+GROUP BY  CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date))
+       , IF(ad_department = '其他', '无', ad_department)
        , cat
        , platform_name
        , sucai_id
@@ -274,5 +329,86 @@ GROUP BY SUBSTR(d_date, 1, 7)
        , houqi
        , items
        , content_type
+GROUPING SETS (
+     ( CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), IF(ad_department = '其他', '无', ad_department), cat, platform_name, sucai_id, sucai_name, bian_dao, houqi, items, content_type)
+    ,( CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), IF(ad_department = '其他', '无', ad_department), cat, platform_name)
+    )
+
+UNION ALL
+SELECT '${datebuf}'                                                  AS d_date
+     ,'周'                                                           AS date_dim
+     ,  CONCAT(
+                DATE_ADD(d_date, 1 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1)),
+                '至',
+                DATE_ADD(d_date, 7 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1))
+        )                                                            AS month_week
+     , IF(ad_department = '其他', '无', ad_department)                AS ad_department
+     , cat
+     , platform_name
+     , NVL(sucai_id,'周-汇总')                                        AS sucai_id
+     , NVL(sucai_name,'周-汇总')                                      AS sucai_name
+     , NVL(bian_dao,'周-汇总')                                        AS bian_dao
+     , NVL(houqi,'周-汇总')                                           AS houqi
+     , NVL(items,'周-汇总')                                           AS items
+     , NVL(content_type,'周-汇总')                                    AS content_type
+     , SUM(cost)                                                     AS cost
+     , SUM(cost_real)                                                AS cost_real
+     , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                      AS roi_D4
+     , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)                      AS roi_D7
+     , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                      AS roi_D8
+     , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                     AS roi_D10
+     , NVL(SUM(pay_sum) / SUM(cost_real), 0)                         AS roi
+     , SUM(show_cnt)                                                 AS show_cnt                 --曝光
+     , SUM(click_cnt)                                                AS click_cnt                --点击
+     , NVL(SUM(cost) / SUM(click_cnt), 0)                            AS avg_click_price          --平均点击单价
+     , NVL(SUM(click_cnt) / SUM(show_cnt) * 100, 0)                  AS click_rate               --点击率
+     , SUM(convert_cnt)                                              AS convert_cnt              --转化数
+     , NVL(SUM(convert_cnt) / SUM(click_cnt) * 100, 0)               AS cov_rate                 --转化率
+     , NVL(SUM(cost) / SUM(convert_cnt), 0)                          AS cov_price                --转化成本
+     , NVL(SUM(game_pay_count), 0)                                   AS game_pay_count           --付费次数
+     , NVL(SUM(cost) / SUM(game_pay_count), 0)                       AS pay_price                --付费成本
+     , NVL(SUM(cost) / SUM(customer_effective), 0)                   AS customer_effective_price --有效获客成本
+     , NVL(SUM(cost) / SUM(valid_play), 0)                           AS valid_play_price         --有效播放成本
+     , IF(platform_name = '抖音', NVL(SUM(valid_play) / SUM(total_play) * 100, 0), NVL(SUM(valid_play) / SUM(show_cnt) * 100, 0))
+                                                                     AS valid_rate               --有效播放率
+     , IF(platform_name = '抖音', NVL(SUM(play_duration_3s) / SUM(total_play) * 100, 0), NVL(SUM(play_duration_3s) / SUM(show_cnt) * 100, 0))
+                                                                     AS play_3s_rate             --3s播放率
+     , IF(platform_name = '抖音', NVL(SUM(play_100_feed_break) / SUM(total_play) * 100, 0), NVL(SUM(play_100_feed_break) / SUM(show_cnt) * 100, 0))
+                                                                     AS play_rate                --完播率
+     , NVL(SUM(wx_num)  / SUM(user_num) * 100, 0)                    AS wx_rate                  --加微率
+     , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)                    AS d1_come_rate             --D1到课率
+     , NVL(SUM(ifok1)   / SUM(user_num) * 100, 0)                    AS d1_ok_rate               --D1完课率
+FROM process_type_data
+WHERE SUBSTR(d_date, 1, 7) >= '2025-01'
+GROUP BY
+          CONCAT(
+                DATE_ADD(d_date, 1 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1)),
+                '至',
+                DATE_ADD(d_date, 7 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1))
+        )
+       , IF(ad_department = '其他', '无', ad_department)
+       , cat
+       , platform_name
+       , sucai_id
+       , sucai_name
+       , bian_dao
+       , houqi
+       , items
+       , content_type
+    GROUPING SETS (
+       (  CONCAT(
+                DATE_ADD(d_date, 1 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1)),
+                '至',
+                DATE_ADD(d_date, 7 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1))
+         )
+        , IF(ad_department = '其他', '无', ad_department), cat, platform_name, sucai_id, sucai_name, bian_dao, houqi
+        , items, content_type)
+       ,  ( CONCAT(
+        DATE_ADD(d_date, 1 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1)),
+                '至',
+                DATE_ADD(d_date, 7 - IF(DAYOFWEEK(d_date) = 1, 7, DAYOFWEEK(d_date) - 1))
+            )
+        , IF(ad_department = '其他', '无', ad_department), cat, platform_name)
+    )
 ;
 
