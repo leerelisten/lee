@@ -1,3 +1,11 @@
+SET hive.exec.compress.output=true;
+SET mapred.output.compress=true;
+SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+SET mapreduce.map.memory.mb=8192;
+SET mapreduce.reduce.memory.mb=8192;
+set hive.execution.engine = tez;
+
 select vm.class_sales_id
        ,vm.xiaoe_member_id
        ,xm.xe_id
@@ -17,5 +25,5 @@ on xc.id = vm.class_id
 left join dw.tdlive_xiaoe_member xm
 on xm.id = vm.xiaoe_member_id
 where xc.title like '%筑基营%'
-and xc.title rlike '【241010期】|【241020期】|【241031期】|【241113期】|【241128期】|【241213期】|【241218期】|【241228期】'
+and xc.title rlike '【250424期】'
 ;
