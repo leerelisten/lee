@@ -96,6 +96,7 @@ WITH user_info AS
                  when goods_name like '%道门八段锦%' then '道门八段锦训练营'
                  when goods_name like '%太极复学%' then '太极复学训练营'
                  when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+                 when goods_name like '%五天焕新正位塑形瑜伽训练营%' then '五天焕新正位塑形瑜伽训练营'
             end AS course
           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                    0))        AS pay_num -- 正价课订单数
@@ -116,6 +117,7 @@ WITH user_info AS
                    when goods_name like '%道门八段锦%' then '道门八段锦训练营'
                    when goods_name like '%太极复学%' then '太极复学训练营'
                    when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+                   when goods_name like '%五天焕新正位塑形瑜伽训练营%' then '五天焕新正位塑形瑜伽训练营'
               end
     )
 SELECT *
@@ -215,6 +217,7 @@ WITH user_info AS
                  when goods_name like '%道门八段锦%' then '道门八段锦训练营'
                  when goods_name like '%太极复学%' then '太极复学训练营'
                  when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+                 when goods_name like '%五天焕新正位塑形瑜伽训练营%' then '五天焕新正位塑形瑜伽训练营'
             end  AS course
           , SUM(IF(refund_price > 0 AND refund_price != 500000, refund_price / 100,
                    0))           AS refund_sum
@@ -233,6 +236,7 @@ WITH user_info AS
                    when goods_name like '%道门八段锦%' then '道门八段锦训练营'
                    when goods_name like '%太极复学%' then '太极复学训练营'
                    when goods_name like '%女儿情·舞蹈训练营%' then '女儿情·舞蹈训练营'
+                   when goods_name like '%五天焕新正位塑形瑜伽训练营%' then '五天焕新正位塑形瑜伽训练营'
                 end
     )
 SELECT *
