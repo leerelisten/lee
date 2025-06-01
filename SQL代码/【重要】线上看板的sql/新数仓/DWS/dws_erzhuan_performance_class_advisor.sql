@@ -55,7 +55,7 @@ FROM ods.ods_xiaoe_vip_member a
            , relate_member_id
 ) f
                    ON a.xiaoe_member_id = f.xiaoe_member_id
-WHERE b.title RLIKE '250306|250318' --每个月需调整
+WHERE b.title RLIKE '250330|250411' --每个月需调整
   AND b.title LIKE '%筑基%'
   AND b.title NOT RLIKE '国际版|精修|同修|私域'
 ;
@@ -84,7 +84,7 @@ GROUP BY title
 
 
 --插入表
-INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-04')
+INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-05')
 SELECT
      goods_name
     ,sales_name
