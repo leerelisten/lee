@@ -7,104 +7,107 @@ SET mapreduce.reduce.memory.mb=8192;
 set hive.execution.engine = tez;
 
 
-DROP TABLE IF EXISTS sale_people_info;
-CREATE TABLE sale_people_info AS
-SELECT a.goods_name
-     , a.sale_name
-     , a.sales_id
-     , c.special_id
-FROM (
-         SELECT DISTINCT t1.goods_name
-                       , t2.clean_name sale_name
-                       , t2.id as      sales_id
-         FROM (
-                  SELECT *
-                  FROM temp.fenghao0516
-                  WHERE goods_name NOT IN ('所属期次', '期次')
-              ) t1
-         LEFT JOIN dwd.dwd_place_sales t2
-         ON t1.sale_id = t2.clean_name
---          WHERE t2.id NOT IN (
--- --           有些账户名会对应多个id 找相关负责人确定封号id       剔除乐学互娱账户
---                              1938, 1249, 845, 2600, 1943, 110, 1944, 348, 2462, 2588, 1941, 1511, 2132, 2780, 2627,
---                              2381, 2820, 2641, 2655, 2656, 2773, 2721, 2726, 2727, 2724, 2345, 2681, 2457, 2671, 2729,
---                              2624, 2756, 2720
---              )
-     ) a
-LEFT JOIN
-(
-    --取期次信息
-    SELECT goods_name
-         , CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
-                  SUBSTR(goods_name, 6, 2)) AS goods_period
-         , special_id
-    FROM dws.dws_sale_camping_user_day
-    WHERE dt = '2025-05-18'
-      AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
-                         SUBSTR(goods_name, 6, 2))) >= '2024-11-30'
-      AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
-                         SUBSTR(goods_name, 6, 2))) <= '2025-05-18'
-      AND goods_name RLIKE '5天训练营'
-      AND goods_name RLIKE '太极养生功'
-    GROUP BY goods_name, CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
-                                SUBSTR(goods_name, 6, 2))
-           , special_id
-) c
-ON a.goods_name = c.goods_period
-union all
-select b.goods_name
-     , c.clean_name
-     , a.takeover_sales_id
-     , a.special_id
-from ods.ods_crm_project_inherit_record a
-left join dwd.dwd_xiaoe_special b
-on a.special_id = b.special_id
-left join dwd.dwd_place_sales c
-on a.takeover_sales_id = c.id
-;
-
-
--- SELECT *
--- FROM sale_people_info;
---训练营订单和封号数据匹配
-DROP TABLE IF EXISTS place_order_fenghao1;
-CREATE TABLE place_order_fenghao1 AS
-SELECT a.special_id
-     , a.member_id
-     , a.sales_id
-FROM (
-         SELECT *
-         FROM (
-                  select *, ROW_NUMBER() OVER (PARTITION BY member_id,special_id,sales_id ORDER BY dt ASC) AS rn
-                  from (
-                           SELECT special_id
-                                , sales_id
-                                , member_id
-                                , dt
-                           FROM dw.tdlive_place_order_dt
-                           WHERE dt >= '2025-02-22'
-                             and dt <= '2025-03-10'
-                             AND TO_DATE(created_at) >= '2025-02-22'
-                             AND TO_DATE(created_at) < '2025-03-11'
-                           union all
-                           select special_id
-                                , sales_id
-                                , member_id
-                                , dt
-                           from dwd.dwd_place_order_dt
-                           where dt >= '2025-03-11'
-                             and dt <= '2025-05-26'
-                             and TO_DATE(created_at) >= '2025-03-11'
-                             AND TO_DATE(created_at) < '2025-05-27'
-                       ) tmp
-              ) a
-         WHERE rn = 1
-     ) a
-JOIN sale_people_info b
-ON a.special_id = b.special_id
-    AND a.sales_id = b.sales_id
-GROUP BY a.special_id, a.member_id, a.sales_id
-;
+-- DROP TABLE IF EXISTS sale_people_info;
+-- CREATE TABLE sale_people_info AS
+-- SELECT a.goods_name
+--      , a.sale_name
+--      , a.sales_id
+--      , c.special_id
+-- FROM (
+--          SELECT DISTINCT t1.goods_name
+--                        , t2.clean_name sale_name
+--                        , t2.id as      sales_id
+--          FROM (
+--                   SELECT *
+--                   FROM temp.fenghao0516
+--                   WHERE goods_name NOT IN ('所属期次', '期次')
+--               ) t1
+--          LEFT JOIN dwd.dwd_place_sales t2
+--          ON t1.sale_id = t2.clean_name
+-- --          WHERE t2.id NOT IN (
+-- -- --           有些账户名会对应多个id 找相关负责人确定封号id       剔除乐学互娱账户
+-- --                              1938, 1249, 845, 2600, 1943, 110, 1944, 348, 2462, 2588, 1941, 1511, 2132, 2780, 2627,
+-- --                              2381, 2820, 2641, 2655, 2656, 2773, 2721, 2726, 2727, 2724, 2345, 2681, 2457, 2671, 2729,
+-- --                              2624, 2756, 2720
+-- --              )
+--      ) a
+-- LEFT JOIN
+-- (
+--     --取期次信息
+--     SELECT goods_name
+--          , CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
+--                   SUBSTR(goods_name, 6, 2)) AS goods_period
+--          , special_id
+--     FROM dws.dws_sale_camping_user_day
+--     WHERE dt >= '2025-05-01'
+--       and dt <= '2025-05-28'
+--       and to_date(dt) = date_add(TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+--                          SUBSTR(goods_name, 6, 2))),3)
+--       AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+--                          SUBSTR(goods_name, 6, 2))) >= '2025-05-01'
+--       AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+--                          SUBSTR(goods_name, 6, 2))) <= '2025-05-28'
+--       AND goods_name RLIKE '5天训练营'
+--       AND goods_name RLIKE '太极养生功'
+--     GROUP BY goods_name, CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
+--                                 SUBSTR(goods_name, 6, 2))
+--            , special_id
+-- ) c
+-- ON a.goods_name = c.goods_period
+-- union all
+-- select b.goods_name
+--      , c.clean_name
+--      , a.takeover_sales_id
+--      , a.special_id
+-- from ods.ods_crm_project_inherit_record a
+-- left join dwd.dwd_xiaoe_special b
+-- on a.special_id = b.special_id
+-- left join dwd.dwd_place_sales c
+-- on a.takeover_sales_id = c.id
+-- ;
+--
+--
+-- -- SELECT *
+-- -- FROM sale_people_info;
+-- --训练营订单和封号数据匹配
+-- DROP TABLE IF EXISTS place_order_fenghao1;
+-- CREATE TABLE place_order_fenghao1 AS
+-- SELECT a.special_id
+--      , a.member_id
+--      , a.sales_id
+-- FROM (
+--          SELECT *
+--          FROM (
+--                   select *, ROW_NUMBER() OVER (PARTITION BY member_id,special_id,sales_id ORDER BY dt ASC) AS rn
+--                   from (
+--                            SELECT special_id
+--                                 , sales_id
+--                                 , member_id
+--                                 , dt
+--                            FROM dw.tdlive_place_order_dt
+--                            WHERE dt >= '2025-02-22'
+--                              and dt <= '2025-03-10'
+--                              AND TO_DATE(created_at) >= '2025-02-22'
+--                              AND TO_DATE(created_at) < '2025-03-11'
+--                            union all
+--                            select special_id
+--                                 , sales_id
+--                                 , member_id
+--                                 , dt
+--                            from dwd.dwd_place_order_dt
+--                            where dt >= '2025-03-11'
+--                              and dt <= '2025-06-01'
+--                              and TO_DATE(created_at) >= '2025-03-11'
+--                              AND TO_DATE(created_at) < '2025-05-27'
+--                        ) tmp
+--               ) a
+--          WHERE rn = 1
+--      ) a
+-- JOIN sale_people_info b
+-- ON a.special_id = b.special_id
+--     AND a.sales_id = b.sales_id
+-- GROUP BY a.special_id, a.member_id, a.sales_id
+-- ;
 
 drop table if exists tmp1;
 create table tmp1 AS
@@ -133,7 +136,7 @@ create table cost AS
              , SUM(cost)      AS cost
              , SUM(cost_real) AS cost_real
         FROM da.da_course_daily_cost_by_adid
-        WHERE dt = '2025-05-26'
+        WHERE dt = '2025-06-01'
           AND CASE
                   WHEN pos = '头条直播付费流' AND price = '1元' THEN d_date >= '2024-07-05'
                   ELSE d_date >= '2024-05-28' END
@@ -145,7 +148,7 @@ create table users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号
     (
         SELECT *
         FROM dws.dws_sale_camping_user_day
-        WHERE dt = '2025-05-26'
+        WHERE dt = '2025-06-01'
           -- 剔除海外
           AND is_abroad = '国内'
           AND (platform_name != '小糖私域'
@@ -253,7 +256,7 @@ create table mid AS
                            UNIX_TIMESTAMP(f.created_at) - UNIX_TIMESTAMP(a.created_at) <= 300,
                            1,
                            0)                                                                wx_active_fix
-                      , NVL(g.interest, 0)                                                   interest
+                      , NVL(g.interest, 0)                                                     interest
                       , NVL(g.influence, 0)                                                  influence
                       , NVL(g.sex, 0)                                                        sex
                       , NVL(g.age, 0)                                                        age
@@ -264,7 +267,14 @@ create table mid AS
         FROM (
                  SELECT *
                  FROM dws.dws_sale_camping_user_day
-                 WHERE dt = '2025-05-26'
+                 WHERE dt >= '2025-05-01'
+      and dt <= '2025-06-01'
+      and to_date(dt) = date_add(TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+                         SUBSTR(goods_name, 6, 2))),3)
+      AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+                         SUBSTR(goods_name, 6, 2))) >= '2025-05-01'
+      AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
+                         SUBSTR(goods_name, 6, 2))) <= '2025-05-28'
                    -- 剔除海外
                    AND is_abroad = '国内'
 --              AND (goods_name NOT LIKE '%测试%')
@@ -323,7 +333,7 @@ create table mid AS
                                 1, 0)                                                                                  age
                            , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)                            city
                       FROM app.c_app_course_xt_user_profile
-                      WHERE dt = '2025-05-26'
+                      WHERE dt = '2025-06-01'
                       GROUP BY member_id
                              , goods_name
                              , IF(
@@ -340,11 +350,12 @@ create table mid AS
                   ) g --问卷
         ON a.member_id = g.member_id
             AND a.goods_name = g.goods_name
-        WHERE a.dt = '2025-05-26'
-          -- AND a.member_status = 1
-          AND a.trade_state IN ('SUCCESS', 'PREPARE')
+--         WHERE a.dt = '2025-06-01'
+--           -- AND a.member_status = 1
+--           AND
+          where a.trade_state IN ('SUCCESS', 'PREPARE')
           AND a.sales_id > 0
-          AND SUBSTR(a.goods_name, 2, 6) >= '250501'
+--           AND SUBSTR(a.goods_name, 2, 6) >= '250501'
 --           AND SUBSTR(a.goods_name, 2, 6) <= '250514'
           AND a.goods_name RLIKE '太极'
     );
@@ -362,8 +373,8 @@ create table old_user_30 AS
                         UNIX_TIMESTAMP(LAG(created_at)
                                            OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
                  FROM dw.dwd_xt_user
-                 WHERE dt = '2025-05-26'
-                   AND TO_DATE(created_at) <= '2025-05-26'
+                 WHERE dt = '2025-06-01'
+                   AND TO_DATE(created_at) <= '2025-06-01'
                    AND member_status = 1
                    AND trade_state IN ('SUCCESS', 'PREPARE')
                    AND sales_id > 0
@@ -385,8 +396,8 @@ create table old_user AS
                         UNIX_TIMESTAMP(LAG(created_at)
                                            OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
                  FROM dw.dwd_xt_user
-                 WHERE dt = '2025-05-26'
-                   AND TO_DATE(created_at) <= '2025-05-26'
+                 WHERE dt = '2025-06-01'
+                   AND TO_DATE(created_at) <= '2025-06-01'
                    AND member_status = 1
                    AND trade_state IN ('SUCCESS', 'PREPARE')
                    AND sales_id > 0
@@ -462,7 +473,7 @@ SELECT cat
      , SUM(CASE WHEN member_status = 1 THEN NVL(pay_user_num_d4, 0) ELSE 0 END)  AS pay_user_num_d4
      , SUM(CASE WHEN member_status = 1 THEN NVL(pay_user_num_d8, 0) ELSE 0 END)  AS pay_user_num_d8
      , SUM(CASE WHEN member_status = 1 THEN if(a.is_get_ticket = '2是',1,0) ELSE 0 END)        AS is_get_ticket
-, SUM(CASE WHEN member_status = 1 THEN if(a.is_get_ticket = '2是',pay_user_num_d4,0) ELSE 0 END)        AS is_get_ticket_rate
+     , SUM(CASE WHEN member_status = 1 THEN if(a.is_get_ticket = '2是',pay_user_num_d4,0) ELSE 0 END)        AS is_get_ticket_rate
 FROM mid a
 LEFT JOIN old_user b
 ON a.member_id = b.oldid
@@ -470,13 +481,15 @@ ON a.member_id = b.oldid
 LEFT JOIN old_user_30 c
 ON a.member_id = c.oldid
     AND a.goods_name = c.goods_name
-left join place_order_fenghao1 d
-on d.member_id = a.member_id
-    and d.special_id = a.special_id
-    and d.sales_id = a.sales_id
-WHERE SUBSTR(goods_name_period, 1, 6) >= '250501'
-  AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
-and d.member_id is null
+-- left join place_order_fenghao1 d
+-- on d.member_id = a.member_id
+--     and d.special_id = a.special_id
+--     and d.sales_id = a.sales_id
+-- WHERE SUBSTR(goods_name_period, 1, 6) >= '250501'
+    where SUBSTR(goods_name_period, 1, 6) >= '250514'
+        and SUBSTR(goods_name_period, 1, 6) <= '250528'
+--   AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
+-- and d.member_id is null
 --   and a.sex = 1
 --   AND pos IN ('头条直播付费流', '本地推直播', '头条直播免费流')
 --   AND price = '5元'
@@ -495,3 +508,5 @@ GROUP BY cat
 
 select *
 from temp.auto_result;
+
+select * from mid
