@@ -4,6 +4,7 @@ SET mapred.job.name="dwd_xt_user#${datebuf}";
 USE dw;
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
 (
+    place_order_id     int   COMMENT 'place_order_id',
     member_id           int COMMENT '用户ID',
     cat                 string COMMENT '品类',
     ad_department       string COMMENT '投放部门',
@@ -251,7 +252,9 @@ PARTITION
 (
 dt = '${datebuf}'
 )
-SELECT member_id
+SELECT
+    place_order_id
+     ,member_id
      , cat
      , ad_department
      , platform
