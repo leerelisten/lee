@@ -29,7 +29,7 @@ INSERT
     TABLE dw.dws_xiaoe_periods_goods_day
 SELECT t1.xe_id
      , t1.goods_name
-     , SUBSTR(t1.goods_name, 2, 6)                                                                  AS goods_name_period
+     , SUBSTR(t1.goods_name, 2, 6)  AS goods_name_period
      , t1.img_url_compressed
      , t1.sync_time
      , t1.sale_status
@@ -41,22 +41,25 @@ SELECT t1.xe_id
      , t1.sale_at
      , t1.label_name
      , CASE
-           WHEN TRIM(goods_name) LIKE '%筑基%' THEN '太极'
-           WHEN TRIM(goods_name) LIKE '%柔骨活血武当八段锦%' THEN '太极'
+           WHEN TRIM(goods_name) RLIKE '道门八段锦' THEN '道门八段锦'
+           WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|太极复学' THEN '太极'
            WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
-           WHEN TRIM(goods_name) LIKE '%变美%' THEN '中医变美'
-           WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞' END AS cat
-     , NVL(t3.order_coefficient, 0)                                                                 AS unit_pay_num
-     , NVL(t3.order_amount, 0)                                                                      AS unit_pay_sum
+           WHEN TRIM(goods_name) RLIKE '变美|面部三维驻颜' THEN '中医变美'
+           WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
+           WHEN TRIM(goods_name) RLIKE '正位塑形瑜伽' THEN '正位塑形瑜伽'
+           ELSE NULL
+    END                             AS cat
+     , NVL(t3.order_coefficient, 0) AS unit_pay_num
+     , NVL(t3.order_amount, 0)      AS unit_pay_sum
 
 FROM (SELECT *
       FROM ods.ods_xiaoe_special
       WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享|内部'
-        AND goods_name RLIKE '柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
+        AND goods_name RLIKE '正位塑形瑜伽|柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
         AND is_deleted = 0
         -- 2025.5.23 跟贾雷霆沟通，使用螳螂课堂ID匹配螳螂创建的课程
-        AND (price_high > 19900 or xe_id rlike '81136')
+        AND (price_high > 19900 OR xe_id RLIKE '81136')
       UNION
       -- 添加道门八段锦课程正价课
       SELECT a.*
@@ -65,7 +68,7 @@ FROM (SELECT *
            ods.ods_xiaoe_class b
            ON a.xe_id = b.resource_id
       WHERE b.type IN (112, 113)
-      union all
+      UNION ALL
 --20250423添加女儿情 中国舞
       SELECT a.*
       FROM ods.ods_xiaoe_special a
@@ -74,8 +77,7 @@ FROM (SELECT *
            ON a.xe_id = b.resource_id
       WHERE a.goods_name RLIKE '中国舞'
         AND a.is_deleted = 0
-        AND a.price_high > 19900
-    ) t1
+        AND a.price_high > 19900) t1
          LEFT JOIN
      (SELECT id
            , xe_app_id
