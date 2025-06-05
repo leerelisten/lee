@@ -2,7 +2,7 @@
 -- 注意：需要保证前一天分区的数据正常，否则可能会导致数据丢失。
 
 
-CREATE TABLE IF NOT EXISTS dwd.dwd_prcs_taiji_homework_info_df
+CREATE TABLE IF NOT EXISTS dwd.dwd_prcs_taiji_homework_info_dt
 (
     place_order_id  bigint COMMENT 'place_order表主键ID',
     member_id       bigint,
@@ -94,12 +94,12 @@ SELECT a.place_order_id
      , b.D7_all_homework                                   AS D7_all_homework
 FROM prcs_taiji_homework_info a
          LEFT JOIN
-     (SELECT * FROM dwd.dwd_prcs_taiji_homework_info_df WHERE dt = DATE_SUB('${datebuf}', 1)) b
+     (SELECT * FROM dwd.dwd_prcs_taiji_homework_info_dt WHERE dt = DATE_SUB('${datebuf}', 1)) b
      ON a.place_order_id = b.place_order_id;
 
 
 
-INSERT OVERWRITE TABLE dwd.dwd_prcs_taiji_homework_info_df PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_prcs_taiji_homework_info_dt PARTITION (dt = '${datebuf}')
 SELECT place_order_id
      , member_id
      , special_id
