@@ -66,14 +66,13 @@ FROM (SELECT *
            ON a.xe_id = b.resource_id
       WHERE b.type IN (112, 113)
       union all
---添加女儿情 中国舞
+--20250423添加女儿情 中国舞
       SELECT a.*
       FROM ods.ods_xiaoe_special a
                LEFT JOIN
            ods.ods_xiaoe_class b
            ON a.xe_id = b.resource_id
-      WHERE b.type IN (110, 6)
-        AND a.goods_name RLIKE '中国舞'
+      WHERE a.goods_name RLIKE '中国舞'
         AND a.is_deleted = 0
         AND a.price_high > 19900
     ) t1
