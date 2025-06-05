@@ -44,10 +44,10 @@ SELECT t1.xe_id
            WHEN TRIM(goods_name) RLIKE '道门八段锦' THEN '道门八段锦'
            WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|太极复学' THEN '太极'
            WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
+           WHEN TRIM(goods_name) RLIKE '正位塑形瑜伽' THEN '正位塑形瑜伽'
            WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
            WHEN TRIM(goods_name) RLIKE '变美|面部三维驻颜' THEN '中医变美'
            WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
-           WHEN TRIM(goods_name) RLIKE '正位塑形瑜伽' THEN '正位塑形瑜伽'
            ELSE NULL
     END                             AS cat
      , NVL(t3.order_coefficient, 0) AS unit_pay_num
