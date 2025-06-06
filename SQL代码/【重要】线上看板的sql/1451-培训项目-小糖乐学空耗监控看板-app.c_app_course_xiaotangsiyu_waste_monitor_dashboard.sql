@@ -6,20 +6,18 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     grouptype          STRING COMMENT '分组类型',
     ad_department      STRING COMMENT '投放部门',
     if_sz              STRING COMMENT '是否深转',
-    -- cost_id维度指标
     costid_cost_real   float COMMENT '正常账户消耗(元)',
     costid_waste_cost  float COMMENT '空耗账户消耗(元)',
-    costid_waste_rate  float COMMENT '账户空耗金额占比(%)',
+    costid_waste_rate  DECIMAL(19, 2) COMMENT '账户空耗金额占比(%)',
     cost_id_cnt        INT COMMENT '所有账户数(个)',
     waste_cost_id_cnt  INT COMMENT '空耗账户数(个)',
-    waste_cost_id_rate string COMMENT '空耗账户数占比(%)',
-    -- ad_id维度指标
+    waste_cost_id_rate DECIMAL(19, 2) COMMENT '空耗账户数占比(%)',
     adid_cost_real     float COMMENT '正常计划消耗(元)',
     adid_waste_cost    float COMMENT '空耗计划消耗(元)',
     adid_waste_rate    string COMMENT '计划空耗金额占比(%)',
     ad_id_cnt          INT COMMENT '所有计划数(个)',
     waste_ad_id_cnt    INT COMMENT '空耗计划数(个)',
-    waste_ad_id_rate   string COMMENT '空耗计划数占比(%)'
+    waste_ad_id_rate   DECIMAL(19, 2) COMMENT '空耗计划数占比(%)'
 )
     PARTITIONED BY (dt STRING COMMENT '日期')
     ROW FORMAT DELIMITED
@@ -55,38 +53,42 @@ FROM (
 DROP TABLE IF EXISTS cost_id_info;
 CREATE TEMPORARY TABLE cost_id_info AS
 --账户粒度
-SELECT NVL(date_month, '汇总')                             AS date_month
-     , NVL(d_date, '汇总')                                 AS d_date
+SELECT NVL(date_month, '汇总')                                                                   AS date_month
+     , NVL(d_date, '汇总')                                                                       AS d_date
      , CASE GROUPING__ID
            WHEN 7 THEN '1_月份'
            WHEN 5 THEN '2_月份x投放部门'
            WHEN 0 THEN '3_月份x投放部门x是否深转'
-    END                                                  AS grouptype
-     , NVL(ad_department, '汇总')                          AS ad_department
-     , NVL(if_sz, '汇总')                                  AS if_sz
-     , ROUND(SUM(cost_real), 2)                          AS cost_real
-     , IF(SUM(IF(is_waste = 1, cost_real, 0)) = 0, 0,
-          ROUND(SUM(IF(is_waste = 1, cost_real, 0)), 2)) AS waste_cost
-     , CONCAT(ROUND(NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0), 2),
-              '%')                                       AS waste_rate         --空消耗占比
-     , COUNT(DISTINCT cost_id)                           AS cost_id_cnt
-     , COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL))   AS waste_cost_id_cnt
-     , CONCAT(ROUND(NVL(COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL)) / COUNT(DISTINCT cost_id) * 100, 0), 2),
-              '%')                                       AS waste_cost_id_rate --空号占比
+    END                                                                                        AS grouptype
+     , NVL(ad_department, '汇总')                                                                AS ad_department
+     , NVL(if_sz, '汇总')                                                                        AS if_sz
+     , SUM(cost_real)                                                                          AS cost_real
+     , SUM(IF(is_waste = 1, cost_real, 0))                                                     AS waste_cost
+     , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0)                      AS waste_rate --空消耗占比
+     , COUNT(DISTINCT cost_id)                                                                 AS cost_id_cnt
+     , COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL))                                         AS waste_cost_id_cnt
+     , NVL(COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL)) / COUNT(DISTINCT cost_id) * 100, 0) AS waste_cost_id_rate
 FROM (
          SELECT d_date
               , SUBSTR(d_date, 1, 7)                                                                          AS date_month
               , cost_id
               , cost_real
-              , is_waste
-              , IF(t1.ad_department = 'ALL-汇总', '其他', t1.ad_department)                                       AS ad_department
+              , ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(cost_real > 0 AND user_num = 0, 1, 0)                                                      AS is_waste --判断是否空耗
+
          FROM (
-                  SELECT *
-                       , IF(cost > 0 AND user_num = 0, 1, 0) AS is_waste --判断是否空耗
+                  SELECT d_date
+                       , cost_id
+                       , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
+                       , SUM(cost_real)                                    AS cost_real
+                       , SUM(user_num)                                     AS user_num
                   FROM app.c_app_course_daily_ad_dashboard_repartition
-                  WHERE dt <='${datebuf}'
-                   and  grouptype = '10_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户'
+                  WHERE dt <= '${datebuf}'
+                    AND grouptype = '10_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户'
+                  GROUP BY d_date
+                         , cost_id
+                         , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
      ) a
@@ -104,49 +106,48 @@ GROUP BY date_month
 
 
 
-
-
-
-
-
-
-
 DROP TABLE IF EXISTS ad_id_info;
 CREATE TEMPORARY TABLE ad_id_info AS
 --计划粒度
-SELECT NVL(date_month, '汇总')                             AS date_month
-     , NVL(d_date, '汇总')                                 AS d_date
+SELECT NVL(date_month, '汇总')                                                                   AS date_month
+     , NVL(d_date, '汇总')                                                                       AS d_date
      , CASE GROUPING__ID
            WHEN 7 THEN '1_月份'
            WHEN 5 THEN '2_月份x投放部门'
            WHEN 0 THEN '3_月份x投放部门x是否深转'
-    END                                                  AS grouptype
-     , NVL(ad_department, '汇总')                          AS ad_department
-     , NVL(if_sz, '汇总')                                  AS if_sz
-     , ROUND(SUM(cost_real), 2)                          AS cost_real
-     , IF(SUM(IF(is_waste = 1, cost_real, 0)) = 0, 0,
-          ROUND(SUM(IF(is_waste = 1, cost_real, 0)), 2)) AS waste_cost
-     , CONCAT(ROUND(NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0), 2),
-              '%')                                       AS waste_rate         --空消耗占比
-     , COUNT(DISTINCT ad_id)                           AS ad_id_cnt
-     , COUNT(DISTINCT IF(is_waste = 1, ad_id, NULL))   AS waste_ad_id_cnt
-     , CONCAT(ROUND(NVL(COUNT(DISTINCT IF(is_waste = 1, ad_id, NULL)) / COUNT(DISTINCT ad_id) * 100, 0), 2),
-              '%')                                       AS waste_ad_id_rate --空号占比
+    END                                                                                        AS grouptype
+     , NVL(ad_department, '汇总')                                                                AS ad_department
+     , NVL(if_sz, '汇总')                                                                        AS if_sz
+     , SUM(cost_real)                                                                          AS cost_real
+     , SUM(IF(is_waste = 1, cost_real, 0))                                                     AS waste_cost
+     , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0)                      AS waste_rate --空消耗占比
+     , COUNT(DISTINCT cost_id)                                                                 AS ad_id_cnt
+     , COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL))                                         AS waste_ad_id_cnt
+     , NVL(COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL)) / COUNT(DISTINCT cost_id) * 100, 0) AS waste_ad_id_rate
 FROM (
          SELECT d_date
               , SUBSTR(d_date, 1, 7)                                                                          AS date_month
               , cost_id
               , ad_id
               , cost_real
-              , is_waste
-              , IF(t1.ad_department = 'ALL-汇总', '其他', t1.ad_department)                                       AS ad_department
+              , ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(cost_real > 0 AND user_num = 0, 1, 0)                                                      AS is_waste --判断是否空耗
+
          FROM (
-                  SELECT *
-                       , IF(cost > 0 AND user_num = 0, 1, 0) AS is_waste --判断是否空耗
+                  SELECT d_date
+                       , cost_id
+                       , ad_id
+                       , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
+                       , SUM(cost_real)                                    AS cost_real
+                       , SUM(user_num)                                     AS user_num
                   FROM app.c_app_course_daily_ad_dashboard_repartition
-                  WHERE dt <='${datebuf}'
-                    and   grouptype = '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
+                  WHERE dt <= '${datebuf}'
+                    AND grouptype = '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
+                  GROUP BY d_date
+                         , cost_id
+                         , ad_id
+                         , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
      ) a
@@ -156,7 +157,7 @@ GROUP BY date_month
        , if_sz
     GROUPING SETS (
        (date_month)                                 -- 0111
-       , (date_month, ad_department)                --0011
+       , (date_month, ad_department)                --0101
        , (d_date, date_month, ad_department, if_sz) --0000
 
     )
