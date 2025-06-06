@@ -6,6 +6,7 @@
 
 CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
 (
+    place_order_id          int COMMENT 'place_order_id',
     member_id               int COMMENT '用户ID',
     cat                     STRING COMMENT '品类',
     ad_department           STRING COMMENT '投放部门',
@@ -176,7 +177,8 @@ CREATE TEMPORARY TABLE olduser30 AS
 
 
 INSERT OVERWRITE TABLE dws.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
-SELECT a.member_id
+SELECT a.place_order_id
+     , a.member_id
      , a.cat
      , a.ad_department
      , a.platform
