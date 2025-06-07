@@ -127,9 +127,9 @@ SELECT NVL(date_month, '汇总')                                                
      , SUM(cost_real)                                                                          AS cost_real
      , SUM(IF(is_waste = 1, cost_real, 0))                                                     AS waste_cost
      , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0)                      AS waste_rate --空消耗占比
-     , COUNT(DISTINCT cost_id)                                                                 AS ad_id_cnt
-     , COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL))                                         AS waste_ad_id_cnt
-     , NVL(COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL)) / COUNT(DISTINCT cost_id) * 100, 0) AS waste_ad_id_rate
+     , COUNT(DISTINCT ad_id)                                                                 AS ad_id_cnt
+     , COUNT(DISTINCT IF(is_waste = 1, ad_id, NULL))                                         AS waste_ad_id_cnt
+     , NVL(COUNT(DISTINCT IF(is_waste = 1, ad_id, NULL)) / COUNT(DISTINCT ad_id) * 100, 0) AS waste_ad_id_rate
 FROM (
          SELECT d_date
               , SUBSTR(d_date, 1, 7)                                                                          AS date_month
