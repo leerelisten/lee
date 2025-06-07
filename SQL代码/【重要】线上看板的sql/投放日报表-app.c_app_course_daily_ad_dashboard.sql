@@ -130,7 +130,7 @@ WITH cost_api AS
              , link_type_v2
              , mobile
              , pos
-             , cost_id
+             , cost_id2 as cost_id
              , ad_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
@@ -196,7 +196,7 @@ WITH cost_api AS
                , link_type_v2
                , mobile
                , pos
-               , cost_id
+               , cost_id2
                , ad_id)
 --关联消耗和聚合的用户数
    , r1 AS
