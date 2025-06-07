@@ -26,27 +26,31 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     LOCATION '/dw/app/c_app_course_xiaotangsiyu_waste_monitor_dashboard';
 
 --深转账户信息
+
 DROP TABLE IF EXISTS sz_cost_info;
-CREATE TEMPORARY TABLE sz_cost_info as
+CREATE TEMPORARY TABLE sz_cost_info AS
 SELECT account_id
      , DATE_ADD(CONCAT(SUBSTR(CONCAT('20', start_date), 1, 4), '-', SUBSTR(CONCAT('20', start_date), 5, 2), '-',
                        SUBSTR(CONCAT('20', start_date), 7, 2)), -3) AS start_date
+     , ad_department
 FROM (
          SELECT account_id
               , start_date
-         FROM ods.ods_ad_account_convert_info  --四部
+              , '信息流四部' AS ad_department
+         FROM ods.ods_ad_account_convert_info
          WHERE dt = DATE_SUB(CURRENT_DATE, 1)
            AND conversion_goal = '深转'
          GROUP BY account_id
                 , start_date
          UNION ALL
-         SELECT account_id,
-                MAX(period_start_date) AS start_date
-         FROM ods.ods_douyin_live_cost_id  -- 直播一部
+         SELECT CONCAT('id_', account_id) AS account_id,
+                MAX(period_start_date)    AS start_date,
+                '直播一部'                    AS ad_department
+         FROM ods.ods_douyin_live_cost_id
          WHERE dt = DATE_SUB(CURRENT_DATE, 1)
            AND is_dp_transfer = '是'
            AND period_start_date <> ''
-         GROUP BY account_id
+         GROUP BY CONCAT('id_', account_id)
      ) a
 ;
 
@@ -73,7 +77,7 @@ FROM (
               , SUBSTR(d_date, 1, 7)                                                                          AS date_month
               , cost_id
               , cost_real
-              , ad_department
+              , t1.ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
               , IF(cost_real > 0 AND user_num = 0, 1, 0)                                                      AS is_waste --判断是否空耗
 
@@ -91,6 +95,8 @@ FROM (
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
+             and t1.ad_department = t2.ad_department
+
      ) a
 GROUP BY date_month
        , d_date
@@ -130,7 +136,7 @@ FROM (
               , cost_id
               , ad_id
               , cost_real
-              , ad_department
+              , t1.ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
               , IF(cost_real > 0 AND user_num = 0, 1, 0)                                                      AS is_waste --判断是否空耗
 
@@ -150,6 +156,7 @@ FROM (
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
+             and t1.ad_department = t2.ad_department
      ) a
 GROUP BY date_month
        , d_date
