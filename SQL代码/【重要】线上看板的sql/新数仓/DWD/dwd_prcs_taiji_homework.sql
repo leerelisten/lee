@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_prcs_taiji_homework
 
 
 
-INSERT INTO dwd.dwd_prcs_taiji_homework
+INSERT OVERWRITE TABLE dwd.dwd_prcs_taiji_homework
 SELECT id
      , userid
      , ex_userid
