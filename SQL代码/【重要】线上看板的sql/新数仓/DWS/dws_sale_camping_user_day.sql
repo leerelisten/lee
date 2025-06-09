@@ -738,5 +738,5 @@ FROM (SELECT *
                        AND a.goods_name = e.goods_name
          LEFT JOIN d4_coupon_type -- 20250609 期次+ 用户关联领劵表
                    ON a.xe_id = d4_coupon_type.user_id
-                       AND substr(a.goods_date,2,6) = d4_coupon_type.taji_date
+                       AND substr(a.goods_name,2,6) = d4_coupon_type.taji_date
 ;
