@@ -152,7 +152,7 @@ FROM (
                     AND grouptype = '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
                   GROUP BY d_date
                          , cost_id
-                         , ad_id
+                         ,  if(ad_department = '信息流三部',cost_id,ad_id)
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
