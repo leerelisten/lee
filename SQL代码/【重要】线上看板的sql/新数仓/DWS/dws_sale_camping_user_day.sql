@@ -127,7 +127,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     pay_sum_D2              decimal(10, 2) COMMENT 'D2正价课GMV',    -- 2025-04-29 新增
     pay_user_num_D3         int COMMENT 'D3正价课购买人数',          -- 2025-04-29 新增
     pay_num_D3              decimal(10, 2) COMMENT 'D3正价课订单数', -- 2025-04-29 新增
-    pay_sum_D3              decimal(10, 2) COMMENT 'D3正价课GMV'     -- 2025-04-29 新增
+    pay_sum_D3              decimal(10, 2) COMMENT 'D3正价课GMV' ,  -- 2025-04-29 新增
+    d4_coupon_type          string         COMMENT 'D4领券类型，直播间券 销售私发券'    -- 2025-06-09 新增
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
@@ -174,6 +175,36 @@ CREATE TEMPORARY TABLE olduser30 AS
      WHERE timediff <= 30 * 24 * 3600
      GROUP BY member_id, goods_name);
 
+-- 250609新增——D4领券类型
+DROP TABLE IF EXISTS d4_coupon_type;
+CREATE TEMPORARY TABLE d4_coupon_type AS
+WITH coupon_user AS (SELECT user_id,
+                            cou_id,
+                            is_use,
+                            receive_at,
+                            DATE_SUB(receive_at, 3)                        AS goods_date,
+                            DATE_FORMAT(DATE_SUB(receive_at, 3), 'yyMMdd') AS taji_date  -- 反推太极期次
+                     FROM ods.ods_xiaoe_coupons_user
+                    )
+   , coupon_type AS (SELECT coupon_user.*,
+                            xiaoe_coupons.title,
+                            ROW_NUMBER() OVER (PARTITION BY user_id ,taji_date ORDER BY is_use DESC ,receive_at) AS rn -- 用户和反推期次开窗，是否使用倒序,领券时间正序
+                     FROM coupon_user
+                              LEFT JOIN ods.ods_xiaoe_coupons xiaoe_coupons
+                                        ON coupon_user.cou_id = xiaoe_coupons.xe_id)
+SELECT user_id,
+       cou_id,
+       title,
+       receive_at,
+       taji_date,
+       is_use,
+       IF(title IN ('仅限直播间限时优惠', '仅限直播间限时优惠券'), '直播间券', '销售私发券') AS flag,
+       rn
+FROM coupon_type
+WHERE rn  = 1
+AND taji_date IS NOT NULL -- 过滤掉没有反推期次的用户
+AND user_id IS NOT NULL
+;
 
 
 INSERT OVERWRITE TABLE dws.dws_sale_camping_user_day PARTITION (dt = '${datebuf}')
@@ -642,6 +673,7 @@ SELECT a.place_order_id
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D3
+    , d4_coupon_type.flag                                                            AS d4_coupon_type --20250609 期次+ 用户关联领劵表
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
@@ -704,4 +736,7 @@ FROM (SELECT *
          LEFT JOIN olduser30 e
                    ON a.member_id = e.member_id
                        AND a.goods_name = e.goods_name
+         LEFT JOIN d4_coupon_type -- 20250609 期次+ 用户关联领劵表
+                   ON a.xe_id = d4_coupon_type.user_id
+                       AND substr(a.goods_date,2,6) = d4_coupon_type.taji_date
 ;
