@@ -495,7 +495,7 @@ SELECT
      ,TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
                      SUBSTR(goods_name, 6, 2))) as dt
 FROM dws.dws_sale_camping_user_day
-WHERE dt=date_sub(current_date, 1)
+WHERE dt='${datebuf}'
   and to_date(dt) = date_add(TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
                                             SUBSTR(goods_name, 6, 2))),3)
 ;
