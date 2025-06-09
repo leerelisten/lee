@@ -143,7 +143,7 @@ FROM (
          FROM (
                   SELECT d_date
                        , cost_id
-                       , ad_id
+                       , if(ad_department = '信息流三部',cost_id,ad_id) as ad_id
                        , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
                        , SUM(cost_real)                                    AS cost_real
                        , SUM(user_num)                                     AS user_num
