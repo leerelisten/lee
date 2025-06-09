@@ -53,7 +53,8 @@ SELECT a.id
      , a.page_url
      , a.period_type
      , a.period_value
-     , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营', 1, 0) AS is_abroad
+     -- , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营|美东|美西|海外|国际|精修|海内外', 1, 0) AS is_abroad
+     , IF(c.id in (106,107,116,119,123,125,126,127,132,134,135,136),1,0) AS is_abroad
      , a.cat
      , a.sys_version
      , a.sys_shop_id
@@ -87,7 +88,7 @@ FROM (SELECT *
                        WHEN TRIM(goods_name) RLIKE '正位塑形瑜伽' THEN '正位塑形瑜伽'
                        WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
                        WHEN TRIM(goods_name) RLIKE '变美|面部三维驻颜' THEN '中医变美'
-                       WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈' THEN '古典舞'
+                       WHEN TRIM(goods_name) RLIKE '(系统课|试学课)$|形韵课|气韵|古典舞|舞蹈|中国舞' THEN '古典舞'
                        ELSE NULL
               END                                                          AS cat
                  , sys_version
