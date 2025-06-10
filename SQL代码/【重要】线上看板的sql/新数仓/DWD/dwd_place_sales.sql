@@ -1,9 +1,8 @@
-
 --dwd 层建表思路
 --1.清洗测试数据、日期格式化、NULL值规范处理、脏数据处理、email格式化
 --2.销售名称清洗后根据uptime 排序拼接序号_序号（ps:没有email无法处理、销售名称无规则的无法处理）
-
-CREATE TABLE IF NOT EXISTS dwd.dwd_place_sales
+-- TODO 建议用AI或者自动抓取包的形式更新人名，避免名字抓取不准
+CREATE TABLE IF NOT EXISTS dwd.dwd_place_sales_temp
 (
     id                    INT COMMENT 'ID自增',
     name                  STRING COMMENT '人员名称',
@@ -42,46 +41,49 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_place_sales
     STORED AS orcfile;
 ;
 
-WITH base AS (
-    SELECT id
-         , name
-         , bussiness_line
-         , status
-         , nickname
-         , phone
-         , department
-         , user_group
-         , level
-         , privilege_level
-         , DATE_FORMAT(uptime, 'yyyy-MM-dd HH:mm:ss')                                              AS uptime
-         , admin_uid
-         , qcode
-         , corp_userid
-         , IF(corp_xt_userid = 'null' OR TRIM(corp_xt_userid) = '', NULL, corp_xt_userid)          AS corp_xt_userid
-         , corpid
-         , user_type
-         , business_line_visible
-         , IF(TRIM(customer_link_id) = '', NULL, customer_link_id)                                 AS customer_link_id
-         , IF(TRIM(email) = '', NULL, email)                                                       AS email
-         , qcode_config_id
-         , IF(TRIM(dezhu_agent_id) = '', NULL, dezhu_agent_id)                                     AS dezhu_agent_id
-         , data_scope
+CREATE
+    TABLE
+    dwd.dwd_place_sales_temp as
+WITH base AS (SELECT id
+                   , name
+                   , bussiness_line
+                   , status
+                   , nickname
+                   , phone
+                   , department
+                   , user_group
+                   , level
+                   , privilege_level
+                   , DATE_FORMAT(uptime, 'yyyy-MM-dd HH:mm:ss')                                 AS uptime
+                   , admin_uid
+                   , qcode
+                   , corp_userid
+                   , IF(corp_xt_userid = 'null' OR TRIM(corp_xt_userid) = '', NULL,
+                        corp_xt_userid)                                                         AS corp_xt_userid
+                   , corpid
+                   , user_type
+                   , business_line_visible
+                   , IF(TRIM(customer_link_id) = '', NULL, customer_link_id)                    AS customer_link_id
+                   , IF(TRIM(email) = '', NULL, email)                                          AS email
+                   , qcode_config_id
+                   , IF(TRIM(dezhu_agent_id) = '', NULL, dezhu_agent_id)                        AS dezhu_agent_id
+                   , data_scope
 
-         , IF(custom_data_scope = 'null' OR TRIM(custom_data_scope) = '', NULL, custom_data_scope) AS custom_data_scope
-         , office_type
-         , qw_status
-         , voice_group
-         , IF(TRIM(material_suffix) = '', NULL, material_suffix)                                   AS material_suffix
-         , is_follow
-         , IF(TRIM(qcode_pw) = '', NULL, qcode_pw)                                                 AS qcode_pw
-         , ROW_NUMBER() OVER (PARTITION BY split(email,'_')[0] ORDER BY uptime ASC )               AS rn
-         , SUBSTRING(REGEXP_REPLACE(name, '[^\\u4e00-\\u9fa5]', ''), 1, 3)                         AS clean_name
-         , split(email,'_')[0] as clean_email
-    FROM ods.ods_place_sales
-    WHERE name NOT RLIKE '测试'
-)
+                   , IF(custom_data_scope = 'null' OR TRIM(custom_data_scope) = '', NULL,
+                        custom_data_scope)                                                      AS custom_data_scope
+                   , office_type
+                   , qw_status
+                   , voice_group
+                   , IF(TRIM(material_suffix) = '', NULL, material_suffix)                      AS material_suffix
+                   , is_follow
+                   , IF(TRIM(qcode_pw) = '', NULL, qcode_pw)                                    AS qcode_pw
+                   , ROW_NUMBER() OVER (PARTITION BY SPLIT(email, '_')[0] ORDER BY uptime ASC ) AS rn
+                   , REGEXP_REPLACE(name, '[(（\\[【{｛][^])）\\]】}｝]*[])）\\]】}｝]|[^\\u4e00-\\u9fa5]',
+                                    '')                                                         AS clean_name
+                   , SPLIT(email, '_')[0]                                                       AS clean_email
+              FROM ods.ods_place_sales
+              WHERE name NOT RLIKE '测试')
 
-INSERT OVERWRITE TABLE dwd.dwd_place_sales
 SELECT id
      , name
      , CONCAT(clean_name, '_', rn) AS clean_name
