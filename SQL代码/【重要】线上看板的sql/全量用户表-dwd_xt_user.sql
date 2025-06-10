@@ -234,7 +234,7 @@ SELECT  a.*
                                 '49187087'
                 ) THEN 'ADQ账户不解析'
             ELSE a.sucai_id END sucai_id2
-
+      , COALESCE(a.country_code, c.areacode) AS country_code_1
 FROM dw.dwd_xt_user_mid a
 LEFT JOIN (SELECT advertiser_id AS cost_id
                 , promotion_id  AS ad_id
@@ -242,7 +242,9 @@ LEFT JOIN (SELECT advertiser_id AS cost_id
            WHERE cdate <= '${datebuf}'
            GROUP BY advertiser_id
                   , promotion_id) b
-ON a.ad_id = b.ad_id;
+ON a.ad_id = b.ad_id
+LEFT JOIN ods.ods_place_order_detail c
+ON a.place_order_id = c.place_order_id;
 
 INSERT
 OVERWRITE
@@ -308,7 +310,7 @@ SELECT
      , collect_form_name
      , collect_time
      , extra
-     , country_code
+     , country_code_1
 FROM add_costid
 --where member_status = 1
 --and trade_state in ('SUCCESS','PREPARE')
