@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_crm_vip_apply_delay
     COMMENT 'DWD层延期学员表'
     STORED AS ORC;
 
-desc dwd.dwd_crm_vip_apply_delay;
+DESC dwd.dwd_crm_vip_apply_delay;
 CREATE TEMPORARY TABLE aaa AS
 SELECT id
      , member_id
@@ -54,7 +54,9 @@ SELECT id
      , qw_sp_no
      , qw_sp_status
      , IF(remark_img_url = '', NULL, remark_img_url)     AS remark_img_url
-FROM ods.ods_crm_vip_apply_delay;
+FROM ods.ods_crm_vip_apply_delay
+-- 教务审批通过才行
+WHERE jiaowu = 1;
 
 -- 由于一些异常情况，同一个其次同一个学员延期可能会提交两次，如果同一个期次提交了两次延期，则保留最新的一条。
 -- 开窗获取每个期次最新的一次延期
