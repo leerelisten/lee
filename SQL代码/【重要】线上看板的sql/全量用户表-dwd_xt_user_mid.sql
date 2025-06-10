@@ -851,6 +851,9 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11)) = 11
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11)
              --20250328 当渠道为谷歌从report_link中抓取投放计划id
+                      WHEN t1.platform = 'tiktok'
+                          THEN REGEXP_EXTRACT(t1.report_link, '&campaign_id=(\\d+)', 1)
+             --20250609 当渠道为tiktok时从report_link中抓取投放计划id
                       ELSE 'other'
              END                                                                                   ad_id
 
