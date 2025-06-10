@@ -87,9 +87,9 @@ FROM (
                        , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
                        , SUM(cost_real)                                    AS cost_real
                        , SUM(user_num)                                     AS user_num
-                  FROM app.c_app_course_daily_ad_dashboard_repartition
-                  WHERE dt <= '${datebuf}'
-                    AND grouptype = '10_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户'
+                  FROM app.c_app_course_daily_dashboard_waste_monitor
+                  WHERE dt = '${datebuf}'
+                    and ad_department <> 'ALL-汇总'
                   GROUP BY d_date
                          , cost_id
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
@@ -109,6 +109,7 @@ GROUP BY date_month
 
     )
 ;
+
 
 
 
@@ -143,16 +144,16 @@ FROM (
          FROM (
                   SELECT d_date
                        , cost_id
-                       , if(ad_department = '信息流三部',cost_id,ad_id) as ad_id
+                       ,  ad_id
                        , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
                        , SUM(cost_real)                                    AS cost_real
                        , SUM(user_num)                                     AS user_num
-                  FROM app.c_app_course_daily_ad_dashboard_repartition
-                  WHERE dt <= '${datebuf}'
-                    AND grouptype = '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
+                  FROM app.c_app_course_daily_dashboard_waste_adid_monitor
+                  WHERE dt  = '${datebuf}'
+                    and ad_department <> 'ALL-汇总'
                   GROUP BY d_date
                          , cost_id
-                         ,  if(ad_department = '信息流三部',cost_id,ad_id)
+                         , ad_id
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
@@ -169,7 +170,6 @@ GROUP BY date_month
 
     )
 ;
-
 
 
 INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_waste_monitor_dashboard PARTITION (dt ='${datebuf}')
