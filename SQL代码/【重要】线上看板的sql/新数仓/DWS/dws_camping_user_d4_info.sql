@@ -257,6 +257,7 @@ SET hive.exec.dynamic.partition.mode = nonstrict;
 SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
+SET hive.mapred.mode=nonstrict;
 
 --
 -- --初始化数据 只跑一次
@@ -377,7 +378,9 @@ SET hive.exec.max.created.files=1000000;
 --   and to_date(dt) = date_add(TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
 --                                             SUBSTR(goods_name, 6, 2))),3)
 --   AND TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
---                      SUBSTR(goods_name, 6, 2))) >= '2025-05-01';
+--                      SUBSTR(goods_name, 6, 2))) >= '2025-05-01'
+--   AND is_abroad = '国内'
+-- ;
 
 SET hive.exec.dynamic.partition = true;
 SET hive.exec.dynamic.partition.mode = nonstrict;
@@ -498,6 +501,7 @@ FROM dws.dws_sale_camping_user_day
 WHERE dt='${datebuf}'
   and to_date(dt) = date_add(TO_DATE(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-',
                                             SUBSTR(goods_name, 6, 2))),3)
+  AND is_abroad = '国内'
 ;
 
 
@@ -661,23 +665,28 @@ FROM dws.dws_sale_camping_user_day_four a
                        AND a.member_id = b.member_id
          LEFT JOIN
      (
-         SELECT place_order_id
-              , member_id
+         SELECT member_id
               , special_id
               , goods_name
               , goods_date
-              , D0_homework
-              , D1_homework
-              , D2_homework
-              , D3_homework
-              , D4_homework
-              , D5_homework
-              , D6_homework
-              , D7_homework
-              , D4_all_homework
-              , D7_all_homework
+              ,CAST(MAX(D0_homework)     AS INT) AS D0_homework
+              ,CAST(MAX(D1_homework)     AS INT) AS D1_homework
+              ,CAST(MAX(D2_homework)     AS INT) AS D2_homework
+              ,CAST(MAX(D3_homework)     AS INT) AS D3_homework
+              ,CAST(MAX(D4_homework)     AS INT) AS D4_homework
+              ,CAST(MAX(D5_homework)     AS INT) AS D5_homework
+              ,CAST(MAX(D6_homework)     AS INT) AS D6_homework
+              ,CAST(MAX(D7_homework)     AS INT) AS D7_homework
+              ,CAST(MAX(D4_all_homework) AS INT) AS D4_all_homework
+              ,CAST(MAX(D7_all_homework) AS INT) AS D7_all_homework
          FROM dwd.dwd_prcs_taiji_homework_info_dt
          WHERE dt = '${datebuf}'
+           AND special_id <> ''
+           AND member_id <> ''
+         GROUP BY member_id
+                , special_id
+                , goods_name
+                , goods_date
      ) c
      ON a.special_id = c.special_id
          AND a.member_id = c.member_id
@@ -688,6 +697,10 @@ FROM dws.dws_sale_camping_user_day_four a
               , app_name
          FROM dws.dws_src_ngx_parse_appname_dt
          WHERE dt = '${datebuf}'
+         GROUP BY
+             member_id
+                , special_id
+                , app_name
      ) d
      ON a.member_id = d.member_id
          AND a.special_id = d.special_id
