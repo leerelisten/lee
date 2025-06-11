@@ -78,20 +78,20 @@ FROM (
                 , start_date
                 , end_date
      ) a
-         JOIN (
-    --只取抖音账户
-    SELECT cost_id
-    FROM (
-             SELECT *
-                  , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-             FROM dim.dim_place_costname) tmp
-    WHERE rnum = 1
-      --抖音直播账户
-      AND d_pos IN (
-                    '头条直播付费流', '本地推直播', '头条直播免费流'
-        )
-) b
-              ON a.advertiser_id = b.cost_id
+--          JOIN (
+--     --只取抖音账户
+--     SELECT cost_id
+--     FROM (
+--              SELECT *
+--                   , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
+--              FROM dim.dim_place_costname) tmp
+--     WHERE rnum = 1
+--       --抖音直播账户
+--       AND d_pos IN (
+--                     '头条直播付费流', '本地推直播', '头条直播免费流'
+--         )
+-- ) b
+--               ON a.advertiser_id = b.cost_id
 ;
 
 
