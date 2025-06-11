@@ -94,9 +94,9 @@ FROM (SELECT *
                  , sys_shop_id
                  , ROW_NUMBER() OVER (PARTITION BY xe_id ORDER BY id DESC) AS rn
             FROM ods.ods_xiaoe_special
-            WHERE goods_name NOT RLIKE '定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架|勿动|属于'
+            WHERE (goods_name NOT RLIKE '定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架|勿动|属于'
 -- 剔除单节课程
-              AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])'
+              AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])' OR goods_name RLIKE '特殊申请通道')
               --AND goods_name RLIKE '太极|柔骨活血|道门八段锦|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|太极复学|面部三维驻颜|(系统课|试学课)$'
               -- 25.04.03日，部分导学课智能关联测试期次需要计入正式期次，使用此条件进行筛选，
               AND (goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (goods_name NOT LIKE '%测试%'))
