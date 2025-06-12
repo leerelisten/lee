@@ -246,6 +246,8 @@ SELECT a.place_order_id
            WHEN a.pos = '腾讯东南亚' THEN '海外投放组-腾讯东南亚'
            WHEN a.cat = '道门八段锦' AND a.pos = '千川直播' THEN '直播二组-千川直播八段锦' --2025-05-06 新增直播二组-千川直播八段锦
 
+    -- 2025.6.12日 906和419两个H5ID转为投千川直播，6月13日之前的数据全算给视频号直播
+           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '直播二组-视频号直播'
     -- 25.4.8日新增，直播二组复投千川直播
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
                 TO_DATE(a.created_at) <= '2025-03-31' THEN '直播三组-千川直播'
