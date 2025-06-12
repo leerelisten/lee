@@ -426,7 +426,7 @@ CREATE TEMPORARY TABLE result_adid AS
           , ad_id
           , SUM(cost)                                             AS cost                -- 账面消耗
           , SUM(cost_real)                                        AS cost_real           --实际消耗
-          , sum(peifu_amount)                                     as compensation_cost
+          , sum(peifu_amount)                                     as compensation_cost   --赔付金额
           , SUM(submit_num)                                       AS submit_num          --提交
           , SUM(payment_num)                                      AS payment_num         --支付
           , SUM(user_num)                                         AS user_num            --例子数
@@ -522,6 +522,7 @@ SELECT d_date
      , 'ALL-汇总'
      , cost
      , cost_real
+     , compensation_cost
      , submit_num
      , payment_num
      , user_num
