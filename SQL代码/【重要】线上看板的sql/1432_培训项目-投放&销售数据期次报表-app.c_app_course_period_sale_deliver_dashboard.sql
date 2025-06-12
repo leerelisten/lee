@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     cost_id             string COMMENT '账户',               --20241225新增到账户维度
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
+    compensation_cost   float COMMENT '赔付金额(元)',
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
     collect_num         int COMMENT '填问卷例子数(个)',
@@ -49,7 +50,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     interest_num        int COMMENT '太极兴趣度例子数(个)',--新增20241126
     influence_num       int COMMENT '太极紧迫度例子数(个)',--新增20241126
     sex_num             int COMMENT '太极女性例子数(个)',--新增20241126
-    age_num             int COMMENT '太极50岁以上例子数(个)',--新增20241126
+    age_num             int COMMENT '太极45岁以上例子数(个)',--新增20241126
     pay_num_D4          float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
     pay_num_D4_24h      float COMMENT 'D4正价课订单数(单)(24H)',
@@ -123,7 +124,7 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 -- 用账户日CAC进行计算
-WITH cost AS
+CREATE TEMPORARY TABLE cost AS
     (SELECT cost_id
           , d_date
           , SUM(cost)      AS cost
@@ -132,7 +133,22 @@ WITH cost AS
      WHERE dt = '${datebuf}'
      GROUP BY cost_id
             , d_date)
-   , users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+;
+
+
+--抖音赔付数据
+DROP TABLE compensation;
+CREATE TEMPORARY TABLE compensation AS
+SELECT
+    advertiser_id as  account_id
+     ,start_date
+     ,end_date
+     ,compensate_amount as compensation_amount
+from dwd.dwd_douyin_compensate_amount
+WHERE dt = '${datebuf}'
+;
+
+CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT a.member_id
           , a.cat
           , a.platform
@@ -199,6 +215,11 @@ WITH cost AS
           , a.ad_department
            ,a.is_old_user
            ,a.is_old_user_30
+           ,a.interest
+           ,a.influence
+           ,a.sex
+           ,a.age
+           ,a.city
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -208,7 +229,9 @@ WITH cost AS
 --        AND a.goods_name NOT LIKE '%测试%'
        --11.13日新增剔除小糖私域-私域群活码链路
        AND (platform_name != '小糖私域' OR pos != '私域群活码'))
-   , user_num AS
+;
+
+CREATE TEMPORARY TABLE user_num AS
     (SELECT cost_id2
           , d_date
           , COUNT(*) num
@@ -220,7 +243,35 @@ WITH cost AS
      -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date)
-   , cac AS
+;
+
+
+
+drop TABLE peifu1;
+CREATE TEMPORARY TABLE peifu1 AS
+    (SELECT a.account_id
+          , a.start_date
+          , a.end_date
+          , b.d_date
+          , sum(num) over (partition by a.account_id,a.start_date,a.end_date) as user_num
+          , a.compensation_amount
+     FROM compensation a
+              LEFT JOIN user_num b
+                        ON a.account_id=b.cost_id2 AND a.start_date<=b.d_date and a.end_date>=b.d_date
+    );
+
+
+drop TABLE peifu2;
+CREATE TEMPORARY TABLE peifu2 AS
+SELECT account_id as cost_id
+     , d_date
+     , sum(compensation_amount/user_num) as compensation_cac
+FROM peifu1
+group by account_id,d_date
+;
+
+
+CREATE TEMPORARY TABLE cac AS
     (SELECT a.cost_id
           , a.d_date
           , NVL(a.cost / b.num, 0)      AS cac
@@ -229,7 +280,9 @@ WITH cost AS
               LEFT JOIN user_num b
                         ON a.cost_id = b.cost_id2
                             AND a.d_date = b.d_date)
-   , user_info AS
+;
+
+CREATE TEMPORARY TABLE user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
@@ -270,12 +323,13 @@ WITH cost AS
              , a.ifok5
              , a.wx_active
              , a.collect_active
-             , g.interest
-             , g.influence
-             , g.sex
-             , g.age
+             ,a.interest
+             ,a.influence
+             ,a.sex
+             ,a.age
              , COALESCE(a.cac, d.cac, 0)                                                     AS cac
              , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , COALESCE(p.compensation_cac,0) as compensation_cac
              , a.pay_num_D4
              , a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
@@ -298,31 +352,11 @@ WITH cost AS
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
                                AND d.d_date = a.d_date
-                 LEFT JOIN (
-            --20241126 康斌新增画像数据 添加去重
-            SELECT member_id
-                 , goods_name
-                 , IF(
-                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                    0)                                                                                       interest  --太极兴趣度例子数
-                 , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence --太极紧迫度例子数
-                 , IF(sex = '女', 1, 0)                                                                      sex       --女性例子数
-                 , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1,
-                      0)                                                                                     age       --50岁以上例子数
-            FROM app.c_app_course_xt_user_profile
-            WHERE dt = '${datebuf}'
-              AND goods_name RLIKE '太极'--限制太极
-            GROUP BY member_id
-                   , goods_name
-                   , IF(
-                    taiji_interest IN ('曾经线上或线下学习过太极，计划提高', '知道太极养生对健康的帮助，想学习太极'), 1,
-                    0)
-                   , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
-                   , IF(sex = '女', 1, 0)
-                   , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)) g
-                           ON a.member_id = g.member_id
-                               AND a.goods_name = g.goods_name)
-   , mid AS
+                 left join peifu2 p ON a.d_date = p.d_date and a.cost_id2 = p.cost_id
+                )
+;
+
+   CREATE TEMPORARY TABLE mid AS
     ( -- 按期次+投放属性聚合用户
         SELECT TO_DATE(created_at)    AS d_date
              , is_abroad
@@ -340,6 +374,8 @@ WITH cost AS
                       0))             AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))             AS cost_real
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, compensation_cac,
+                      0))                                                                         AS compensation_cac --赔付
              , COUNT(member_id)       AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))        AS payment_num        --支付成功例子数
@@ -352,7 +388,7 @@ WITH cost AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, sex,
                       0))             AS sex_num            --太极女性度例子数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, age,
-                      0))             AS age_num            --太极50岁以上例子数
+                      0))             AS age_num            --太极45岁以上例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))        AS user_num           -- 例子数
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
@@ -450,8 +486,10 @@ WITH cost AS
                , sales_name
                , sales_sop_type
                , CONCAT('id_', cost_id))
+;
 
-   , r1 AS
+
+CREATE TEMPORARY TABLE r1 AS
     (SELECT '${datebuf}'                                          AS d_date
           , is_abroad
           , goods_name
@@ -479,6 +517,7 @@ WITH cost AS
           , NVL(cost_id, 'ALL-汇总')                              AS cost_id
           , SUM(cost)                                             AS cost
           , SUM(cost_real)                                        AS cost_real
+          , SUM(compensation_cac)                                 AS compensation_cost --赔付金额
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
           , SUM(collect_num)                                      AS collect_num
@@ -572,6 +611,7 @@ WITH cost AS
             , sales_sop_type
             , cost_id)                                                                                -- 00000000000
          ))
+;
 
 INSERT
 OVERWRITE
@@ -596,6 +636,7 @@ SELECT a.d_date
      , a.cost_id
      , a.cost
      , a.cost_real
+     , a.compensation_cost
      , a.user_num
      , a.wx_num
      , a.collect_num
@@ -698,6 +739,7 @@ GROUP BY a.d_date
        , a.cost_id
        , a.cost
        , a.cost_real
+       , a.compensation_cost
        , a.user_num
        , a.wx_num
        , a.collect_num

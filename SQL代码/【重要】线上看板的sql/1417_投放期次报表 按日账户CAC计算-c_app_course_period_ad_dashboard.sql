@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     cost_id              string COMMENT '账户',
     cost                 float COMMENT '账面消耗(元)',
     cost_real            float COMMENT '实际消耗(元)',
+    compensation_cost    float COMMENT '赔付金额(元)',
     submit_num           int COMMENT '表单填写例子数(个)',
     payment_num          int COMMENT '支付成功例子数(个)',
     user_num             int COMMENT '例子数(个)',
@@ -142,6 +143,20 @@ CREATE TEMPORARY TABLE cost AS
             , d_date);
 
 
+--抖音赔付数据
+DROP TABLE compensation;
+CREATE TEMPORARY TABLE compensation AS
+SELECT
+    advertiser_id as  account_id
+     ,start_date
+     ,end_date
+     ,compensate_amount as compensation_amount
+from dwd.dwd_douyin_compensate_amount
+WHERE dt = '${datebuf}'
+;
+
+
+
 
 CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT a.member_id
@@ -218,6 +233,8 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.pay_sum_D3
           , a.pay_num_D10
           , a.pay_sum_D10
+          ,a.is_old_user
+          ,a.is_old_user_30
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -242,6 +259,31 @@ CREATE TEMPORARY TABLE
      -- and to_date(created_at) >= '2024-07-01'
      GROUP BY cost_id2
             , d_date);
+
+
+
+drop TABLE peifu1;
+CREATE TEMPORARY TABLE peifu1 AS
+    (SELECT a.account_id
+          , a.start_date
+          , a.end_date
+          , b.d_date
+          , sum(num) over (partition by a.account_id,a.start_date,a.end_date) as user_num
+          , a.compensation_amount
+     FROM compensation a
+              LEFT JOIN user_num b
+                        ON a.account_id=b.cost_id2 AND a.start_date<=b.d_date and a.end_date>=b.d_date
+    );
+
+
+drop TABLE peifu2;
+CREATE TEMPORARY TABLE peifu2 AS
+SELECT account_id as cost_id
+     , d_date
+     , sum(compensation_amount/user_num) as compensation_cac
+FROM peifu1
+group by account_id,d_date
+;
 
 
 
@@ -297,6 +339,7 @@ CREATE TEMPORARY TABLE user_info AS
              -- 人为定义非标等渠道的消耗
              , COALESCE(a.cac, d.cac, 0)                                                     AS cac
              , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , COALESCE(p.compensation_cac,0) as compensation_cac
              , a.pay_num_D4
              , a.pay_sum_D4
              , a.pay_num_D5
@@ -321,51 +364,14 @@ CREATE TEMPORARY TABLE user_info AS
              , a.pay_sum_D6
              , a.pay_num_D10
              , a.pay_sum_D10
+             ,a.is_old_user
+             ,a.is_old_user_30
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
-                               AND d.d_date = a.d_date);
-
-
--- 25.04.14，新增重复用户选项，口径：太极和八段锦一起剃重。
-CREATE TEMPORARY TABLE olduser AS
-    (SELECT member_id AS oldid
-          , goods_name
-     FROM (SELECT member_id
-                , goods_name
-                , created_at
-                , cat
-                , LAG(created_at) OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC) AS lasttime
-           FROM dw.dwd_xt_user
-           WHERE dt = '${datebuf}'
-             AND TO_DATE(created_at) <= '${datebuf}'
-             AND member_status = 1
-             AND trade_state IN ('SUCCESS', 'PREPARE')
-             AND sales_id > 0) t
-     WHERE lasttime IS NOT NULL
-     GROUP BY member_id, goods_name);
-
-
-CREATE TEMPORARY TABLE olduser30 AS
-    (SELECT member_id AS oldid
-          , goods_name
-     FROM (SELECT member_id
-                , goods_name
-                , created_at
-                , cat
-                , UNIX_TIMESTAMP(created_at) -
-                  UNIX_TIMESTAMP(LAG(created_at)
-                                     OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC)) AS timediff
-           FROM dw.dwd_xt_user
-           WHERE dt = '${datebuf}'
-             AND TO_DATE(created_at) <= '${datebuf}'
-             AND member_status = 1
-             AND trade_state IN ('SUCCESS', 'PREPARE')
-             AND sales_id > 0) t
-     WHERE timediff <= 30 * 24 * 3600
-     GROUP BY member_id, goods_name);
-
-
+                               AND d.d_date = a.d_date
+                 left join peifu2 p ON a.d_date = p.d_date and a.cost_id2 = p.cost_id
+        );
 
 CREATE TEMPORARY TABLE mid AS
     ( -- 按期次+投放属性聚合用户
@@ -385,6 +391,8 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))                                                                         AS cost_real
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, compensation_cac,
+                      0))                                                                         AS compensation_cac --赔付
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
@@ -473,10 +481,10 @@ CREATE TEMPORARY TABLE mid AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
 
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
-                        NULL))                                                                    AS olduser_num        -- 老用户例子数
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
-                        NULL))                                                                    AS olduser_num30     -- 老用户例子数30
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user,
+                      0))                                                                    AS olduser_num        -- 老用户例子数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user_30,
+                      0))                                                                    AS olduser_num30     -- 老用户例子数30
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D3,
                       0))                                                                         AS pay_num_D3       -- D3正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D3,
@@ -490,10 +498,6 @@ CREATE TEMPORARY TABLE mid AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
                       0))                                                                         AS pay_sum_D10       -- D10正价课GMV
         FROM user_info
-                 LEFT JOIN olduser
-                           ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
-                 LEFT JOIN olduser30
-                           ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(user_info.created_at)
                , user_info.is_abroad
                , user_info.goods_name
@@ -537,6 +541,7 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
           , SUM(cost)                                                   AS cost
           , SUM(cost_real)                                              AS cost_real
+          , SUM(compensation_cac)                                       AS compensation_cost --赔付金额
           , SUM(submit_num)                                             AS submit_num
           , SUM(payment_num)                                            AS payment_num
           , SUM(user_num)                                               AS user_num
@@ -664,6 +669,7 @@ SELECT a.d_date
      , a.cost_id
      , a.cost
      , a.cost_real
+     , a.compensation_cost
      , a.submit_num
      , a.payment_num
      , a.user_num
@@ -773,6 +779,7 @@ GROUP BY a.d_date
      , a.cost_id
      , a.cost
      , a.cost_real
+     , a.compensation_cost
      , a.submit_num
      , a.payment_num
      , a.user_num
