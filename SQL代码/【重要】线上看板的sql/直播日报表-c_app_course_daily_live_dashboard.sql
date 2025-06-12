@@ -366,7 +366,9 @@ CREATE TEMPORARY TABLE r1 AS
                      cost)                                         AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
           , COALESCE(cost_real * user_num / user_num_all, cost_real * submit_num / submit_num_all,
                      cost_real)                                    AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
-          , nvl(peifu_amount,0) as peifu_amount
+
+          , COALESCE(peifu_amount * user_num / user_num_all, peifu_amount * submit_num / submit_num_all,
+                     peifu_amount)                                    AS peifu_amount -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
           , NVL(submit_num, 0)                                     AS submit_num
           , NVL(payment_num, 0)                                    AS payment_num
           , NVL(user_num, 0)                                       AS user_num
