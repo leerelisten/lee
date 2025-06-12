@@ -212,7 +212,18 @@ FROM (
          FROM dwd.dwd_douyin_adid_compensate_amount
          WHERE dt = '${datebuf}'
      ) a
-         LEFT JOIN mid b -- 例子
+         LEFT JOIN (
+            SELECT
+                  d_date
+                  ,cost_id
+                 ,ad_id
+                 ,sum(user_num) as user_num
+            from mid
+            GROUP BY
+                      d_date
+                   , cost_id
+                   ,ad_id
+    ) b -- 例子
                    ON a.advertiser_id = b.cost_id
                        AND a.promotion_id = b.ad_id
                        AND a.start_date <= b.d_date AND a.end_date >= b.d_date
