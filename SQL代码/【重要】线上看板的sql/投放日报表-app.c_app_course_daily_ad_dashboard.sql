@@ -39,6 +39,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
     ad_id               string COMMENT '计划id',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
+    compensation_cost    float COMMENT '赔付金额(元)',
     submit_num          int COMMENT '表单填写例子数(个)',
     payment_num         int COMMENT '支付成功例子数(个)',
     user_num            int COMMENT '例子数(个)',
@@ -96,7 +97,8 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 -- api抓取的消耗数据
-WITH cost_api AS
+DROP TABLE IF EXISTS cost_api;
+CREATE TEMPORARY TABLE cost_api AS
     (SELECT d_date          -- 投放日期
           , cat             -- 品类
           , platform-- 渠道
@@ -117,8 +119,10 @@ WITH cost_api AS
        AND d_date <= '${datebuf}'
 --     and d_date >= '2024-07-06'
     )
+;
 
-   , mid AS
+drop TABLE IF EXISTS mid;
+CREATE TEMPORARY TABLE mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
              , cat
@@ -146,9 +150,9 @@ WITH cost_api AS
                         member_id,
                         NULL))                                                                    AS collect_num        -- 填问卷uv
              , COUNT(IF(
-                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
-                collect_active = 1, member_id,
-                NULL))                                                                            AS collect_active_num -- 主动问卷uv
+                        member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
+                        collect_active = 1, member_id,
+                        NULL))                                                                            AS collect_active_num -- 主动问卷uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
@@ -198,12 +202,164 @@ WITH cost_api AS
                , pos
                , cost_id2
                , ad_id)
+;
+
+
+drop TABLE IF EXISTS compensate_data;
+CREATE TEMPORARY TABLE compensate_data as
+SELECT a.advertiser_id
+     , a.promotion_id
+     , a.compensate_amount
+     , a.start_date
+     , a.end_date
+     , b.d_date
+     , nvl(b.user_num,0) as user_num
+     , nvl(SUM(user_num) OVER ( PARTITION BY a.advertiser_id,a.promotion_id,a.start_date,a.end_date),0) AS num --区间内总例子数
+FROM (
+         --计划粒度赔付金额
+         SELECT *
+         FROM dwd.dwd_douyin_adid_compensate_amount
+         WHERE dt = '${datebuf}'
+     ) a
+         LEFT JOIN mid b -- 例子
+                   ON a.advertiser_id = b.cost_id
+                       AND a.promotion_id = b.ad_id
+                       AND a.start_date <= b.d_date AND a.end_date >= b.d_date
+;
+
+
+
+--分摊赔付金额 非空耗部分
+drop TABLE IF EXISTS no_waster_process_data;
+CREATE TEMPORARY TABLE no_waster_process_data as
+SELECT
+    advertiser_id
+     , promotion_id
+     , compensate_amount
+     , start_date
+     , end_date
+     , d_date
+     , user_num
+     , num
+     , (nvl(user_num/num,0) *compensate_amount) as peifu_amount      --按照加权分摊
+from  compensate_data
+where user_num > 0
+;
+
+--user_num = 0 但是能关联上d_date ,按照天数均分赔付金额
+DROP TABLE IF EXISTS waste_process_data;
+CREATE TEMPORARY TABLE waste_process_data AS
+SELECT DISTINCT advertiser_id
+              , promotion_id
+              , compensate_amount
+              , start_date
+              , end_date
+              , d_date
+              , user_num
+              , num
+              , NVL(compensate_amount / num1, 0) AS peifu_amount
+FROM (
+         SELECT advertiser_id
+              , promotion_id
+              , compensate_amount
+              , start_date
+              , end_date
+              , d_date
+              , user_num
+              , num
+              , COUNT(*) OVER ( PARTITION BY advertiser_id,promotion_id,start_date,end_date) AS num1
+         FROM (
+                  SELECT advertiser_id
+                       , promotion_id
+                       , compensate_amount
+                       , start_date
+                       , end_date
+                       , b.date_id AS d_date
+                       , user_num
+                       , num
+                  FROM (
+                           SELECT *
+                           FROM compensate_data
+                           WHERE user_num = 0
+                             AND num = 0 --如果总例子数大于0 说明这个赔付分到这个区间内的其他日期上了
+                       ) a
+                           LEFT JOIN
+                       (
+                           --关联日期为表填充数据
+                           SELECT *
+                           FROM dim.dim_natural_date
+                       ) b
+                       ON b.date_id >= a.start_date
+                           AND b.date_id <= a.end_date
+              ) aa
+     ) a
+;
+
+
+--赔付金额汇总
+DROP TABLE  IF EXISTS waste_all_data;
+CREATE TEMPORARY TABLE waste_all_data as
+SELECT
+    d_date
+     ,advertiser_id
+     ,promotion_id
+     ,sum(peifu_amount) as peifu_amount
+from (
+--空耗
+         SELECT d_date
+              , advertiser_id
+              , promotion_id
+              , cast(peifu_amount as float) as peifu_amount
+         FROM waste_process_data
+--非空耗
+         UNION ALL
+         SELECT  cast(d_date as string) as d_date
+              , advertiser_id
+              , promotion_id
+              , cast(peifu_amount as float) as peifu_amount
+         FROM no_waster_process_data
+     )aa
+GROUP BY
+    d_date
+       ,advertiser_id
+       ,promotion_id
+;
+
+
+--消耗关联计算好的日赔付
+drop TABLE IF EXISTS cost_api2;
+CREATE TEMPORARY TABLE cost_api2 as
+SELECT
+    a.d_date          -- 投放日期
+     , a.cat             -- 品类
+     , a.platform-- 渠道
+     , a.price           -- 价格
+     , a.mobile-- 收集手机号
+     , a.link_type_v2    -- 链路类型(新),获客助手等
+     , a.pos             -- 版位
+     , a.cost_id         -- 账户id
+     , a.advertiser_name -- 账户名称
+     , a.agent
+     , a.ad_id           -- 计划id
+     , a.cost            -- 账面消耗
+     , a.cost_real       -- 实际消耗
+     , nvl(b.peifu_amount,0) as peifu_amount
+     , a.ad_department
+from  cost_api a
+          left join  waste_all_data b
+                     on a.d_date = b.d_date
+                         and a.cost_id = b.advertiser_id
+                         and a.ad_id = b.promotion_id
+;
+
+
 --关联消耗和聚合的用户数
-   , r1 AS
+DROP TABLE IF EXISTS r1;
+CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
           , COALESCE(b.cat, a.cat, '无')                                                                    AS cat
-          , COALESCE(b.is_abroad, IF(a.platform IN ('脸书', 'TikTok', '谷歌'), '海外', '国内'))             AS is_abroad
-          , COALESCE(b.ad_department, a.ad_department)                                                      AS ad_department
+          , COALESCE(b.is_abroad, IF(a.platform IN ('脸书', 'TikTok', '谷歌'), '海外', '国内'))               AS is_abroad
+          , COALESCE(b.ad_department, a.ad_department)                                                     AS ad_department
           , COALESCE(b.platform_name, a.platform, '无')                                                     AS platform_name
           , COALESCE(b.price, a.price, '无')                                                                AS price
           , COALESCE(b.link_type_v2, a.link_type_v2, '无')                                                  AS link_type_v2
@@ -213,8 +369,9 @@ WITH cost_api AS
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other'))                                          AS cost_id
           , COALESCE(a.advertiser_name, '')                                                                 AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                              AS ad_id
-          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END           AS cost
-          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost_real ELSE NVL(a.cost_real, 0) END AS cost_real
+          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END             AS cost
+          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost_real ELSE NVL(a.cost_real, 0) END   AS cost_real
+          , nvl(a.peifu_amount,0)                                                                             AS peifu_amount
           , NVL(submit_num, 0)                                                                              AS submit_num
           , NVL(payment_num, 0)                                                                             AS payment_num
           , NVL(user_num, 0)                                                                                AS user_num
@@ -237,7 +394,7 @@ WITH cost_api AS
           , NVL(ifok4, 0)                                                                                   AS ifok4
           , NVL(ifcome5, 0)                                                                                 AS ifcome5
           , NVL(ifok5, 0)                                                                                   AS ifok5
-     FROM cost_api a
+     FROM cost_api2 a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cat = b.cat
@@ -248,6 +405,10 @@ WITH cost_api AS
                             AND a.mobile = b.mobile
                             AND a.cost_id = b.cost_id
                             AND a.ad_id = b.ad_id)
+;
+
+
+
 
 INSERT
 OVERWRITE
@@ -284,6 +445,7 @@ SELECT d_date
      , NVL(ad_id, 'ALL-汇总')                                AS ad_id
      , SUM(cost)                                             AS cost
      , SUM(cost_real)                                        AS cost_real
+     , sum(peifu_amount)                                     AS compensation_cost
      , SUM(submit_num)                                       AS submit_num
      , SUM(payment_num)                                      AS payment_num
      , SUM(user_num)                                         AS user_num
