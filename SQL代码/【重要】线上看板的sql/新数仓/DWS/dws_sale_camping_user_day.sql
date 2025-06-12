@@ -133,7 +133,9 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     influence               int COMMENT '太极影响',
     sex                     int COMMENT '女性1：男性0',
     age                     int COMMENT '45岁年龄以上',
-    city                    int COMMENT '二线及以上城市'
+    city                    int COMMENT '二线及以上城市',
+    pay_num_norefund        decimal(10, 2) COMMENT '正价课订单总数(不含全部退款)',
+    pay_sum_norefund        decimal(10, 2) COMMENT '正价课总GMV(不含全部退款)'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
@@ -684,6 +686,8 @@ SELECT a.place_order_id
      , NVL(g.sex, 0)             AS sex
      , NVL(g.age, 0)             AS age
      , NVL(g.city, 0)            AS city
+     , NVL(h.pay_num_norefund, 0)   AS pay_num_norefund
+     , NVL(h.pay_sum_norefund, 0)   AS pay_sum_norefund
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
@@ -781,4 +785,7 @@ FROM (SELECT *
                      ) g
                    ON a.goods_name = g.goods_name
                        AND a.member_id = g.member_id
+         LEFT JOIN (SELECT * FROM dws.dws_sale_buy_course_day_norefund WHERE dt = '${datebuf}') h
+                   ON a.xe_id = h.user_id
+                       AND a.special_id = h.owner_class
 ;
