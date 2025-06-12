@@ -92,7 +92,7 @@ FROM (
 
 
 
-INSERT OVERWRITE TABLE dwd.dwd_douyin_adid_compensate_amount PARTITION (dt = '${datebuf')
+INSERT OVERWRITE TABLE dwd.dwd_douyin_adid_compensate_amount PARTITION (dt = '${datebuf}')
 SELECT advertiser_id
      , promotion_id
      , compensate_amount
