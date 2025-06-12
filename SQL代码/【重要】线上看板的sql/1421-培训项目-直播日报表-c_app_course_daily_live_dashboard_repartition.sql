@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     sucai_name          string COMMENT '素材名称',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
+    compensation_cost    float COMMENT '赔付金额(元)',
     submit_num          int COMMENT '表单填写例子数(个)',
     payment_num         int COMMENT '支付成功例子数(个)',
     user_num            int COMMENT '例子数(个)',
@@ -78,6 +79,7 @@ SELECT d_date
      , sucai_name
      , cost
      , cost_real
+     , compensation_cost
      , submit_num
      , payment_num
      , user_num
