@@ -1,7 +1,7 @@
 -- drop table app.c_app_course_roi_behavior_add_olduser_h5id;
 SET mapred.job.name="c_app_course_daily_live_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
 (
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组',
@@ -20,6 +20,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     sucai_name          string COMMENT '素材名称',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
+    compensation_cost    float COMMENT '赔付金额(元)',
     submit_num          int COMMENT '表单填写例子数(个)',
     payment_num         int COMMENT '支付成功例子数(个)',
     user_num            int COMMENT '例子数(个)',
@@ -86,43 +87,6 @@ CREATE TEMPORARY TABLE cost_api AS
        AND d_date <= '${datebuf}');
 
 
-CREATE TEMPORARY TABLE olduser AS
-    (SELECT member_id AS oldid
-          , goods_name
-     FROM (SELECT member_id
-                , goods_name
-                , created_at
-                , cat
-                , LAG(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC) AS lasttime
-           FROM dw.dwd_xt_user
-           WHERE dt = '${datebuf}'
-             AND TO_DATE(created_at) <= '${datebuf}'
-             AND member_status = 1
-             AND trade_state IN ('SUCCESS', 'PREPARE')
-             AND sales_id > 0) t
-     WHERE lasttime IS NOT NULL
-     GROUP BY member_id, goods_name);
-
-
-CREATE TEMPORARY TABLE olduser30 AS
-    (SELECT member_id AS oldid
-          , goods_name
-     FROM (SELECT member_id
-                , goods_name
-                , created_at
-                , cat
-                , UNIX_TIMESTAMP(created_at) -
-                  UNIX_TIMESTAMP(LAG(created_at) OVER (PARTITION BY member_id,cat ORDER BY created_at ASC)) AS timediff
-           FROM dw.dwd_xt_user
-           WHERE dt = '${datebuf}'
-             AND TO_DATE(created_at) <= '${datebuf}'
-             AND member_status = 1
-             AND trade_state IN ('SUCCESS', 'PREPARE')
-             AND sales_id > 0) t
-     WHERE timediff <= 30 * 24 * 3600
-     GROUP BY member_id, goods_name);
-
-
 CREATE TEMPORARY TABLE mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
@@ -186,10 +150,10 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
                       0))                                                                         AS ifok5
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
-                        NULL))                                                                    AS olduser_num        -- 老用户例子数
-             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
-                        NULL))                                                                    AS olduser_num30      -- 老用户例子数30
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user,
+                      0))                                                                    AS olduser_num        -- 老用户例子数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user_30,
+                      0))                                                                    AS olduser_num30     -- 老用户例子数30
              , SUM(COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                             NULL)))
                    OVER (PARTITION BY TO_DATE(created_at)
@@ -213,10 +177,6 @@ CREATE TEMPORARY TABLE mid AS
                        , pos,cost_id,ad_id)                                                       AS submit_num_all     -- 250120 日+计划粒度的总提交表单用户
 
         FROM (SELECT * FROM dws.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
-                 LEFT JOIN olduser
-                           ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
-                 LEFT JOIN olduser30
-                           ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(created_at)
                , cat
                , ad_department
@@ -233,6 +193,157 @@ CREATE TEMPORARY TABLE mid AS
 
     );
 --这里用户的度量是按天、H5ID、adid的粒度算的
+
+
+drop TABLE IF EXISTS compensate_data;
+CREATE TEMPORARY TABLE compensate_data as
+SELECT a.advertiser_id
+     , a.promotion_id
+     , a.compensate_amount
+     , a.start_date
+     , a.end_date
+     , b.d_date
+     , nvl(b.user_num,0) as user_num
+     , nvl(SUM(user_num) OVER ( PARTITION BY a.advertiser_id,a.promotion_id,a.start_date,a.end_date),0) AS num --区间内总例子数
+FROM (
+         --计划粒度赔付金额
+         SELECT *
+         FROM dwd.dwd_douyin_adid_compensate_amount
+         WHERE dt = '${datebuf}'
+     ) a
+         LEFT JOIN mid b -- 例子
+                   ON a.advertiser_id = b.cost_id
+                       AND a.promotion_id = b.ad_id
+                       AND a.start_date <= b.d_date AND a.end_date >= b.d_date
+;
+
+
+
+--分摊赔付金额 非空耗部分
+drop TABLE IF EXISTS no_waster_process_data;
+CREATE TEMPORARY TABLE no_waster_process_data as
+SELECT
+    advertiser_id
+     , promotion_id
+     , compensate_amount
+     , start_date
+     , end_date
+     , d_date
+     , user_num
+     , num
+     , (nvl(user_num/num,0) *compensate_amount) as peifu_amount      --按照加权分摊
+from  compensate_data
+where user_num > 0
+;
+
+--user_num = 0 但是能关联上d_date ,按照天数均分赔付金额
+DROP TABLE IF EXISTS waste_process_data;
+CREATE TEMPORARY TABLE waste_process_data AS
+SELECT DISTINCT advertiser_id
+              , promotion_id
+              , compensate_amount
+              , start_date
+              , end_date
+              , d_date
+              , user_num
+              , num
+              , NVL(compensate_amount / num1, 0) AS peifu_amount
+FROM (
+         SELECT advertiser_id
+              , promotion_id
+              , compensate_amount
+              , start_date
+              , end_date
+              , d_date
+              , user_num
+              , num
+              , COUNT(*) OVER ( PARTITION BY advertiser_id,promotion_id,start_date,end_date) AS num1
+         FROM (
+                  SELECT advertiser_id
+                       , promotion_id
+                       , compensate_amount
+                       , start_date
+                       , end_date
+                       , b.date_id AS d_date
+                       , user_num
+                       , num
+                  FROM (
+                           SELECT *
+                           FROM compensate_data
+                           WHERE user_num = 0
+                             AND num = 0 --如果总例子数大于0 说明这个赔付分到这个区间内的其他日期上了
+                       ) a
+                           LEFT JOIN
+                       (
+                           --关联日期为表填充数据
+                           SELECT *
+                           FROM dim.dim_natural_date
+                       ) b
+                       ON b.date_id >= a.start_date
+                           AND b.date_id <= a.end_date
+              ) aa
+     ) a
+;
+
+
+--赔付金额汇总
+DROP TABLE  IF EXISTS waste_all_data;
+CREATE TEMPORARY TABLE waste_all_data as
+SELECT
+    d_date
+     ,advertiser_id
+     ,promotion_id
+     ,sum(peifu_amount) as peifu_amount
+from (
+--空耗
+         SELECT d_date
+              , advertiser_id
+              , promotion_id
+              , cast(peifu_amount as float) as peifu_amount
+         FROM waste_process_data
+--非空耗
+         UNION ALL
+         SELECT  cast(d_date as string) as d_date
+              , advertiser_id
+              , promotion_id
+              , cast(peifu_amount as float) as peifu_amount
+         FROM no_waster_process_data
+     )aa
+GROUP BY
+    d_date
+       ,advertiser_id
+       ,promotion_id
+;
+
+
+--消耗关联计算好的日赔付
+drop TABLE IF EXISTS cost_api2;
+CREATE TEMPORARY TABLE cost_api2 as
+SELECT
+    a.d_date          -- 投放日期
+     , a.cat             -- 品类
+     , a.platform-- 渠道
+     , a.price           -- 价格
+     , a.mobile-- 收集手机号
+     , a.link_type_v2    -- 链路类型(新),获客助手等
+     , a.pos             -- 版位
+     , a.cost_id         -- 账户id
+     , a.advertiser_name -- 账户名称
+     , a.agent
+     , a.ad_id           -- 计划id
+     , a.cost            -- 账面消耗
+     , a.cost_real       -- 实际消耗
+     , nvl(b.peifu_amount,0) as peifu_amount
+     , a.ad_department
+from  cost_api a
+          left join  waste_all_data b
+                     on a.d_date = b.d_date
+                         and a.cost_id = b.advertiser_id
+                         and a.ad_id = b.promotion_id
+;
+
+
+
 
 --关联消耗和聚合的用户数
 CREATE TEMPORARY TABLE r1 AS
@@ -254,6 +365,7 @@ CREATE TEMPORARY TABLE r1 AS
                      cost)                                         AS cost      -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
           , COALESCE(cost_real * user_num / user_num_all, cost_real * submit_num / submit_num_all,
                      cost_real)                                    AS cost_real -- 20240823 tangwenqi 关联不上的消耗，取消耗，不做拆分处理
+          , nvl(peifu_amount,0) as peifu_amount
           , NVL(submit_num, 0)                                     AS submit_num
           , NVL(payment_num, 0)                                    AS payment_num
           , NVL(user_num, 0)                                       AS user_num
@@ -278,7 +390,7 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(ifok4, 0)                                          AS ifok4
           , NVL(ifcome5, 0)                                        AS ifcome5
           , NVL(ifok5, 0)                                          AS ifok5
-     FROM cost_api a
+     FROM cost_api2 a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cat = b.cat
@@ -313,6 +425,7 @@ CREATE TEMPORARY TABLE result_adid AS
           , ad_id
           , SUM(cost)                                             AS cost                -- 账面消耗
           , SUM(cost_real)                                        AS cost_real           --实际消耗
+          , sum(peifu_amount)                                     as compensation_cost
           , SUM(submit_num)                                       AS submit_num          --提交
           , SUM(payment_num)                                      AS payment_num         --支付
           , SUM(user_num)                                         AS user_num            --例子数
