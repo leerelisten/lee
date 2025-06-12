@@ -81,6 +81,7 @@ CREATE TEMPORARY TABLE cost_api as
        AND d_date <= '${datebuf}'
        and ( pos <> '千川直播（虚拟）' OR cost_id NOT rlike '^[0-9]+$')
        and (ad_department <> '信息流三部' or cost_id NOT rlike '^[0-9]+$')
+       and  ( pos <> '千川直播' OR cost_id NOT rlike '^[0-9]+$')
     )
 ;
 
