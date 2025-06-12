@@ -82,6 +82,7 @@ CREATE TEMPORARY TABLE cost_api AS
           , ad_id           -- 计划id
           , cost            -- 账面消耗
           , cost_real       -- 实际消耗
+          , ad_department
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
        AND d_date <= '${datebuf}');
@@ -349,7 +350,7 @@ from  cost_api a
 CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
           , COALESCE(b.cat, a.cat, '无')                           AS cat
-          , b.ad_department
+          , coalesce(b.ad_department,a.ad_department)            as ad_department
           , COALESCE(b.platform_name, a.platform, '无')            AS platform_name
           , COALESCE(b.price, a.price, '无')                       AS price
           -- , COALESCE(CONCAT(a.price, a.mobile), '无')           AS link_type_v1
