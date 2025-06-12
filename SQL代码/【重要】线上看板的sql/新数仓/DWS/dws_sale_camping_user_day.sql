@@ -135,7 +135,9 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     age                     int COMMENT '45岁年龄以上',
     city                    int COMMENT '二线及以上城市',
     pay_num_norefund        decimal(10, 2) COMMENT '正价课订单总数(不含全部退款)',
-    pay_sum_norefund        decimal(10, 2) COMMENT '正价课总GMV(不含全部退款)'
+    pay_sum_norefund        decimal(10, 2) COMMENT '正价课总GMV(不含全部退款)',
+    pay_num_refund          decimal(10, 2) COMMENT '正价课全部退款订单总数',
+    pay_sum_refund          decimal(10, 2) COMMENT '正价课全部退款总GMV'
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
@@ -688,6 +690,8 @@ SELECT a.place_order_id
      , NVL(g.city, 0)            AS city
      , NVL(h.pay_num_norefund, 0)   AS pay_num_norefund
      , NVL(h.pay_sum_norefund, 0)   AS pay_sum_norefund
+     , NVL(h.pay_num_refund, 0)   AS pay_num_refund
+     , NVL(h.pay_sum_refund, 0)   AS pay_sum_refund
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
