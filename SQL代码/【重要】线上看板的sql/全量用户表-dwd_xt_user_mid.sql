@@ -837,17 +837,17 @@ CREATE TEMPORARY TABLE  mid_v3 AS
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)) = 11
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adgroup_id') + 11, 11)
              --20240812 当渠道为“腾讯公众号关注时”从report_link中抓取投放计划id
-                      WHEN t1.platform = 'facebook'
+                      WHEN lower(t1.platform) = 'facebook'
                           AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18) RLIKE '^\\d+$'--数字
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18)) = 18
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaign_id=') + 12, 18)
              --20250312 当渠道为脸书从report_link中抓取投放计划id
-                      WHEN t1.platform_name = '谷歌'
+                      WHEN lower(t1.platform) = 'google'
                           AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11) RLIKE '^\\d+$'--数字
                           AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11)) = 11
                           THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'campaignid=') + 11, 11)
              --20250328 当渠道为谷歌从report_link中抓取投放计划id
-                      WHEN t1.platform_name = 'TikTok'
+                      WHEN lower(t1.platform) = 'tiktok'
                           THEN REGEXP_EXTRACT(t1.report_link, '&campaign_id=(\\d+)', 1)
              --20250609 当渠道为tiktok时从report_link中抓取投放计划id
                       ELSE 'other'
