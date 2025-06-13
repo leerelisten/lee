@@ -119,16 +119,16 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     is_abroad               STRING COMMENT '海外/国内',
     country_code            string COMMENT '国家编码',
     xff                     string COMMENT '用户公网IP',
-    pay_user_num_D1         int COMMENT 'D1正价课购买人数',          -- 2025-04-29 新增
-    pay_num_D1              decimal(10, 2) COMMENT 'D1正价课订单数', -- 2025-04-29 新增
-    pay_sum_D1              decimal(10, 2) COMMENT 'D1正价课GMV',    -- 2025-04-29 新增
-    pay_user_num_D2         int COMMENT 'D2正价课购买人数',          -- 2025-04-29 新增
-    pay_num_D2              decimal(10, 2) COMMENT 'D2正价课订单数', -- 2025-04-29 新增
-    pay_sum_D2              decimal(10, 2) COMMENT 'D2正价课GMV',    -- 2025-04-29 新增
-    pay_user_num_D3         int COMMENT 'D3正价课购买人数',          -- 2025-04-29 新增
-    pay_num_D3              decimal(10, 2) COMMENT 'D3正价课订单数', -- 2025-04-29 新增
-    pay_sum_D3              decimal(10, 2) COMMENT 'D3正价课GMV' ,  -- 2025-04-29 新增
-    d4_coupon_type          string         COMMENT 'D4领券类型，直播间券 销售私发券',    -- 2025-06-09 新增
+    pay_user_num_D1         int COMMENT 'D1正价课购买人数',                  -- 2025-04-29 新增
+    pay_num_D1              decimal(10, 2) COMMENT 'D1正价课订单数',         -- 2025-04-29 新增
+    pay_sum_D1              decimal(10, 2) COMMENT 'D1正价课GMV',            -- 2025-04-29 新增
+    pay_user_num_D2         int COMMENT 'D2正价课购买人数',                  -- 2025-04-29 新增
+    pay_num_D2              decimal(10, 2) COMMENT 'D2正价课订单数',         -- 2025-04-29 新增
+    pay_sum_D2              decimal(10, 2) COMMENT 'D2正价课GMV',            -- 2025-04-29 新增
+    pay_user_num_D3         int COMMENT 'D3正价课购买人数',                  -- 2025-04-29 新增
+    pay_num_D3              decimal(10, 2) COMMENT 'D3正价课订单数',         -- 2025-04-29 新增
+    pay_sum_D3              decimal(10, 2) COMMENT 'D3正价课GMV',            -- 2025-04-29 新增
+    d4_coupon_type          string COMMENT 'D4领券类型，直播间券 销售私发券', -- 2025-06-09 新增
     interest                int COMMENT '太极兴趣度',
     influence               int COMMENT '太极影响',
     sex                     int COMMENT '女性1：男性0',
@@ -185,32 +185,31 @@ CREATE TEMPORARY TABLE olduser30 AS
 -- 250609新增——D4领券类型
 DROP TABLE IF EXISTS d4_coupon_type;
 CREATE TEMPORARY TABLE d4_coupon_type AS
-WITH coupon_user AS (SELECT user_id,
-                            cou_id,
-                            is_use,
-                            receive_at,
-                            DATE_SUB(receive_at, 3)                        AS goods_date,
-                            DATE_FORMAT(DATE_SUB(receive_at, 3), 'yyMMdd') AS taji_date  -- 反推太极期次
-                     FROM ods.ods_xiaoe_coupons_user
-                    )
-   , coupon_type AS (SELECT coupon_user.*,
-                            xiaoe_coupons.title,
-                            ROW_NUMBER() OVER (PARTITION BY user_id ,taji_date ORDER BY is_use DESC ,receive_at) AS rn -- 用户和反推期次开窗，是否使用倒序,领券时间正序
+WITH coupon_user AS (SELECT user_id
+                          , cou_id
+                          , is_use
+                          , receive_at
+                          , DATE_SUB(receive_at, 3)                        AS goods_date
+                          , DATE_FORMAT(DATE_SUB(receive_at, 3), 'yyMMdd') AS taji_date -- 反推太极期次
+                     FROM ods.ods_xiaoe_coupons_user)
+   , coupon_type AS (SELECT coupon_user.*
+                          , xiaoe_coupons.title
+                          , ROW_NUMBER() OVER (PARTITION BY user_id ,taji_date ORDER BY is_use DESC ,receive_at) AS rn -- 用户和反推期次开窗，是否使用倒序,领券时间正序
                      FROM coupon_user
                               LEFT JOIN ods.ods_xiaoe_coupons xiaoe_coupons
                                         ON coupon_user.cou_id = xiaoe_coupons.xe_id)
-SELECT user_id,
-       cou_id,
-       title,
-       receive_at,
-       taji_date,
-       is_use,
-       IF(title IN ('仅限直播间限时优惠', '仅限直播间限时优惠券'), '直播间券', '销售私发券') AS flag,
-       rn
+SELECT user_id
+     , cou_id
+     , title
+     , receive_at
+     , taji_date
+     , is_use
+     , IF(title IN ('仅限直播间限时优惠', '仅限直播间限时优惠券'), '直播间券', '销售私发券') AS flag
+     , rn
 FROM coupon_type
-WHERE rn  = 1
-AND taji_date IS NOT NULL -- 过滤掉没有反推期次的用户
-AND user_id IS NOT NULL
+WHERE rn = 1
+  AND taji_date IS NOT NULL -- 过滤掉没有反推期次的用户
+  AND user_id IS NOT NULL
 ;
 
 
@@ -220,13 +219,16 @@ SELECT a.place_order_id
      , a.cat
      , a.ad_department
      , a.platform
-     , a.platform_name
+     , CASE
+           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '抖音'
+           ELSE a.platform_name END                                                  AS platform_name
      , a.department
      , a.user_group
      , a.h5_id
      , CASE
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（瑜伽）'
-           ELSE a.pos END                                                            AS pos       --20250116 添加区分太极和瑜伽
+           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '千川直播'
+           ELSE a.pos END                                                            AS pos            --20250116 添加区分太极和瑜伽
      , a.price
      , a.mobile
      , a.link_type_v1
@@ -638,7 +640,7 @@ SELECT a.place_order_id
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
                           '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', 'TikTok（东南亚）', 'TikTok（北美）',
-                          '腾讯东南亚','脸书（东南亚）下载','谷歌（东南亚）下载')
+                          '腾讯东南亚', '脸书（东南亚）下载', '谷歌（东南亚）下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
@@ -652,7 +654,7 @@ SELECT a.place_order_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , IF(xs.is_abroad = 1, '海外', '国内')                                          AS is_abroad --20250122添加国内外标签
+     , IF(xs.is_abroad = 1, '海外', '国内')                                          AS is_abroad      --20250122添加国内外标签
      , a.country_code
      , a.ip                                                                          AS xff
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
@@ -682,14 +684,14 @@ SELECT a.place_order_id
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D3
-    , d4_coupon_type.flag                                                            AS d4_coupon_type --20250609 期次+ 用户关联领劵表
-     , NVL(g.interest, 0)        AS interest
-     , NVL(g.influence, 0)       AS influence
-     , NVL(g.sex, 0)             AS sex
-     , NVL(g.age, 0)             AS age
-     , NVL(g.city, 0)            AS city
-     , NVL(h.pay_num_norefund, 0)   AS pay_num_norefund
-     , NVL(h.pay_sum_norefund, 0)   AS pay_sum_norefund
+     , d4_coupon_type.flag                                                           AS d4_coupon_type --20250609 期次+ 用户关联领劵表
+     , NVL(g.interest, 0)                                                            AS interest
+     , NVL(g.influence, 0)                                                           AS influence
+     , NVL(g.sex, 0)                                                                 AS sex
+     , NVL(g.age, 0)                                                                 AS age
+     , NVL(g.city, 0)                                                                AS city
+     , NVL(h.pay_num_norefund, 0)                                                    AS pay_num_norefund
+     , NVL(h.pay_sum_norefund, 0)                                                    AS pay_sum_norefund
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
@@ -754,37 +756,36 @@ FROM (SELECT *
                        AND a.goods_name = e.goods_name
          LEFT JOIN d4_coupon_type -- 20250609 期次+ 用户关联领劵表
                    ON a.xe_id = d4_coupon_type.user_id
-                       AND substr(a.goods_name,2,6) = d4_coupon_type.taji_date
+                       AND SUBSTR(a.goods_name, 2, 6) = d4_coupon_type.taji_date
          LEFT JOIN (
     -- 新增画像数据 添加去重
-                     SELECT member_id
-                          , goods_name
-                          , IF(
-                             taiji_interest IN ('曾经线上或线下学习过太极，计划提高',
-                                                '知道太极养生对健康的帮助，想学习太极'), 1,
-                             0)                                                                                       interest
-                          , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence
-                          , IF(sex = '女', 1, 0)                                                                      sex
-                          , IF(age_level IN
-                               ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
-                               1, 0)                                                                                  age
-                          , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)                            city
-                     FROM app.c_app_course_xt_user_profile
-                     WHERE dt = '${datebuf}'
-                     GROUP BY member_id
-                            , goods_name
-                            , IF(
-                             taiji_interest IN
-                             ('曾经线上或线下学习过太极，计划提高',
-                              '知道太极养生对健康的帮助，想学习太极'), 1,
-                             0)
-                            , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
-                            , IF(sex = '女', 1, 0)
-                            , IF(age_level IN
-                                 ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
-                                 1, 0)
-                            , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)
-                     ) g
+    SELECT member_id
+         , goods_name
+         , IF(
+            taiji_interest IN ('曾经线上或线下学习过太极，计划提高',
+                               '知道太极养生对健康的帮助，想学习太极'), 1,
+            0)                                                                                       interest
+         , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence
+         , IF(sex = '女', 1, 0)                                                                      sex
+         , IF(age_level IN
+              ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
+              1, 0)                                                                                  age
+         , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)                            city
+    FROM app.c_app_course_xt_user_profile
+    WHERE dt = '${datebuf}'
+    GROUP BY member_id
+           , goods_name
+           , IF(
+            taiji_interest IN
+            ('曾经线上或线下学习过太极，计划提高',
+             '知道太极养生对健康的帮助，想学习太极'), 1,
+            0)
+           , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
+           , IF(sex = '女', 1, 0)
+           , IF(age_level IN
+                ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
+                1, 0)
+           , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)) g
                    ON a.goods_name = g.goods_name
                        AND a.member_id = g.member_id
          LEFT JOIN (SELECT * FROM dws.dws_sale_buy_course_day_norefund WHERE dt = '${datebuf}') h
