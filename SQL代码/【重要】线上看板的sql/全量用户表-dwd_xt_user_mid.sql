@@ -823,17 +823,11 @@ CREATE TEMPORARY TABLE  mid_v3 AS
 
                       WHEN t1.platform = 'baidu' --20240108新增百度
                           THEN CASE
-                                   WHEN t1.ad_id IS NULL
-                                       AND
-                                        LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11, 9)) = 9
-                                       AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11, 9) RLIKE
-                                           '^\\d+$'--数字
-                                       THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_adid=') + 11,
-                                                   9) --20240821新增百度规则:使用宏参数解析
+                                   WHEN t1.ad_id IS NULL AND  regexp_extract(t1.report_link, 'baidu_adid=([0-9]+)', 1) <> '' -- 20250613 正则匹配解析百度的计划ID 不卡长度
+                                       THEN   regexp_extract(t1.report_link, 'baidu_adid=([0-9]+)', 1)
                                    WHEN t1.ad_id RLIKE '^\\d+$'
                                        AND (LENGTH(t1.ad_id) = 9 OR LENGTH(t1.ad_id) = 10) -- 20250529 百度计划ID有到10位的匹配新增
                                        THEN t1.ad_id END
-
              --当渠道为“百度”时直接返回已经从“click”中关联得到的投放计划id,未解析clickid的尝试
 
                       WHEN t1.platform = 'wxmp'
