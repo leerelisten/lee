@@ -209,7 +209,7 @@ WITH base AS
                , '自运营'                      AS douyin_flag
                , CASE WHEN t2.d_platform = '谷歌' THEN t3.country_code
                       WHEN t2.d_platform = 'TikTok' THEN t1.country_id
-                 END
+                 END AS country_code
           FROM (SELECT cdate                      --抓取日期
                      , platform                   --渠道
                      , advertiser_id              --账户id
