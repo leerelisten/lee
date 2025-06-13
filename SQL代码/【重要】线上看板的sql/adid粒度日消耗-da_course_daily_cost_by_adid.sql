@@ -127,8 +127,8 @@ WITH base AS
                          THEN '太极APP-华为ads下载' --20250422 新增
                      WHEN t2.d_platform = '谷歌' AND cdate >= '2025-04-19'
                          THEN CONCAT(t1.advertiser_id, '&', t3.country_code)
-                     WHEN t2.d_platform = 'tiktok' AND cdate >= '2025-06-12'
-                         THEN CONCAT(t1.advertiser_id, '&', t3.country_code)
+                     WHEN t2.d_platform = 'TikTok' AND cdate >= '2025-06-12'
+                         THEN CONCAT(t1.advertiser_id, '&', t1.country_id)
                      ELSE t1.advertiser_id END AS costid
                , t1.promotion_id               AS adid
                , t1.cost
@@ -207,7 +207,9 @@ WITH base AS
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
-               , t3.country_code
+               , CASE WHEN t2.d_platform = '谷歌' THEN t3.country_code
+                      WHEN t2.d_platform = 'TikTok' THEN t1.country_id
+                 END
           FROM (SELECT cdate                      --抓取日期
                      , platform                   --渠道
                      , advertiser_id              --账户id
