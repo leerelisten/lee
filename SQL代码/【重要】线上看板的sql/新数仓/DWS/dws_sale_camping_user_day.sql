@@ -241,8 +241,6 @@ SELECT a.place_order_id
     -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
            WHEN a.pos = '新浪粉丝通' AND ad_department = '信息流一部' THEN '信息流一部-新浪粉丝通'
-           WHEN a.pos = 'TikTok（东南亚）' THEN '海外投放组-TikTok（东南亚）'
-           WHEN a.pos = 'TikTok（北美）' THEN '海外投放组-TikTok（北美）'
            WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播八段锦'
            WHEN a.pos = '腾讯东南亚' THEN '海外投放组-腾讯东南亚'
            WHEN a.cat = '道门八段锦' AND a.pos = '千川直播' THEN '直播二组-千川直播八段锦' --2025-05-06 新增直播二组-千川直播八段锦
