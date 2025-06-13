@@ -198,12 +198,12 @@ WITH base AS
                      WHEN cdate >= '2025-04-28'
                          AND cost_id = '1803725152880651'
                          THEN '二类'
-                     when cdate >= '2025-05-28'
-                          and  cost_id = '1810685317483627'
-                          then '二类'
-                     when cdate >= '2025-06-09'
-                          and cost_id = '1824381393870938'
-                          then '二类'
+                     WHEN cdate >= '2025-05-28'
+                         AND cost_id = '1810685317483627'
+                         THEN '二类'
+                     WHEN cdate >= '2025-06-09'
+                         AND cost_id = '1824381393870938'
+                         THEN '二类'
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
@@ -585,10 +585,17 @@ SELECT dt
                                 ELSE NVL(cost, 0) END
 
                    -- 20250312 汤文奇 增加脸书和谷歌的返点 脸书按4%比例按季度抵扣，谷歌支付1%服务费
-                   WHEN platform = '脸书'
+                   WHEN platform = '脸书' AND dt < '2025-06-13'
                        THEN NVL(cost, 0) * (1 - 0.04)
-                   WHEN platform = '谷歌'
+                   WHEN platform = '谷歌' AND dt < '2025-06-13'
                        THEN NVL(cost, 0) * (1 + 0.01)
+                   -- 6月13日，海外返点调整
+                   WHEN platform = '脸书' AND dt >= '2025-06-13' AND type = '代投' THEN NVL(cost, 0) * (1 + 0.04)
+                   WHEN platform = '脸书' AND dt >= '2025-06-13' AND type = '自投' THEN NVL(cost, 0) * (1 - 0.04)
+                   WHEN platform = '谷歌' AND dt >= '2025-06-13' AND type = '代投' THEN NVL(cost, 0) * (1 + 0.06)
+                   WHEN platform = '谷歌' AND dt >= '2025-06-13' AND type = '自投' THEN NVL(cost, 0) * (1 + 0.01)
+                   WHEN platform = 'TikTok' AND dt >= '2025-06-13' THEN NVL(cost, 0) * (1 - 0.02)
+
                    ELSE NVL(cost, 0)
                    END
 
