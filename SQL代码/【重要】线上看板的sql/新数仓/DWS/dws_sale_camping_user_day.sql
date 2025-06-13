@@ -303,6 +303,12 @@ SELECT a.place_order_id
                THEN CONCAT(a.cost_id, '&', a.country_code)
            WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) >= '2025-04-19'
                THEN CONCAT(a.cost_id, '&', a.country_code)
+           WHEN a.pos = 'TikTok（东南亚）' AND TO_DATE(a.created_at) < '2025-06-12' THEN '海外投放组-TikTok（东南亚）'
+           WHEN a.pos = 'TikTok（北美）' AND TO_DATE(a.created_at) < '2025-06-12' THEN '海外投放组-TikTok（北美）'
+           WHEN a.pos = 'TikTok（东南亚）' AND TO_DATE(a.created_at) >= '2025-06-12'
+               THEN CONCAT(a.cost_id, '&', a.country_code)
+           WHEN a.pos = 'TikTok（北美）' AND TO_DATE(a.created_at) >= '2025-06-12'
+               THEN CONCAT(a.cost_id, '&', a.country_code)
     -- 由于 250309、250311、250313期次h5配置错误，导致例子解析有问题，手工处理
            WHEN a.pos = '百度信息流北京' AND TO_DATE(a.created_at) BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
            WHEN a.pos = '腾讯pcad(北京)' AND TO_DATE(a.created_at) BETWEEN '2025-03-14' AND '2025-03-17'
@@ -640,8 +646,7 @@ SELECT a.place_order_id
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
            WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', 'TikTok（东南亚）', 'TikTok（北美）',
-                          '腾讯东南亚','脸书（东南亚）下载','谷歌（东南亚）下载')
+                          '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚','脸书（东南亚）下载','谷歌（东南亚）下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
@@ -649,6 +654,8 @@ SELECT a.place_order_id
                OR
                 (a.pos IN ('抖音信息流下载', '腾讯信息流下载') AND TO_DATE(a.created_at) < '2025-03-30')
                OR (a.pos = '腾讯视频号直播付费流' AND a.cat = '道门八段锦')
+               OR
+                (a.pos IN ('TikTok（东南亚）', 'TikTok（北美）') AND TO_DATE(a.created_at) < '2025-06-12')
                THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
