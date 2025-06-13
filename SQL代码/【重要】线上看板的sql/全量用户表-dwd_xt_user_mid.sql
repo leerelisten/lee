@@ -823,7 +823,9 @@ CREATE TEMPORARY TABLE  mid_v3 AS
 
                       WHEN t1.platform = 'baidu' --20240108新增百度
                           THEN CASE
-                                   WHEN t1.ad_id IS NULL AND  regexp_extract(t1.report_link, 'baidu_adid=([0-9]+)', 1) <> '' -- 20250613 正则匹配解析百度的计划ID 不卡长度
+                                   WHEN t1.ad_id IS NULL
+                                            AND  TRIM(regexp_extract(t1.report_link, 'baidu_adid=([0-9]+)', 1)) <> '' -- 20250613 正则匹配解析百度的计划ID 不卡长度
+                                            AND  regexp_extract(t1.report_link, 'baidu_adid=([0-9]+)', 1) IS NOT NULL
                                        THEN   regexp_extract(t1.report_link, 'baidu_adid=([0-9]+)', 1)
                                    WHEN t1.ad_id RLIKE '^\\d+$'
                                        AND (LENGTH(t1.ad_id) = 9 OR LENGTH(t1.ad_id) = 10) -- 20250529 百度计划ID有到10位的匹配新增
