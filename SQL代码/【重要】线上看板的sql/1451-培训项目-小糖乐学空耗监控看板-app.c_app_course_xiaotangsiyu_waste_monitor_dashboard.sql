@@ -15,12 +15,12 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     waste_cost_id_rate DECIMAL(19, 2) COMMENT '空耗账户数占比(%)',
     adid_cost_real     float COMMENT '正常计划消耗(元)',
     adid_waste_cost    float COMMENT '空耗计划消耗(元)',
-    adid_waste_rate    string COMMENT '计划空耗金额占比(%)',
+    adid_waste_rate    DECIMAL(19, 2) COMMENT '计划空耗金额占比(%)',
     ad_id_cnt          INT COMMENT '所有计划数(个)',
     waste_ad_id_cnt    INT COMMENT '空耗计划数(个)',
     waste_ad_id_rate   DECIMAL(19, 2) COMMENT '空耗计划数占比(%)'
 )
-    PARTITIONED BY (dt STRING COMMENT '日期')
+    PARTITIONED BY (dt STRING COMMENT '分区')
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
@@ -138,11 +138,11 @@ GROUP BY date_month
        , (date_month, ad_department, operation_agent)        -- 01001  9
        , (date_month, ad_department, if_sz)                  -- 01010  10
        , (date_month, ad_department, operation_agent, if_sz) -- 01000  8
-       , (d_date)                                            -- 10111  23
-       , (d_date, ad_department)                             -- 10011  19
-       , (d_date, ad_department, operation_agent)            -- 10001  17
-       , (d_date, ad_department, if_sz)                      -- 10010  18
-       , (d_date, ad_department, operation_agent, if_sz)     -- 10000  16
+       , (date_month,d_date)                                            -- 10111  23
+       , (date_month,d_date, ad_department)                             -- 10011  19
+       , (date_month,d_date, ad_department, operation_agent)            -- 10001  17
+       , (date_month,d_date, ad_department, if_sz)                      -- 10010  18
+       , (date_month,d_date, ad_department, operation_agent, if_sz)     -- 10000  16
 
 
     )
@@ -218,11 +218,11 @@ GROUP BY date_month
        , (date_month, ad_department, operation_agent)        -- 01001  9
        , (date_month, ad_department, if_sz)                  -- 01010  10
        , (date_month, ad_department, operation_agent, if_sz) -- 01000  8
-       , (d_date)                                            -- 10111  23
-       , (d_date, ad_department)                             -- 10011  19
-       , (d_date, ad_department, operation_agent)            -- 10001  17
-       , (d_date, ad_department, if_sz)                      -- 10010  18
-       , (d_date, ad_department, operation_agent, if_sz)     -- 10000  16
+       , (date_month,d_date)                                            -- 10111  23
+       , (date_month,d_date, ad_department)                             -- 10011  19
+       , (date_month,d_date, ad_department, operation_agent)            -- 10001  17
+       , (date_month,d_date, ad_department, if_sz)                      -- 10010  18
+       , (date_month,d_date, ad_department, operation_agent, if_sz)     -- 10000  16
 
 
     )
