@@ -117,6 +117,7 @@ FROM (
                   from app.c_app_course_daily_dashboard_waste_costid_monitor
                   where dt = '${datebuf}'
                     and  ad_department <> ''
+                    and d_date > '2024-05-01' --之前的数据不看
 
                   GROUP BY d_date
                          , cost_id
@@ -197,6 +198,7 @@ FROM (
                   FROM app.c_app_course_daily_dashboard_waste_adid_monitor
                   WHERE dt = '${datebuf}'
                     and ad_department <> ''
+                    and d_date > '2024-05-01' --之前的数据不看
                   GROUP BY d_date
                          , cost_id
                          , ad_id
