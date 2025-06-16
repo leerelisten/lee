@@ -145,7 +145,7 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(wx_num, 0)                                         AS wx_num
 
      FROM cost_api a
-              FULL JOIN mid b
+              left JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cost_id = b.cost_id
                             AND a.ad_department = b.ad_department
