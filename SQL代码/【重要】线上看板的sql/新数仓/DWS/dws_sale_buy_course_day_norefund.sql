@@ -62,8 +62,8 @@ GROUP BY od.user_id
 
 
 INSERT OVERWRITE TABLE dws.dws_sale_buy_course_day_norefund PARTITION (dt = '${datebuf}')
-SELECT tb.user_id
-     , tb.owner_class
+SELECT coalesce(tb.user_id,tr.user_id)
+     , coalesce(tb.owner_class,tr.owner_class)
      , tb.pay_num
      , tb.pay_sum
      , tr.pay_num_refund
