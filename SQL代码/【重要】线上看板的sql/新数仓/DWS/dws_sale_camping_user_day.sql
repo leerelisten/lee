@@ -221,14 +221,14 @@ SELECT a.place_order_id
      , a.ad_department
      , a.platform
      , CASE
-           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '抖音'
+           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯'
            ELSE a.platform_name END                                                  AS platform_name
      , a.department
      , a.user_group
      , a.h5_id
      , CASE
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（瑜伽）'
-           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '千川直播'
+           WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯视频号直播付费流'
            ELSE a.pos END                                                            AS pos            --20250116 添加区分太极和瑜伽
      , a.price
      , a.mobile

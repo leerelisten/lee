@@ -15,12 +15,12 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     waste_cost_id_rate DECIMAL(19, 2) COMMENT '空耗账户数占比(%)',
     adid_cost_real     float COMMENT '正常计划消耗(元)',
     adid_waste_cost    float COMMENT '空耗计划消耗(元)',
-    adid_waste_rate    string COMMENT '计划空耗金额占比(%)',
+    adid_waste_rate    DECIMAL(19, 2) COMMENT '计划空耗金额占比(%)',
     ad_id_cnt          INT COMMENT '所有计划数(个)',
     waste_ad_id_cnt    INT COMMENT '空耗计划数(个)',
     waste_ad_id_rate   DECIMAL(19, 2) COMMENT '空耗计划数占比(%)'
 )
-    PARTITIONED BY (dt STRING COMMENT '日期')
+    PARTITIONED BY (dt STRING COMMENT '分区')
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
