@@ -138,11 +138,11 @@ GROUP BY date_month
        , (date_month, ad_department, operation_agent)        -- 01001  9
        , (date_month, ad_department, if_sz)                  -- 01010  10
        , (date_month, ad_department, operation_agent, if_sz) -- 01000  8
-       , (date_month,d_date)                                            -- 10111  23
-       , (date_month,d_date, ad_department)                             -- 10011  19
-       , (date_month,d_date, ad_department, operation_agent)            -- 10001  17
-       , (date_month,d_date, ad_department, if_sz)                      -- 10010  18
-       , (date_month,d_date, ad_department, operation_agent, if_sz)     -- 10000  16
+       , (d_date)                                            -- 10111  23
+       , (d_date, ad_department)                             -- 10011  19
+       , (d_date, ad_department, operation_agent)            -- 10001  17
+       , (d_date, ad_department, if_sz)                      -- 10010  18
+       , (d_date, ad_department, operation_agent, if_sz)     -- 10000  16
 
 
     )
@@ -218,11 +218,11 @@ GROUP BY date_month
        , (date_month, ad_department, operation_agent)        -- 01001  9
        , (date_month, ad_department, if_sz)                  -- 01010  10
        , (date_month, ad_department, operation_agent, if_sz) -- 01000  8
-       , (date_month,d_date)                                            -- 10111  23
-       , (date_month,d_date, ad_department)                             -- 10011  19
-       , (date_month,d_date, ad_department, operation_agent)            -- 10001  17
-       , (date_month,d_date, ad_department, if_sz)                      -- 10010  18
-       , (date_month,d_date, ad_department, operation_agent, if_sz)     -- 10000  16
+       , (d_date)                                            -- 10111  23
+       , (d_date, ad_department)                             -- 10011  19
+       , (d_date, ad_department, operation_agent)            -- 10001  17
+       , (d_date, ad_department, if_sz)                      -- 10010  18
+       , (d_date, ad_department, operation_agent, if_sz)     -- 10000  16
 
 
     )
