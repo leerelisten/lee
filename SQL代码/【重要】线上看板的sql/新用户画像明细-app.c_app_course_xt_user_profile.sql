@@ -132,7 +132,7 @@ SELECT t1.d_date
      , NVL(t3.pay_sum, 0)                      pay_sum
      , NVL(t2.collect_time, '未填写')          collect_time
      , NVL(t2.form_name, '未填写')             form_name
-     , NVL(t2.form_cat, '未填写')              form_cat
+     , NVL(t2.cat, '未填写')              form_cat
      , NVL(t2.extra_original, '未填写')        extra_original
      , NVL(t2.sex, '未填写')                   sex
      , NVL(t2.address, '未填写')               address
@@ -153,8 +153,8 @@ FROM base_user t1
 --      goods_list gl
 --      ON gl.goods_name = t1.goods_name
          LEFT JOIN
-         (SELECT * FROM dw.dws_sale_questionnaire_day WHERE dt = '${datebuf}') t2
-         ON t1.xe_id = t2.xe_id AND t1.cat = t2.form_cat
+         (SELECT * FROM dws.dws_sale_questionnaire_dt WHERE dt = '${datebuf}') t2
+         ON t1.xe_id = t2.user_id AND t1.cat = t2.cat
          LEFT JOIN
          (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') t3
          ON t1.xe_id = t3.user_id AND t1.special_id = t3.owner_class
