@@ -48,7 +48,8 @@ CREATE TEMPORARY TABLE cost_api AS
        AND (pos <> '千川直播（虚拟）' OR cost_id NOT RLIKE '^[0-9]+$')
        AND (ad_department <> '信息流三部' OR cost_id NOT RLIKE '^[0-9]+$')
        AND (pos <> '千川直播' OR cost_id NOT RLIKE '^[0-9]+$')
-       AND (pos <> 'TikTok（北美）' OR cost_id NOT RLIKE '^[0-9]+$')
+--        AND (pos <> 'TikTok（北美）' OR cost_id NOT RLIKE '^[0-9]+$')
+       AND (pos <> 'TikTok（北美）' OR  d_date > '2025-06-11')   --20250612 tiktok  录入消耗 改成 api  把之前录入数据排除掉
     )
 ;
 
