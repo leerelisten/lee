@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dashboard_waste_costid_monitor
 (
     d_date        string COMMENT '日期',
+    cat           string COMMENT '品类',
     ad_department STRING COMMENT '投放部门',
     cost_id       string COMMENT '账户id',
     cost          float COMMENT '账面消耗(元)',
@@ -53,11 +54,48 @@ CREATE TEMPORARY TABLE cost_api AS
     )
 ;
 
+
+DROP TABLE IF EXISTS cost_api_all;
+CREATE TEMPORARY TABLE  cost_api_all as
+--手工录的海外北美数据
+SELECT
+       d_date                                               -- 投放日期
+     , cat                                                  -- 品类
+     , platform-- 渠道
+     , price                                                -- 价格
+     , mobile-- 收集手机号
+     , link_type_v2                                         -- 链路类型(新),获客助手等
+     , pos                                                  -- 版位
+     , cost_id                                              -- 账户id
+     , advertiser_name                                      -- 账户名称
+     , agent
+     , ad_id -- 计划id
+     , cost                                                 -- 账面消耗
+     , cost_real                                            -- 实际消耗
+     , CASE
+           WHEN cost_id IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦') THEN '直播二部'
+           WHEN cost_id IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦') THEN '直播一部'
+           WHEN cost_id IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
+           WHEN cost_id IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
+           ELSE ad_department END                  AS ad_department
+from da.da_course_daily_cost_by_adid
+WHERE dt = '${datebuf}' --
+  AND d_date   < '2025-06-12'
+  and cost_id = '海外投放组-TikTok（北美）'
+
+union all
+--拼接上面完整数据
+SELECT
+*
+from cost_api
+;
+
 DROP TABLE IF EXISTS mid;
 CREATE TEMPORARY TABLE mid AS
     (
         -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
+             , cat
              , CASE
                    WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                        THEN '直播二部'
@@ -81,6 +119,7 @@ CREATE TEMPORARY TABLE mid AS
         WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
         GROUP BY TO_DATE(created_at)
+               , cat
                , CASE
                      WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                          THEN '直播二部'
@@ -95,6 +134,7 @@ CREATE TEMPORARY TABLE mid AS
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
+          , COALESCE(b.cat, a.cat)             AS cat
           , COALESCE(b.ad_department, a.ad_department)             AS ad_department
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
           , NVL(a.cost, 0)                                         AS cost
@@ -104,16 +144,18 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(user_num, 0)                                       AS user_num
           , NVL(wx_num, 0)                                         AS wx_num
 
-     FROM cost_api a
-              LEFT JOIN mid b
+     FROM cost_api_all a
+              FULL JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cost_id = b.cost_id
                             AND a.ad_department = b.ad_department
+                            and a.cat = b.cat
     )
 ;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dashboard_waste_costid_monitor PARTITION (dt = '${datebuf}')
 SELECT d_date
+     , cat
      , ad_department                          AS ad_department
      , cost_id                                AS cost_id
      , SUM(cost)                              AS cost
@@ -125,6 +167,7 @@ SELECT d_date
 
 FROM r1
 GROUP BY d_date
+       , cat
        , ad_department
        , cost_id
 ;
