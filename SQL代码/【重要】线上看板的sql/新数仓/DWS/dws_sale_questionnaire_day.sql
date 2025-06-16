@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_questionnaire_dt
 
 
 INSERT OVERWRITE TABLE dws.dws_sale_questionnaire_dt PARTITION (dt = '${datebuf}')
-SELECT t2.user_id                                                                                   AS xe_id
+SELECT NVL(xm.user_id, t2.user_id)                                                                  AS user_id
      , t2.form_name
      , t2.cat
      , t2.collect_time
@@ -58,6 +58,11 @@ SELECT t2.user_id                                                               
           0)                                                                                        AS is_interest
      , IF(t2.taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) AS is_influence
 FROM dwd.dwd_xiaoe_info_collect t2
+         LEFT JOIN
+    -- 将m_member_id改为user_id
+     dwd.dwd_xiaoe_member xm
+     ON SPLIT(xm.user_id, '_')[0] = 'm'
+         AND t2.user_id = xm.id
          LEFT JOIN
      dw.tdlive_dim_place_city t3
      ON t2.address = t3.address;
