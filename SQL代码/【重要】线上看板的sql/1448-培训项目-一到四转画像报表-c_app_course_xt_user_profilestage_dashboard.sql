@@ -99,10 +99,10 @@ SELECT is_abroad
      , a.owner_class_name
      , a.goods_period_type
 from order_0 a
-         left join (SELECT * FROM dw.dws_sale_questionnaire_day
+         left join (SELECT * FROM dws.dws_sale_questionnaire_dt
                     WHERE dt = '${datebuf}'
-                      AND form_cat='太极') b
-                   ON a.user_id = b.xe_id
+                      AND cat='太极') b
+                   ON a.user_id = b.user_id
 ;
 DROP TABLE user_2z;
 CREATE TEMPORARY TABLE user_2z AS
