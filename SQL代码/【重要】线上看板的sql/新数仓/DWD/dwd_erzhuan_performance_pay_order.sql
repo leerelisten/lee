@@ -150,7 +150,7 @@ SELECT a.order_period_name
      , IF(d.teacher IS NOT NULL, 1, 0)                                  AS is_current_month_teacher         --是否当月班主任
      , IF(e.teacher IS NOT NULL, 1, 0)                                  AS is_before_month_teacher          --班主任是否上个月统计过
      , IF(SUBSTR(a.pay_time, 1, 10) > '2025-04-30', 1, 0)               AS pay_date_compare                 --支付日期和上月底做比较  注：每个月需调整
-     , IF(c.period_sales IS NOT NULL, c.department, 0)                  AS department_comment               --部门备注
+     , IF(c.period_sales IS NOT NULL, c.department, nvl(e.department,0))                  AS department_comment               --部门备注
 FROM base_data a
          LEFT JOIN (
     --本月统计周期最大期次
@@ -187,7 +187,9 @@ FROM base_data a
 
 --数据插入底表
 INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_pay_order PARTITION (date_month = '2025-05')
-SELECT order_period_name
+SELECT
+       DISTINCT
+       order_period_name
      , member_id
      , h5_id
      , user_id
