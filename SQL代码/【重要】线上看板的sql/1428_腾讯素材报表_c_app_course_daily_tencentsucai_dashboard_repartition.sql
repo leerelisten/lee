@@ -194,6 +194,9 @@ FROM app.c_app_course_daily_tencentsucai_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1428') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                   AND (pm.cat = '全部' OR a.cat = pm.cat)
+                   AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                   AND (pm.pos = '全部' OR a.pos = pm.pos)
 WHERE a.dt = '${datebuf}'
   AND a.d_date >= '2024-09-27'
   AND a.platform_name IN ('腾讯')
@@ -375,6 +378,9 @@ FROM app.c_app_course_period_tencentsucai_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1428') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                   AND (pm.cat = '全部' OR a.cat = pm.cat) -- 新增品类 渠道 版位权限控制 20250616
+                   AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                   AND (pm.pos = '全部' OR a.pos = pm.pos)
 WHERE a.dt = '${datebuf}'
   AND a.platform_name IN ('腾讯')
   AND a.pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
