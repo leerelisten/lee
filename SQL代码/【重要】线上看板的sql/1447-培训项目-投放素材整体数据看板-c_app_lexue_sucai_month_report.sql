@@ -318,7 +318,7 @@ SELECT '${datebuf}'                                                  AS d_date
      , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)                    AS d1_come_rate             --D1到课率
      , NVL(SUM(ifok1)   / SUM(user_num) * 100, 0)                    AS d1_ok_rate               --D1完课率
 FROM process_type_data
-
+where  SUBSTR(d_date, 1, 7) >= '2025-01'
 GROUP BY  CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date))
        , IF(ad_department = '其他', '无', ad_department)
        , cat
