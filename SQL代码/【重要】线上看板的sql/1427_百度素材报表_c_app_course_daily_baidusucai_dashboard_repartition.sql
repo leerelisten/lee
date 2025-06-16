@@ -188,6 +188,9 @@ FROM app.c_app_course_daily_baidusucai_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1427') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                  AND (pm.cat = '全部' OR a.cat = pm.cat)
+                  AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                  AND (pm.pos = '全部' OR a.pos = pm.pos)
 WHERE a.dt = '${datebuf}'
   AND a.pos IN ('百度搜索', '百度信息流','百度信息流北京')
   AND a.d_date >= '2024-08-21'
@@ -361,7 +364,10 @@ FROM app.c_app_course_period_baidusucai_dashboard a
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1427') pm
-                   ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                     ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                    AND (pm.cat = '全部' OR a.cat = pm.cat)
+                    AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                    AND (pm.pos = '全部' OR a.pos = pm.pos)
 WHERE a.dt = '${datebuf}'
   AND a.pos IN ('百度搜索', '百度信息流','百度信息流北京')
 GROUP BY a.d_date

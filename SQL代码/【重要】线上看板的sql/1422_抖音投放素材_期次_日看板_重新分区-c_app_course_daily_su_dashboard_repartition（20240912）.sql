@@ -204,6 +204,9 @@ FROM app.c_app_course_daily_sucai_dashboard a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1422') pm
                    ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                    AND (pm.cat = '全部' OR a.cat = pm.cat)
+                    AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                    AND (pm.pos = '全部' OR a.pos = pm.pos)
 
 WHERE a.dt = '${datebuf}'
   AND a.d_date >= '2024-05-01'
@@ -396,6 +399,9 @@ FROM app.c_app_course_period_douyinsucai_dashboard b
                     WHERE dt = '${datebuf}'
                       AND report_id = '1422') pm2
                    ON (pm2.ad_department = '全部' OR b.ad_department = pm2.ad_department)
+                    AND (pm2.cat = '全部' OR b.cat = pm2.cat)
+                    AND (pm2.platform_name = '全部' OR b.platform_name = pm2.platform_name)
+                    AND (pm2.pos = '全部' OR b.pos = pm2.pos)
 WHERE b.dt = '${datebuf}'
 GROUP BY b.d_date
        , b.period
