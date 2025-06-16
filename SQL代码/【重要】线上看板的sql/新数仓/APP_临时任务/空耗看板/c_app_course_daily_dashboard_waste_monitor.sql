@@ -54,41 +54,41 @@ CREATE TEMPORARY TABLE cost_api AS
     )
 ;
 
-
-DROP TABLE IF EXISTS cost_api_all;
-CREATE TEMPORARY TABLE  cost_api_all as
---手工录的海外北美数据
-SELECT
-       d_date                                               -- 投放日期
-     , cat                                                  -- 品类
-     , platform-- 渠道
-     , price                                                -- 价格
-     , mobile-- 收集手机号
-     , link_type_v2                                         -- 链路类型(新),获客助手等
-     , pos                                                  -- 版位
-     , cost_id                                              -- 账户id
-     , advertiser_name                                      -- 账户名称
-     , agent
-     , ad_id -- 计划id
-     , cost                                                 -- 账面消耗
-     , cost_real                                            -- 实际消耗
-     , CASE
-           WHEN cost_id IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦') THEN '直播二部'
-           WHEN cost_id IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦') THEN '直播一部'
-           WHEN cost_id IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
-           WHEN cost_id IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
-           ELSE ad_department END                  AS ad_department
-from da.da_course_daily_cost_by_adid
-WHERE dt = '${datebuf}' --
-  AND d_date   < '2025-06-12'
-  and cost_id = '海外投放组-TikTok（北美）'
-
-union all
---拼接上面完整数据
-SELECT
-*
-from cost_api
-;
+--
+-- DROP TABLE IF EXISTS cost_api_all;
+-- CREATE TEMPORARY TABLE  cost_api_all as
+-- --手工录的海外北美数据
+-- SELECT
+--        d_date                                               -- 投放日期
+--      , cat                                                  -- 品类
+--      , platform-- 渠道
+--      , price                                                -- 价格
+--      , mobile-- 收集手机号
+--      , link_type_v2                                         -- 链路类型(新),获客助手等
+--      , pos                                                  -- 版位
+--      , cost_id                                              -- 账户id
+--      , advertiser_name                                      -- 账户名称
+--      , agent
+--      , ad_id -- 计划id
+--      , cost                                                 -- 账面消耗
+--      , cost_real                                            -- 实际消耗
+--      , CASE
+--            WHEN cost_id IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦') THEN '直播二部'
+--            WHEN cost_id IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦') THEN '直播一部'
+--            WHEN cost_id IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
+--            WHEN cost_id IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
+--            ELSE ad_department END                  AS ad_department
+-- from da.da_course_daily_cost_by_adid
+-- WHERE dt = '${datebuf}' --
+--   AND d_date   < '2025-06-12'
+--   and cost_id = '海外投放组-TikTok（北美）'
+--
+-- union all
+-- --拼接上面完整数据
+-- SELECT
+-- *
+-- from cost_api
+-- ;
 
 DROP TABLE IF EXISTS mid;
 CREATE TEMPORARY TABLE mid AS
@@ -144,7 +144,7 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(user_num, 0)                                       AS user_num
           , NVL(wx_num, 0)                                         AS wx_num
 
-     FROM cost_api_all a
+     FROM cost_api a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cost_id = b.cost_id
