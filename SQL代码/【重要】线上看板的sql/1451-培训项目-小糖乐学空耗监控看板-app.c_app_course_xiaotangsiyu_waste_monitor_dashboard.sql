@@ -1,8 +1,9 @@
 
 CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
 (
+    d_date             string COMMENT '分区日期',
     date_month         STRING COMMENT '月份',
-    d_date             string COMMENT '日期',
+    date_id            string COMMENT '日期',
     grouptype          STRING COMMENT '分组类型',
     ad_department      STRING COMMENT '投放部门',
     agent              STRING COMMENT '代理',
@@ -233,8 +234,10 @@ GROUP BY date_month
 
 
 INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_waste_monitor_dashboard PARTITION (dt ='${datebuf}')
-SELECT a.date_month
-     , a.d_date
+SELECT
+      '${datebuf}' as d_date
+     , a.date_month
+     , a.d_date as date_id
      , a.grouptype
      , a.ad_department
      , a.operation_agent as agent
