@@ -167,6 +167,7 @@ SELECT d_date
 
 FROM r1
 GROUP BY d_date
+       , cat
        , ad_department
        , cost_id
        , ad_id
