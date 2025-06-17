@@ -130,10 +130,10 @@ from dws.dws_sale_camping_user_day a
          left join user_mark1 b
                    on a.member_id = b.member_id
                        and a.goods_name = b.goods_name
-         left join (SELECT * FROM dw.dws_sale_questionnaire_day
+         left join (SELECT * FROM dws.dws_sale_questionnaire_dt
                     WHERE dt = '${datebuf}'
-                      AND form_cat='太极') c
-                   ON a.xe_id = c.xe_id
+                      AND cat='太极') c
+                   ON a.xe_id = c.user_id
 where a.dt = '${datebuf}'
   and a.member_status = 1
   and a.sales_id > 0
