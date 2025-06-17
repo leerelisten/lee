@@ -218,3 +218,4 @@ SELECT
      ,order_type
      ,sales_name_2
 from refund_order_data_all
+where order_status_description <> '交易关闭'

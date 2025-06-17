@@ -78,6 +78,6 @@ SELECT CONCAT(goods_period, '期')                        AS goods_period
      , cac
      , start_date
      , CONCAT(DATE_ADD(start_date, 3), ' ', '21:30:00') AS d4_time
-     , end_date
+     , concat(end_date,' ','00:00:00') as end_time
 FROM r_value_data
 
