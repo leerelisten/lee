@@ -169,7 +169,7 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profilestage_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -229,7 +229,7 @@ UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -289,7 +289,7 @@ UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -349,7 +349,7 @@ UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -409,7 +409,7 @@ UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -469,7 +469,7 @@ UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -529,7 +529,7 @@ UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -589,7 +589,7 @@ UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -649,7 +649,7 @@ UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
@@ -709,7 +709,7 @@ UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品来'
+           WHEN 62 THEN '1_海内外x品类'
            WHEN 30 THEN '2_海内外x品类x期次'
            WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
            WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
