@@ -170,6 +170,19 @@ SELECT d_date
      , NVL(SUM(cost_real) / SUM(user_num), 0) AS cac
 
 FROM r1
+where  (d_date <> '2025-06-05' or cost_id not in (
+                                                  'id_1849400432468249'
+    ,'id_571458302515434'
+    ,'id_512193798241323'
+    ,'id_609408502077497'
+    ))
+  and  (d_date <> '2025-06-06' or cost_id not in (
+                                                  'id_1802631620280071'
+    ,'id_1061856179149991'
+    ,'id_512193798241323'
+    ,'id_1869154886957006'
+    ,'id_571458302515434'
+    ,'id_609408502077497'))
 GROUP BY d_date
        , ad_department
        , cost_id

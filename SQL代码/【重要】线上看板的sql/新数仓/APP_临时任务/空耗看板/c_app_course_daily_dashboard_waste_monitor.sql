@@ -156,18 +156,46 @@ CREATE TEMPORARY TABLE r1 AS
 ;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dashboard_waste_costid_monitor PARTITION (dt = '${datebuf}')
-SELECT d_date
-     , ad_department                          AS ad_department
-     , cost_id                                AS cost_id
-     , SUM(cost)                              AS cost
-     , SUM(cost_real)                         AS cost_real
-     , SUM(submit_num)                        AS submit_num
-     , SUM(payment_num)                       AS payment_num
-     , SUM(user_num)                          AS user_num
-     , NVL(SUM(cost_real) / SUM(user_num), 0) AS cac
+SELECT
+    d_date
+    ,ad_department
+    ,cost_id
+    ,cost
+    ,cost_real
+    ,submit_num
+    ,payment_num
+    ,user_num
+    ,cac
 
-FROM r1
-GROUP BY d_date
-       , ad_department
-       , cost_id
+from (
+         SELECT d_date
+              , ad_department                          AS ad_department
+              , cost_id                                AS cost_id
+              , SUM(cost)                              AS cost
+              , SUM(cost_real)                         AS cost_real
+              , SUM(submit_num)                        AS submit_num
+              , SUM(payment_num)                       AS payment_num
+              , SUM(user_num)                          AS user_num
+              , NVL(SUM(cost_real) / SUM(user_num), 0) AS cac
+
+         FROM r1
+         GROUP BY d_date
+                , ad_department
+                , cost_id
+     )a
+where  (d_date <> '2025-06-05' or cost_id not in (
+'id_1849400432468249'
+,'id_571458302515434'
+,'id_512193798241323'
+,'id_609408502077497'
+    ))
+and  (d_date <> '2025-06-06' or cost_id not in (
+'id_1802631620280071'
+,'id_1061856179149991'
+,'id_512193798241323'
+,'id_1869154886957006'
+,'id_571458302515434'
+,'id_609408502077497'
+
+    ))
 ;
