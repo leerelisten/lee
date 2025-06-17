@@ -37,6 +37,7 @@ SELECT
      , operation_agent                                                          -- 开户代理
      , ad_method                                                           -- 自投/代投
      , full_version_name                                                   -- 完整名称
+     , d_cat
 FROM (SELECT *
            , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
       FROM dim.dim_place_costname) tmp
@@ -105,7 +106,7 @@ SELECT
      , NVL(COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL)) / COUNT(DISTINCT cost_id) * 100, 0) AS waste_cost_id_rate
 FROM (
          SELECT t1.d_date
-              , cat
+              , if(t3.cost_id is not null,t3.d_cat,if(t1.cost_id IN ( 'id_直播二组-视频号直播八段锦', 'id_直播二组-千川直播八段锦','id_直播一组-千川直播（虚拟）八段锦'),'道门八段锦','太极')) as cat
               , SUBSTR(t1.d_date, 1, 7)                                                                       AS date_month
               , t1.cost_id
               , t3.operation_agent
@@ -116,7 +117,6 @@ FROM (
 
          FROM (
                   SELECT d_date
-                       , cat
                        , cost_id
                        , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
                        , SUM(cost_real)                                    AS cost_real
@@ -126,7 +126,6 @@ FROM (
                     AND ad_department <> ''
 
                   GROUP BY d_date
-                         , cat
                          , cost_id
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
@@ -188,7 +187,7 @@ SELECT
      , NVL(COUNT(DISTINCT IF(is_waste = 1, ad_id, NULL)) / COUNT(DISTINCT ad_id) * 100, 0) AS waste_ad_id_rate
 FROM (
          SELECT t1.d_date
-              , cat
+              , if(t3.cost_id is not null,t3.d_cat,if(t1.cost_id IN ( 'id_直播二组-视频号直播八段锦', 'id_直播二组-千川直播八段锦','id_直播一组-千川直播（虚拟）八段锦'),'道门八段锦','太极')) as cat
               , SUBSTR(t1.d_date, 1, 7)                                                                       AS date_month
               , t1.cost_id
               , t1.ad_id
@@ -200,7 +199,6 @@ FROM (
 
          FROM (
                   SELECT d_date
-                       , cat
                        , cost_id
                        , ad_id
                        , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
@@ -211,7 +209,6 @@ FROM (
                     AND ad_department <> ''
 
                   GROUP BY d_date
-                         , cat
                          , cost_id
                          , ad_id
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
