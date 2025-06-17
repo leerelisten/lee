@@ -100,7 +100,7 @@ DROP TABLE IF EXISTS mid;
 CREATE TEMPORARY TABLE mid AS
     (
         -- 按日+adid维度聚合用户
-        SELECT TO_DATE(created_at)                                                                AS d_date
+        SELECT  d_date
              , CASE
                    WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                        THEN '直播二部'
@@ -123,7 +123,7 @@ CREATE TEMPORARY TABLE mid AS
         FROM dws.dws_sale_camping_user_day
         WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
-        GROUP BY TO_DATE(created_at)
+        GROUP BY d_date
                , CASE
                      WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                          THEN '直播二部'
