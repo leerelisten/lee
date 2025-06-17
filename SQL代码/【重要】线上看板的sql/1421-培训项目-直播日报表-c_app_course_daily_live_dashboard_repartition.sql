@@ -62,53 +62,117 @@ SET hive.exec.max.created.files=1000000;
 
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_live_dashboard_repartition PARTITION (dt)
-SELECT d_date
-     , grouptype
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , h5_id
-     , price
-     , link_type_v2
-     , mobile
-     , agent
-     , cost_id
-     , ad_id
-     , sucai_id
-     , sucai_name
-     , cost
-     , cost_real
-     , compensation_cost
-     , submit_num
-     , payment_num
-     , user_num
-     , wx_num
-     , pay_num
-     , pay_sum
-     , roi
-     , cac
-     , cac_real
-     , conv_rate
-     , wx_rate
-     , wx_active_rate
-     , collect_rate
-     , collect_active_rate
-     , d0_come_rate
-     , d0_ok_rate
-     , d1_come_rate
-     , d1_ok_rate
-     , d2_come_rate
-     , d2_ok_rate
-     , d3_come_rate
-     , d3_ok_rate
-     , d4_come_rate
-     , d4_ok_rate
-     , d5_come_rate
-     , d5_ok_rate
-     , m_olduv_rate
-     , m_olduv_rate30
-     , d_date AS dt
-FROM app.c_app_course_daily_live_dashboard
-WHERE dt = '${datebuf}'
-  AND d_date >= '2024-05-01'
+SELECT a.d_date
+     , a.grouptype
+     , a.cat
+     , a.ad_department
+     , a.platform_name
+     , a.pos
+     , a.h5_id
+     , a.price
+     , a.link_type_v2
+     , a.mobile
+     , a.agent
+     , a.cost_id
+     , a.ad_id
+     , a.sucai_id
+     , a.sucai_name
+     , a.cost
+     , a.cost_real
+     , a.compensation_cost
+     , a.submit_num
+     , a.payment_num
+     , a.user_num
+     , a.wx_num
+     , a.pay_num
+     , a.pay_sum
+     , a.roi
+     , a.cac
+     , a.cac_real
+     , a.conv_rate
+     , a.wx_rate
+     , a.wx_active_rate
+     , a.collect_rate
+     , a.collect_active_rate
+     , a.d0_come_rate
+     , a.d0_ok_rate
+     , a.d1_come_rate
+     , a.d1_ok_rate
+     , a.d2_come_rate
+     , a.d2_ok_rate
+     , a.d3_come_rate
+     , a.d3_ok_rate
+     , a.d4_come_rate
+     , a.d4_ok_rate
+     , a.d5_come_rate
+     , a.d5_ok_rate
+     , a.m_olduv_rate
+     , a.m_olduv_rate30
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+     , a.d_date AS dt
+FROM app.c_app_course_daily_live_dashboard a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1421') pm
+                   ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                       AND (pm.cat = '全部' OR a.cat = pm.cat)
+                       AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                       AND (pm.pos = '全部' OR a.pos = pm.pos)
+WHERE a.dt = '${datebuf}'
+  AND a.d_date >= '2024-05-01'
+GROUP BY a.d_date
+       , a.grouptype
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.h5_id
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.agent
+       , a.cost_id
+       , a.ad_id
+       , a.sucai_id
+       , a.sucai_name
+       , a.cost
+       , a.cost_real
+       , a.compensation_cost
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi
+       , a.cac
+       , a.cac_real
+       , a.conv_rate
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.d0_come_rate
+       , a.d0_ok_rate
+       , a.d1_come_rate
+       , a.d1_ok_rate
+       , a.d2_come_rate
+       , a.d2_ok_rate
+       , a.d3_come_rate
+       , a.d3_ok_rate
+       , a.d4_come_rate
+       , a.d4_ok_rate
+       , a.d5_come_rate
+       , a.d5_ok_rate
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+       , a.dt
+
