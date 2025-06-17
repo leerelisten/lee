@@ -59,10 +59,10 @@ SELECT NVL(xm.user_id, t2.user_id)                                              
      , IF(t2.taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) AS is_influence
 FROM dwd.dwd_xiaoe_info_collect t2
          LEFT JOIN
-    -- 将m_member_id改为user_id
-     dwd.dwd_xiaoe_member xm
-     ON SPLIT(xm.user_id, '_')[0] = 'm'
-         AND t2.user_id = xm.id
+     -- 将m_member_id改为user_id
+         dwd.dwd_xiaoe_member xm
+     ON SPLIT(t2.user_id, '_')[0] = 'm'
+         AND SPLIT(t2.user_id, '_')[1] = xm.id
          LEFT JOIN
      dw.tdlive_dim_place_city t3
      ON t2.address = t3.address;
