@@ -2,25 +2,43 @@ SET mapred.job.name="c_app_course_xt_user_profilestage_dashboard#${datebuf}";
 USE app;
 CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profilestage_dashboard
 (
-    d_date        string COMMENT '时间',
-    grouptype     string COMMENT '分组类型',
-    conversion_stage string COMMENT '转化阶段',
-    grouptype2    string COMMENT '画像类型',
-    is_abroad     string COMMENT '海外/国内',
-    cat           string COMMENT '品类',
-    goods_name    string COMMENT '期次',
-    ad_department string COMMENT '投放部门',
-    platform_name string COMMENT '渠道',
-    pos           string COMMENT '版位',
-    portrait      string COMMENT '属性',
-    user_num      int COMMENT '例子数(个)',
-    pay_num       float COMMENT '订单数(单)',
-    pay_sum       float COMMENT 'GMV(元)',
-    conv_rate     float COMMENT '转化率(%)',
-    pay_num_vip   float COMMENT '会员订单数(单)',
-    pay_sum_vip   float COMMENT '会员GMV(元)',
-    conv_rate_vip float COMMENT '会员转化率(%)',
-    permission    string COMMENT '权限用户'
+    d_date            string COMMENT '时间',
+    grouptype         string COMMENT '分组类型',
+    grouptype2        string COMMENT '画像类型',
+    is_abroad         string COMMENT '海外/国内',
+    cat               string COMMENT '品类',
+    goods_name        string COMMENT '期次',
+    ad_department     string COMMENT '投放部门',
+    platform_name     string COMMENT '渠道',
+    pos               string COMMENT '版位',
+    h5_id             string COMMENT 'h5_id',
+    portrait          string COMMENT '属性',
+    user_num          int COMMENT '例子数(个)',
+    lv1_user_num      int COMMENT '一转学员数',
+    lv2_user_num      int COMMENT '二转学员数',
+    lv3_user_num      int COMMENT '三转学员数',
+    lv1_pay_num       float COMMENT '一转订单数(单)',
+    lv1_pay_sum       float COMMENT '一转GMV(元)',
+    lv1_conv_rate     float COMMENT '一转转化率(%)',
+    lv2_pay_num       float COMMENT '二转订单数(单)',
+    lv2_pay_sum       float COMMENT '二转GMV(元)',
+    lv2_conv_rate     float COMMENT '二转转化率(%)',
+    lv3_pay_num       float COMMENT '三转订单数(单)',
+    lv3_pay_sum       float COMMENT '三转GMV(元)',
+    lv3_conv_rate     float COMMENT '三转转化率(%)',
+    lv4_pay_num       float COMMENT '四转订单数(单)',
+    lv4_pay_sum       float COMMENT '四转GMV(元)',
+    lv4_conv_rate     float COMMENT '四转转化率(%)',
+    lv2_pay_num_vip   float COMMENT '二转会员订单数(单)',
+    lv2_pay_sum_vip   float COMMENT '二转会员GMV(元)',
+    lv2_conv_rate_vip float COMMENT '二转会员转化率(%)',
+    lv3_pay_num_vip   float COMMENT '三转会员订单数(单)',
+    lv3_pay_sum_vip   float COMMENT '三转会员GMV(元)',
+    lv3_conv_rate_vip float COMMENT '三转转化率(%)',
+    lv4_pay_num_vip   float COMMENT '四转会员订单数(单)',
+    lv4_pay_sum_vip   float COMMENT '四转会员GMV(元)',
+    lv4_conv_rate_vip float COMMENT '四转会员转化率(%)',
+    permission        string COMMENT '权限用户'
 )
     COMMENT '培训项目-一到四转画像报表'
     PARTITIONED BY (dt STRING)
@@ -36,429 +54,756 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=2048;
 SET mapreduce.reduce.memory.mb=2048;
--- set hive.execution.engine = tez;   -- 潘孟姣240910：表里用了tez引擎和unionall操作，导致数据写入dt下的不同分区了，impala加载不出来
 
-DROP TABLE user_1z;
-CREATE TEMPORARY TABLE user_1z AS
-SELECT is_abroad,
-       goods_name,
-       sex,
-       address,
-       city_level,
-       age,
-       age_level,
-       work,
-       taiji_exp,
-       taiji_basic,
-       taiji_hope,
-       taiji_cause,
-       taiji_interest,
-       taiji_influence,
-       pay_num,
-       pay_sum,
-       xe_id
-from app.c_app_course_xt_user_profile
-where dt='${datebuf}'
-  and goods_name rlike '武当秘传太极养生功';
+-- 将用户二三四转的订单放到一个池子里
+drop table if exists order1;
+create temporary table if not exists order1 as
+select xo.*
+from dwd.dwd_xiaoe_order_dt xo -- 同一用户、转化阶段、商品类型去重取第一单
+where xo.dt = '${datebuf}'
+  and xo.xe_app_id = 'appcafhwq5q8671' -- 限制太极业务线
+  and xo.conversion_stage in ('二转', '三转', '四转') -- 直接用处理后的订单表中的转化阶段，太极课无问题
+  and xo.order_state in (1,11) --剔除全部退款
+;
 
--- 订单表补充属性
-DROP TABLE order_0;
-CREATE TEMPORARY TABLE order_0 AS
-SELECT a.owner_class_name
-     ,a.goods_name
-     ,a.order_coefficient
-     ,a.order_amount
-     ,a.user_id
-     ,if(a.owner_period_type rlike '海内外','海外','国内') as is_abroad
-     ,a.conversion_stage
-     ,a.goods_period_type
-from dwd.dwd_xiaoe_order_dt a
-where a.dt='${datebuf}';
+-- 根据用户id聚合订单数
+drop table if exists order2;
+create temporary table if not exists order2 as
+select member_id
+     , count(distinct if(conversion_stage = '二转' and goods_period_type in ('太极炼气营','太极炼气营【精选版】','太极养正营'),member_id,null)) as lv2_user_num
+     , count(distinct if(conversion_stage = '三转' and goods_period_type in ('炼神营线上班','炼神营全栈班','炼神营续费班'),member_id,null)) as lv3_user_num
+     , sum(if(conversion_stage = '二转' and goods_period_type in ('太极炼气营','太极炼气营【精选版】','太极养正营'), order_coefficient, 0)) as lv2_pay_num
+     , sum(if(conversion_stage = '二转' and goods_period_type ='会员班', 1, 0)) as lv2_pay_num_vip
+     , sum(if(conversion_stage = '三转' and goods_period_type in ('炼神营线上班','炼神营全栈班','炼神营续费班'), order_coefficient, 0)) as lv3_pay_num
+     , sum(if(conversion_stage = '三转' and goods_period_type ='会员班', 1, 0)) as lv3_pay_num_vip
+     , sum(if(conversion_stage = '四转' and goods_period_type='炼神营续费班', order_coefficient, 0))   as lv4_pay_num
+     , sum(if(conversion_stage = '四转' and goods_period_type='会员班', 1, 0))   as lv4_pay_num_vip --处理后的订单表中，四转课的订单系数为0，手动设为1
+     , sum(if(conversion_stage = '二转' and goods_period_type in ('太极炼气营','太极炼气营【精选版】','太极养正营'), order_amount, 0)) as lv2_pay_sum
+     , sum(if(conversion_stage = '二转' and goods_period_type ='会员班', 1980, 0)) as lv2_pay_sum_vip
+     , sum(if(conversion_stage = '三转' and goods_period_type in ('炼神营线上班','炼神营全栈班','炼神营续费班'), order_amount, 0)) as lv3_pay_sum
+     , sum(if(conversion_stage = '三转' and goods_period_type ='会员班', 1980, 0)) as lv3_pay_sum_vip
+     , sum(if(conversion_stage = '四转' and goods_period_type='炼神营续费班', order_amount, 0))   as lv4_pay_sum
+     , sum(if(conversion_stage = '四转' and goods_period_type='会员班', 1980, 0))  as lv4_pay_sum_vip --处理后的订单表中，四转课的订单系数为0，手动设为1
+from order1
+group by member_id
+;
 
+drop table if exists user_mark1;
+create temporary table if not exists user_mark1 as
+select *, row_number() over (partition by member_id,goods_name order by created_at asc) as rnum -- 用来判断第一笔一转订单对应的期次,可能不同期次买两单，加上goods_name分区
+from dws.dws_sale_camping_user_day
+where dt = '${datebuf}'
+  and member_status = 1
+  and sales_id > 0
+  and trade_state in ('SUCCESS', 'PREPARE')
+  and goods_name rlike '武当秘传太极'
+  and pay_num >0
+;
 
-DROP TABLE order_1;
-CREATE TEMPORARY TABLE order_1 AS
-SELECT is_abroad
-     , goods_name
-     , NVL(b.sex, '未填写')             sex
-     , NVL(b.address, '未填写')         address
-     , NVL(b.city_level, '未填写')      city_level
-     , NVL(b.age, '未填写')             age
-     , NVL(b.age_level, '未填写')       age_level
-     , NVL(b.work, '未填写')            work
-     , NVL(b.taiji_exp, '未填写')       taiji_exp
-     , NVL(b.taiji_basic, '未填写')     taiji_basic
-     , NVL(b.taiji_hope, '未填写')      taiji_hope
-     , NVL(b.taiji_cause, '未填写')     taiji_cause
-     , NVL(b.taiji_interest, '未填写')  taiji_interest
-     , NVL(b.taiji_influence, '未填写') taiji_influence
-     , order_coefficient as pay_num
-     , order_amount      as pay_sum
-     , conversion_stage
-     , a.user_id
-     , a.owner_class_name
-     , a.goods_period_type
-from order_0 a
+--打上转化标签，拼接画像属性
+drop table if exists user_mark2;
+create temporary table if not exists user_mark2 as
+select   a.member_id
+     , a.is_abroad
+     , a.cat
+     , a.goods_name
+     , a.ad_department
+     , a.platform_name
+     , a.pos
+     , a.h5_id
+     , a.pay_num_norefund
+     , a.pay_sum_norefund
+     , nvl(b.rnum, 0) as mark
+     , NVL(c.sex, '未填写')             sex
+     , NVL(c.address, '未填写')         address
+     , NVL(c.city_level, '未填写')      city_level
+     , NVL(c.age, '未填写')             age
+     , NVL(c.age_level, '未填写')       age_level
+     , NVL(c.work, '未填写')            work
+     , NVL(c.taiji_exp, '未填写')       taiji_exp
+     , NVL(c.taiji_basic, '未填写')     taiji_basic
+     , NVL(c.taiji_hope, '未填写')      taiji_hope
+     , NVL(c.taiji_cause, '未填写')     taiji_cause
+     , NVL(c.taiji_interest, '未填写')  taiji_interest
+     , NVL(c.taiji_influence, '未填写') taiji_influence
+from dws.dws_sale_camping_user_day a
+         left join user_mark1 b
+                   on a.member_id = b.member_id
+                       and a.goods_name = b.goods_name
          left join (SELECT * FROM dw.dws_sale_questionnaire_day
                     WHERE dt = '${datebuf}'
-                      AND form_cat='太极') b
-                   ON a.user_id = b.xe_id
+                      AND form_cat='太极') c
+                   ON a.xe_id = c.xe_id
+where a.dt = '${datebuf}'
+  and a.member_status = 1
+  and a.sales_id > 0
+  and a.trade_state in ('SUCCESS', 'PREPARE')
+  and a.goods_name rlike '武当秘传太极'
 ;
-DROP TABLE user_2z;
-CREATE TEMPORARY TABLE user_2z AS
-SELECT a.*
-     ,b.pay_sum as pay_sum_1,b.pay_num as pay_num_1
-FROM (SELECT *
-      FROM order_1
-      WHERE conversion_stage='一转') a
-         LEFT JOIN (SELECT *
-                    FROM order_1
-                    WHERE conversion_stage='二转') b
-                   on a.user_id=b.user_id and a.goods_name=b.owner_class_name;
 
-DROP TABLE user_3z;
-CREATE TEMPORARY TABLE user_3z AS
-SELECT a.*,
-       nvl(b.pay_sum,0) as pay_sum_1,
-       nvl(b.pay_num,0) as pay_num_1,
-       if(c.user_id is not null,1980,0) as pay_sum_vip,
-       if(c.user_id is not null,1,0) as pay_num_vip
-FROM (SELECT * FROM order_1 WHERE conversion_stage='二转') a
-         LEFT JOIN (SELECT *
-                    FROM order_1
-                    WHERE conversion_stage='三转'
-                      AND goods_period_type in ('炼神营线上班','炼神营全栈班','炼神营续费班')) b
-                   on a.user_id=b.user_id and a.goods_name=b.owner_class_name
-         LEFT JOIN (SELECT *
-                    FROM order_1
-                    WHERE conversion_stage='三转'
-                      AND goods_period_type in ('会员班')) c
-                   on a.user_id=c.user_id and a.goods_name=c.owner_class_name;
-
-DROP TABLE user_4z;
-CREATE TEMPORARY TABLE user_4z AS
-SELECT a.*,
-       nvl(b.pay_sum,0) as pay_sum_1,
-       nvl(b.pay_num,0) as pay_num_1,
-       if(c.user_id is not null,1980,0) as pay_sum_vip,
-       if(c.user_id is not null,1,0) as pay_num_vip
-FROM (SELECT * FROM order_1 WHERE conversion_stage='三转'
-                              AND goods_period_type in ('炼神营线上班','炼神营全栈班')) a
-         LEFT JOIN (SELECT *
-                    FROM order_1
-                    WHERE conversion_stage='四转'
-                      AND goods_period_type in ('炼神营续费班')) b
-                   on a.user_id=b.user_id and a.goods_name=b.owner_class_name
-         LEFT JOIN (SELECT *
-                    FROM order_1
-                    WHERE conversion_stage='四转'
-                      AND goods_period_type in ('会员班')) c
-                   on a.user_id=c.user_id and a.goods_name=c.owner_class_name;
-
-DROP TABLE user_all;
-CREATE TEMPORARY TABLE user_all AS
-select xe_id,
-       is_abroad,
-       goods_name,
-       sex,
-       address,
-       city_level,
-       age,
-       age_level,
-       work,
-       taiji_exp,
-       taiji_basic,
-       taiji_hope,
-       taiji_cause,
-       taiji_interest,
-       taiji_influence,
-       pay_num,
-       pay_sum,
-       0 AS pay_num_vip,
-       0 AS pay_sum_vip,
-       '一转' AS stage
-from user_1z
-UNION ALL
-select user_id,
-       is_abroad,
-       owner_class_name,
-       sex,
-       address,
-       city_level,
-       age,
-       age_level,
-       work,
-       taiji_exp,
-       taiji_basic,
-       taiji_hope,
-       taiji_cause,
-       taiji_interest,
-       taiji_influence,
-       pay_num_1,
-       pay_sum_1,
-       0 AS pay_num_vip,
-       0 AS pay_sum_vip,
-       '二转' AS stage
-from user_2z
-UNION ALL
-SELECT user_id
-     ,is_abroad
-     , goods_name
-     , sex
-     , address
-     , city_level
-     , age
-     , age_level
-     , work
-     , taiji_exp
-     , taiji_basic
-     , taiji_hope
-     , taiji_cause
-     , taiji_interest
-     , taiji_influence
-     , pay_num_1
-     , pay_sum_1
-     , pay_num_vip
-     , pay_sum_vip
-     , '三转'
-from  user_3z
-UNION ALL
-SELECT user_id
-     ,is_abroad
-     , goods_name
-     , sex
-     , address
-     , city_level
-     , age
-     , age_level
-     , work
-     , taiji_exp
-     , taiji_basic
-     , taiji_hope
-     , taiji_cause
-     , taiji_interest
-     , taiji_influence
-     , pay_num_1
-     , pay_sum_1
-     , pay_num_vip
-     , pay_sum_vip
-     , '四转'
-from user_4z;
+-- 给有效例子打上单数标签
+drop table if exists user_all;
+create temporary table if not exists user_all as
+select a.*
+     ,if(a.mark = 1 and a.pay_num_norefund > 0, a.pay_num_norefund, 0)                  as lv1_pay_num
+     ,if(a.mark = 1 and b.lv2_pay_num > 0 and b.lv2_pay_num is not null, b.lv2_pay_num, 0) as lv2_pay_num
+     ,if(a.mark = 1 and b.lv3_pay_num > 0 and b.lv3_pay_num is not null, b.lv3_pay_num, 0) as lv3_pay_num
+     ,if(a.mark = 1 and b.lv4_pay_num > 0 and b.lv4_pay_num is not null, b.lv4_pay_num, 0) as lv4_pay_num
+     ,if(a.mark = 1 and a.pay_sum_norefund > 0, a.pay_sum_norefund, 0)                   as lv1_pay_sum
+     ,if(a.mark = 1 and b.lv2_pay_sum > 0 and b.lv2_pay_sum is not null, b.lv2_pay_sum, 0) as lv2_pay_sum
+     ,if(a.mark = 1 and b.lv3_pay_sum > 0 and b.lv3_pay_sum is not null, b.lv3_pay_sum, 0) as lv3_pay_sum
+     ,if(a.mark = 1 and b.lv4_pay_sum > 0 and b.lv4_pay_sum is not null, b.lv4_pay_sum, 0) as lv4_pay_sum
+     ,if(a.mark = 1 and b.lv2_pay_num_vip > 0 and b.lv2_pay_num_vip is not null, b.lv2_pay_num_vip, 0) as lv2_pay_num_vip
+     ,if(a.mark = 1 and b.lv3_pay_num_vip > 0 and b.lv3_pay_num_vip is not null, b.lv3_pay_num_vip, 0) as lv3_pay_num_vip
+     ,if(a.mark = 1 and b.lv4_pay_num_vip > 0 and b.lv4_pay_num_vip is not null, b.lv4_pay_num_vip, 0) as lv4_pay_num_vip
+     ,if(a.mark = 1 and b.lv2_pay_sum_vip > 0 and b.lv2_pay_sum_vip is not null, b.lv2_pay_sum_vip, 0) as lv2_pay_sum_vip
+     ,if(a.mark = 1 and b.lv3_pay_sum_vip > 0 and b.lv3_pay_sum_vip is not null, b.lv3_pay_sum_vip, 0) as lv3_pay_sum_vip
+     ,if(a.mark = 1 and b.lv4_pay_sum_vip > 0 and b.lv4_pay_sum_vip is not null, b.lv4_pay_sum_vip, 0) as lv4_pay_sum_vip
+from user_mark2 a
+         left join order2 b
+                   on a.member_id = b.member_id
+;
 
 DROP TABLE c_app_course_xt_user_profilestage_dashboard_tmp;
 CREATE TEMPORARY TABLE c_app_course_xt_user_profilestage_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '性别'                                AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , sex                                   AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数 --过滤柔骨活血八段锦，柔骨活血八段锦不转炼气
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY  is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , sex
+    GROUPING SETS (
+       (is_abroad, cat, sex)--00111110 62
+       , (is_abroad, cat, goods_name, sex)--00011110 30
+       , (is_abroad, cat, goods_name, ad_department, platform_name, sex)--00000110 6
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, sex) --00000010 2
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, sex) --00000000 0
+    )
 UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '年龄层'                              AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , age_level                             AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100     AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , age_level
+    GROUPING SETS (
+       (is_abroad, cat, age_level)
+       , (is_abroad, cat, goods_name, age_level)--0011110
+       , (is_abroad, cat, goods_name, ad_department, platform_name, age_level)--0000110
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, age_level) --0000010
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, age_level) --0000000
+    )
 UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '城市等级'                            AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , city_level                            AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY  is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , city_level
+    GROUPING SETS (
+       (is_abroad, cat, city_level)
+       , (is_abroad, cat, goods_name, city_level)--0011110
+       , (is_abroad, cat, goods_name, ad_department, platform_name, city_level)--0000110
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, city_level) --0000010
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, city_level) --0000000
+    )
 UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '职业'                                AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , work
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY  is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , work
+    GROUPING SETS (
+       (is_abroad, cat, work)
+       , (is_abroad, cat, goods_name, work)--0011110
+       , (is_abroad, cat, goods_name, ad_department, platform_name, work)--0000110
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, work) --0000010
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, work) --0000000
+    )
 UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '报名历史'                            AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , taiji_exp                             AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage,is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , taiji_exp
+    GROUPING SETS (
+       (is_abroad, cat, taiji_exp)
+       , (is_abroad,cat,goods_name, taiji_exp)--0011110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_exp)--0000110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_exp) --0000010
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_exp) --0000000
+    )
 UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '学习基础'                            AS grouptype2 --20241125 tangwenqi 修复瑜伽画像数据，由太极基础改为学习基础
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , taiji_basic                           AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , taiji_basic
+    GROUPING SETS (
+       (is_abroad, cat, taiji_basic)
+       , (is_abroad,cat,goods_name, taiji_basic)--0011110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_basic)--0000110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_basic) --0000010
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_basic) --0000000
+    )
 UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '核心问题'                            AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , taiji_hope                            AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , taiji_hope
+    GROUPING SETS (
+       (is_abroad, cat, taiji_hope)
+       , (is_abroad,cat,goods_name, taiji_hope)--0011110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_hope)--0000110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_hope) --0000010
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_hope) --0000000
+    )
 UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '学习原因'                            AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , taiji_cause                           AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage
-       , is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , taiji_cause
+    GROUPING SETS (
+       (is_abroad, cat, taiji_cause)
+       , (is_abroad,cat,goods_name, taiji_cause)--0011110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_cause)--0000110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_cause) --0000010
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_cause) --0000000
+    )
 UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '兴趣度'                              AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , taiji_interest                        AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage,is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , taiji_interest
+    GROUPING SETS (
+       (is_abroad, cat, taiji_interest)
+       , (is_abroad,cat,goods_name, taiji_interest)--0011110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_interest)--0000110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_interest) --0000010
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_interest) --0000000
+    )
 UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
+     , CASE GROUPING__ID
+           WHEN 62 THEN '1_海内外x品来'
+           WHEN 30 THEN '2_海内外x品类x期次'
+           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
+    END                                      AS grouptype
      , '紧迫度'                              AS grouptype2
-     , stage
      , is_abroad
+     , cat
      , goods_name
+     , ad_department
+     , platform_name
+     , pos
+     , h5_id
      , taiji_influence                       AS portrait
-     , COUNT(1)                          AS user_num
-     , SUM(pay_num)                          AS pay_num
-     , SUM(pay_sum)                          AS pay_sum
-     , SUM(pay_num) / COUNT(1) * 100 AS conv_rate
-     , SUM(pay_num_vip)                      AS pay_num_vip
-     , SUM(pay_sum_vip)                      AS pay_sum_vip
-     , SUM(pay_num_vip) / COUNT(1) * 100 AS conv_rate_vip
+     , COUNT(1)                              AS user_num --有效例子数
+     , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
+     , SUM(if(lv2_pay_num>=0.5,1,0))            AS lv2_user_num --二转学员数
+     , SUM(if(lv3_pay_num>=0.5,1,0))            AS lv3_user_num --三转学员数
+     , SUM(lv1_pay_num)                      AS lv1_pay_num --一转订单数
+     , SUM(lv1_pay_sum)                      AS lv1_pay_sum --一转GMV
+     , SUM(lv2_pay_num)                      AS lv2_pay_num --二转订单数
+     , SUM(lv2_pay_sum)                      AS lv2_pay_sum --二转GMV
+     , SUM(lv3_pay_num)                      AS lv3_pay_num --三转订单数
+     , SUM(lv3_pay_sum)                      AS lv3_pay_sum --三转GMV
+     , SUM(lv4_pay_num)                      AS lv4_pay_num --四转订单数
+     , SUM(lv4_pay_sum)                      AS lv4_pay_sum --四转GMV
+     , SUM(lv2_pay_num_vip)                  AS lv2_pay_num_vip --二转会员订单数
+     , SUM(lv2_pay_sum_vip)                  AS lv2_pay_sum_vip --二转会员GMV
+     , SUM(lv3_pay_num_vip)                  AS lv3_pay_num_vip --三转会员订单数
+     , SUM(lv3_pay_sum_vip)                  AS lv3_pay_sum_vip --三转会员GMV
+     , SUM(lv4_pay_num_vip)                  AS lv4_pay_num_vip --四转会员订单数
+     , SUM(lv4_pay_sum_vip)                  AS lv4_pay_sum_vip --四转会员GMV
+     , SUM(lv1_pay_num) / COUNT(1) * 100 AS lv1_conv_rate -- 一转转化率
+     , SUM(lv2_pay_num) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate -- 二转转化率
+     , SUM(lv3_pay_num) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate -- 三转转化率
+     , SUM(lv4_pay_num) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate -- 四转转化率
+     , SUM(lv2_pay_num_vip) / SUM(if(lv1_pay_num>=0.5,1,0)) * 100 AS lv2_conv_rate_vip -- 二转会员转化率
+     , SUM(lv3_pay_num_vip) / SUM(if(lv2_pay_num>=0.5,1,0)) * 100 AS lv3_conv_rate_vip -- 三转会员转化率
+     , SUM(lv4_pay_num_vip) / SUM(if(lv3_pay_num>=0.5,1,0)) * 100 AS lv4_conv_rate_vip -- 四转会员转化率
 FROM user_all
-GROUP BY stage,is_abroad
+GROUP BY is_abroad
+       , cat
        , goods_name
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , taiji_influence
+    GROUPING SETS (
+       (is_abroad, cat, taiji_influence)
+       , (is_abroad,cat,goods_name, taiji_influence)--0011110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_influence)--0000110
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_influence) --0000010
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_influence) --0000000
+    )
 ;
 
 INSERT OVERWRITE TABLE app.c_app_course_xt_user_profilestage_dashboard PARTITION (dt = '${datebuf}')
-SELECT a.d_date
-     , a.stage
-     , a.grouptype2
-     , a.is_abroad
-     , a.goods_name
-     , a.portrait
-     , a.user_num
-     , a.pay_num
-     , a.pay_sum
-     , a.conv_rate
-     , a.pay_num_vip
-     , a.pay_sum_vip
-     , a.conv_rate_vip
+SELECT   a.d_date
+        ,a.grouptype
+        ,a.grouptype2
+        ,a.is_abroad
+        ,a.cat
+        ,a.goods_name
+        ,a.ad_department
+        ,a.platform_name
+        ,a.pos
+        ,a.h5_id
+        ,a.portrait
+        ,a.user_num
+        ,a.lv1_user_num
+        ,a.lv2_user_num
+        ,a.lv3_user_num
+        ,a.lv1_pay_num
+        ,a.lv1_pay_sum
+        ,a.lv1_conv_rate
+        ,a.lv2_pay_num
+        ,a.lv2_pay_sum
+        ,a.lv2_conv_rate
+        ,a.lv3_pay_num
+        ,a.lv3_pay_sum
+        ,a.lv3_conv_rate
+        ,a.lv4_pay_num
+        ,a.lv4_pay_sum
+        ,a.lv4_conv_rate
+        ,a.lv2_pay_num_vip
+        ,a.lv2_pay_sum_vip
+        ,a.lv2_conv_rate_vip
+        ,a.lv3_pay_num_vip
+        ,a.lv3_pay_sum_vip
+        ,a.lv3_conv_rate_vip
+        ,a.lv4_pay_num_vip
+        ,a.lv4_pay_sum_vip
+        ,a.lv4_conv_rate_vip
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM c_app_course_xt_user_profilestage_dashboard_tmp a
          LEFT JOIN
@@ -474,16 +819,43 @@ FROM c_app_course_xt_user_profilestage_dashboard_tmp a
       WHERE dt = '${datebuf}'
         AND report_id = '1448') pm
      ON (pm.is_abroad = '全部' OR a.is_abroad = pm.is_abroad)
+         AND (pm.cat = '全部' OR a.cat = pm.cat)
+         AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+         AND (pm.pos = '全部' OR a.pos = pm.pos)
+         AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
 GROUP BY a.d_date
-       , a.stage
-       , a.grouptype2
-       , a.is_abroad
-       , a.goods_name
-       , a.portrait
-       , a.user_num
-       , a.pay_num
-       , a.pay_sum
-       , a.conv_rate
-       , a.pay_num_vip
-       , a.pay_sum_vip
-       , a.conv_rate_vip
+       ,a.grouptype
+       ,a.grouptype2
+       ,a.is_abroad
+       ,a.cat
+       ,a.goods_name
+       ,a.ad_department
+       ,a.platform_name
+       ,a.pos
+       ,a.h5_id
+       ,a.portrait
+       ,a.user_num
+       ,a.lv1_user_num
+       ,a.lv2_user_num
+       ,a.lv3_user_num
+       ,a.lv1_pay_num
+       ,a.lv1_pay_sum
+       ,a.lv1_conv_rate
+       ,a.lv2_pay_num
+       ,a.lv2_pay_sum
+       ,a.lv2_conv_rate
+       ,a.lv3_pay_num
+       ,a.lv3_pay_sum
+       ,a.lv3_conv_rate
+       ,a.lv4_pay_num
+       ,a.lv4_pay_sum
+       ,a.lv4_conv_rate
+       ,a.lv2_pay_num_vip
+       ,a.lv2_pay_sum_vip
+       ,a.lv2_conv_rate_vip
+       ,a.lv3_pay_num_vip
+       ,a.lv3_pay_sum_vip
+       ,a.lv3_conv_rate_vip
+       ,a.lv4_pay_num_vip
+       ,a.lv4_pay_sum_vip
+       ,a.lv4_conv_rate_vip
