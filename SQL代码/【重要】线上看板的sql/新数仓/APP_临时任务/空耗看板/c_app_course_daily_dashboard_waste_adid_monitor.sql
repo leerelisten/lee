@@ -1,7 +1,6 @@
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dashboard_waste_adid_monitor
 (
     d_date        string COMMENT '日期',
-    cat           string COMMENT '品类',
     ad_department STRING COMMENT '投放部门',
     cost_id       string COMMENT '账户id',
     ad_id         string COMMENT   'adid',
@@ -103,7 +102,6 @@ CREATE TEMPORARY TABLE mid AS
     (
         -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
-             , cat
              , case when cost_id2 in ('直播二组-千川直播','直播二组-视频号直播八段锦','直播二组-视频号直播','直播二组-视频号直播测试','直播二组-千川直播八段锦') then '直播二部'
                     when cost_id2 in ('直播一组-千川直播（虚拟）','直播一组-千川直播（虚拟）八段锦') then '直播一部'
                     when cost_id2 in ('海外投放组-TikTok（北美）') then '海外投放部'
@@ -126,7 +124,6 @@ CREATE TEMPORARY TABLE mid AS
         WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
         GROUP BY TO_DATE(created_at)
-               ,cat
                , case when cost_id2 in ('直播二组-千川直播','直播二组-视频号直播八段锦','直播二组-视频号直播','直播二组-视频号直播测试','直播二组-千川直播八段锦') then '直播二部'
                       when cost_id2 in ('直播一组-千川直播（虚拟）','直播一组-千川直播（虚拟）八段锦') then '直播一部'
                       when cost_id2 in ('海外投放组-TikTok（北美）') then '海外投放部'
@@ -140,7 +137,6 @@ CREATE TEMPORARY TABLE mid AS
 drop TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
-            ,COALESCE(b.cat, a.cat)                                                                    AS cat
           , COALESCE(b.ad_department, a.ad_department)                                                      AS ad_department
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other'))                                          AS cost_id
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                          AS ad_id
@@ -157,14 +153,12 @@ CREATE TEMPORARY TABLE r1 AS
                             AND a.cost_id = b.cost_id
                             and a.ad_department = b.ad_department
                             and a.ad_id = b.ad_id
-                            and a.cat = b.cat
 
     )
 ;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dashboard_waste_adid_monitor PARTITION (dt = '${datebuf}')
 SELECT d_date
-     , cat
      , ad_department                          AS ad_department
      , cost_id                                AS cost_id
      , ad_id
@@ -177,7 +171,6 @@ SELECT d_date
 
 FROM r1
 GROUP BY d_date
-       , cat
        , ad_department
        , cost_id
        , ad_id

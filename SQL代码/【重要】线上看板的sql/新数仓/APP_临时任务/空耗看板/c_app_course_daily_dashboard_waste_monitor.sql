@@ -1,7 +1,6 @@
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dashboard_waste_costid_monitor
 (
     d_date        string COMMENT '日期',
-    cat           string COMMENT '品类',
     ad_department STRING COMMENT '投放部门',
     cost_id       string COMMENT '账户id',
     cost          float COMMENT '账面消耗(元)',
@@ -102,7 +101,6 @@ CREATE TEMPORARY TABLE mid AS
     (
         -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
-             , cat
              , CASE
                    WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                        THEN '直播二部'
@@ -126,7 +124,6 @@ CREATE TEMPORARY TABLE mid AS
         WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
         GROUP BY TO_DATE(created_at)
-               , cat
                , CASE
                      WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                          THEN '直播二部'
@@ -141,7 +138,6 @@ CREATE TEMPORARY TABLE mid AS
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
-          , COALESCE(b.cat, a.cat)             AS cat
           , COALESCE(b.ad_department, a.ad_department)             AS ad_department
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
           , NVL(a.cost, 0)                                         AS cost
@@ -156,13 +152,11 @@ CREATE TEMPORARY TABLE r1 AS
                         ON a.d_date = b.d_date
                             AND a.cost_id = b.cost_id
                             AND a.ad_department = b.ad_department
-                            and a.cat = b.cat
     )
 ;
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_dashboard_waste_costid_monitor PARTITION (dt = '${datebuf}')
 SELECT d_date
-     , cat
      , ad_department                          AS ad_department
      , cost_id                                AS cost_id
      , SUM(cost)                              AS cost
@@ -174,7 +168,6 @@ SELECT d_date
 
 FROM r1
 GROUP BY d_date
-       , cat
        , ad_department
        , cost_id
 ;
