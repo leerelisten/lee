@@ -38,7 +38,7 @@ SELECT id
      , CONCAT(sales_name, '(', sales_id, ')_', corp_name) AS crm_sale_name
      , CASE SUBSTR(goods_name, 2, 6) >= '250223'
            WHEN ai_version IN (1, 3, 7,16) THEN 'A'
-           WHEN ai_version in (6,11) THEN 'B'
+           WHEN ai_version in (6,11,17) THEN 'B'
            ELSE '其他'
     END                                                   AS ai_type
 FROM (SELECT a.id

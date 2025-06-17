@@ -1,3 +1,5 @@
+-- 抖音直播素材看板 日 和 期次合并 新增权限控制字段 到品类、投放部门、渠道、版位
+
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartition
 (
     d_date                     string COMMENT '日期',
@@ -88,7 +90,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartitio
     cpm_platform               float COMMENT '平均千次展现费用(元)',
     dy_like                    float COMMENT '点赞数(次)',
     dy_comment                 float COMMENT '评论量(次)',
-    dy_share                   float COMMENT '分享量(次)'
+    dy_share                   float COMMENT '分享量(次)',
+    permission                 string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-抖音直播素材_期次_日看板-重新分区'
     PARTITIONED BY (dt STRING)
@@ -103,8 +106,8 @@ SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
-
-INSERT OVERWRITE TABLE app.c_app_course_daily_dyzbsucai_dashboard_repartition PARTITION (dt)
+DROP TABLE IF EXISTS result_base;
+CREATE TEMPORARY TABLE result_base AS
 SELECT a.d_date
      , '日' AS group_type
      , ''       AS goods_name
@@ -355,4 +358,205 @@ GROUP BY b.d_date,
         b.ifok4,
         b.ifcome5,
         b.ifok5,
-        b.dt
+        b.dt;
+
+
+INSERT OVERWRITE TABLE app.c_app_course_daily_dyzbsucai_dashboard_repartition PARTITION (dt)
+SELECT  d_date
+       ,group_type
+       ,goods_name
+       ,a.cat
+       ,a.ad_department
+       ,a.platform_name
+       ,a.pos
+       ,price
+       ,link_type_v2
+       ,mobile
+       ,agent
+       ,cost_id
+       ,ad_id
+       ,sucai_id
+       ,sucai_name
+       ,cost
+       ,cost_real
+       ,submit_num
+       ,payment_num
+       ,user_num
+       ,wx_num
+       ,collect_num
+       ,pay_num_D4
+       ,pay_sum_D4
+       ,roi_D4
+       ,pay_user_num
+       ,pay_num
+       ,pay_sum
+       ,roi
+       ,conv_rate
+       ,cac
+       ,wx_rate
+       ,wx_active_rate
+       ,collect_rate
+       ,collect_active_rate
+       ,ifcome0_rate
+       ,ifok0_rate
+       ,ifcome1_rate
+       ,ifok1_rate
+       ,ifcome2_rate
+       ,ifok2_rate
+       ,ifcome3_rate
+       ,ifok3_rate
+       ,ifcome4_rate
+       ,ifok4_rate
+       ,ifcome5_rate
+       ,ifok5_rate
+       ,wx_active_num
+       ,collect_active_num
+       ,ifcome0
+       ,ifok0
+       ,ifcome1
+       ,ifok1
+       ,ifcome2
+       ,ifok2
+       ,ifcome3
+       ,ifok3
+       ,ifcome4
+       ,ifok4
+       ,ifcome5
+       ,ifok5
+       ,show_cnt
+       ,click_cnt
+       ,cpc_platform
+       ,ctr
+       ,convert_cnt
+       ,conversion_rate
+       ,conversion_cost
+       ,game_pay_count
+       ,game_pay_cost
+       ,customer_effective
+       ,customer_effective_cost
+       ,total_play
+       ,valid_play
+       ,valid_play_cost
+       ,valid_play_rate
+       ,play_duration_3s
+       ,play_duration_3s_rate
+       ,play_25_feed_break
+       ,play_50_feed_break
+       ,play_75_feed_break
+       ,play_100_feed_break
+       ,average_play_time_per_play
+       ,completePlayCount
+       ,play_over_rate
+       ,cpm_platform
+       ,dy_like
+       ,dy_comment
+       ,dy_share
+       ,CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+       ,dt
+FROM result_base a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1449') pm
+                   ON (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+                  AND (pm.cat = '全部' OR a.cat = pm.cat)
+                  AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                  AND (pm.pos = '全部' OR a.pos = pm.pos)
+GROUP BY
+        d_date
+       ,group_type
+       ,goods_name
+       ,a.cat
+       ,a.ad_department
+       ,a.platform_name
+       ,a.pos
+       ,price
+       ,link_type_v2
+       ,mobile
+       ,agent
+       ,cost_id
+       ,ad_id
+       ,sucai_id
+       ,sucai_name
+       ,cost
+       ,cost_real
+       ,submit_num
+       ,payment_num
+       ,user_num
+       ,wx_num
+       ,collect_num
+       ,pay_num_D4
+       ,pay_sum_D4
+       ,roi_D4
+       ,pay_user_num
+       ,pay_num
+       ,pay_sum
+       ,roi
+       ,conv_rate
+       ,cac
+       ,wx_rate
+       ,wx_active_rate
+       ,collect_rate
+       ,collect_active_rate
+       ,ifcome0_rate
+       ,ifok0_rate
+       ,ifcome1_rate
+       ,ifok1_rate
+       ,ifcome2_rate
+       ,ifok2_rate
+       ,ifcome3_rate
+       ,ifok3_rate
+       ,ifcome4_rate
+       ,ifok4_rate
+       ,ifcome5_rate
+       ,ifok5_rate
+       ,wx_active_num
+       ,collect_active_num
+       ,ifcome0
+       ,ifok0
+       ,ifcome1
+       ,ifok1
+       ,ifcome2
+       ,ifok2
+       ,ifcome3
+       ,ifok3
+       ,ifcome4
+       ,ifok4
+       ,ifcome5
+       ,ifok5
+       ,show_cnt
+       ,click_cnt
+       ,cpc_platform
+       ,ctr
+       ,convert_cnt
+       ,conversion_rate
+       ,conversion_cost
+       ,game_pay_count
+       ,game_pay_cost
+       ,customer_effective
+       ,customer_effective_cost
+       ,total_play
+       ,valid_play
+       ,valid_play_cost
+       ,valid_play_rate
+       ,play_duration_3s
+       ,play_duration_3s_rate
+       ,play_25_feed_break
+       ,play_50_feed_break
+       ,play_75_feed_break
+       ,play_100_feed_break
+       ,average_play_time_per_play
+       ,completePlayCount
+       ,play_over_rate
+       ,cpm_platform
+       ,dy_like
+       ,dy_comment
+       ,dy_share
+       ,dt

@@ -55,7 +55,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
     play_rate                DECIMAL(19,4) COMMENT '完播率(%)',
     wx_rate                  DECIMAL(19,4) COMMENT '加微率(%)',
     d1_come_rate             DECIMAL(19,4) COMMENT 'D1到课率(%)',
-    d1_ok_rate               DECIMAL(19,4) COMMENT 'D1完课率(%)'
+    d1_ok_rate               DECIMAL(19,4) COMMENT 'D1完课率(%)',
+    permission               STRING        COMMENT '权限用户'
 )COMMENT '素材看板-月维度'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -275,8 +276,8 @@ SELECT d_date
 FROM platform_merge_data
 ;
 
-
-INSERT OVERWRITE TABLE app.c_app_lexue_sucai_month_report PARTITION (dt = '${datebuf}')
+DROP TABLE result_base;
+CREATE TEMPORARY TABLE result_base AS
 SELECT '${datebuf}'                                                  AS d_date
      , '月'                                                          AS date_dim
      , CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date))           AS month_week
@@ -316,7 +317,6 @@ SELECT '${datebuf}'                                                  AS d_date
      , NVL(SUM(wx_num)  / SUM(user_num) * 100, 0)                    AS wx_rate                  --加微率
      , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)                    AS d1_come_rate             --D1到课率
      , NVL(SUM(ifok1)   / SUM(user_num) * 100, 0)                    AS d1_ok_rate               --D1完课率
-
 FROM process_type_data
 where  SUBSTR(d_date, 1, 7) >= '2025-01'
 GROUP BY  CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date))
@@ -411,4 +411,96 @@ GROUP BY
         , IF(ad_department = '其他', '无', ad_department), cat, platform_name)
     )
 ;
+
+INSERT OVERWRITE TABLE app.c_app_lexue_sucai_month_report PARTITION (dt = '${datebuf}')
+SELECT  d_date
+       ,date_dim
+       ,month_week
+       ,a.ad_department
+       ,a.cat
+       ,a.platform_name
+       ,sucai_id
+       ,sucai_name
+       ,bian_dao
+       ,houqi
+       ,items
+       ,content_type
+       ,cost
+       ,cost_real
+       ,roi_D4
+       ,roi_D7
+       ,roi_D8
+       ,roi_D10
+       ,roi
+       ,show_cnt
+       ,click_cnt
+       ,avg_click_price
+       ,click_rate
+       ,convert_cnt
+       ,cov_rate
+       ,cov_price
+       ,game_pay_count
+       ,pay_price
+       ,customer_effective_price
+       ,valid_play_price
+       ,valid_rate
+       ,play_3s_rate
+       ,play_rate
+       ,wx_rate
+       ,d1_come_rate
+       ,d1_ok_rate
+       ,CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM result_base a
+         LEFT JOIN
+     (SELECT is_abroad
+           , cat
+           , platform_name
+           , pos
+           , ad_department
+           , sale_department
+           , sop_type
+           , emails
+      FROM dws.dws_report_permission_day
+      WHERE dt = '${datebuf}'
+        AND report_id = '1447') pm
+     ON
+            (pm.cat = '全部' OR a.cat = pm.cat)
+         AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+         AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+GROUP BY  a.d_date
+       , a. date_dim
+       , a.month_week
+       , a.ad_department
+       , a.cat
+       , a.platform_name
+       , a.sucai_id
+       , a.sucai_name
+       , a.bian_dao
+       , a.houqi
+       , a.items
+       , a.content_type
+       , a.cost
+       , a.cost_real
+       , a.roi_D4
+       , a.roi_D7
+       , a.roi_D8
+       , a.roi_D10
+       , a.roi
+       , a.show_cnt
+       , a.click_cnt
+       , a.avg_click_price
+       , a.click_rate
+       , a.convert_cnt
+       , a.cov_rate
+       , a.cov_price
+       , a.game_pay_count
+       , a.pay_price
+       , a.customer_effective_price
+       , a.valid_play_price
+       , a.valid_rate
+       , a.play_3s_rate
+       , a.play_rate
+       , a.wx_rate
+       , a.d1_come_rate
+       , a.d1_ok_rate
 

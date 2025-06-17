@@ -152,7 +152,7 @@ SELECT a.order_period_name
      , IF(d.teacher IS NOT NULL, 1, 0)                                  AS is_current_month_teacher         --是否当月班主任
      , IF(e.teacher IS NOT NULL, 1, 0)                                  AS is_before_month_teacher          --班主任是否上个月统计过
      , IF(SUBSTR(a.refund_created_at, 1, 10) > '2025-04-30', 1, 0)               AS refund_date_compare                 --退款日期和上月底做比较  注：每个月需调整
-     , IF(c.period_sales IS NOT NULL, c.department, 0)                  AS department_comment               --部门备注
+     , IF(c.period_sales IS NOT NULL, c.department, nvl(h.department,0))                  AS department_comment               --部门备注
 FROM base_data a
          LEFT JOIN (
     --本月统计周期最大期次
@@ -185,12 +185,23 @@ FROM base_data a
          WHERE performance_month = '2025-04' --上个月 注：每个月需调整
      ) e
      ON a.sales_name_2 = e.teacher
+         left join
+     (--关联部门
+         SELECT  teacher
+              ,department
+         FROM teacher_schedule_dim
+         GROUP BY teacher
+                ,department
+     )h
+     on a.sales_name_2 = h.teacher
 WHERE  a.gap not in (3980,2580,2189)
 ;
 
 --数据插入底表
 INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (date_month = '2025-05')
-SELECT order_period_name
+SELECT
+       DISTINCT
+       order_period_name
      , member_id
      , h5_id
      , user_id
