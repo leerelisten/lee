@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_dyzbsucai_dashboard_repartitio
     ad_id                      string COMMENT '计划id',
     sucai_id                   string COMMENT '素材id',
     sucai_name                 string COMMENT '素材名称',
+    sucai_url                  string COMMENT '素材链接',
     cost                       float COMMENT '账面消耗(元)',
     cost_real                  float COMMENT '实际消耗(元)',
     submit_num                 int COMMENT '表单填写例子数(个)',
@@ -105,6 +106,21 @@ SET hive.exec.dynamic.partition.mode = nonstrict;
 SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
+
+-- 素材链接临时表
+DROP TABLE IF EXISTS sucai_link;
+CREATE TEMPORARY TABLE sucai_link AS
+SELECT
+     material_id
+    ,max(url) AS sucai_url
+FROM ods.ods_marketing_material
+WHERE type ='video'
+    AND platform = 1 -- 抖音素材
+    AND material_id IS NOT NULL
+    AND TRIM(material_id) != ''
+GROUP BY material_id
+;
+
 
 DROP TABLE IF EXISTS result_base;
 CREATE TEMPORARY TABLE result_base AS
@@ -377,6 +393,7 @@ SELECT  d_date
        ,ad_id
        ,sucai_id
        ,sucai_name
+       ,MAX(sl.sucai_url) AS sucai_url
        ,cost
        ,cost_real
        ,submit_num
@@ -469,6 +486,8 @@ FROM result_base a
                   AND (pm.cat = '全部' OR a.cat = pm.cat)
                   AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
                   AND (pm.pos = '全部' OR a.pos = pm.pos)
+        LEFT JOIN sucai_link sl
+                   ON a.sucai_id = sl.material_id
 GROUP BY
         d_date
        ,group_type

@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_tencentsucai_dashboard_reparti
     ad_id                       string COMMENT '计划id',
     sucai_id                    string COMMENT '素材id',
     sucai_name                  string COMMENT '素材名称',
+    sucai_url                   string COMMENT '素材链接',
     sucai_type                  string COMMENT '素材类型',
     cost                        float COMMENT '账面消耗(元)',
     cost_real                   float COMMENT '实际消耗(元)',
@@ -97,6 +98,20 @@ SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
 
+-- 素材链接临时表
+DROP TABLE IF EXISTS sucai_link;
+CREATE TEMPORARY TABLE sucai_link AS
+SELECT
+     material_id
+    ,max(url) AS sucai_url
+FROM ods.ods_marketing_material
+WHERE type ='video'
+    AND platform = 3 -- 腾讯素材
+    AND material_id IS NOT NULL
+    AND TRIM(material_id) != ''
+GROUP BY material_id
+;
+
 INSERT OVERWRITE TABLE app.c_app_course_daily_tencentsucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
      , '日' as group_type
@@ -113,6 +128,7 @@ SELECT a.d_date
      , a.ad_id
      , a.sucai_id
      , a.sucai_name
+     , MAX(sl.sucai_url) sucai_url
      , a.sucai_type
      , a.cost
      , a.cost_real
@@ -197,6 +213,8 @@ FROM app.c_app_course_daily_tencentsucai_dashboard a
                    AND (pm.cat = '全部' OR a.cat = pm.cat)
                    AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
                    AND (pm.pos = '全部' OR a.pos = pm.pos)
+        LEFT JOIN sucai_link sl
+                   ON a.sucai_id = sl.material_id
 WHERE a.dt = '${datebuf}'
   AND a.d_date >= '2024-09-27'
   AND a.platform_name IN ('腾讯')
@@ -297,6 +315,7 @@ select a.d_date
        ,a.ad_id
        ,a.sucai_id
        ,a.sucai_name
+       ,MAX(sl.sucai_url) sucai_url
        ,a.sucai_type
        ,a.cost
        ,a.cost_real
@@ -381,6 +400,8 @@ FROM app.c_app_course_period_tencentsucai_dashboard a
                    AND (pm.cat = '全部' OR a.cat = pm.cat) -- 新增品类 渠道 版位权限控制 20250616
                    AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
                    AND (pm.pos = '全部' OR a.pos = pm.pos)
+        LEFT JOIN sucai_link sl
+                   ON a.sucai_id = sl.material_id
 WHERE a.dt = '${datebuf}'
   AND a.platform_name IN ('腾讯')
   AND a.pos IN ('腾讯公众号', '腾讯朋友圈', '腾讯视频号信息流','腾讯视频号信息流(北京)','腾讯朋友圈(北京)')
