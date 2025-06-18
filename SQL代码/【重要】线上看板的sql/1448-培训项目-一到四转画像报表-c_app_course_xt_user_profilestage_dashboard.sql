@@ -1,6 +1,6 @@
 SET mapred.job.name="c_app_course_xt_user_profilestage_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profilestage_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profilestage_dashboard
 (
     d_date            string COMMENT '时间',
     grouptype         string COMMENT '分组类型',
