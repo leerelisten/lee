@@ -127,7 +127,7 @@ select   a.member_id
      , NVL(c.taiji_interest, '未填写')  taiji_interest
      , NVL(c.taiji_influence, '未填写') taiji_influence
 from dws.dws_sale_camping_user_day a
-         left join user_mark1 b
+         left join (select * from user_mark1 where rnum=1) b
                    on a.member_id = b.member_id
                        and a.goods_name = b.goods_name
          left join (SELECT * FROM dws.dws_sale_questionnaire_dt
