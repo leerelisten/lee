@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_info_collect
 (
     `user_id`         string COMMENT '用户ID',
     `form_name`       STRING COMMENT '问卷名',
-    `cat`        STRING COMMENT '问卷品类',
+    `cat`             STRING COMMENT '问卷品类',
     `collect_time`    STRING COMMENT '问卷时间',
     `sex`             STRING COMMENT '性别',
     `age`             STRING COMMENT '年龄',
@@ -56,7 +56,7 @@ SELECT user_id
 FROM (SELECT user_id
            , form_name
            , collect_time
-           , unicode2string(extra)  AS                       extra_original
+           , REPLACE(unicode2string(extra), '\n', ' ')  AS                       extra_original
            , REGEXP_REPLACE(
             REGEXP_REPLACE(
                     REGEXP_REPLACE(
