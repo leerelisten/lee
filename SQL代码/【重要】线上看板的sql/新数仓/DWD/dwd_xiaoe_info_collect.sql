@@ -56,7 +56,7 @@ SELECT user_id
 FROM (SELECT user_id
            , form_name
            , collect_time
-           , REPLACE(unicode2string(extra), '\n', ' ')  AS                       extra_original
+           , REPLACE(REPLACE(unicode2string(extra), '\\n', ' '), '\n', '')  AS                       extra_original
            , REGEXP_REPLACE(
             REGEXP_REPLACE(
                     REGEXP_REPLACE(

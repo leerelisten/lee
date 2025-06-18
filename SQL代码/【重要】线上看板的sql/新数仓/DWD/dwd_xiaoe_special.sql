@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
     `type`               int COMMENT '类型',
     `order_coefficient`  decimal(8, 2) COMMENT '订单系数',
     `order_amount`       decimal(8, 2) COMMENT '订单金额',
+    `conversion_stage`   string COMMENT '转化阶段',
     `d4_end_time`        timestamp COMMENT 'D4 直播下课时间'
 )
     COMMENT 'DWD层xiaoe_special'
@@ -53,13 +54,15 @@ SELECT a.id
      , a.page_url
      , a.period_type
      , a.period_value
-     , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营|美东|美西|海外|国际|精修|海内外' or c.id in (106,107,116,119,123,125,126,127,132,134,135,136), 1, 0) AS is_abroad
+     , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营|美东|美西|海外|国际|精修|海内外' OR
+          c.id IN (106, 107, 116, 119, 123, 125, 126, 127, 132, 134, 135, 136), 1, 0) AS is_abroad
      , a.cat
      , a.sys_version
      , a.sys_shop_id
      , b.type
      , c.order_coefficient
      , c.order_amount
+     , c.conversion_stage
 FROM (SELECT *
       FROM (SELECT id
                  , xe_id                                                   AS special_id
@@ -96,7 +99,8 @@ FROM (SELECT *
             FROM ods.ods_xiaoe_special
             WHERE (goods_name NOT RLIKE '定金|占座|老学员|演示|彩排|回放|内部|试讲|申请|修改|回访|已下架|勿动|属于'
 -- 剔除单节课程
-              AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])' OR goods_name RLIKE '特殊申请通道')
+                       AND goods_name NOT RLIKE '模块|节|阶段|周|专属|DAY|(D[1-9])|(day[1-9])' OR
+                   goods_name RLIKE '特殊申请通道')
               --AND goods_name RLIKE '太极|柔骨活血|道门八段锦|筑基|焕活养生|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|太极复学|面部三维驻颜|(系统课|试学课)$'
               -- 25.04.03日，部分导学课智能关联测试期次需要计入正式期次，使用此条件进行筛选，
               AND (goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (goods_name NOT LIKE '%测试%'))
@@ -116,7 +120,7 @@ FROM (SELECT *
      ods.ods_xiaoe_class b
      ON a.special_id = b.resource_id
          LEFT JOIN
-     ods.ods_crm_product_types c
+     dim.dim_crm_product_types c
      ON b.type = c.id;
 
 
@@ -161,6 +165,7 @@ SELECT xs.id
      , xs.type
      , xs.order_coefficient
      , xs.order_amount
+     , conversion_stage
      , FROM_UNIXTIME(UNIX_TIMESTAMP(NVL(b.alive_start_at, b.sale_at)) + 95 * 60) AS d4_end_time
 FROM xiaoe_special_1 xs
          LEFT JOIN
@@ -224,5 +229,6 @@ SELECT id
      , type
      , order_coefficient
      , order_amount
+     , conversion_stage
      , d4_end_time
 FROM xiaoe_special_2;
