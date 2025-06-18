@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_label_user_communication_summary_dt
     special_id                      string COMMENT '期次ID',
     user_id                         string COMMENT '用户ID',
     goods_date                      date COMMENT '期次日期',
+    last_communication_time         timestamp COMMENT '最后沟通时间',
     sales_message_cnt               bigint COMMENT '当前期次销售发送信息数',
     customer_message_cnt            bigint COMMENT '当前期次客户发送信息数',
     historical_sales_message_cnt    bigint COMMENT '历史所有期次销售发送信息数',
@@ -43,7 +44,8 @@ SELECT a.message_type
      , d.special_id
      , d.goods_date
      , d.user_id
-     , COUNT(DISTINCT a.messageid) AS mes_cnt
+     , MAX(IF(a.message_type = '客户发送', `timestamp`, NULL)) AS last_communication_time
+     , COUNT(DISTINCT a.messageid)                             AS mes_cnt
 -- 统计期次时间前2天+后8天的微信聊天数据
 FROM (SELECT *
            , CASE
@@ -96,6 +98,7 @@ SELECT goods_name
      , special_id
      , user_id
      , goods_date
+     , last_communication_time
      , sales_message_cnt
      , customer_message_cnt
      , SUM(sales_message_cnt)
@@ -106,6 +109,7 @@ FROM (SELECT goods_name
            , special_id
            , user_id
            , goods_date
+           , MAX(last_communication_time) AS                                  last_communication_time
            , MAX(CASE WHEN message_type = '销售发送' THEN mes_cnt ELSE 0 END) sales_message_cnt
            , MAX(CASE WHEN message_type = '客户发送' THEN mes_cnt ELSE 0 END) customer_message_cnt
       FROM platform_message_data
@@ -121,6 +125,7 @@ SELECT goods_name
      , special_id
      , user_id
      , goods_date
+     , last_communication_time
      , sales_message_cnt
      , customer_message_cnt
      , historical_sales_message_cnt

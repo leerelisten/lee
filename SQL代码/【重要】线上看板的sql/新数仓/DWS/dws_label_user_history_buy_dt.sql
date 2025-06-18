@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS dws.dws_label_user_history_buy_dt
 (
-    `id`                  int COMMENT 'xiaoe_order_id',
+    `xiaoe_order_id`      int COMMENT 'xiaoe_order_id',
     `user_id`             string COMMENT '用户id',
     `special_id`          string COMMENT '正价课ID',
     `pay_time`            string COMMENT '下单支付时间',
@@ -15,9 +15,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_label_user_history_buy_dt
     STORED AS ORC
 ;
 
-
 INSERT OVERWRITE TABLE dws.dws_label_user_history_buy_dt PARTITION (dt = '${datebuf}')
-SELECT od.id
+SELECT od.id as xiaoe_order_id
      , od.user_id
      , od.special_id
      , od.pay_time
