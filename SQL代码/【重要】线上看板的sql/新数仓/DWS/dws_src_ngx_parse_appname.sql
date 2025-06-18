@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_src_ngx_parse_appname
     COMMENT 'AI解析APP名称DWS明细表'
     STORED AS ORC;
 
-INSERT OVERWRITE TABLE dws.dws_src_ngx_parse_appname PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dws.dws_src_ngx_parse_appname
 SELECT a.place_order_id
      , a.member_id
      , a.special_id
