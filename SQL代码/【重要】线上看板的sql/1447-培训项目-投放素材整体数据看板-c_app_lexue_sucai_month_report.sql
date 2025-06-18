@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
     platform_name            STRING COMMENT '平台名称',
     sucai_id                 STRING COMMENT '素材ID',
     sucai_name               STRING COMMENT '素材名称',
+    sucai_url                STRING COMMENT '素材链接',
     director                 STRING COMMENT '编导',
     post_production          STRING COMMENT '后期',
     items                    STRING COMMENT '项目',
@@ -63,6 +64,19 @@ CREATE TABLE IF NOT EXISTS app.c_app_lexue_sucai_month_report
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_lexue_sucai_month_report';
+
+-- 素材链接临时表
+DROP TABLE IF EXISTS sucai_link;
+CREATE TEMPORARY TABLE sucai_link AS
+SELECT
+     material_id
+    ,max(url) AS sucai_url
+FROM ods.ods_marketing_material
+WHERE type ='video'
+    AND material_id IS NOT NULL
+    AND TRIM(material_id) != ''
+GROUP BY material_id
+;
 
 DROP TABLE platform_merge_data;
 CREATE TEMPORARY TABLE platform_merge_data AS
@@ -421,6 +435,7 @@ SELECT  d_date
        ,a.platform_name
        ,sucai_id
        ,sucai_name
+       ,MAX(sl.sucai_url) AS sucai_url
        ,bian_dao
        ,houqi
        ,items
@@ -463,10 +478,11 @@ FROM result_base a
       FROM dws.dws_report_permission_day
       WHERE dt = '${datebuf}'
         AND report_id = '1447') pm
-     ON
-            (pm.cat = '全部' OR a.cat = pm.cat)
+     ON   (pm.cat = '全部' OR a.cat = pm.cat)
          AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
          AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+    LEFT JOIN sucai_link sl
+     ON a.sucai_id = sl.material_id
 GROUP BY  a.d_date
        , a. date_dim
        , a.month_week

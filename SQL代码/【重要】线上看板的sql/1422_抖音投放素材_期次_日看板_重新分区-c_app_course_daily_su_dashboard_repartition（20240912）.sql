@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_sucai_dashboard_repartition
     ad_id                      string COMMENT '计划id',
     sucai_id                   string COMMENT '素材id',
     sucai_name                 string COMMENT '素材名称',
+    sucai_url                  string COMMENT '素材链接',
     cost                       float COMMENT '账面消耗(元)',
     cost_real                  float COMMENT '实际消耗(元)',
     submit_num                 int COMMENT '表单填写例子数(个)',
@@ -103,6 +104,20 @@ SET hive.exec.max.created.files=1000000;
 
 SET mapred.job.name="c_app_course_daily_sucai_dashboard_repartition#${datebuf}";
 
+-- 素材链接临时表
+DROP TABLE IF EXISTS sucai_link;
+CREATE TEMPORARY TABLE sucai_link AS
+SELECT
+     material_id
+    ,max(url) AS sucai_url
+FROM ods.ods_marketing_material
+WHERE type ='video'
+    AND platform = 1 -- 抖音素材
+    AND material_id IS NOT NULL
+    AND TRIM(material_id) != ''
+GROUP BY material_id
+;
+
 INSERT OVERWRITE TABLE app.c_app_course_daily_sucai_dashboard_repartition PARTITION (dt)
 SELECT a.d_date
      , '日'                                AS group_type
@@ -119,6 +134,7 @@ SELECT a.d_date
      , a.ad_id
      , a.sucai_id
      , a.sucai_name
+     , MAX(sl.sucai_url) sucai_url
      , a.cost
      , a.cost_real
      , a.submit_num
@@ -207,7 +223,8 @@ FROM app.c_app_course_daily_sucai_dashboard a
                     AND (pm.cat = '全部' OR a.cat = pm.cat)
                     AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
                     AND (pm.pos = '全部' OR a.pos = pm.pos)
-
+        LEFT JOIN sucai_link sl
+                   ON a.sucai_id = sl.material_id
 WHERE a.dt = '${datebuf}'
   AND a.d_date >= '2024-05-01'
   AND a.pos IN ('头条信息流', '头条信息流(广州)', '头条信息流(北京)')
@@ -313,6 +330,7 @@ SELECT b.d_date
      , b.ad_id
      , b.sucai_id
      , b.sucai_name
+     , MAX(sl.sucai_url) sucai_url
      , b.cost
      , b.cost_real
      , b.submit_num
@@ -386,8 +404,7 @@ SELECT b.d_date
      , CONCAT_WS(',', COLLECT_SET(pm2.emails)) AS permission
      , dt
 FROM app.c_app_course_period_douyinsucai_dashboard b
-
-         LEFT JOIN (SELECT is_abroad
+    LEFT JOIN (SELECT is_abroad
                          , cat
                          , platform_name
                          , pos
@@ -397,11 +414,14 @@ FROM app.c_app_course_period_douyinsucai_dashboard b
                          , emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
-                      AND report_id = '1422') pm2
-                   ON (pm2.ad_department = '全部' OR b.ad_department = pm2.ad_department)
-                    AND (pm2.cat = '全部' OR b.cat = pm2.cat)
-                    AND (pm2.platform_name = '全部' OR b.platform_name = pm2.platform_name)
-                    AND (pm2.pos = '全部' OR b.pos = pm2.pos)
+                      AND report_id = '1422'
+                    ) pm2
+    ON (pm2.ad_department = '全部' OR b.ad_department = pm2.ad_department)
+     AND (pm2.cat = '全部' OR b.cat = pm2.cat)
+     AND (pm2.platform_name = '全部' OR b.platform_name = pm2.platform_name)
+     AND (pm2.pos = '全部' OR b.pos = pm2.pos)
+    LEFT JOIN sucai_link sl
+                   ON b.sucai_id = sl.material_id
 WHERE b.dt = '${datebuf}'
 GROUP BY b.d_date
        , b.period
@@ -464,4 +484,4 @@ GROUP BY b.d_date
        , b.ifcome5
        , b.ifok5
        , b.dt
-
+;
