@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     ad_department      STRING COMMENT '投放部门',
     agent              STRING COMMENT '代理',
     if_sz              STRING COMMENT '是否深转',
+    cost_id            STRING COMMENT '账户',
     costid_cost_real   float COMMENT '正常账户消耗(元)',
     costid_waste_cost  float COMMENT '空耗账户消耗(元)',
     costid_waste_rate  DECIMAL(19, 2) COMMENT '账户空耗金额占比(%)',
@@ -20,7 +21,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     adid_waste_rate    DECIMAL(19, 2) COMMENT '计划空耗金额占比(%)',
     ad_id_cnt          INT COMMENT '所有计划数(个)',
     waste_ad_id_cnt    INT COMMENT '空耗计划数(个)',
-    waste_ad_id_rate   DECIMAL(19, 2) COMMENT '空耗计划数占比(%)'
+    waste_ad_id_rate   DECIMAL(19, 2) COMMENT '空耗计划数占比(%)',
+    permission         STRING COMMENT '权限用户'
 )
     PARTITIONED BY (dt STRING COMMENT '分区')
     ROW FORMAT DELIMITED
@@ -75,29 +77,86 @@ FROM (
 ;
 
 
+
+--单独计算11_日期x品类x投放部门x代理x是否深转x账号维度
+DROP TABLE IF EXISTS cost_id_only;
+CREATE TEMPORARY TABLE cost_id_only AS
+SELECT  NVL(cat, '汇总') as cat
+     , '汇总'                                                               AS date_month
+     , d_date
+     , '11_日期x品类x投放部门x代理x是否深转x账号'                               AS grouptype
+     , NVL(ad_department, '汇总')                                          AS ad_department
+     , NVL(operation_agent, '汇总')                                        AS operation_agent
+     , NVL(if_sz, '汇总')                                                  AS if_sz
+     , cost_id                                                            AS cost_id
+     , SUM(cost_real)                                                     AS cost_real
+     , SUM(IF(is_waste = 1, cost_real, 0))                                AS waste_cost
+     , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0) AS waste_rate --空消耗占比
+     , SUM(1)                                                             AS cost_id_cnt
+     , SUM(IF(is_waste = 1, 1, 0))                                        AS waste_cost_id_cnt
+     , NVL(SUM(IF(is_waste = 1, 1, 0)) / SUM(1) * 100, 0)                 AS waste_cost_id_rate
+FROM (
+         SELECT t1.d_date
+              , IF(t3.cost_id IS NOT NULL, t3.d_cat,
+                   IF(t1.cost_id IN ('id_直播二组-视频号直播八段锦', 'id_直播二组-千川直播八段锦', 'id_直播一组-千川直播（虚拟）八段锦'), '道门八段锦',
+                      '太极'))                                                                                  AS cat
+              , SUBSTR(t1.d_date, 1, 7)                                                                       AS date_month
+              , t1.cost_id
+              , t3.operation_agent
+              , t1.cost_real
+              , t1.ad_department
+              , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(t1.cost_real > 0 AND t1.user_num = 0, 1, 0)                                                AS is_waste --判断是否空耗
+
+         FROM (
+                  SELECT d_date
+                       , cost_id
+                       , IF(ad_department = 'ALL-汇总', '其他', ad_department) AS ad_department
+                       , SUM(cost_real)                                    AS cost_real
+                       , SUM(user_num)                                     AS user_num
+                  FROM app.c_app_course_daily_dashboard_waste_costid_monitor
+                  WHERE dt = '${datebuf}'
+                    AND ad_department <> ''
+
+                  GROUP BY d_date
+                         , cost_id
+                         , IF(ad_department = 'ALL-汇总', '其他', ad_department)
+              ) t1
+                  LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
+             AND t1.ad_department = t2.ad_department
+                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id
+     ) a
+
+GROUP BY NVL(cat, '汇总')
+       , d_date
+       , NVL(ad_department, '汇总')
+       , NVL(operation_agent, '汇总')
+       , NVL(if_sz, '汇总')
+       , cost_id
+;
+
+
 DROP TABLE IF EXISTS cost_id_info;
 CREATE TEMPORARY TABLE cost_id_info AS
 --账户粒度
-SELECT
-    NVL(cat, '汇总')                                                                          AS cat
-     ,NVL(date_month, '汇总')                                                                   AS date_month
+SELECT NVL(cat, '汇总')                                                                          AS cat
+     , NVL(date_month, '汇总')                                                                   AS date_month
      , NVL(d_date, '汇总')                                                                       AS d_date
      , CASE GROUPING__ID
            WHEN 15 THEN '1_月份x品类'
            WHEN 11 THEN '2_月份x品类x投放部门'
-           WHEN 9 THEN  '3_月份x品类x投放部门x代理'
+           WHEN 9 THEN '3_月份x品类x投放部门x代理'
            WHEN 10 THEN '4_月份x品类x投放部门x是否深转'
-           WHEN 8 THEN  '5_月份x品类x投放部门x代理x是否深转'
+           WHEN 8 THEN '5_月份x品类x投放部门x代理x是否深转'
            WHEN 23 THEN '6_日期x品类'
            WHEN 19 THEN '7_日期x品类x投放部门'
            WHEN 17 THEN '8_日期x品类x投放部门x代理'
            WHEN 18 THEN '9_日期x品类x投放部门x是否深转'
            WHEN 16 THEN '10_日期x品类x投放部门x代理x是否深转'
-
     END                                                                                        AS grouptype
-     , NVL(ad_department, '汇总')                                                                AS ad_department
-     , NVL(operation_agent, '汇总')                                                              AS operation_agent
-     , NVL(if_sz, '汇总')                                                                        AS if_sz
+     , NVL(ad_department, '汇总')                                                               AS ad_department
+     , NVL(operation_agent, '汇总')                                                             AS operation_agent
+     , NVL(if_sz, '汇总')                                                                       AS if_sz
      , SUM(cost_real)                                                                          AS cost_real
      , SUM(IF(is_waste = 1, cost_real, 0))                                                     AS waste_cost
      , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0)                      AS waste_rate --空消耗占比
@@ -106,7 +165,9 @@ SELECT
      , NVL(COUNT(DISTINCT IF(is_waste = 1, cost_id, NULL)) / COUNT(DISTINCT cost_id) * 100, 0) AS waste_cost_id_rate
 FROM (
          SELECT t1.d_date
-              , if(t3.cost_id is not null,t3.d_cat,if(t1.cost_id IN ( 'id_直播二组-视频号直播八段锦', 'id_直播二组-千川直播八段锦','id_直播一组-千川直播（虚拟）八段锦'),'道门八段锦','太极')) as cat
+              , IF(t3.cost_id IS NOT NULL, t3.d_cat,
+                   IF(t1.cost_id IN ('id_直播二组-视频号直播八段锦', 'id_直播二组-千川直播八段锦', 'id_直播一组-千川直播（虚拟）八段锦'), '道门八段锦',
+                      '太极'))                                                                                  AS cat
               , SUBSTR(t1.d_date, 1, 7)                                                                       AS date_month
               , t1.cost_id
               , t3.operation_agent
@@ -141,18 +202,60 @@ GROUP BY cat
        , operation_agent
        , if_sz
     GROUPING SETS (
-       (cat, date_month)
-       , (cat, date_month, ad_department)
-       , (cat, date_month, ad_department, operation_agent)
-       , (cat, date_month, ad_department, if_sz)
-       , (cat, date_month, ad_department, operation_agent, if_sz)
-       , (cat, d_date)
-       , (cat, d_date, ad_department)
-       , (cat, d_date, ad_department, operation_agent)
-       , (cat, d_date, ad_department, if_sz)
-       , (cat, d_date, ad_department, operation_agent, if_sz) --010000
+       (cat, date_month)                                          -- 0011111  31
+       , (cat, date_month, ad_department)                         -- 0010111  23
+       , (cat, date_month, ad_department, operation_agent)        -- 0010011  19
+       , (cat, date_month, ad_department, if_sz)                  -- 0010101  21
+       , (cat, date_month, ad_department, operation_agent, if_sz) -- 0010001  17
+       , (cat, d_date)                                            -- 0101111  47
+       , (cat, d_date, ad_department)                             -- 0100111  39
+       , (cat, d_date, ad_department, operation_agent)            -- 0100011  35
+       , (cat, d_date, ad_department, if_sz)                      -- 0100101  37
+       , (cat, d_date, ad_department, operation_agent, if_sz)     -- 0100001  33
+
     )
 ;
+
+
+--汇总账户粒度数据
+drop TABLE IF EXISTS cost_id_all ;
+CREATE TEMPORARY TABLE cost_id_all as
+SELECT
+    cat
+     ,date_month
+     ,d_date
+     ,grouptype
+     ,ad_department
+     ,operation_agent
+     ,if_sz
+     ,'汇总'  as cost_id
+     ,cost_real
+     ,waste_cost
+     ,waste_rate --空消耗占比
+     ,cost_id_cnt
+     ,waste_cost_id_cnt
+     ,waste_cost_id_rate
+from cost_id_info
+union all
+SELECT
+    cat
+     ,date_month
+     ,d_date
+     ,grouptype
+     ,ad_department
+     ,operation_agent
+     ,if_sz
+     ,cost_id
+     ,cost_real
+     ,waste_cost
+     ,waste_rate --空消耗占比
+     ,cost_id_cnt
+     ,waste_cost_id_cnt
+     ,waste_cost_id_rate
+from cost_id_only
+
+;
+
 
 
 
@@ -164,21 +267,23 @@ SELECT
      ,NVL(date_month, '汇总')                                                                   AS date_month
      , NVL(d_date, '汇总')                                                                       AS d_date
      , CASE GROUPING__ID
-           WHEN 15 THEN '1_月份x品类'
-           WHEN 11 THEN '2_月份x品类x投放部门'
-           WHEN 9 THEN  '3_月份x品类x投放部门x代理'
-           WHEN 10 THEN '4_月份x品类x投放部门x是否深转'
-           WHEN 8 THEN  '5_月份x品类x投放部门x代理x是否深转'
-           WHEN 23 THEN '6_日期x品类'
-           WHEN 19 THEN '7_日期x品类x投放部门'
-           WHEN 17 THEN '8_日期x品类x投放部门x代理'
-           WHEN 18 THEN '9_日期x品类x投放部门x是否深转'
-           WHEN 16 THEN '10_日期x品类x投放部门x代理x是否深转'
+           WHEN 31 THEN '1_月份x品类'
+           WHEN 23 THEN '2_月份x品类x投放部门'
+           WHEN 19 THEN  '3_月份x品类x投放部门x代理'
+           WHEN 21 THEN '4_月份x品类x投放部门x是否深转'
+           WHEN 17 THEN  '5_月份x品类x投放部门x代理x是否深转'
+           WHEN 47 THEN '6_日期x品类'
+           WHEN 39 THEN '7_日期x品类x投放部门'
+           WHEN 35 THEN '8_日期x品类x投放部门x代理'
+           WHEN 37 THEN '9_日期x品类x投放部门x是否深转'
+           WHEN 33 THEN '10_日期x品类x投放部门x代理x是否深转'
+           WHEN 32 THEN '11_日期x品类x投放部门x代理x是否深转x账号'
 
     END                                                                                        AS grouptype
      , NVL(ad_department, '汇总')                                                                AS ad_department
      , NVL(operation_agent, '汇总')                                                              AS operation_agent
      , NVL(if_sz, '汇总')                                                                        AS if_sz
+     , NVL(cost_id, '汇总')                                                                        AS cost_id
      , SUM(cost_real)                                                                          AS cost_real
      , SUM(IF(is_waste = 1, cost_real, 0))                                                     AS waste_cost
      , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0)                      AS waste_rate --空消耗占比
@@ -224,6 +329,7 @@ GROUP BY cat
        , ad_department
        , operation_agent
        , if_sz
+       , cost_id
     GROUPING SETS (
        (cat, date_month)
        , (cat, date_month, ad_department)
@@ -235,12 +341,17 @@ GROUP BY cat
        , (cat, d_date, ad_department, operation_agent)
        , (cat, d_date, ad_department, if_sz)
        , (cat, d_date, ad_department, operation_agent, if_sz) --010000
+       , (cat, d_date, ad_department, operation_agent, if_sz,cost_id) --010000
     )
 ;
 
 
 
-INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_waste_monitor_dashboard PARTITION (dt ='${datebuf}')
+
+
+
+drop TABLE IF EXISTS result_v1;
+CREATE TEMPORARY TABLE result_v1 as
 SELECT
       '${datebuf}' as d_date
      , a.date_month
@@ -250,9 +361,10 @@ SELECT
      , a.ad_department
      , a.operation_agent as agent
      , a.if_sz
+     , a.cost_id
      , a.cost_real  AS costid_cost_real
      , a.waste_cost AS costid_waste_cost
-     , a.waste_rate AS costid_waste_reate
+     , a.waste_rate AS costid_waste_rate
      , a.cost_id_cnt
      , a.waste_cost_id_cnt
      , a.waste_cost_id_rate
@@ -262,7 +374,7 @@ SELECT
      , b.ad_id_cnt
      , b.waste_ad_id_cnt
      , b.waste_ad_id_rate
-FROM cost_id_info a
+FROM cost_id_all a
          LEFT JOIN ad_id_info b
                    ON a.date_month = b.date_month
                        AND a.d_date = b.d_date
@@ -271,3 +383,69 @@ FROM cost_id_info a
                        AND a.ad_department = b.ad_department
                        and a.operation_agent = b.operation_agent
                        and a.cat = b.cat
+                       and a.cost_id = b.cost_id
+
+;
+
+
+INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_waste_monitor_dashboard PARTITION (dt ='${datebuf}')
+SELECT
+     a.d_date
+    ,a.date_month
+    ,a.date_id
+    ,a.grouptype
+    ,a.cat
+    ,a.ad_department
+    ,a.agent
+    ,a.if_sz
+    ,a.cost_id
+    ,a.costid_cost_real
+    ,a.costid_waste_cost
+    ,a.costid_waste_rate
+    ,a.cost_id_cnt
+    ,a.waste_cost_id_cnt
+    ,a.waste_cost_id_rate
+    ,a.adid_cost_real
+    ,a.adid_waste_cost
+    ,a.adid_waste_rate
+    ,a.ad_id_cnt
+    ,a.waste_ad_id_cnt
+    ,a.waste_ad_id_rate
+    , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+from result_v1 a
+         LEFT JOIN
+     (SELECT is_abroad
+           , cat
+           , platform_name
+           , pos
+           , ad_department
+           , sale_department
+           , sop_type
+           , emails
+      FROM dws.dws_report_permission_day
+      WHERE dt = '${datebuf}'
+        AND report_id = '1450') pm
+     ON  (pm.cat = '全部' OR a.cat = pm.cat)
+         AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+GROUP BY
+    a.d_date
+       ,a.date_month
+       ,a.date_id
+       ,a.grouptype
+       ,a.cat
+       ,a.ad_department
+       ,a.agent
+       ,a.if_sz
+       ,a.cost_id
+       ,a.costid_cost_real
+       ,a.costid_waste_cost
+       ,a.costid_waste_rate
+       ,a.cost_id_cnt
+       ,a.waste_cost_id_cnt
+       ,a.waste_cost_id_rate
+       ,a.adid_cost_real
+       ,a.adid_waste_cost
+       ,a.adid_waste_rate
+       ,a.ad_id_cnt
+       ,a.waste_ad_id_cnt
+       ,a.waste_ad_id_rate
