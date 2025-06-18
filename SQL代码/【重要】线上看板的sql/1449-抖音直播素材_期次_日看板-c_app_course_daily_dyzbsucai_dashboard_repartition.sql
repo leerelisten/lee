@@ -111,8 +111,8 @@ SET hive.exec.max.created.files=1000000;
 DROP TABLE IF EXISTS sucai_link;
 CREATE TEMPORARY TABLE sucai_link AS
 SELECT
-     material_id
-    ,max(url) AS sucai_url
+     CONCAT('id_',material_id) AS material_id
+    ,MAX(url) AS sucai_url
 FROM ods.ods_marketing_material
 WHERE type ='video'
     AND platform = 1 -- 抖音素材
