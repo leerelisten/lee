@@ -96,5 +96,5 @@ FROM (SELECT user_id
                                                          WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
         ORDER BY collect_time DESC) AS                       rnk
       FROM (SELECT *, REPLACE(REPLACE(unicode2string(extra), '\\n', ' '), '\n', '') AS extra_original
-            FROM ods.ods_xiaoe_info_collect)) t1
+            FROM ods.ods_xiaoe_info_collect) a) t1
 WHERE rnk = 1;
