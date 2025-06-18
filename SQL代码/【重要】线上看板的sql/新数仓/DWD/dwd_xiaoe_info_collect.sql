@@ -45,25 +45,25 @@ SELECT user_id
                         ELSE GET_JSON_OBJECT(t1.extra, '$.address') END
            ELSE GET_JSON_OBJECT(t1.extra, '$.address') END AS address
      , GET_JSON_OBJECT(t1.extra, '$.work')                 AS work
-     , GET_JSON_OBJECT(extra, '$.exp')                     AS taiji_exp
-     , GET_JSON_OBJECT(extra, '$.basic')                   AS taiji_basic
-     , GET_JSON_OBJECT(extra, '$.hope')                    AS taiji_hope
-     , GET_JSON_OBJECT(extra, '$.cause')                   AS taiji_cause
-     , GET_JSON_OBJECT(extra, '$.interest')                AS taiji_interest
-     , GET_JSON_OBJECT(extra, '$.influence')               AS taiji_influence
+     , GET_JSON_OBJECT(t1.extra, '$.exp')                  AS taiji_exp
+     , GET_JSON_OBJECT(t1.extra, '$.basic')                AS taiji_basic
+     , GET_JSON_OBJECT(t1.extra, '$.hope')                 AS taiji_hope
+     , GET_JSON_OBJECT(t1.extra, '$.cause')                AS taiji_cause
+     , GET_JSON_OBJECT(t1.extra, '$.interest')             AS taiji_interest
+     , GET_JSON_OBJECT(t1.extra, '$.influence')            AS taiji_influence
      , extra_original
 
 FROM (SELECT user_id
            , form_name
            , collect_time
-           , REPLACE(REPLACE(unicode2string(extra), '\\n', ' '), '\n', '')  AS                       extra_original
+           , extra_original
            , REGEXP_REPLACE(
             REGEXP_REPLACE(
                     REGEXP_REPLACE(
                             REGEXP_REPLACE(
                                     REGEXP_REPLACE(
                                             REGEXP_REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                                                                                                   (REPLACE(unicode2string(extra), '地址', 'address')),
+                                                                                                   (REPLACE(extra_original, '地址', 'address')),
                                                                                                    '年龄',
                                                                                                    'age'), '性别',
                                                                                            'sex'), '您的职业是',
@@ -95,5 +95,6 @@ FROM (SELECT user_id
                                                          WHEN form_name RLIKE '道门八段锦' THEN '道门八段锦'
                                                          WHEN form_name RLIKE '瑜伽' THEN '瑜伽' END
         ORDER BY collect_time DESC) AS                       rnk
-      FROM ods.ods_xiaoe_info_collect) t1
+      FROM (SELECT *, REPLACE(REPLACE(unicode2string(extra), '\\n', ' '), '\n', '') AS extra_original
+            FROM ods.ods_xiaoe_info_collect)) t1
 WHERE rnk = 1;
