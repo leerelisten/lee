@@ -8,7 +8,7 @@ SET hive.support.concurrency=false;
 -- 设置最大分区数，默认为100个
 SET hive.exec.max.dynamic.partitions=100000;
 SET hive.exec.max.dynamic.partitions.pernode=100000;
-CREATE TEMPORARY TABLE dws.dws_label_user_communication_summary_dt
+CREATE TABLE IF NOT EXISTS dws.dws_label_user_communication_summary_dt
 (
     goods_name                      string COMMENT '期次名称',
     special_id                      string COMMENT '期次ID',
