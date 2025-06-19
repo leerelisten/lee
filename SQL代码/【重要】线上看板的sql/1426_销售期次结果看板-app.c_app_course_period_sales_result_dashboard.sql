@@ -16,7 +16,7 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboard
 (
     d_date                    string COMMENT '日期',
     grouptype                 string COMMENT '分组类型',
@@ -63,7 +63,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_period_sales_result_dashboa
     L2_pay_sum_d8             float COMMENT 'last2期次D8正价课GMV（元）',
     L2_pay_user_num           int COMMENT 'last2期次购买例子数（个）',
     L2_pay_sum                float COMMENT 'last2期次正价课订单数（单）',
-    L2_pay_num                float COMMENT 'last2期次正价课GMV（元）'
+    L2_pay_num                float COMMENT 'last2期次正价课GMV（元）',
+    permission                string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-销售期次结果报表'
     PARTITIONED BY (dt STRING)
@@ -471,7 +472,9 @@ FROM result
 WHERE SUBSTR(goods_name, 2, 6) IN ('250424', '250426')
 GROUP BY goods_name, department, user_group;
 
-INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
+
+drop TABLE IF EXISTS result_final;
+CREATE TEMPORARY TABLE result_final as
 SELECT '${datebuf}'                                 AS d_date
      , '1_期次x销售'                                AS grouptype
      , goods_name
@@ -609,3 +612,106 @@ SELECT '${datebuf}'                                 AS d_date
      , CAST(NULL AS float)                          AS l2_pay_sum
      , CAST(NULL AS float)                          AS l2_pay_num
 FROM temp_group_result
+;
+
+
+INSERT OVERWRITE TABLE app.c_app_course_period_sales_result_dashboard PARTITION (dt = '${datebuf}')
+SELECT a.d_date
+     , a.grouptype
+     , a.goods_name
+     , a.department
+     , a.user_group
+     , a.sales_name
+     , a.sales_level
+     , a.R_value_reach_rate
+     , a.avg_period_r_squared
+     , a.avg_period_goal_r_squared
+     , a.user_num
+     , a.pay_user_num_d4
+     , a.pay_num_d4
+     , a.pay_sum_d4
+     , a.pay_user_num_d8
+     , a.pay_num_d8
+     , a.pay_sum_d8
+     , a.pay_user_num
+     , a.pay_num
+     , a.pay_sum
+     , a.L1_goods_name
+     , a.L1_user_num
+     , a.L1_pay_user_num_d4
+     , a.L1_pay_num_d4
+     , a.L1_pay_sum_d4
+     , a.L1_pay_user_num_d8
+     , a.L1_pay_num_d8
+     , a.L1_pay_sum_d8
+     , a.L1_pay_user_num
+     , a.L1_pay_sum
+     , a.L1_pay_num
+     , a.L2_goods_name
+     , a.L2_user_num
+     , a.L2_pay_user_num_d4
+     , a.L2_pay_num_d4
+     , a.L2_pay_sum_d4
+     , a.L2_pay_user_num_d8
+     , a.L2_pay_num_d8
+     , a.L2_pay_sum_d8
+     , a.L2_pay_user_num
+     , a.L2_pay_sum
+     , a.L2_pay_num
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM result_final a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1423') pm
+                   ON (pm.sale_department = '全部' OR a.department = pm.sale_department)
+
+GROUP BY a.d_date
+       , a.grouptype
+       , a.goods_name
+       , a.department
+       , a.user_group
+       , a.sales_name
+       , a.sales_level
+       , a.R_value_reach_rate
+       , a.avg_period_r_squared
+       , a.avg_period_goal_r_squared
+       , a.user_num
+       , a.pay_user_num_d4
+       , a.pay_num_d4
+       , a.pay_sum_d4
+       , a.pay_user_num_d8
+       , a.pay_num_d8
+       , a.pay_sum_d8
+       , a.pay_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.L1_goods_name
+       , a.L1_user_num
+       , a.L1_pay_user_num_d4
+       , a.L1_pay_num_d4
+       , a.L1_pay_sum_d4
+       , a.L1_pay_user_num_d8
+       , a.L1_pay_num_d8
+       , a.L1_pay_sum_d8
+       , a.L1_pay_user_num
+       , a.L1_pay_sum
+       , a.L1_pay_num
+       , a.L2_goods_name
+       , a.L2_user_num
+       , a.L2_pay_user_num_d4
+       , a.L2_pay_num_d4
+       , a.L2_pay_sum_d4
+       , a.L2_pay_user_num_d8
+       , a.L2_pay_num_d8
+       , a.L2_pay_sum_d8
+       , a.L2_pay_user_num
+       , a.L2_pay_sum
+       , a.L2_pay_num
