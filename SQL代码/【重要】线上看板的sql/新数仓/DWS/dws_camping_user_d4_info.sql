@@ -696,7 +696,7 @@ FROM dws.dws_sale_camping_user_day_four a
               , special_id
               , app_name
          FROM dws.dws_src_ngx_parse_appname_dt
-         WHERE dt = '${datebuf}'
+         WHERE dt = DATE_SUB(CURRENT_DATE, 2)
          GROUP BY
              member_id
                 , special_id
