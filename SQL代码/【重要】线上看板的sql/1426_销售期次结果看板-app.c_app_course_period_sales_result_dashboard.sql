@@ -670,7 +670,7 @@ FROM result_final a
                          , emails
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
-                      AND report_id = '1423') pm
+                      AND report_id = '1426') pm
                    ON (pm.sale_department = '全部' OR a.department = pm.sale_department)
 
 GROUP BY a.d_date
