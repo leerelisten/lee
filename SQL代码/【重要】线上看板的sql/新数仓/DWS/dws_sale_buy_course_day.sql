@@ -2,8 +2,10 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_buy_course_day
 (
     `user_id`               string COMMENT '用户id',
     `owner_class`           string COMMENT '小鹅通id',
+    `conversion_stage`      string COMMENT '转化阶段',
     `pay_num`               decimal(22, 2) COMMENT '正价课订单总数',
     `pay_sum`               decimal(22, 2) COMMENT '正价课总GMV',
+    `refund_money`          decimal(22, 2) COMMENT '正价课总退款',
     `first_pay_time`        timestamp COMMENT '首次付款时间',
     `first_pay_num`         decimal(10, 2) COMMENT '首次下单订单数',
     `first_pay_sum`         decimal(22, 2) COMMENT '首次下单GMV',
@@ -17,6 +19,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_buy_course_day
 
 
 
+DROP TABLE IF EXISTS effective_order;
 CREATE TEMPORARY TABLE effective_order AS
 SELECT *
 FROM ods.ods_xiaoe_order_dt
@@ -28,21 +31,27 @@ WHERE dt = '${datebuf}'
   AND price > 0;
 
 
+DROP TABLE IF EXISTS total_buy;
 CREATE TEMPORARY TABLE total_buy AS
 SELECT od.user_id
      , od.owner_class
-     , SUM(pg.unit_pay_num) AS pay_num
-     , SUM(pg.unit_pay_sum) AS pay_sum
+     , MAX(xs.conversion_stage)   AS conversion_stage
+     , SUM(od.refund_money / 100) AS refund_money
+     , SUM(pg.unit_pay_num)       AS pay_num
+     , SUM(pg.unit_pay_sum)       AS pay_sum
 FROM dw.dws_xiaoe_periods_goods_day pg
          INNER JOIN
      effective_order od
      ON od.resource_id = pg.xe_id
+         LEFT JOIN
+     dwd.dwd_xiaoe_special xs
+     ON od.resource_id = xs.special_id
 WHERE pg.xe_id IS NOT NULL
 GROUP BY od.user_id
        , od.owner_class;
 
 
-
+DROP TABLE IF EXISTS first_buy;
 CREATE TEMPORARY TABLE first_buy AS
 SELECT user_id
      , owner_class
@@ -79,8 +88,10 @@ WHERE rnum = 1;
 INSERT OVERWRITE TABLE dws.dws_sale_buy_course_day PARTITION (dt = '${datebuf}')
 SELECT tb.user_id
      , tb.owner_class
+     , tb.conversion_stage
      , tb.pay_num
      , tb.pay_sum
+     , tb.refund_money
      , fb.first_pay_time
      , fb.first_pay_num
      , fb.first_pay_sum
@@ -92,6 +103,3 @@ FROM total_buy tb
      first_buy fb
      ON tb.user_id = fb.user_id
          AND tb.owner_class = fb.owner_class;
-
-
-

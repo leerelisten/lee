@@ -9,7 +9,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_base_data_center
     short_name           string COMMENT '缩写名称',
     parent_platform      string COMMENT '版位归属渠道',
     remark               string COMMENT '备注',
-    create_time          string COMMENT '创建时间'
+    create_time          string COMMENT '创建时间',
+    permission           STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-小糖乐学数据中心'
     PARTITIONED BY (dt STRING)
@@ -25,7 +26,25 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 SET hive.execution.engine = tez;
-INSERT OVERWRITE TABLE app.c_app_course_base_data_center PARTITION(dt = '${datebuf}')
+
+-- 权限临时表
+DROP TABLE IF EXISTS pm;
+CREATE TEMPORARY TABLE pm AS
+SELECT    is_abroad
+         , cat
+         , platform_name
+         , pos
+         , ad_department
+         , sale_department
+         , sop_type
+         , emails
+FROM dws.dws_report_permission_day
+WHERE dt = '${datebuf}'
+AND report_id = '1441';
+
+
+DROP TABLE IF EXISTS final_result;
+CREATE TEMPORARY TABLE final_result AS
 SELECT  '${datebuf}' as d_date
           ,CASE WHEN a.type = 'agent' THEN '代理'
              WHEN a.type = 'category' THEN '品类'
@@ -44,3 +63,27 @@ FROM ods.ods_place_config a
 LEFT JOIN ods.ods_place_config b
 ON a.parent_name = b.full_name
 where a.type not in ('area')
+;
+
+INSERT OVERWRITE TABLE app.c_app_course_base_data_center PARTITION(dt = '${datebuf}')
+SELECT   d_date
+       , type
+       , full_name
+       , long_name
+       , short_name
+       , parent_platform
+       , remark
+       , create_time
+       , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM final_result
+    -- 先笛卡尔积 后续再处理
+    LEFT JOIN pm
+        ON 1 = 1
+GROUP BY  d_date
+        , type
+        , full_name
+        , long_name
+        , short_name
+        , parent_platform
+        , remark
+        , create_time

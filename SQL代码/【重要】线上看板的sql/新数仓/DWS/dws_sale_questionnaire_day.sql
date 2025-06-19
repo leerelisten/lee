@@ -65,4 +65,5 @@ FROM dwd.dwd_xiaoe_info_collect t2
          AND SPLIT(t2.user_id, '_')[1] = xm.id
          LEFT JOIN
      dw.tdlive_dim_place_city t3
-     ON t2.address = t3.address;
+     ON t2.address = t3.address
+WHERE t2.cat IS NOT NULL;
