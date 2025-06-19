@@ -1,6 +1,6 @@
 SET mapred.job.name="c_app_sanzhuan_hrbp_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_sanzhuan_hrbp_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_sanzhuan_hrbp_dashboard
 (
     d_date            STRING COMMENT '日期',    
     grouptype         STRING COMMENT '分组类型',
@@ -12,7 +12,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_sanzhuan_hrbp_dashboard
     pay_num_out          INT COMMENT '转化期外成单数(单)',
     pay_sum            FLOAT COMMENT '结课GMV(元)',
     pay_sum_out        FLOAT COMMENT '结课外GMV(元)',
-    pay_sum_all        FLOAT COMMENT '总GMV(元)'
+    pay_sum_all        FLOAT COMMENT '总GMV(元)',
+    permission         STRING COMMENT '权限用户'
 )
     COMMENT '二转期次销售结果报表'
     PARTITIONED BY (dt STRING)
@@ -234,37 +235,64 @@ from users a
                    on a.title = b.title and a.class_sales_id = b.owner_id;
 
 -- 结果
+DROP TABLE IF EXISTS result_v1;
+CREATE TEMPORARY TABLE result_v1 AS
+SELECT '${datebuf}'                               AS d_date
+        ,
+       CASE GROUPING__ID
+           WHEN 1 THEN '1_期次'
+           WHEN 0 THEN '2_期次x班主任'
+           END                                    AS grouptype,
+       title,
+       name,
+       SUM(user_num)                              AS user_num,
+       SUM(pay_num)                               AS pay_num,
+       NVL(SUM(pay_num) / SUM(user_num) * 100, 0) AS convert_rate,
+       SUM(pay_num_1)                             AS pay_num_1,
+       SUM(pay_sum)                               AS pay_sum,
+       SUM(pay_sum_1)                             AS pay_sum_1,
+       SUM(pay_sum_all)                           AS pay_sum_all
+FROM detail
+GROUP BY title, name
+    GROUPING SETS (
+       (title)
+       , (title, name)
+    )
+;
+
+
+
 INSERT
     OVERWRITE
     TABLE app.c_app_sanzhuan_hrbp_dashboard
     PARTITION
     (dt = '${datebuf}')
-select '${datebuf}' AS d_date
-        ,
-       CASE GROUPING__ID
-           WHEN 1 THEN '1_期次'
-           WHEN 0 THEN '2_期次x班主任'
-           END      AS grouptype ,title, name,
-       sum(user_num),
-       sum(pay_num),
-       nvl(sum(pay_num)/sum(user_num) * 100, 0) as convert_rate,
-       sum(pay_num_1),
-       sum(pay_sum),
-       sum(pay_sum_1),
-       sum(pay_sum_all)
-from detail
-group by title, name
-    GROUPING SETS (
-       (title)
-       , (title, name)
-    )
 
-
-
-
-
-
-
+SELECT a.d_date
+     , a.grouptype
+     , a.title
+     , a.name
+     , a.user_num
+     , a.pay_num
+     , a.convert_rate
+     , a.pay_num_1
+     , a.pay_sum
+     , a.pay_sum_1
+     , a.pay_sum_all
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM result_v1 a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1436') pm
+                      on 1=1
 
 
 
