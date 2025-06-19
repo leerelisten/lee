@@ -485,10 +485,10 @@ SELECT '${datebuf}'                                 AS d_date
            WHEN (2period_R_Squared / 2period_goal_R_Squared) >= 1.2 THEN 'S'
            WHEN (2period_R_Squared / 2period_goal_R_Squared) >= 0.9 THEN 'A'
            WHEN (2period_R_Squared / 2period_goal_R_Squared) >= 0.55 THEN 'B'
-           ELSE 'C' END                             AS sale_level
+           ELSE 'C' END                             AS sales_level
      , (2period_R_Squared / 2period_goal_R_Squared) AS R_value_reach_rate
-     , 2period_R_Squared
-     , 2period_goal_R_Squared
+     , 2period_R_Squared as avg_period_r_squared
+     , 2period_goal_R_Squared as avg_period_goal_r_squared
      , user_num
      , pay_user_num_d4
      , pay_num_D4
