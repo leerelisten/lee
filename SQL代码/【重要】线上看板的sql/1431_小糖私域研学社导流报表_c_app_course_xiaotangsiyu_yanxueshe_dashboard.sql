@@ -14,7 +14,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_yanxueshe_dash
     pay_num         float COMMENT '订单数(单)',
     pay_sum         float COMMENT '营收(元)',
     conv_rate       float COMMENT '转化率=订单数/有效例子数(%)',
-    user_efficiency float COMMENT '人效=营收/有效例子数(元/人)'
+    user_efficiency float COMMENT '人效=营收/有效例子数(元/人)',
+    permission      STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-小糖私域研学社导流报表'
     PARTITIONED BY (dt STRING)

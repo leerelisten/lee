@@ -11,7 +11,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_revenue_dashbo
     course          string COMMENT '课程',
     pay_num         float COMMENT '订单数(单)',
     pay_sum         float COMMENT '营收(元)',
-    refund_sum      float COMMENT '退款(元)'
+    refund_sum      float COMMENT '退款(元)',
+    permission      STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-小糖私域营收报表'
     PARTITIONED BY (dt STRING)
