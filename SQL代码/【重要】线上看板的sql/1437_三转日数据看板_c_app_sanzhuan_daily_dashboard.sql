@@ -293,3 +293,21 @@ from detail a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1437') pm
                    on 1=1
+GROUP BY
+        a.title
+        ,a.name
+        ,a.user_num
+        ,a.pay_date
+        ,a.pay_num1
+        ,a.pay_num2
+        ,a.pay_num3
+        ,a.pay_all
+        ,a.conv_rate_day
+        ,a.gmv_day
+        ,a.pay_all_rolling
+        ,a.conv_rate_rolling
+        ,a.gmv_rolling
+        ,a.stu_num_rolling
+        ,a.pay_all_growth
+        ,a.conv_rate_day_growth
+        ,a.gmv_day_growth

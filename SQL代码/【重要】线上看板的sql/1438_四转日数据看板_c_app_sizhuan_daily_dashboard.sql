@@ -348,3 +348,19 @@ from detail a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1438') pm
                    on 1=1
+GROUP BY
+        a.period
+        ,a.group_type
+        ,a.name
+        ,a.user_num
+        ,a.pay_date
+        ,a.pay_num
+        ,a.conv_rate_day
+        ,a.gmv_day
+        ,a.pay_all_rolling
+        ,a.conv_rate_rolling
+        ,a.gmv_rolling
+        ,a.stu_num_rolling
+        ,a.pay_all_growth
+        ,a.conv_rate_day_growth
+        ,a.gmv_day_growth

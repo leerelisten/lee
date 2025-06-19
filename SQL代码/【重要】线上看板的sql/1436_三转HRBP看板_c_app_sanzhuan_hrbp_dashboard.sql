@@ -293,6 +293,18 @@ FROM result_v1 a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1436') pm
                       on 1=1
+GROUP BY
+    a.d_date
+       , a.grouptype
+       , a.title
+       , a.name
+       , a.user_num
+       , a.pay_num
+       , a.convert_rate
+       , a.pay_num_1
+       , a.pay_sum
+       , a.pay_sum_1
+       , a.pay_sum_all
 
 
 
