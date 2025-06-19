@@ -1,6 +1,6 @@
 -- D4数据
 -- dwd_prcs_taiji_homework_info_dt  作业数量
--- dws.dws_src_ngx_parse_appname_dt app_name
+-- dws.dws_src_ngx_parse_appname app_name
 
 --这张是中间表
 CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day_four
@@ -695,8 +695,7 @@ FROM dws.dws_sale_camping_user_day_four a
          SELECT member_id
               , special_id
               , app_name
-         FROM dws.dws_src_ngx_parse_appname_dt
-         WHERE dt = DATE_SUB(CURRENT_DATE, 2)
+         FROM dws.dws_src_ngx_parse_appname
          GROUP BY
              member_id
                 , special_id
