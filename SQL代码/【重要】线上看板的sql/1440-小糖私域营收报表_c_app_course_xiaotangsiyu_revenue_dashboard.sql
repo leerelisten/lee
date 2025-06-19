@@ -318,6 +318,37 @@ GROUP BY CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)) -- 按月份分组
 
 
 INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_revenue_dashboard PARTITION(dt = '${datebuf}')
-SELECT
-*
-from result_data
+SELECT a.d_date1
+      ,a.dims
+      ,a.month_week
+      ,a.h5_id
+      ,a.title
+      ,a.pos
+      ,a.course
+      ,a.pay_num
+      ,a.pay_sum
+      ,a.refund_sum
+      ,CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+from result_data a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1440') pm
+                   ON (1=1)
+GROUP BY a.d_date1
+       ,a.dims
+       ,a.month_week
+       ,a.h5_id
+       ,a.title
+       ,a.pos
+       ,a.course
+       ,a.pay_num
+       ,a.pay_sum
+       ,a.refund_sum
