@@ -184,7 +184,7 @@ FROM result a
                          , sop_type
                          , emails
                     FROM dws.dws_report_permission_day
-                    WHERE dt = '2025-06-18'
+                    WHERE dt = '${datebuf}'
                       AND report_id = '1430') pm
                    ON (pm.cat = '全部' OR a.cat = pm.cat)
 GROUP BY a.d_date1
