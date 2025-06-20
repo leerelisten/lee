@@ -726,18 +726,18 @@ SELECT a.place_order_id
             TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
     , b.first_pay_sum, 0)                                                            AS pay_sum_D3
      , d4_coupon_type.flag                                                           AS d4_coupon_type --20250609 期次+ 用户关联领劵表
-     , NVL(g.is_interest, 0)                                                         AS is_interest
-     , NVL(g.is_influence, 0)                                                        AS is_influence
-     , NVL(g.sex, 0)                                                                 AS sex
-     , NVL(g.age, 0)                                                                 AS age
-     , NVL(g.city_level, 0)                                                          AS city_level
+     , NVL(g.is_interest, '未知')                                                    AS is_interest
+     , NVL(g.is_influence, '未知')                                                   AS is_influence
+     , NVL(g.sex, '未知')                                                            AS sex
+     , NVL(g.age, '未知')                                                            AS age
+     , NVL(g.city_level, '未知')                                                     AS city_level
      , NVL(h.pay_num_norefund, 0)                                                    AS pay_num_norefund
      , NVL(h.pay_sum_norefund, 0)                                                    AS pay_sum_norefund
      , NVL(h.pay_num_refund, 0)                                                      AS pay_num_refund
      , NVL(h.pay_sum_refund, 0)                                                      AS pay_sum_refund
      , f.repeat_time                                                                 AS camping_repeat_time
-     , app.app_name
-     , app.mobile_type
+     , NVL(app.app_name, '未知')                                                     AS app_name
+     , NVL(app.mobile_type, '未知')                                                  AS mobile_type
      , cls.acc_play_time                                                             AS current_class_time
      , cls.total_play_time                                                           AS historical_class_time
      , com.last_communication_time
@@ -750,15 +750,15 @@ SELECT a.place_order_id
      , buy.buy_time_cnt
      , buy.historical_payments
      , buy.max_stage
-     , g.address
-     , g.from_big_city
-     , g.work
-     , g.taiji_exp
-     , g.taiji_basic
-     , g.taiji_hope
-     , g.taiji_cause
-     , g.taiji_interest
-     , g.taiji_influence
+     , NVL(g.address, '未知')                                                        AS address
+     , NVL(g.from_big_city, '未知')                                                  AS from_big_city
+     , NVL(g.work, '未知')                                                           AS work
+     , NVL(g.taiji_exp, '未知')                                                      AS taiji_exp
+     , NVL(g.taiji_basic, '未知')                                                    AS taiji_basic
+     , NVL(g.taiji_hope, '未知')                                                     AS taiji_hope
+     , NVL(g.taiji_cause, '未知')                                                    AS taiji_cause
+     , NVL(g.taiji_interest, '未知')                                                 AS taiji_interest
+     , NVL(g.taiji_influence, '未知')                                                AS taiji_influence
      , hmk.d4_all_homework
      , hmk.d7_all_homework
 FROM (SELECT *
@@ -824,7 +824,7 @@ FROM (SELECT *
          LEFT JOIN d4_coupon_type -- 20250609 期次+ 用户关联领劵表
                    ON a.xe_id = d4_coupon_type.user_id
                        AND SUBSTR(a.goods_name, 2, 6) = d4_coupon_type.taji_date
-         LEFT JOIN (SELECT * FROM dwd.dwd_prcs_taiji_homework_info_dt WHERE dt = '${datebuf}') hmk
+         LEFT JOIN (SELECT * FROM dwd.dwd_prcs_taiji_homework_info_dt WHERE dt = DATE_SUB('${datebuf}', 1)) hmk
                    ON hmk.place_order_id = a.place_order_id
     -- 关联标签表：历史沟通频次
          LEFT JOIN
