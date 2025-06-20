@@ -12,7 +12,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_taiji_dashboar
     pay_num         float COMMENT '订单数(单)',
     pay_sum         float COMMENT '营收(元)',
     conv_rate       float COMMENT '转化率=订单数/有效例子数(%)',
-    user_efficiency float COMMENT '人效=营收/有效例子数(元/人)'
+    user_efficiency float COMMENT '人效=营收/有效例子数(元/人)',
+    permission      STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-小糖私域太极导流报表'
     PARTITIONED BY (dt STRING)
@@ -125,33 +126,69 @@ WITH user_info AS
                    when goods_name like '%五天焕新正位塑形瑜伽训练营%' then '五天焕新正位塑形瑜伽训练营'
               end)
 
+    ,result as
+    (SELECT '${datebuf}'                                                                                        AS d_date1
+         , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                  DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)) AS week
+         , h5_id
+         , title
+         , pos
+         , course
+         , SUM(user_num)                                                                                       AS user_num        --例子数
+         , SUM(pay_num)                                                                                        AS pay_num         --正价课订单数
+         , SUM(pay_sum)                                                                                        AS pay_sum         --正价课GMV
+         , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                                                          AS conv_rate       --转化率
+         , NVL(SUM(pay_sum) / SUM(user_num), 0)                                                                AS user_efficiency --人效
+    FROM mid
+    GROUP BY '${datebuf}'
+           , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
+           , h5_id
+           , title
+           , pos
+           , course)
+
 INSERT
-OVERWRITE
-TABLE
-app.c_app_course_xiaotangsiyu_taiji_dashboard
-PARTITION
+    OVERWRITE
+    TABLE
+    app.c_app_course_xiaotangsiyu_taiji_dashboard
+    PARTITION
 (
-dt = '${datebuf}'
+    dt = '${datebuf}'
 )
-SELECT '${datebuf}'                                                                                        AS d_date1
-     , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
-              DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)) AS week
-     , h5_id
-     , title
-     , pos
-     , course
-     , SUM(user_num)                                                                                       AS user_num        --例子数
-     , SUM(pay_num)                                                                                        AS pay_num         --正价课订单数
-     , SUM(pay_sum)                                                                                        AS pay_sum         --正价课GMV
-     , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                                                          AS conv_rate       --转化率
-     , NVL(SUM(pay_sum) / SUM(user_num), 0)                                                                AS user_efficiency --人效
-FROM mid
-GROUP BY '${datebuf}'
-       , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
-                DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
-       , h5_id
-       , title
-       , pos
-       , course
-
-
+select  a.d_date1
+     ,a.week
+     ,a.h5_id
+     ,a.title
+     ,a.pos
+     ,a.course
+     ,a.user_num
+     ,a.pay_num
+     ,a.pay_sum
+     ,a.conv_rate
+     ,a.user_efficiency
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM result a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '2025-06-18'
+                      AND report_id = '1430') pm
+                   ON (1=1)
+GROUP BY a.d_date1
+       ,a.week
+       ,a.h5_id
+       ,a.title
+       ,a.pos
+       ,a.course
+       ,a.user_num
+       ,a.pay_num
+       ,a.pay_sum
+       ,a.conv_rate
+       ,a.user_efficiency;

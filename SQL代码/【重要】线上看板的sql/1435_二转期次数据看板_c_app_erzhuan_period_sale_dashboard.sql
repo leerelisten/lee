@@ -11,7 +11,7 @@
 
 SET mapred.job.name="c_app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
 (
     goods_name         string COMMENT '期次名称',
     department         STRING COMMENT '部门',
@@ -318,13 +318,8 @@ GROUP BY goods_name
        , SPLIT(user_group, '_')[1]
        , sale_name;
 
-
-
-INSERT
-    OVERWRITE
-    TABLE app.c_app_erzhuan_period_sale_dashboard
-    PARTITION
-    (dt = '${datebuf}')
+drop TABLE IF EXISTS result_final;
+CREATE TEMPORARY TABLE result_final as
 SELECT goods_name
      , IF(raw_department = '教学服务部', department, raw_department)        AS department
      , IF(raw_department = '教学服务部', user_group, raw_user_group)        AS user_group
@@ -342,7 +337,63 @@ SELECT goods_name
      , lv2_pay_num - lv2_refund_num                                         AS toatal_pay_num
      , lv2_pay_sum - lv2_refund_sum                                         AS toatal_pay_sum
      , ROUND((lv2_pay_num - lv2_refund_num) / lv1_normal_user_num, 4) * 100 AS conv_rate
-     , CONCAT(
-        'fuchuanhong@tangdou.com,yinky@tangdou.com,zhangy@tangdou.com,lijiahang@tangdou.com,zhout@tangdou.com,wangdonglei@tangdou.com,zhengm@tangdou.com,tangwenqi@tangdou.com,liyifei@tangdou.com,kangbin@tangdou.com,shuchang@tangdou.com,wangxing@tangdou.com',
-        '')                                                                 AS permission
 FROM result;
+
+
+
+INSERT
+    OVERWRITE
+    TABLE app.c_app_erzhuan_period_sale_dashboard
+    PARTITION
+(dt = '${datebuf}')
+
+SELECT
+      a.goods_name
+    , a.department
+    , a.user_group
+    , a.sale_name
+    , a.lv1_all_user_num
+    , a.lv1_order_num
+    , a.lv1_delay_user_num
+    , a.lv1_refund_user_num
+    , a.lv1_refund_rate
+    , a.lv1_normal_user_num
+    , a.lv2_pay_num
+    , a.lv2_pay_sum
+    , a.lv2_refund_num
+    , a.lv2_refund_sum
+    , a.toatal_pay_num
+    , a.toatal_pay_sum
+    , a.conv_rate
+    , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+from result_final a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1435') pm
+                   ON (pm.sale_department = '全部' OR a.department = pm.sale_department)
+GROUP BY
+    a.goods_name
+       , a.department
+       , a.user_group
+       , a.sale_name
+       , a.lv1_all_user_num
+       , a.lv1_order_num
+       , a.lv1_delay_user_num
+       , a.lv1_refund_user_num
+       , a.lv1_refund_rate
+       , a.lv1_normal_user_num
+       , a.lv2_pay_num
+       , a.lv2_pay_sum
+       , a.lv2_refund_num
+       , a.lv2_refund_sum
+       , a.toatal_pay_num
+       , a.toatal_pay_sum
+       , a.conv_rate

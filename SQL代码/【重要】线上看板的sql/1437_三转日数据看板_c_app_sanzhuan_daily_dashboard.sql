@@ -1,6 +1,6 @@
 SET mapred.job.name="c_app_sanzhuan_daily_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_sanzhuan_daily_dashboard
+CREATE  TABLE IF NOT EXISTS app.c_app_sanzhuan_daily_dashboard
 (
     d_date              STRING COMMENT '数据日期',
     title               STRING COMMENT '期次',
@@ -19,7 +19,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_sanzhuan_daily_dashboard
     stu_num_rolling        INT COMMENT '学员数(个)',
     pay_all_growth         INT COMMENT '当日单数环比增长(单)',
     conv_rate_day_growth FLOAT COMMENT '当日转化率环比增长(%)',
-    gmv_day_growth       FLOAT COMMENT '当日GMV环比增长(元)'
+    gmv_day_growth       FLOAT COMMENT '当日GMV环比增长(元)',
+    permission         STRING COMMENT '权限用户'
 
 )
     COMMENT '三转日数据报表'
@@ -261,21 +262,52 @@ INSERT
     PARTITION
 (dt = '${datebuf}')
 select '${datebuf}' AS d_date
-     ,title
-     ,name
-     ,user_num
-     ,pay_date
-     ,pay_num1
-     ,pay_num2
-     ,pay_num3
-     ,pay_all
-     ,conv_rate_day
-     ,gmv_day
-     ,pay_all_rolling
-     ,conv_rate_rolling
-     ,gmv_rolling
-     ,stu_num_rolling
-     ,pay_all_growth
-     ,conv_rate_day_growth
-     ,gmv_day_growth
-from detail;
+     ,a.title
+     ,a.name
+     ,a.user_num
+     ,a.pay_date
+     ,a.pay_num1
+     ,a.pay_num2
+     ,a.pay_num3
+     ,a.pay_all
+     ,a.conv_rate_day
+     ,a.gmv_day
+     ,a.pay_all_rolling
+     ,a.conv_rate_rolling
+     ,a.gmv_rolling
+     ,a.stu_num_rolling
+     ,a.pay_all_growth
+     ,a.conv_rate_day_growth
+     ,a.gmv_day_growth
+     ,CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+from detail a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1437') pm
+                   on 1=1
+GROUP BY
+        a.title
+        ,a.name
+        ,a.user_num
+        ,a.pay_date
+        ,a.pay_num1
+        ,a.pay_num2
+        ,a.pay_num3
+        ,a.pay_all
+        ,a.conv_rate_day
+        ,a.gmv_day
+        ,a.pay_all_rolling
+        ,a.conv_rate_rolling
+        ,a.gmv_rolling
+        ,a.stu_num_rolling
+        ,a.pay_all_growth
+        ,a.conv_rate_day_growth
+        ,a.gmv_day_growth
