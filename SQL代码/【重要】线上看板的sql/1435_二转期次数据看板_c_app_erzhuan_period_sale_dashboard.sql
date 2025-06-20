@@ -11,9 +11,10 @@
 
 SET mapred.job.name="c_app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
-CREATE  TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
 (
     goods_name         string COMMENT '期次名称',
+    cat                string COMMENT '品类',
     department         STRING COMMENT '部门',
     user_group         STRING COMMENT '组',
     sale_name          STRING COMMENT '班主任',
@@ -37,7 +38,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
     COMMENT '二转期次销售结果报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_erzhuan_period_sale_dashboard';
 
@@ -49,32 +50,27 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
-
 --20250110  添加处理换号后数据
 DROP TABLE IF EXISTS different_phase;
 CREATE TEMPORARY TABLE different_phase AS
 --把换号号对应的期次不同的数据拿出来
-SELECT a.relate_member_id, -- 新会员ID
-       a.from_xiaoe_user_id,
-       a.special_id,
-       b.xiaoe_order_resource_id
-FROM (
-         SELECT relate_member_id, -- 新会员ID
-                member_id as xiaoe_member_id,  -- 老会员ID
-                from_xiaoe_user_id,
-                special_id
-         FROM dwd.dwd_crm_vip_change_account_record -- 换号表
-         WHERE dt = '${datebuf}'
-           AND reason NOT LIKE '%测试%'
-     ) a
+SELECT a.relate_member_id -- 新会员ID
+     , a.from_xiaoe_user_id
+     , a.special_id
+     , b.xiaoe_order_resource_id
+FROM (SELECT relate_member_id             -- 新会员ID
+           , member_id AS xiaoe_member_id -- 老会员ID
+           , from_xiaoe_user_id
+           , special_id
+      FROM dwd.dwd_crm_vip_change_account_record -- 换号表
+      WHERE dt = '${datebuf}'
+        AND reason NOT LIKE '%测试%') a
          LEFT JOIN
-     (
-         SELECT class_sales_id  -- 班主任id
-              , xiaoe_member_id -- 用户id
-              , xiaoe_order_resource_id
-              , class_id        -- 班级id
-         FROM ods.ods_xiaoe_vip_member
-     ) b
+     (SELECT class_sales_id  -- 班主任id
+           , xiaoe_member_id -- 用户id
+           , xiaoe_order_resource_id
+           , class_id        -- 班级id
+      FROM ods.ods_xiaoe_vip_member) b
      ON a.relate_member_id = b.xiaoe_member_id
 WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
 ;
@@ -89,18 +85,16 @@ SELECT relate_member_id
 FROM different_phase
 
 UNION ALL
-SELECT a.relate_member_id, -- 新会员ID
-       a.from_xiaoe_user_id,
-       a.special_id
-FROM (
-         SELECT relate_member_id, -- 新会员ID
-                member_id as xiaoe_member_id,  -- 老会员ID
-                from_xiaoe_user_id,
-                special_id
-         FROM dwd.dwd_crm_vip_change_account_record -- 换号表
-         WHERE dt = '${datebuf}'
-           AND reason NOT LIKE '%测试%'
-     ) a
+SELECT a.relate_member_id -- 新会员ID
+     , a.from_xiaoe_user_id
+     , a.special_id
+FROM (SELECT relate_member_id             -- 新会员ID
+           , member_id AS xiaoe_member_id -- 老会员ID
+           , from_xiaoe_user_id
+           , special_id
+      FROM dwd.dwd_crm_vip_change_account_record -- 换号表
+      WHERE dt = '${datebuf}'
+        AND reason NOT LIKE '%测试%') a
          LEFT JOIN different_phase b
                    ON a.relate_member_id = b.relate_member_id
 WHERE b.relate_member_id IS NULL
@@ -156,13 +150,12 @@ FROM (SELECT od.user_id
                    ON normal_user.member_id = vm.xiaoe_member_id AND
                       normal_user.resource_id = vm.xiaoe_order_resource_id
 --     排除掉换号后member_id  例子跟订单逻辑保持一致保留换号前做关联
-         left join change_account_data hh
+         LEFT JOIN change_account_data hh
                    ON normal_user.member_id = hh.relate_member_id
-                       and normal_user.resource_id = hh.special_id
+                       AND normal_user.resource_id = hh.special_id
 WHERE hh.relate_member_id IS NULL
-  and hh.special_id  is null
+  AND hh.special_id IS NULL
 ;
-
 
 
 
@@ -212,6 +205,7 @@ CREATE TEMPORARY TABLE erzhuan_order AS
 SELECT xc.type
      , xc.resource_id                    AS special_id
      , xc.title                          AS goods_name
+     , xs.cat
      , nm.member_id
      , nm.user_id
      , nm.is_delay
@@ -233,6 +227,9 @@ FROM (SELECT *
       WHERE type IN (12, 18)
         AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
          LEFT JOIN
+     dwd.dwd_xiaoe_special xs
+     ON xc.resource_id = xs.special_id
+         LEFT JOIN
      normal_member nm
      ON xc.resource_id = nm.special_id
          LEFT JOIN
@@ -244,40 +241,34 @@ FROM (SELECT *
                    ON ps.user_group = grp.id
     -- 2 购买炼气学员
          LEFT JOIN
-     (
-         SELECT
-             DISTINCT CASE
+     (SELECT DISTINCT CASE
                           WHEN hh.relate_member_id IS NOT NULL THEN hh.special_id
-                          ELSE a.owner_class END AS owner_class,
-                      CASE
+                          ELSE a.owner_class END AS owner_class
+                    , CASE
                           WHEN hh.relate_member_id IS NOT NULL THEN hh.from_xiaoe_user_id
                           ELSE a.user_id
-                          END                                                                            AS user_id,
-                      a.pay_time,
-                      a.price,
-                      a.resource_id,
-                      a.refund_created_at,
-                      a.refund_money
-         FROM (
-                  SELECT *
-                  FROM ods.ods_xiaoe_order_dt -- 订单表
-                  WHERE dt = '${datebuf}'
-                    AND resource_type IN (8, 100008)
-                    AND order_state IN (1, 10, 11)
-                    AND xiaoe_order_type != '开放API导入订单'
-                    AND price > 0
-              ) a
-                  LEFT JOIN ods.ods_xiaoe_member b
-                            ON a.user_id = b.xe_id
-                  LEFT JOIN (
-             SELECT relate_member_id, -- 新会员ID
-                    from_xiaoe_user_id,
-                    special_id
-             FROM change_account_data --换号数据
-         ) hh
-                            ON b.id = hh.relate_member_id
-                                and a.owner_class = hh.special_id
-    ) od
+             END                                 AS user_id
+                    , a.pay_time
+                    , a.price
+                    , a.resource_id
+                    , a.refund_created_at
+                    , a.refund_money
+      FROM (SELECT *
+            FROM ods.ods_xiaoe_order_dt -- 订单表
+            WHERE dt = '${datebuf}'
+              AND resource_type IN (8, 100008)
+              AND order_state IN (1, 10, 11)
+              AND xiaoe_order_type != '开放API导入订单'
+              AND price > 0) a
+               LEFT JOIN ods.ods_xiaoe_member b
+                         ON a.user_id = b.xe_id
+               LEFT JOIN (SELECT relate_member_id -- 新会员ID
+                               , from_xiaoe_user_id
+                               , special_id
+                          FROM change_account_data --换号数据
+      ) hh
+                         ON b.id = hh.relate_member_id
+                             AND a.owner_class = hh.special_id) od
      ON nm.special_id = od.owner_class
          AND nm.user_id = od.user_id
 WHERE nm.user_id IS NOT NULL;
@@ -287,6 +278,7 @@ WHERE nm.user_id IS NOT NULL;
 DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
 SELECT goods_name
+     , cat
      , department                                                              AS raw_department
      , user_group                                                              AS raw_user_group
      , SPLIT(user_group, '_')[0]                                               AS department
@@ -312,15 +304,17 @@ SELECT goods_name
 
 FROM erzhuan_order
 GROUP BY goods_name
+       , cat
        , department
        , user_group
        , SPLIT(user_group, '_')[0]
        , SPLIT(user_group, '_')[1]
        , sale_name;
 
-drop TABLE IF EXISTS result_final;
-CREATE TEMPORARY TABLE result_final as
+DROP TABLE IF EXISTS result_final;
+CREATE TEMPORARY TABLE result_final AS
 SELECT goods_name
+     , cat
      , IF(raw_department = '教学服务部', department, raw_department)        AS department
      , IF(raw_department = '教学服务部', user_group, raw_user_group)        AS user_group
      , sale_name
@@ -345,42 +339,44 @@ INSERT
     OVERWRITE
     TABLE app.c_app_erzhuan_period_sale_dashboard
     PARTITION
-(dt = '${datebuf}')
+    (dt = '${datebuf}')
 
-SELECT
-      a.goods_name
-    , a.department
-    , a.user_group
-    , a.sale_name
-    , a.lv1_all_user_num
-    , a.lv1_order_num
-    , a.lv1_delay_user_num
-    , a.lv1_refund_user_num
-    , a.lv1_refund_rate
-    , a.lv1_normal_user_num
-    , a.lv2_pay_num
-    , a.lv2_pay_sum
-    , a.lv2_refund_num
-    , a.lv2_refund_sum
-    , a.toatal_pay_num
-    , a.toatal_pay_sum
-    , a.conv_rate
-    , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
-from result_final a
-         LEFT JOIN (SELECT is_abroad
-                         , cat
-                         , platform_name
-                         , pos
-                         , ad_department
-                         , sale_department
-                         , sop_type
-                         , emails
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1435') pm
-                   ON (pm.sale_department = '全部' OR a.department = pm.sale_department)
-GROUP BY
-    a.goods_name
+SELECT a.goods_name
+     , a.cat
+     , a.department
+     , a.user_group
+     , a.sale_name
+     , a.lv1_all_user_num
+     , a.lv1_order_num
+     , a.lv1_delay_user_num
+     , a.lv1_refund_user_num
+     , a.lv1_refund_rate
+     , a.lv1_normal_user_num
+     , a.lv2_pay_num
+     , a.lv2_pay_sum
+     , a.lv2_refund_num
+     , a.lv2_refund_sum
+     , a.toatal_pay_num
+     , a.toatal_pay_sum
+     , a.conv_rate
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM result_final a
+         LEFT JOIN
+     (SELECT is_abroad
+           , cat
+           , platform_name
+           , pos
+           , ad_department
+           , sale_department
+           , sop_type
+           , emails
+      FROM dws.dws_report_permission_day
+      WHERE dt = '${datebuf}'
+        AND report_id = '1435') pm
+     ON (pm.sale_department = '全部' OR a.department = pm.sale_department)
+         AND (pm.cat = '全部' OR a.cat = pm.cat)
+GROUP BY a.cat
+       , a.goods_name
        , a.department
        , a.user_group
        , a.sale_name
