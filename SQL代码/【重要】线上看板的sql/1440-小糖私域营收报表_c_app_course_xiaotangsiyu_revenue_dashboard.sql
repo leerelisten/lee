@@ -1,10 +1,11 @@
 SET mapred.job.name="c_app_course_xiaotangsiyu_revenue_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_revenue_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_revenue_dashboard
 (
     d_date          string COMMENT '分区日期',
     dims            string COMMENT '时间维度(月/周)',
     month_week      string COMMENT '支付时间区间',
+    cat             string COMMENT '品类',
     h5_id           string COMMENT 'h5_id',
     title           string COMMENT '渠道来源',
     pos             string COMMENT '版位',
@@ -17,7 +18,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_revenue_dashbo
     COMMENT '培训主题数仓-小糖私域营收报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_xiaotangsiyu_revenue_dashboard';
 
@@ -85,6 +86,7 @@ WITH user_info AS
     )
    , mid AS
     (SELECT TO_DATE(pay_time) AS d_date  --取支付时间
+          , cat
           , pos
           , h5_id
           , title
@@ -106,6 +108,7 @@ WITH user_info AS
      FROM user_info
      WHERE pay_time <> ''
      GROUP BY TO_DATE(pay_time)
+            , cat
             , pos
             , h5_id
             , title
@@ -206,6 +209,7 @@ WITH user_info AS
 
    , mid AS
     (SELECT TO_DATE(refund_time) AS d_date --取退款支付时间
+          , cat
           , pos
           , h5_id
           , title
@@ -225,6 +229,7 @@ WITH user_info AS
      FROM user_info
      WHERE refund_time <> ''
      GROUP BY TO_DATE(refund_time)
+            , cat
             , pos
             , h5_id
             , title
@@ -248,6 +253,7 @@ FROM mid
 DROP TABLE merge_data;
 CREATE TEMPORARY TABLE merge_data AS
 SELECT NVL(a.d_date, rd.d_date) AS d_date
+     , NVL(a.cat,rd.cat) AS cat
      , NVL(a.pos, rd.pos)       AS pos
      , NVL(a.h5_id, rd.h5_id)   AS h5_id
      , NVL(a.title, rd.title)   AS title
@@ -271,6 +277,7 @@ SELECT '${datebuf}'          AS d_date1
      , NVL(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                   DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)),
            'ALL-汇总')         AS month_week
+     , NVL(cat,'ALL-汇总')     AS cat
      , NVL(h5_id, 'ALL-汇总')  AS h5_id
      , NVL(title, 'ALL-汇总')  AS title
      , NVL(pos, 'ALL-汇总')    AS pos
@@ -281,6 +288,7 @@ SELECT '${datebuf}'          AS d_date1
 FROM merge_data
 GROUP BY CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                 DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
+       , cat
        , h5_id
        , title
        , pos
@@ -288,7 +296,7 @@ GROUP BY CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE
     GROUPING SETS (
        (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
-       , h5_id, title, pos, course)
+       , cat, h5_id, title, pos, course)
        , (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                  DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
     )
@@ -298,6 +306,7 @@ UNION ALL
 SELECT '${datebuf}'                                                      AS d_date1
      , '月'                                                               AS dims
      , NVL(CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), 'ALL-汇总') AS month_week -- 月份范围
+     , NVL(cat,'ALL-汇总')                                             AS cat
      , NVL(h5_id, 'ALL-汇总')                                              AS h5_id
      , NVL(title, 'ALL-汇总')                                              AS title
      , NVL(pos, 'ALL-汇总')                                                AS pos
@@ -307,12 +316,13 @@ SELECT '${datebuf}'                                                      AS d_da
      , SUM(refund_sum)                                                   AS refund_sum
 FROM merge_data
 GROUP BY CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)) -- 按月份分组
+       , cat
        , h5_id
        , title
        , pos
        , course
     GROUPING SETS (
-       (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), h5_id, title, pos, course)
+       (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), cat,h5_id, title, pos, course)
        , (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)))
     )
 ;
@@ -322,6 +332,7 @@ INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_revenue_dashboard PARTITION
 SELECT a.d_date1
       ,a.dims
       ,a.month_week
+      ,a.cat
       ,a.h5_id
       ,a.title
       ,a.pos
@@ -342,10 +353,11 @@ from result_data a
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1440') pm
-                   ON (1=1)
+                   ON (pm.cat = '全部' OR a.cat = pm.cat)
 GROUP BY a.d_date1
        ,a.dims
        ,a.month_week
+       ,a.cat
        ,a.h5_id
        ,a.title
        ,a.pos

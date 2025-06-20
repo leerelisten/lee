@@ -1,9 +1,10 @@
 SET mapred.job.name="c_app_course_xiaotangsiyu_yanxueshe_dashboard#${datebuf}";
 USE app;
-CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_yanxueshe_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_yanxueshe_dashboard
 (
     d_date          string COMMENT '分区日期',
     week            string COMMENT '时间区间',
+    cat             string COMMENT '品类',
     h5_id           string COMMENT 'h5_id',
     title           string COMMENT '渠道来源',
     pos             string COMMENT '版位',
@@ -20,7 +21,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_yanxueshe_dash
     COMMENT '培训主题数仓-小糖私域研学社导流报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\t'
+        FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_xiaotangsiyu_yanxueshe_dashboard';
 
@@ -85,6 +86,7 @@ WITH user_info AS
 
    , mid AS
     (SELECT TO_DATE(created_at)                                                                 AS d_date
+          , cat
           , pos
           , h5_id
           , title
@@ -102,6 +104,7 @@ WITH user_info AS
                    0))                                                                          AS pay_sum
      FROM user_info
      GROUP BY TO_DATE(created_at)
+            , cat
             , pos
             , h5_id
             , title
@@ -115,6 +118,7 @@ WITH user_info AS
     (SELECT '${datebuf}'                                                                                        AS d_date1
          , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                   DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)) AS week
+         , cat
          , h5_id
          , title
          , pos
@@ -134,6 +138,7 @@ WITH user_info AS
     GROUP BY '${datebuf}'
            , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                     DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
+           , cat
            , h5_id
            , title
            , pos
@@ -147,6 +152,7 @@ PARTITION
 (dt = '${datebuf}')
 SELECT a.d_date1
     ,a.week
+    ,a.cat
     ,a.h5_id
     ,a.title
     ,a.pos
@@ -171,9 +177,10 @@ FROM result a
                     FROM dws.dws_report_permission_day
                     WHERE dt = '${datebuf}'
                       AND report_id = '1431') pm
-                   ON (1=1)
+                   ON (pm.cat = '全部' OR a.cat = pm.cat)
 GROUP BY a.d_date1
        ,a.week
+       ,a.cat
        ,a.h5_id
        ,a.title
        ,a.pos
