@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_waste_monitor_dashboard
     grouptype          STRING COMMENT '分组类型',
     cat                string COMMENT '分类',
     ad_department      STRING COMMENT '投放部门',
+    platform_name      STRING COMMENT '渠道',
+    pos                STRING COMMENT '版位',
     agent              STRING COMMENT '代理',
     if_sz              STRING COMMENT '是否深转',
     cost_id            STRING COMMENT '账户',
@@ -40,12 +42,15 @@ SELECT
      , ad_method                                                           -- 自投/代投
      , full_version_name                                                   -- 完整名称
      , d_cat
+     , d_platform
+     , d_pos
 FROM (SELECT *
            , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
       FROM dim.dim_place_costname) tmp
 WHERE rnum = 1
   and cost_id <> ''
 ;
+
 
 --深转账户信息
 
@@ -84,8 +89,10 @@ CREATE TEMPORARY TABLE cost_id_only AS
 SELECT  NVL(cat, '汇总') as cat
      , '汇总'                                                               AS date_month
      , d_date
-     , '11_日期x品类x投放部门x代理x是否深转x账号'                               AS grouptype
+     , '11_日期x品类x投放部门x渠道x版位x代理x是否深转x账号'                       AS grouptype
      , NVL(ad_department, '汇总')                                          AS ad_department
+     , NVL(platform_name, '汇总')                                          AS platform_name
+     , NVL(pos, '汇总')                                                    AS pos
      , NVL(operation_agent, '汇总')                                        AS operation_agent
      , NVL(if_sz, '汇总')                                                  AS if_sz
      , cost_id                                                            AS cost_id
@@ -103,6 +110,8 @@ FROM (
               , SUBSTR(t1.d_date, 1, 7)                                                                       AS date_month
               , t1.cost_id
               , t3.operation_agent
+              , t3.d_platform as platform_name
+              , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
@@ -130,6 +139,8 @@ FROM (
 GROUP BY NVL(cat, '汇总')
        , d_date
        , NVL(ad_department, '汇总')
+       ,NVL(platform_name, '汇总')
+       ,NVL(pos, '汇总')
        , NVL(operation_agent, '汇总')
        , NVL(if_sz, '汇总')
        , cost_id
@@ -143,18 +154,20 @@ SELECT NVL(cat, '汇总')                                                       
      , NVL(date_month, '汇总')                                                                   AS date_month
      , NVL(d_date, '汇总')                                                                       AS d_date
      , CASE GROUPING__ID
-           WHEN 15 THEN '1_月份x品类'
-           WHEN 11 THEN '2_月份x品类x投放部门'
-           WHEN 9 THEN '3_月份x品类x投放部门x代理'
-           WHEN 10 THEN '4_月份x品类x投放部门x是否深转'
-           WHEN 8 THEN '5_月份x品类x投放部门x代理x是否深转'
-           WHEN 23 THEN '6_日期x品类'
-           WHEN 19 THEN '7_日期x品类x投放部门'
-           WHEN 17 THEN '8_日期x品类x投放部门x代理'
-           WHEN 18 THEN '9_日期x品类x投放部门x是否深转'
-           WHEN 16 THEN '10_日期x品类x投放部门x代理x是否深转'
+           WHEN 63 THEN '1_月份x品类'
+           WHEN 35 THEN '2_月份x品类x投放部门x渠道x版位'
+           WHEN 33 THEN  '3_月份x品类x投放部门x渠道x版位x代理'
+           WHEN 34 THEN '4_月份x品类x投放部门x渠道x版位x是否深转'
+           WHEN 32 THEN  '5_月份x品类x投放部门x渠道x版位x代理x是否深转'
+           WHEN 95 THEN '6_日期x品类'
+           WHEN 67 THEN '7_日期x品类x投放部门x渠道x版位'
+           WHEN 65 THEN '8_日期x品类x投放部门x渠道x版位x代理'
+           WHEN 66 THEN '9_日期x品类x投放部门x渠道x版位x是否深转'
+           WHEN 64 THEN '10_日期x品类x投放部门x渠道x版位x代理x是否深转'
     END                                                                                        AS grouptype
      , NVL(ad_department, '汇总')                                                               AS ad_department
+     , NVL(platform_name, '汇总')                                                             AS platform_name
+     , NVL(pos, '汇总')                                                                       AS pos
      , NVL(operation_agent, '汇总')                                                             AS operation_agent
      , NVL(if_sz, '汇总')                                                                       AS if_sz
      , SUM(cost_real)                                                                          AS cost_real
@@ -171,6 +184,8 @@ FROM (
               , SUBSTR(t1.d_date, 1, 7)                                                                       AS date_month
               , t1.cost_id
               , t3.operation_agent
+              , t3.d_platform as platform_name
+              , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
@@ -199,22 +214,25 @@ GROUP BY cat
        , date_month
        , d_date
        , ad_department
+       , platform_name
+       , pos
        , operation_agent
        , if_sz
     GROUPING SETS (
-       (cat, date_month)                                          -- 0011111  31
-       , (cat, date_month, ad_department)                         -- 0010111  23
-       , (cat, date_month, ad_department, operation_agent)        -- 0010011  19
-       , (cat, date_month, ad_department, if_sz)                  -- 0010101  21
-       , (cat, date_month, ad_department, operation_agent, if_sz) -- 0010001  17
-       , (cat, d_date)                                            -- 0101111  47
-       , (cat, d_date, ad_department)                             -- 0100111  39
-       , (cat, d_date, ad_department, operation_agent)            -- 0100011  35
-       , (cat, d_date, ad_department, if_sz)                      -- 0100101  37
-       , (cat, d_date, ad_department, operation_agent, if_sz)     -- 0100001  33
+       (cat, date_month)                                                          -- 00111111 63
+       , (cat, date_month, ad_department,platform_name,pos)                         -- 00100011 35
+       , (cat, date_month, ad_department,platform_name,pos, operation_agent)        -- 00100001 33
+       , (cat, date_month, ad_department,platform_name,pos, if_sz)                  -- 00100010 34
+       , (cat, date_month, ad_department, platform_name,pos,operation_agent, if_sz) -- 00100000 32
+       , (cat, d_date)                                                              -- 01011111 95
+       , (cat, d_date, ad_department,platform_name,pos)                             -- 01000011 67
+       , (cat, d_date, ad_department,platform_name,pos, operation_agent)            -- 01000001 65
+       , (cat, d_date, ad_department,platform_name,pos, if_sz)                      -- 01000010 66
+       , (cat, d_date, ad_department,platform_name,pos, operation_agent, if_sz)     -- 01000000 64
 
     )
 ;
+
 
 
 --汇总账户粒度数据
@@ -226,6 +244,8 @@ SELECT
      ,d_date
      ,grouptype
      ,ad_department
+     ,platform_name
+     ,pos
      ,operation_agent
      ,if_sz
      ,'汇总'  as cost_id
@@ -243,6 +263,8 @@ SELECT
      ,d_date
      ,grouptype
      ,ad_department
+     ,platform_name
+     ,pos
      ,operation_agent
      ,if_sz
      ,cost_id
@@ -257,8 +279,6 @@ from cost_id_only
 ;
 
 
-
-
 DROP TABLE IF EXISTS ad_id_info;
 CREATE TEMPORARY TABLE ad_id_info AS
 --账户粒度
@@ -267,25 +287,27 @@ SELECT
      ,NVL(date_month, '汇总')                                                                   AS date_month
      , NVL(d_date, '汇总')                                                                       AS d_date
      , CASE GROUPING__ID
-           WHEN 31 THEN '1_月份x品类'
-           WHEN 23 THEN '2_月份x品类x投放部门'
-           WHEN 19 THEN  '3_月份x品类x投放部门x代理'
-           WHEN 21 THEN '4_月份x品类x投放部门x是否深转'
-           WHEN 17 THEN  '5_月份x品类x投放部门x代理x是否深转'
-           WHEN 47 THEN '6_日期x品类'
-           WHEN 39 THEN '7_日期x品类x投放部门'
-           WHEN 35 THEN '8_日期x品类x投放部门x代理'
-           WHEN 37 THEN '9_日期x品类x投放部门x是否深转'
-           WHEN 33 THEN '10_日期x品类x投放部门x代理x是否深转'
-           WHEN 32 THEN '11_日期x品类x投放部门x代理x是否深转x账号'
+           WHEN 127 THEN '1_月份x品类'
+           WHEN 71 THEN '2_月份x品类x投放部门x渠道x版位'
+           WHEN 67 THEN '3_月份x品类x投放部门x渠道x版位x代理'
+           WHEN 69 THEN '4_月份x品类x投放部门x渠道x版位x是否深转'
+           WHEN 65 THEN '5_月份x品类x投放部门x渠道x版位x代理x是否深转'
+           WHEN 191 THEN '6_日期x品类'
+           WHEN 135 THEN '7_日期x品类x投放部门x渠道x版位'
+           WHEN 131 THEN '8_日期x品类x投放部门x渠道x版位x代理'
+           WHEN 133 THEN '9_日期x品类x投放部门x渠道x版位x是否深转'
+           WHEN 129 THEN '10_日期x品类x投放部门x渠道x版位x代理x是否深转'
+           WHEN 128 THEN '11_日期x品类x投放部门x渠道x版位x代理x是否深转x账号'
 
-    END                                                                                        AS grouptype
+    END                                                                                         AS grouptype
      , NVL(ad_department, '汇总')                                                                AS ad_department
+     , NVL(platform_name, '汇总')                                                                AS platform_name
+     , NVL(pos, '汇总')                                                                          AS pos
      , NVL(operation_agent, '汇总')                                                              AS operation_agent
      , NVL(if_sz, '汇总')                                                                        AS if_sz
      , NVL(cost_id, '汇总')                                                                        AS cost_id
-     , SUM(cost_real)                                                                          AS cost_real
-     , SUM(IF(is_waste = 1, cost_real, 0))                                                     AS waste_cost
+     , SUM(cost_real)                                                                           AS cost_real
+     , SUM(IF(is_waste = 1, cost_real, 0))                                                      AS waste_cost
      , NVL(SUM(IF(is_waste = 1, cost_real, 0)) / SUM(cost_real) * 100, 0)                      AS waste_rate --空消耗占比
      , COUNT(DISTINCT ad_id)                                                                 AS ad_id_cnt
      , COUNT(DISTINCT IF(is_waste = 1, ad_id, NULL))                                         AS waste_ad_id_cnt
@@ -297,6 +319,8 @@ FROM (
               , t1.cost_id
               , t1.ad_id
               , t3.operation_agent
+              , t3.d_platform as platform_name
+              , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
               , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
@@ -327,21 +351,23 @@ GROUP BY cat
        , date_month
        , d_date
        , ad_department
+       , platform_name
+       , pos
        , operation_agent
        , if_sz
        , cost_id
     GROUPING SETS (
-       (cat, date_month)
-       , (cat, date_month, ad_department)
-       , (cat, date_month, ad_department, operation_agent)
-       , (cat, date_month, ad_department, if_sz)
-       , (cat, date_month, ad_department, operation_agent, if_sz)
-       , (cat, d_date)
-       , (cat, d_date, ad_department)
-       , (cat, d_date, ad_department, operation_agent)
-       , (cat, d_date, ad_department, if_sz)
-       , (cat, d_date, ad_department, operation_agent, if_sz) --010000
-       , (cat, d_date, ad_department, operation_agent, if_sz,cost_id) --010000
+       (cat, date_month)                                                                  --001111111 127
+       , (cat, date_month, ad_department,platform_name,pos)                                 --001000111 71
+       , (cat, date_month, ad_department,platform_name,pos, operation_agent)                --001000011 67
+       , (cat, date_month, ad_department,platform_name,pos, if_sz)                          --001000101 69
+       , (cat, date_month, ad_department, platform_name,pos,operation_agent, if_sz)         --001000001 65
+       , (cat, d_date)                                                                      --010111111 191
+       , (cat, d_date, ad_department,platform_name,pos)                                     --010000111 135
+       , (cat, d_date, ad_department,platform_name,pos, operation_agent)                    --010000011 131
+       , (cat, d_date, ad_department,platform_name,pos, if_sz)                              --010000101 133
+       , (cat, d_date, ad_department,platform_name,pos, operation_agent, if_sz)             --010000001 129
+       , (cat, d_date, ad_department,platform_name,pos, operation_agent, if_sz,cost_id)     --010000000 128
     )
 ;
 
@@ -353,12 +379,14 @@ GROUP BY cat
 drop TABLE IF EXISTS result_v1;
 CREATE TEMPORARY TABLE result_v1 as
 SELECT
-      '${datebuf}' as d_date
+    '${datebuf}' as d_date
      , a.date_month
      , a.d_date as date_id
      , a.grouptype
      , a.cat
      , a.ad_department
+     , a.platform_name
+     , a.pos
      , a.operation_agent as agent
      , a.if_sz
      , a.cost_id
@@ -384,6 +412,8 @@ FROM cost_id_all a
                        and a.operation_agent = b.operation_agent
                        and a.cat = b.cat
                        and a.cost_id = b.cost_id
+                       and a.platform_name = b.platform_name
+                       and a.pos = b.pos
 
 ;
 
@@ -396,6 +426,8 @@ SELECT
     ,a.grouptype
     ,a.cat
     ,a.ad_department
+    ,a.platform_name
+    ,a.pos
     ,a.agent
     ,a.if_sz
     ,a.cost_id
@@ -434,6 +466,8 @@ GROUP BY
        ,a.grouptype
        ,a.cat
        ,a.ad_department
+       ,a.platform_name
+       ,a.pos
        ,a.agent
        ,a.if_sz
        ,a.cost_id
