@@ -1,0 +1,126 @@
+{
+    "job": {
+        "setting": {
+            "speed": {
+                "channel": 20
+            },
+            "errorLimit": {
+                "record": 0,
+                "percentage": 0
+            }
+        },
+        "content": [
+            {
+                "reader": {
+                    "name": "mysqlreader",
+                    "parameter": {
+                        "username": "bigdata",
+                        "password": "bsZUE(=3XJDxR5L3",
+                        "column": [
+                            "id",
+                            "contact_id",
+                            "wx_tag_id",
+                            "creator_id",
+                            "created_at",
+                            "updated_at",
+                            "deleted_at"
+                        ],
+                        "connection": [
+                            {
+                                "table": [
+                                    "crm_contact_tags_00",
+                                    "crm_contact_tags_01",
+                                    "crm_contact_tags_02",
+                                    "crm_contact_tags_03",
+                                    "crm_contact_tags_04",
+                                    "crm_contact_tags_05",
+                                    "crm_contact_tags_06",
+                                    "crm_contact_tags_07",
+                                    "crm_contact_tags_08",
+                                    "crm_contact_tags_09",
+                                    "crm_contact_tags_10",
+                                    "crm_contact_tags_11",
+                                    "crm_contact_tags_12",
+                                    "crm_contact_tags_13",
+                                    "crm_contact_tags_14",
+                                    "crm_contact_tags_15",
+                                    "crm_contact_tags_16",
+                                    "crm_contact_tags_17",
+                                    "crm_contact_tags_18",
+                                    "crm_contact_tags_19",
+                                    "crm_contact_tags_20",
+                                    "crm_contact_tags_21",
+                                    "crm_contact_tags_22",
+                                    "crm_contact_tags_23",
+                                    "crm_contact_tags_24",
+                                    "crm_contact_tags_25",
+                                    "crm_contact_tags_26",
+                                    "crm_contact_tags_27",
+                                    "crm_contact_tags_28",
+                                    "crm_contact_tags_29",
+                                    "crm_contact_tags_30",
+                                    "crm_contact_tags_31",
+                                    "crm_contact_tags_32",
+                                    "crm_contact_tags_33",
+                                    "crm_contact_tags_34",
+                                    "crm_contact_tags_35",
+                                    "crm_contact_tags_36",
+                                    "crm_contact_tags_37",
+                                    "crm_contact_tags_38",
+                                    "crm_contact_tags_39",
+                                    "crm_contact_tags_40",
+                                    "crm_contact_tags_41",
+                                    "crm_contact_tags_42",
+                                    "crm_contact_tags_43",
+                                    "crm_contact_tags_44",
+                                    "crm_contact_tags_45",
+                                    "crm_contact_tags_46",
+                                    "crm_contact_tags_47",
+                                    "crm_contact_tags_48",
+                                    "crm_contact_tags_49",
+                                    "crm_contact_tags_50",
+                                    "crm_contact_tags_51",
+                                    "crm_contact_tags_52",
+                                    "crm_contact_tags_53",
+                                    "crm_contact_tags_54",
+                                    "crm_contact_tags_55",
+                                    "crm_contact_tags_56",
+                                    "crm_contact_tags_57",
+                                    "crm_contact_tags_58",
+                                    "crm_contact_tags_59",
+                                    "crm_contact_tags_60",
+                                    "crm_contact_tags_61",
+                                    "crm_contact_tags_62",
+                                    "crm_contact_tags_63"
+                                ],
+                                "jdbcUrl": [
+                                    "jdbc:mysql://10.10.189.212:3306/tdlive?tinyInt1isBit=false&useSSL=false&&allowLoadLocalInfile=false&autoDeserialize=false&allowLocalInfile=false&allowUrlInLocalInfile=false"
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "writer": {
+                    "name": "hdfswriter",
+                    "parameter": {
+                        "column": [
+                            { "name": "id", "type": "string" },
+                            { "name": "contact_id", "type": "string" },
+                            { "name": "wx_tag_id", "type": "string" },
+                            { "name": "creator_id", "type": "string" },
+                            { "name": "created_at", "type": "string" },
+                            { "name": "updated_at", "type": "string" },
+                            { "name": "deleted_at", "type": "string" }
+                        ],
+                        "defaultFS": "hdfs://${NameNode}:8020",
+                        "fieldDelimiter": "\u0001",
+                        "fileName": "crm_contact_tags",
+                        "fileType": "text",
+                        "path": "/wuhan_hive/warhouse/ods.db/crm_contact_tags",
+                        "writeMode": "truncate"
+                    }
+                }
+            }
+        ]
+    }
+}
