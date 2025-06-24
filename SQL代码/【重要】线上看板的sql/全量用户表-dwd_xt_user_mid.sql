@@ -662,8 +662,8 @@ FROM base_user_add_adid t1
                  , CONCAT(CAST(CASE
                                    WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                    ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
-                 , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY id DESC)                          row_1            --取更新后的最新一条
                  , sa.clean_name AS                                                                 h5_owner_name
+                 , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY h5.id DESC)                       row_1            --取更新后的最新一条
             FROM dim.dim_place_h5 h5
                      LEFT JOIN (SELECT full_name, long_name
                                 FROM ods.ods_place_config
