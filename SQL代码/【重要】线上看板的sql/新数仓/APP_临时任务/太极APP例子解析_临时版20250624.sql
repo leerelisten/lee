@@ -120,9 +120,14 @@ SELECT
            WHEN platform  RLIKE 'vivo'     THEN get_json_object(contents, '$.plan_id')
            WHEN platform  RLIKE 'oppo'     THEN get_json_object(contents, '$.plan_id')
            WHEN platform  RLIKE 'baidu'    THEN get_json_object(contents, '$.pid')
-           ELSE NVL(get_json_object(contents, '$.promotionid'),get_json_object(contents, '$.ad_id')
-               ,get_json_object(contents, '$.campaign_id'),get_json_object(contents, '$.campaignid')
-                ,get_json_object(contents, '$.plan_id'),get_json_object(contents, '$.pid'))
+           ELSE COALESCE(
+                    CAST(get_json_object(contents, '$.promotionid') AS STRING),
+                    CAST(get_json_object(contents, '$.ad_id') AS STRING),
+                    CAST(get_json_object(contents, '$.campaign_id') AS STRING),
+                    CAST(get_json_object(contents, '$.campaignid') AS STRING),
+                    CAST(get_json_object(contents, '$.plan_id') AS STRING),
+                    CAST(get_json_object(contents, '$.pid') AS STRING)
+                        )
      END  AS promotionid
      ,get_json_object(contents, '$.material_id') AS material_id
      ,created_at
