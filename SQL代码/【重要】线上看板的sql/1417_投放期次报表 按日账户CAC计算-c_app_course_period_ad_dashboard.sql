@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     platform_name        string COMMENT '渠道',
     pos                  string COMMENT '版位',
     h5_id                string COMMENT 'h5id',
+    h5_owner_name        string COMMENT 'h5归属人',
     price                string COMMENT '价格',
     link_type_v2         string COMMENT '链路类型(新)',
     mobile               string COMMENT '收集手机号',
@@ -107,13 +108,13 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
     pay_num_d3           int COMMENT 'D3正价课订单数(单)',
     pay_sum_d3           int COMMENT 'D3正价课GMV(元)',
-    roi_d3               decimal(10,6) COMMENT 'D3ROI',
+    roi_d3               decimal(10, 6) COMMENT 'D3ROI',
     pay_num_d6           int COMMENT 'D6正价课订单数(单)',
     pay_sum_d6           int COMMENT 'D6正价课GMV(元)',
-    roi_d6               decimal(10,6) COMMENT 'D6ROI',
+    roi_d6               decimal(10, 6) COMMENT 'D6ROI',
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10,6) COMMENT 'D10ROI',
+    roi_d10              decimal(10, 6) COMMENT 'D10ROI',
     permission           string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
@@ -146,15 +147,13 @@ CREATE TEMPORARY TABLE cost AS
 --抖音赔付数据
 DROP TABLE compensation;
 CREATE TEMPORARY TABLE compensation AS
-SELECT
-    advertiser_id as  account_id
-     ,start_date
-     ,end_date
-     ,compensate_amount as compensation_amount
-from dwd.dwd_douyin_compensate_amount
+SELECT advertiser_id     AS account_id
+     , start_date
+     , end_date
+     , compensate_amount AS compensation_amount
+FROM dwd.dwd_douyin_compensate_amount
 WHERE dt = '${datebuf}'
 ;
-
 
 
 
@@ -167,6 +166,7 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.department
           , a.user_group
           , a.h5_id
+          , a.h5_owner_name
           , a.pos
           , a.price
           , a.mobile
@@ -233,8 +233,8 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.pay_sum_D3
           , a.pay_num_D10
           , a.pay_sum_D10
-          ,a.is_old_user
-          ,a.is_old_user_30
+          , a.is_old_user
+          , a.is_old_user_30
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -262,27 +262,26 @@ CREATE TEMPORARY TABLE
 
 
 
-drop TABLE peifu1;
+DROP TABLE peifu1;
 CREATE TEMPORARY TABLE peifu1 AS
     (SELECT a.account_id
           , a.start_date
           , a.end_date
           , b.d_date
-          , sum(num) over (partition by a.account_id,a.start_date,a.end_date) as user_num
+          , SUM(num) OVER (PARTITION BY a.account_id,a.start_date,a.end_date) AS user_num
           , a.compensation_amount
      FROM compensation a
               LEFT JOIN user_num b
-                        ON a.account_id=b.cost_id2 AND a.start_date<=b.d_date and a.end_date>=b.d_date
-    );
+                        ON a.account_id = b.cost_id2 AND a.start_date <= b.d_date AND a.end_date >= b.d_date);
 
 
-drop TABLE peifu2;
+DROP TABLE peifu2;
 CREATE TEMPORARY TABLE peifu2 AS
-SELECT account_id as cost_id
+SELECT account_id                          AS cost_id
      , d_date
-     , sum(compensation_amount/user_num) as compensation_cac
+     , SUM(compensation_amount / user_num) AS compensation_cac
 FROM peifu1
-group by account_id,d_date
+GROUP BY account_id, d_date
 ;
 
 
@@ -306,6 +305,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.ad_department
              , a.platform_name
              , a.h5_id
+             , a.h5_owner_name
              , a.pos
              , a.mobile
              , a.price
@@ -339,7 +339,7 @@ CREATE TEMPORARY TABLE user_info AS
              -- 人为定义非标等渠道的消耗
              , COALESCE(a.cac, d.cac, 0)                                                     AS cac
              , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
-             , COALESCE(p.compensation_cac,0) as compensation_cac
+             , COALESCE(p.compensation_cac, 0)                                               AS compensation_cac
              , a.pay_num_D4
              , a.pay_sum_D4
              , a.pay_num_D5
@@ -364,14 +364,13 @@ CREATE TEMPORARY TABLE user_info AS
              , a.pay_sum_D6
              , a.pay_num_D10
              , a.pay_sum_D10
-             ,a.is_old_user
-             ,a.is_old_user_30
+             , a.is_old_user
+             , a.is_old_user_30
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
                                AND d.d_date = a.d_date
-                 left join peifu2 p ON a.d_date = p.d_date and a.cost_id2 = p.cost_id
-        );
+                 LEFT JOIN peifu2 p ON a.d_date = p.d_date AND a.cost_id2 = p.cost_id);
 
 CREATE TEMPORARY TABLE mid AS
     ( -- 按期次+投放属性聚合用户
@@ -386,13 +385,14 @@ CREATE TEMPORARY TABLE mid AS
              , user_info.mobile
              , user_info.pos
              , user_info.h5_id
+             , user_info.h5_owner_name
              , CONCAT('id_', cost_id)                                                             AS cost_id
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))                                                                         AS cost_real
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, compensation_cac,
-                      0))                                                                         AS compensation_cac --赔付
+                      0))                                                                         AS compensation_cac   --赔付
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
@@ -482,21 +482,21 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS ifok5
 
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user,
-                      0))                                                                    AS olduser_num        -- 老用户例子数
+                      0))                                                                         AS olduser_num        -- 老用户例子数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, is_old_user_30,
-                      0))                                                                    AS olduser_num30     -- 老用户例子数30
+                      0))                                                                         AS olduser_num30      -- 老用户例子数30
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D3,
-                      0))                                                                         AS pay_num_D3       -- D3正价课订单数
+                      0))                                                                         AS pay_num_D3         -- D3正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D3,
-                      0))                                                                         AS pay_sum_D3       -- D3正价课GMV
-            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D6,
-                      0))                                                                         AS pay_num_D6       -- D6正价课订单数
+                      0))                                                                         AS pay_sum_D3         -- D3正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D6,
+                      0))                                                                         AS pay_num_D6         -- D6正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D6,
-                      0))                                                                         AS pay_sum_D6       -- D6正价课GMV
-            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D10,
-                      0))                                                                         AS pay_num_D10       -- D10正价课订单数
+                      0))                                                                         AS pay_sum_D6         -- D6正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D10,
+                      0))                                                                         AS pay_num_D10        -- D10正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
-                      0))                                                                         AS pay_sum_D10       -- D10正价课GMV
+                      0))                                                                         AS pay_sum_D10        -- D10正价课GMV
         FROM user_info
         GROUP BY TO_DATE(user_info.created_at)
                , user_info.is_abroad
@@ -509,6 +509,7 @@ CREATE TEMPORARY TABLE mid AS
                , user_info.mobile
                , user_info.pos
                , user_info.h5_id
+               , user_info.h5_owner_name
                , CONCAT('id_', cost_id));
 
 
@@ -518,28 +519,30 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , is_abroad
           , goods_name
           , CASE GROUPING__ID
-                WHEN 255 THEN '1_海内外x期次x品类'
-                WHEN 127 THEN '2_海内外x期次x品类X投放部门'
-                WHEN 63  THEN '3_海内外x期次x品类x投放部门x渠道'
-                WHEN 31  THEN '4_海内外x期次x品类x投放部门x渠道x版位'
-                WHEN 15  THEN '5_海内外x期次x品类x投放部门x渠道x版位xh5_id'
-                WHEN 247 THEN '6_海内外x期次x品类x价格'
-                WHEN 23  THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格'
-                WHEN 19  THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路'
-                WHEN 17  THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号'
-                WHEN 16  THEN '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
-                WHEN 0  THEN '11_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户xh5_id'
+                WHEN 511 THEN '1_海内外x期次x品类' -- Binary: 000111111111
+                WHEN 255 THEN '2_海内外x期次x品类X投放部门' -- Binary: 000011111111
+                WHEN 127 THEN '3_海内外x期次x品类x投放部门x渠道' -- Binary: 000001111111
+                WHEN 63 THEN '4_海内外x期次x品类x投放部门x渠道x版位' -- Binary: 000000111111
+                WHEN 15 THEN '5_海内外x期次x品类x投放部门x渠道x版位xh5_idx归属人' -- Binary: 000000001111
+                WHEN 503 THEN '6_海内外x期次x品类x价格' -- Binary: 000111110111
+                WHEN 55 THEN '7_海内外x期次x品类x投放部门x渠道x版位x价格' -- Binary: 000000110111
+                WHEN 51 THEN '8_海内外x期次x品类x投放部门x渠道x版位x价格x新链路' -- Binary: 000000110011
+                WHEN 49 THEN '9_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号' -- Binary: 000000110001
+                WHEN 48 THEN '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户' -- Binary: 000000110000
+                WHEN 0
+                    THEN '11_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户xh5_idx归属人' -- Binary: 000000000000
             END                                                         AS grouptype
-          , NVL(cat, 'ALL-汇总')                                        AS cat           --20241125新增品类
+          , NVL(cat, 'ALL-汇总')                                        AS cat               --20241125新增品类
           , NVL(ad_department, 'ALL-汇总')                              AS ad_department
           , NVL(platform_name, 'ALL-汇总')                              AS platform_name
           , NVL(pos, 'ALL-汇总')                                        AS pos
           , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
+          , NVL(h5_owner_name, '未知')                                  AS h5_owner_name
           , NVL(price, 'ALL-汇总')                                      AS price
           , NVL(link_type_v2, 'ALL-汇总')                               AS link_type_v2
           , NVL(mobile, 'ALL-汇总')                                     AS mobile
           , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
-          , SUM(cost)                                                   AS cost
+          , SUM(COST)                                                   AS COST
           , SUM(cost_real)                                              AS cost_real
           , SUM(compensation_cac)                                       AS compensation_cost --赔付金额
           , SUM(submit_num)                                             AS submit_num
@@ -580,7 +583,7 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                    AS roi_D8
           , NVL(SUM(pay_sum_D9) / SUM(cost_real), 0)                    AS roi_D9
 
-          , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                    AS roi_D10
+          , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                   AS roi_D10
           , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)                   AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
@@ -627,25 +630,26 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
             , platform_name
             , pos
             , h5_id
+            , h5_owner_name
             , price
             , link_type_v2
             , mobile
             , cost_id
          GROUPING SETS (
-              (is_abroad, goods_name, cat)                                                         -- 00011111111
-            , (is_abroad, goods_name, cat, ad_department)                                          -- 00001111111
-            , (is_abroad, goods_name, cat, ad_department, platform_name)                           -- 00000111111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                      -- 00000011111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, h5_id)               -- 00000001111
-            , (is_abroad, goods_name, cat, price)                                                  -- 00011110111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)               -- 00000010111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2) -- 00000010011
+            (is_abroad, goods_name, cat)                                                            -- 00011111111
+            , (is_abroad, goods_name, cat, ad_department)                                           -- 00001111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name)                            -- 00000111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                       -- 00000011111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, h5_id, h5_owner_name) -- 00000001111
+            , (is_abroad, goods_name, cat, price)                                                   -- 00011110111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price)                -- 00000010111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2)  -- 00000010011
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2
-            , mobile)                                                                              -- 00000010001
+            , mobile)                                                                               -- 00000010001
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            , cost_id)                                                                             -- 00000010000
+            , cost_id)                                                                              -- 00000010000
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            , cost_id, h5_id)                                                                      -- 00000000000
+            , cost_id, h5_id, h5_owner_name)                                                        -- 00000000000
          ));
 
 
@@ -663,6 +667,7 @@ SELECT a.d_date
      , a.platform_name
      , a.pos
      , a.h5_id
+     , a.h5_owner_name
      , a.price
      , a.link_type_v2
      , a.mobile
@@ -765,93 +770,93 @@ FROM c_app_course_period_ad_dashboard_temp a
                        AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
 
 GROUP BY a.d_date
-     , a.is_abroad
-     , a.goods_name
-     , a.grouptype
-     , a.cat
-     , a.ad_department
-     , a.platform_name
-     , a.pos
-     , a.h5_id
-     , a.price
-     , a.link_type_v2
-     , a.mobile
-     , a.cost_id
-     , a.cost
-     , a.cost_real
-     , a.compensation_cost
-     , a.submit_num
-     , a.payment_num
-     , a.user_num
-     , a.wx_num
-     , a.collect_num
-     , a.get_ticket_num
-     , a.pay_num_D4
-     , a.pay_sum_D4
-     , a.roi_D4
-     , a.pay_num_D5
-     , a.pay_sum_D5
-     , a.pay_num_D7
-     , a.pay_sum_D7
-     , a.pay_num_D8
-     , a.pay_sum_D8
-     , a.pay_num_D9
-     , a.pay_sum_D9
-     , a.pay_num_D14
-     , a.pay_sum_D14
-     , a.pay_user_num
-     , a.pay999_user_num
-     , a.pay1980_user_num
-     , a.pay_num
-     , a.pay_sum
-     , a.roi_D5
-     , a.roi_D7
-     , a.roi_D8
-     , a.roi_D9
-     , a.roi_D14
-     , a.roi
-     , a.conv_rate
-     , a.cac
-     , a.wx_rate
-     , a.wx_active_rate
-     , a.collect_rate
-     , a.collect_active_rate
-     , a.get_ticket_rate
-     , a.get_ticket_conv_rate
-     , a.ifcome0_rate
-     , a.ifok0_rate
-     , a.ifcome1_rate
-     , a.ifok1_rate
-     , a.ifcome2_rate
-     , a.ifok2_rate
-     , a.ifcome3_rate
-     , a.ifok3_rate
-     , a.ifcome4_rate
-     , a.ifok4_rate
-     , a.ifcome5_rate
-     , a.ifok5_rate
-     , a.wx_active_num
-     , a.collect_active_num
-     , a.ifcome0
-     , a.ifok0
-     , a.ifcome1
-     , a.ifok1
-     , a.ifcome2
-     , a.ifok2
-     , a.ifcome3
-     , a.ifok3
-     , a.ifcome4
-     , a.ifok4
-     , a.ifcome5
-     , a.ifok5
-     , a.m_olduv_rate
-     , a.m_olduv_rate30
-     , a.pay_num_d3
-     , a.pay_sum_d3
-     , a.roi_d3
-     , a.pay_num_d6
-     , a.pay_sum_d6
-     , a.roi_d6
-     , a.pay_num_d10
-     , a.pay_sum_d10
-     , a.roi_d10
+       , a.is_abroad
+       , a.goods_name
+       , a.grouptype
+       , a.cat
+       , a.ad_department
+       , a.platform_name
+       , a.pos
+       , a.h5_id
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.cost_id
+       , a.cost
+       , a.cost_real
+       , a.compensation_cost
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.get_ticket_num
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.pay_num_D5
+       , a.pay_sum_D5
+       , a.pay_num_D7
+       , a.pay_sum_D7
+       , a.pay_num_D8
+       , a.pay_sum_D8
+       , a.pay_num_D9
+       , a.pay_sum_D9
+       , a.pay_num_D14
+       , a.pay_sum_D14
+       , a.pay_user_num
+       , a.pay999_user_num
+       , a.pay1980_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi_D5
+       , a.roi_D7
+       , a.roi_D8
+       , a.roi_D9
+       , a.roi_D14
+       , a.roi
+       , a.conv_rate
+       , a.cac
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.get_ticket_rate
+       , a.get_ticket_conv_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+       , a.pay_num_d3
+       , a.pay_sum_d3
+       , a.roi_d3
+       , a.pay_num_d6
+       , a.pay_sum_d6
+       , a.roi_d6
+       , a.pay_num_d10
+       , a.pay_sum_d10
+       , a.roi_d10

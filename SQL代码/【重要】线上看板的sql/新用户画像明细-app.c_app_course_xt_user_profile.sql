@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     is_get_ticket       string COMMENT '是否领券',
     xe_id               string COMMENT '小鹅通ID',
     h5_id               int COMMENT 'h5_id',
+    h5_owner_name       string COMMENT 'H5归属人',
     ad_department       string COMMENT '投放部门',        --20250313新增投放部门
     platform_name       string COMMENT '渠道名称',
     pos                 string COMMENT '版位',
@@ -67,6 +68,7 @@ SELECT TO_DATE(created_at)                                          AS d_date
      , is_get_ticket
      , xe_id
      , h5_id
+     , h5_owner_name
      , ad_department
      , platform_name
      , pos
@@ -121,6 +123,7 @@ SELECT t1.d_date
      , t1.is_get_ticket
      , t1.xe_id
      , t1.h5_id
+     , t1.h5_owner_name
      , t1.ad_department
      , t1.platform_name
      , t1.pos
@@ -132,7 +135,7 @@ SELECT t1.d_date
      , NVL(t3.pay_sum, 0)                      pay_sum
      , NVL(t2.collect_time, '未填写')          collect_time
      , NVL(t2.form_name, '未填写')             form_name
-     , NVL(t2.cat, '未填写')              form_cat
+     , NVL(t2.cat, '未填写')                   form_cat
      , NVL(t2.extra_original, '未填写')        extra_original
      , NVL(t2.sex, '未填写')                   sex
      , NVL(t2.address, '未填写')               address
