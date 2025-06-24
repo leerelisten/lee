@@ -12,6 +12,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_xt_user_profile_dashboard
     platform_name string COMMENT '渠道',
     pos           string COMMENT '版位',
     h5_id         string COMMENT 'h5_id',
+    h5_owner_name string COMMENT 'H5归属人',
     price         string COMMENT '价格',
     mobile        string COMMENT '手机号',
     link_type_v2  string COMMENT '链路',
@@ -43,47 +44,47 @@ SET mapreduce.reduce.memory.mb=2048;
 --由于数据量太大 只取最近6期的期次数据
 
 CREATE TEMPORARY TABLE c_app_course_xt_user_profile_ten_goods AS
-SELECT
-    d_date
-    ,cat
-    ,member_id
-    ,contact_ex_nickname
-    ,phone
-    ,goods_name
-    ,department
-    ,user_group
-    ,sales_name
-    ,cost_id
-    ,wx_rel_status
-    ,is_get_ticket
-    ,xe_id
-    ,h5_id
-    ,ad_department
-    ,platform_name
-    ,pos
-    ,price
-    ,mobile
-    ,link_type_v2
-    ,wx_add_time
-    ,pay_num
-    ,pay_sum
-    ,collect_time
-    ,form_name
-    ,form_cat
-    ,extra
-    ,sex
-    ,address
-    ,city_level
-    ,age
-    , case when goods_name like '%道门八段锦%' then age else age_level end as age_level
-    ,work
-    ,taiji_exp
-    ,taiji_basic
-    ,taiji_hope
-    ,taiji_cause
-    ,taiji_interest
-    ,taiji_influence
-    ,is_abroad
+SELECT d_date
+     , cat
+     , member_id
+     , contact_ex_nickname
+     , phone
+     , goods_name
+     , department
+     , user_group
+     , sales_name
+     , cost_id
+     , wx_rel_status
+     , is_get_ticket
+     , xe_id
+     , h5_id
+     , h5_owner_name
+     , ad_department
+     , platform_name
+     , pos
+     , price
+     , mobile
+     , link_type_v2
+     , wx_add_time
+     , pay_num
+     , pay_sum
+     , collect_time
+     , form_name
+     , form_cat
+     , extra
+     , sex
+     , address
+     , city_level
+     , age
+     , CASE WHEN goods_name LIKE '%道门八段锦%' THEN age ELSE age_level END AS age_level
+     , work
+     , taiji_exp
+     , taiji_basic
+     , taiji_hope
+     , taiji_cause
+     , taiji_interest
+     , taiji_influence
+     , is_abroad
 FROM app.c_app_course_xt_user_profile
 WHERE dt = '${datebuf}'
   AND goods_name <> ''
@@ -99,15 +100,15 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profile_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '性别'                                AS grouptype2
      , is_abroad
@@ -117,6 +118,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -133,7 +135,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -144,26 +146,28 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, sex)
        , (is_abroad, cat, goods_name, ad_department, platform_name, sex)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, sex)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, sex)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, sex)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, sex)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, sex)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, sex)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, sex)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile, sex)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, sex)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , sex)
     )
 UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '年龄层'                              AS grouptype2
      , is_abroad
@@ -173,6 +177,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -189,7 +194,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -200,26 +205,28 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, age_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, age_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, age_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, age_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, age_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, age_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, age_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, age_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, age_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile, age_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, age_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , age_level)
     )
 UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '城市等级'                            AS grouptype2
      , is_abroad
@@ -229,6 +236,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -245,7 +253,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -256,26 +264,28 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, city_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, city_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, city_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, city_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, city_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, city_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, city_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, city_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, city_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile, city_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, city_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , city_level)
     )
 UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '职业'                                AS grouptype2
      , is_abroad
@@ -285,6 +295,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -301,7 +312,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -312,26 +323,28 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, work)
        , (is_abroad, cat, goods_name, ad_department, platform_name, work)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, work)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, work)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, work)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, work)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, work)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, work)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, work)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile, work)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, work)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , work)
     )
 UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '报名历史'                            AS grouptype2
      , is_abroad
@@ -341,6 +354,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -357,7 +371,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -368,26 +382,28 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, taiji_exp)
        , (is_abroad, cat, goods_name, ad_department, platform_name, taiji_exp)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_exp)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, taiji_exp)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, taiji_exp)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, taiji_exp)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, taiji_exp)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_exp)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, taiji_exp)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile, taiji_exp)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, taiji_exp)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , taiji_exp)
     )
 UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '学习基础'                            AS grouptype2 --20241125 tangwenqi 修复瑜伽画像数据，由太极基础改为学习基础
      , is_abroad
@@ -397,6 +413,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -413,7 +430,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -424,26 +441,29 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, taiji_basic)
        , (is_abroad, cat, goods_name, ad_department, platform_name, taiji_basic)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_basic)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, taiji_basic)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, taiji_basic)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, taiji_basic)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, taiji_basic)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_basic)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, taiji_basic)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , taiji_basic)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, taiji_basic)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , taiji_basic)
     )
 UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '核心问题'                            AS grouptype2
      , is_abroad
@@ -453,6 +473,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -469,7 +490,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -480,26 +501,28 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, taiji_hope)
        , (is_abroad, cat, goods_name, ad_department, platform_name, taiji_hope)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_hope)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, taiji_hope)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, taiji_hope)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, taiji_hope)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, taiji_hope)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_hope)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, taiji_hope)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile, taiji_hope)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, taiji_hope)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , taiji_hope)
     )
 UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '学习原因'                            AS grouptype2
      , is_abroad
@@ -509,6 +532,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -525,7 +549,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -536,26 +560,29 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, taiji_cause)
        , (is_abroad, cat, goods_name, ad_department, platform_name, taiji_cause)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_cause)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, taiji_cause)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, taiji_cause)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, taiji_cause)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, taiji_cause)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_cause)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, taiji_cause)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , taiji_cause)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, taiji_cause)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , taiji_cause)
     )
 UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '兴趣度'                              AS grouptype2
      , is_abroad
@@ -565,6 +592,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -580,7 +608,7 @@ GROUP BY is_abroad, cat
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -591,27 +619,30 @@ GROUP BY is_abroad, cat
        , (is_abroad, cat, goods_name, taiji_interest)
        , (is_abroad, cat, goods_name, ad_department, platform_name, taiji_interest)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_interest)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, taiji_interest)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, taiji_interest)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, taiji_interest)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_interest)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, taiji_interest)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
        , taiji_interest)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2
+       , taiji_interest)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , taiji_interest)
     )
 UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 1022 THEN '1_海内外x品类'
-           WHEN 510 THEN '2_海内外x品类x期次'
-           WHEN 126 THEN '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 62 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
-           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
-           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格'
-           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号'
-           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路'
-           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx价格x手机号x链路x账户'
+           WHEN 2046 THEN '1_海内外x品类'
+           WHEN 1022 THEN '2_海内外x品类x期次'
+           WHEN 254 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 126 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 30 THEN '5_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人'
+           WHEN 14 THEN '6_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格'
+           WHEN 6 THEN '7_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号'
+           WHEN 2 THEN '8_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路'
+           WHEN 0 THEN '9_海内外x品类x期次x投放部门x渠道x版位xh5_idx归属人x价格x手机号x链路x账户'
     END                                      AS grouptype
      , '紧迫度'                              AS grouptype2
      , is_abroad
@@ -621,6 +652,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , price
      , mobile
      , link_type_v2
@@ -637,7 +669,7 @@ GROUP BY is_abroad
        , ad_department
        , platform_name
        , pos
-       , h5_id
+       , h5_id, h5_owner_name
        , price
        , mobile
        , link_type_v2
@@ -648,12 +680,15 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, taiji_influence)
        , (is_abroad, cat, goods_name, ad_department, platform_name, taiji_influence)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_influence)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, taiji_influence)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, taiji_influence)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, taiji_influence)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_influence)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, taiji_influence)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
        , taiji_influence)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, price, mobile, link_type_v2, cost_id
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2
+       , taiji_influence)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, price, mobile
+       , link_type_v2, cost_id
        , taiji_influence)
     )
 ;

@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     h5_id               string COMMENT 'H5ID',
+    h5_owner_name       string COMMENT 'H5归属人',
     price               string COMMENT '价格',
     link_type_v2        string COMMENT '链路类型(新)',
     mobile              string COMMENT '收集手机号',
@@ -17,7 +18,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     sucai_name          string COMMENT '素材名称',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
-    compensation_cost    float COMMENT '赔付金额(元)',
+    compensation_cost   float COMMENT '赔付金额(元)',
     submit_num          int COMMENT '表单填写例子数(个)',
     payment_num         int COMMENT '支付成功例子数(个)',
     user_num            int COMMENT '例子数(个)',
@@ -69,6 +70,7 @@ SELECT a.d_date
      , a.platform_name
      , a.pos
      , a.h5_id
+     , a.h5_owner_name
      , a.price
      , a.link_type_v2
      , a.mobile
@@ -109,7 +111,7 @@ SELECT a.d_date
      , a.m_olduv_rate
      , a.m_olduv_rate30
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
-     , a.d_date AS dt
+     , a.d_date                               AS dt
 FROM app.c_app_course_daily_live_dashboard a
          LEFT JOIN (SELECT is_abroad
                          , cat
@@ -135,6 +137,7 @@ GROUP BY a.d_date
        , a.platform_name
        , a.pos
        , a.h5_id
+       , a.h5_owner_name
        , a.price
        , a.link_type_v2
        , a.mobile
