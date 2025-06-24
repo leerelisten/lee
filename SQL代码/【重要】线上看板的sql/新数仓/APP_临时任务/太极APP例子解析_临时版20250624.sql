@@ -107,17 +107,23 @@ FROM temp.app_xinsi
 
 drop table if exists temp.app_xinsi_device_click;
 CREATE TABLE IF NOT EXISTS temp.app_xinsi_device_click AS
-SELECT oaid_md5, contents, promotionid, material_id, created_at,date_format(created_at,'yyyy-MM-dd') AS cdate
-FROM (
 SELECT
       oaid_md5
      ,contents
-     ,get_json_object(contents, '$.promotionid') AS promotionid
+     ,CASE WHEN platform  RLIKE 'gdt'      THEN get_json_object(contents, '$.adgroup_id')
+           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.promotion_id')
+           WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.campaign_id')
+           WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.ad_id')
+           WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.campaignid')
+           WHEN platform  RLIKE 'vivo'     THEN get_json_object(contents, '$.plan_id')
+           WHEN platform  RLIKE 'oppo'     THEN get_json_object(contents, '$.plan_id')
+           WHEN platform  RLIKE 'baidu'    THEN get_json_object(contents, '$.pid')
+           ELSE get_json_object(contents, '$.promotion_id')
+     END  AS promotionid
      ,get_json_object(contents, '$.material_id') AS material_id
      ,created_at
-    --  ,row_number() OVER (PARTITION BY oaid_md5 ORDER BY created_at) AS rn
-FROM ods.ods_ocpc_taiji_feedback )T
--- WHERE rn = 1
+FROM ods.ods_ocpc_taiji_feedback
+
 ;
 drop TABLE if exists temp.xinsi_app_add_adid;
 create TABLE if not exists temp.xinsi_app_add_adid AS
