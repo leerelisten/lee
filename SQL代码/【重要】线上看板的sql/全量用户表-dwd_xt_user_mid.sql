@@ -2,7 +2,7 @@
 
 SET mapred.job.name="dwd_xt_user_mid#${datebuf}";
 USE dw;
-CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid_temp
+CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
 (
     place_order_id      int COMMENT 'place_order_id',
     member_id           int COMMENT '用户ID',
@@ -1062,7 +1062,7 @@ FROM mid_v3 t1
 
 INSERT
     OVERWRITE
-    TABLE dw.dwd_xt_user_mid_temp
+    TABLE dw.dwd_xt_user_mid
 SELECT id                                                                     AS place_order_id
      , member_id
      , cat
