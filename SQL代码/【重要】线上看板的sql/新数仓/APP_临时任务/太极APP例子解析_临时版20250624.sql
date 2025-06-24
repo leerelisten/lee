@@ -110,8 +110,8 @@ drop table if exists temp.app_xinsi_device_click;
 CREATE TABLE IF NOT EXISTS temp.app_xinsi_device_click AS
 SELECT
        oaid_md5
-     , platform
-     ,contents
+     , platform AS from_platform
+     , contents
      ,CASE WHEN platform  RLIKE 'gdt'      THEN get_json_object(contents, '$.adgroup_id')
            WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.promotionid')
            WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.campaign_id')
