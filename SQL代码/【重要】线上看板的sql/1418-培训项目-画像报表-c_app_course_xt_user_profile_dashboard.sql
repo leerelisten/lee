@@ -704,6 +704,7 @@ SELECT a.d_date
      , a.platform_name
      , a.pos
      , a.h5_id
+     , a.h5_owner_name
      , a.price
      , a.mobile
      , a.link_type_v2
@@ -742,6 +743,7 @@ GROUP BY a.d_date
        , a.platform_name
        , a.pos
        , a.h5_id
+       , a.h5_owner_name
        , a.price
        , a.mobile
        , a.link_type_v2
