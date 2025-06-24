@@ -46,7 +46,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     d5_come_rate        float COMMENT 'D5到课率',
     d5_ok_rate          float COMMENT 'D5完课率',
     m_olduv_rate        float COMMENT '重复例子占比(%)',
-    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)'
+    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)',
+    permission          string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-直播日报表-重新分区'
     PARTITIONED BY (dt STRING)
@@ -60,6 +61,7 @@ SET hive.exec.dynamic.partition.mode = nonstrict;
 SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
+
 
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_live_dashboard_repartition PARTITION (dt)
@@ -177,5 +179,5 @@ GROUP BY a.d_date
        , a.d5_ok_rate
        , a.m_olduv_rate
        , a.m_olduv_rate30
-       , a.dt
+       , a.d_date
 
