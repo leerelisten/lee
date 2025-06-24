@@ -1,4 +1,7 @@
-show create TABLE dwd.dwd_taji_app_xt_user;
+-- 1、从例子端出发，从report_link中获取 device_id（设备ID）。
+-- 2、通过device_id，关联 taji_device（太极APP设备信息），获取OAID
+-- 3、MD5(OAID) 加密后关联ocpc_taiji_feedback  广告点击记录，获取点击记录，取成为例子时间最近的一条点击记录为末次归因,取计划ID、素材ID。PS:成为例子后用户还是会有点击广告的操作
+-- eg:用户A在，今天有10次点击记录，其成为例子时间为  12：00 ，那么会归因于成为例子最近的一条点击记录 11：59 分，解析其计划ID、素材ID
 CREATE TABLE IF NOT EXISTS `dwd.dwd_taji_app_xt_user`(
   `place_order_id` int COMMENT '订单id',
   `member_id` int COMMENT '用户ID',
