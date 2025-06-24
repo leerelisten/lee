@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profilestage_dashboard
     platform_name     string COMMENT '渠道',
     pos               string COMMENT '版位',
     h5_id             string COMMENT 'h5_id',
+    h5_owner_name     string COMMENT 'h5归属人',
     portrait          string COMMENT '属性',
     user_num          int COMMENT '例子数(个)',
     lv1_user_num      int COMMENT '一转学员数',
@@ -111,6 +112,7 @@ select   a.member_id
      , a.platform_name
      , a.pos
      , a.h5_id
+     , a.h5_owner_name
      , a.pay_num_norefund
      , a.pay_sum_norefund
      , nvl(b.rnum, 0) as mark
@@ -169,10 +171,10 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profilestage_dashboard_tmp AS
 --1.性别
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '性别'                                AS grouptype2
@@ -183,6 +185,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , sex                                   AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数 --过滤柔骨活血八段锦，柔骨活血八段锦不转炼气
@@ -217,22 +220,23 @@ GROUP BY  is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , sex
     GROUPING SETS (
-       (is_abroad, cat, sex)--00111110 62
-       , (is_abroad, cat, goods_name, sex)--00011110 30
-       , (is_abroad, cat, goods_name, ad_department, platform_name, sex)--00000110 6
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, sex) --00000010 2
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, sex) --00000000 0
+       (is_abroad, cat, sex)--001111110 126
+       , (is_abroad, cat, goods_name, sex)--000111110 62
+       , (is_abroad, cat, goods_name, ad_department, platform_name, sex)--000001110 14
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, sex) --000000110 6
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id,h5_owner_name, sex) --00000000 0
     )
 UNION ALL
 --2.年龄层
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '年龄层'                              AS grouptype2
@@ -243,6 +247,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , age_level                             AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -277,22 +282,23 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , age_level
     GROUPING SETS (
        (is_abroad, cat, age_level)
        , (is_abroad, cat, goods_name, age_level)--0011110
        , (is_abroad, cat, goods_name, ad_department, platform_name, age_level)--0000110
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, age_level) --0000010
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, age_level) --0000000
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, age_level) --0000000
     )
 UNION ALL
 --3.城市等级
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '城市等级'                            AS grouptype2
@@ -303,6 +309,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , city_level                            AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -337,22 +344,23 @@ GROUP BY  is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , city_level
     GROUPING SETS (
        (is_abroad, cat, city_level)
        , (is_abroad, cat, goods_name, city_level)--0011110
        , (is_abroad, cat, goods_name, ad_department, platform_name, city_level)--0000110
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, city_level) --0000010
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, city_level) --0000000
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, city_level) --0000000
     )
 UNION ALL
 -- 4.职业
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '职业'                                AS grouptype2
@@ -363,6 +371,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , work
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -397,22 +406,23 @@ GROUP BY  is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , work
     GROUPING SETS (
        (is_abroad, cat, work)
        , (is_abroad, cat, goods_name, work)--0011110
        , (is_abroad, cat, goods_name, ad_department, platform_name, work)--0000110
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, work) --0000010
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, work) --0000000
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, work) --0000000
     )
 UNION ALL
 -- 5.太极报名历史
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '报名历史'                            AS grouptype2
@@ -423,6 +433,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , taiji_exp                             AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -457,22 +468,23 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , taiji_exp
     GROUPING SETS (
        (is_abroad, cat, taiji_exp)
        , (is_abroad,cat,goods_name, taiji_exp)--0011110
        , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_exp)--0000110
        , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_exp) --0000010
-       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_exp) --0000000
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_exp) --0000000
     )
 UNION ALL
 -- 6.太极基础
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '学习基础'                            AS grouptype2 --20241125 tangwenqi 修复瑜伽画像数据，由太极基础改为学习基础
@@ -483,6 +495,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , taiji_basic                           AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -517,22 +530,23 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , taiji_basic
     GROUPING SETS (
        (is_abroad, cat, taiji_basic)
        , (is_abroad,cat,goods_name, taiji_basic)--0011110
        , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_basic)--0000110
        , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_basic) --0000010
-       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_basic) --0000000
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_basic) --0000000
     )
 UNION ALL
 -- 7.太极核心问题
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '核心问题'                            AS grouptype2
@@ -543,6 +557,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , taiji_hope                            AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -577,22 +592,23 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , taiji_hope
     GROUPING SETS (
        (is_abroad, cat, taiji_hope)
        , (is_abroad,cat,goods_name, taiji_hope)--0011110
        , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_hope)--0000110
        , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_hope) --0000010
-       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_hope) --0000000
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_hope) --0000000
     )
 UNION ALL
 -- 8.太极学习原因
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '学习原因'                            AS grouptype2
@@ -603,6 +619,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , taiji_cause                           AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -637,22 +654,23 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , taiji_cause
     GROUPING SETS (
        (is_abroad, cat, taiji_cause)
        , (is_abroad,cat,goods_name, taiji_cause)--0011110
        , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_cause)--0000110
        , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_cause) --0000010
-       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_cause) --0000000
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_cause) --0000000
     )
 UNION ALL
 -- 9.太极的兴趣度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '兴趣度'                              AS grouptype2
@@ -663,6 +681,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , taiji_interest                        AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -697,22 +716,23 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , taiji_interest
     GROUPING SETS (
        (is_abroad, cat, taiji_interest)
        , (is_abroad,cat,goods_name, taiji_interest)--0011110
        , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_interest)--0000110
        , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_interest) --0000010
-       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_interest) --0000000
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_interest) --0000000
     )
 UNION ALL
 -- 10.太极健康问题的紧迫度
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
-           WHEN 62 THEN '1_海内外x品类'
-           WHEN 30 THEN '2_海内外x品类x期次'
-           WHEN 6 THEN  '3_海内外x品类x期次x投放部门x渠道'
-           WHEN 2 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 126 THEN '1_海内外x品类'
+           WHEN 62 THEN '2_海内外x品类x期次'
+           WHEN 14 THEN  '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 6 THEN  '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 0 THEN  '5_海内外x品类x期次x投放部门x渠道x版位xh5_id'
     END                                      AS grouptype
      , '紧迫度'                              AS grouptype2
@@ -723,6 +743,7 @@ SELECT '${datebuf}'                          AS d_date
      , platform_name
      , pos
      , h5_id
+     , h5_owner_name
      , taiji_influence                       AS portrait
      , COUNT(1)                              AS user_num --有效例子数
      , SUM(if(lv1_pay_num>=0.5,1,0))            AS lv1_user_num --一转学员数
@@ -757,13 +778,14 @@ GROUP BY is_abroad
        , platform_name
        , pos
        , h5_id
+       , h5_owner_name
        , taiji_influence
     GROUPING SETS (
        (is_abroad, cat, taiji_influence)
        , (is_abroad,cat,goods_name, taiji_influence)--0011110
        , (is_abroad,cat,goods_name, ad_department, platform_name, taiji_influence)--0000110
        , (is_abroad,cat,goods_name, ad_department, platform_name, pos, taiji_influence) --0000010
-       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, taiji_influence) --0000000
+       , (is_abroad,cat,goods_name, ad_department, platform_name, pos, h5_id, h5_owner_name, taiji_influence) --0000000
     )
 ;
 
@@ -778,6 +800,7 @@ SELECT   a.d_date
         ,a.platform_name
         ,a.pos
         ,a.h5_id
+        ,a.h5_owner_name
         ,a.portrait
         ,a.user_num
         ,a.lv1_user_num
@@ -833,6 +856,7 @@ GROUP BY a.d_date
        ,a.platform_name
        ,a.pos
        ,a.h5_id
+       ,a.h5_owner_name
        ,a.portrait
        ,a.user_num
        ,a.lv1_user_num

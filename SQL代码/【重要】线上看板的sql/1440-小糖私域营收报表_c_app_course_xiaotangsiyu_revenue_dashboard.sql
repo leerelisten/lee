@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_revenue_dashboard
     month_week      string COMMENT '支付时间区间',
     cat             string COMMENT '品类',
     h5_id           string COMMENT 'h5_id',
+    h5_owner_name   string COMMENT 'h5归属人',
     title           string COMMENT '渠道来源',
     pos             string COMMENT '版位',
     course          string COMMENT '课程',
@@ -38,6 +39,7 @@ WITH user_info AS
              , a.platform
              , a.platform_name
              , a.h5_id
+             , a.h5_owner_name
              , c.title
              , a.p_source
              , a.pos
@@ -89,6 +91,7 @@ WITH user_info AS
           , cat
           , pos
           , h5_id
+          , h5_owner_name
           , title
           , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
                  when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
@@ -111,6 +114,7 @@ WITH user_info AS
             , cat
             , pos
             , h5_id
+            , h5_owner_name
             , title
             , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
                    when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
@@ -138,6 +142,7 @@ WITH user_info AS
              , a.platform
              , a.platform_name
              , a.h5_id
+             , a.h5_owner_name
              , c.title
              , a.p_source
              , a.pos
@@ -212,6 +217,7 @@ WITH user_info AS
           , cat
           , pos
           , h5_id
+          , h5_owner_name
           , title
           , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
                  when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
@@ -232,6 +238,7 @@ WITH user_info AS
             , cat
             , pos
             , h5_id
+            , h5_owner_name
             , title
             , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
                    when goods_name like '%气血能量瑜伽养生%' then '气血能量瑜伽养生训练营'
@@ -256,6 +263,7 @@ SELECT NVL(a.d_date, rd.d_date) AS d_date
      , NVL(a.cat,rd.cat) AS cat
      , NVL(a.pos, rd.pos)       AS pos
      , NVL(a.h5_id, rd.h5_id)   AS h5_id
+     , NVL(a.h5_owner_name, rd.h5_owner_name)   AS h5_owner_name
      , NVL(a.title, rd.title)   AS title
      , NVL(a.course, rd.course) AS course
      , NVL(pay_num, 0)          AS pay_num
@@ -279,6 +287,7 @@ SELECT '${datebuf}'          AS d_date1
            'ALL-汇总')         AS month_week
      , NVL(cat,'ALL-汇总')     AS cat
      , NVL(h5_id, 'ALL-汇总')  AS h5_id
+     , NVL(h5_owner_name, 'ALL-汇总')  AS h5_owner_name
      , NVL(title, 'ALL-汇总')  AS title
      , NVL(pos, 'ALL-汇总')    AS pos
      , NVL(course, 'ALL-汇总') AS course
@@ -290,13 +299,14 @@ GROUP BY CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE
                 DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
        , cat
        , h5_id
+       , h5_owner_name
        , title
        , pos
        , course
     GROUPING SETS (
        (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
-       , cat, h5_id, title, pos, course)
+       , cat, h5_id, h5_owner_name, title, pos, course)
        , (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                  DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
     )
@@ -308,6 +318,7 @@ SELECT '${datebuf}'                                                      AS d_da
      , NVL(CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), 'ALL-汇总') AS month_week -- 月份范围
      , NVL(cat,'ALL-汇总')                                             AS cat
      , NVL(h5_id, 'ALL-汇总')                                              AS h5_id
+     , NVL(h5_owner_name, 'ALL-汇总')                                      AS h5_owner_name
      , NVL(title, 'ALL-汇总')                                              AS title
      , NVL(pos, 'ALL-汇总')                                                AS pos
      , NVL(course, 'ALL-汇总')                                             AS course
@@ -318,11 +329,12 @@ FROM merge_data
 GROUP BY CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)) -- 按月份分组
        , cat
        , h5_id
+       , h5_owner_name
        , title
        , pos
        , course
     GROUPING SETS (
-       (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), cat,h5_id, title, pos, course)
+       (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), cat,h5_id,h5_owner_name,title, pos, course)
        , (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)))
     )
 ;
@@ -334,6 +346,7 @@ SELECT a.d_date1
       ,a.month_week
       ,a.cat
       ,a.h5_id
+      ,a.h5_owner_name
       ,a.title
       ,a.pos
       ,a.course
@@ -359,6 +372,7 @@ GROUP BY a.d_date1
        ,a.month_week
        ,a.cat
        ,a.h5_id
+       ,a.h5_owner_name
        ,a.title
        ,a.pos
        ,a.course

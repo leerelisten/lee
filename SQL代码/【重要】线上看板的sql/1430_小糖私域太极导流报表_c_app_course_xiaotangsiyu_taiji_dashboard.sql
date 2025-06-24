@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_taiji_dashboard
     week            string COMMENT '时间区间',
     cat             string COMMENT '品类',
     h5_id           string COMMENT 'h5_id',
+    h5_owner_name   string COMMENT 'h5归属人',
     title           string COMMENT '渠道来源',
     pos             string COMMENT '版位',
     course          string COMMENT '课程',
@@ -38,6 +39,7 @@ WITH user_info AS
              , a.platform
              , a.platform_name
              , a.h5_id
+             , a.h5_owner_name
              , c.title
              , a.p_source
              , a.pos
@@ -88,6 +90,7 @@ WITH user_info AS
           , cat
           , pos
           , h5_id
+          , h5_owner_name
           , title
           , goods_name
           , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
@@ -115,6 +118,7 @@ WITH user_info AS
             , cat
             , pos
             , h5_id
+            , h5_owner_name
             , title
             , goods_name
             , case when goods_name like '%武当秘传太极养生功%' then '武当秘传太极养生功训练营'
@@ -135,6 +139,7 @@ WITH user_info AS
                   DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)) AS week
          , cat
          , h5_id
+         , h5_owner_name
          , title
          , pos
          , course
@@ -149,6 +154,7 @@ WITH user_info AS
                     DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
            , cat
            , h5_id
+           , h5_owner_name
            , title
            , pos
            , course)
@@ -165,6 +171,7 @@ select  a.d_date1
      ,a.week
      ,a.cat
      ,a.h5_id
+     ,a.h5_owner_name
      ,a.title
      ,a.pos
      ,a.course
@@ -191,6 +198,7 @@ GROUP BY a.d_date1
        ,a.week
        ,a.cat
        ,a.h5_id
+       ,a.h5_owner_name
        ,a.title
        ,a.pos
        ,a.course
