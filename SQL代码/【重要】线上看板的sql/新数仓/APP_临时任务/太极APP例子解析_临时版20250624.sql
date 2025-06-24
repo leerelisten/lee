@@ -76,6 +76,7 @@ OUTPUTFORMAT
   'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
 ;
 
+SET mapred.job.name="dwd_taji_app_xt_user#${datebuf}";
 -- 太极APP所有例子，再此解析leads
 DROP TABLE IF EXISTS temp.app_xinsi;
 CREATE TABLE IF NOT EXISTS  temp.app_xinsi AS
