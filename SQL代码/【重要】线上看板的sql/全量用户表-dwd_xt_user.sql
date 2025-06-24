@@ -2,7 +2,7 @@
 
 SET mapred.job.name="dwd_xt_user#${datebuf}";
 USE dw;
-CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
+CREATE  TABLE IF NOT EXISTS dw.dwd_xt_user
 (
     place_order_id      int COMMENT 'place_order_id',
     member_id           int COMMENT '用户ID',
