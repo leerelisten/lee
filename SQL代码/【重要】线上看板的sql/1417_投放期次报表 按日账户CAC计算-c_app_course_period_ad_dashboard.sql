@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     platform_name        string COMMENT '渠道',
     pos                  string COMMENT '版位',
     h5_id                string COMMENT 'h5id',
-    h5_owner_name        string COMMENT 'H5归属人',
+    h5_owner_name        string COMMENT 'h5归属人',
     price                string COMMENT '价格',
     link_type_v2         string COMMENT '链路类型(新)',
     mobile               string COMMENT '收集手机号',

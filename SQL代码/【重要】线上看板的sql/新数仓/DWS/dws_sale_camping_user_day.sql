@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     department                      STRING COMMENT '部门',
     user_group                      STRING COMMENT '组',
     h5_id                           int COMMENT 'h5id',
-    h5_owner_name                   string COMMENT 'H5归属人',
+    h5_owner_name                   string COMMENT 'h5归属人',
     pos                             STRING COMMENT '版位',
     price                           STRING COMMENT '价格',
     mobile                          STRING COMMENT '手机手机号',
