@@ -109,10 +109,11 @@ FROM temp.taiji_app_leads
 drop table if exists temp.app_xinsi_device_click;
 CREATE TABLE IF NOT EXISTS temp.app_xinsi_device_click AS
 SELECT
-      oaid_md5
+       oaid_md5
+     , platform
      ,contents
      ,CASE WHEN platform  RLIKE 'gdt'      THEN get_json_object(contents, '$.adgroup_id')
-           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.promotion_id')
+           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.promotionid')
            WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.campaign_id')
            WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.ad_id')
            WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.campaignid')
