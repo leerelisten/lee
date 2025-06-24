@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     department                      STRING COMMENT '部门',
     user_group                      STRING COMMENT '组',
     h5_id                           int COMMENT 'h5id',
+    h5_owner_name                   string COMMENT 'H5归属人',
     pos                             STRING COMMENT '版位',
     price                           STRING COMMENT '价格',
     mobile                          STRING COMMENT '手机手机号',
@@ -260,6 +261,7 @@ SELECT a.place_order_id
      , a.department
      , a.user_group
      , a.h5_id
+     , a.h5_owner_name
      , CASE
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（瑜伽）'
            WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯视频号直播付费流'

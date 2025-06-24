@@ -4,13 +4,14 @@ SET mapred.job.name="dwd_xt_user#${datebuf}";
 USE dw;
 CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
 (
-    place_order_id     int   COMMENT 'place_order_id',
+    place_order_id      int COMMENT 'place_order_id',
     member_id           int COMMENT '用户ID',
     cat                 string COMMENT '品类',
     ad_department       string COMMENT '投放部门',
     platform            string COMMENT '渠道',
     platform_name       string COMMENT '渠道(中文)',
     h5_id               int COMMENT 'h5id',
+    h5_owner_name       string COMMENT 'H5归属人',
     p_source            string COMMENT '渠道编号',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -69,10 +70,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
 )
     COMMENT '培训业务-期次用户明细'
     PARTITIONED BY (dt STRING)
-    ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/olap/db/dwd_xt_user/';
+    STORED AS ORC;
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -98,170 +96,167 @@ SET hive.exec.parallel.thread.number=12;
 
 
 CREATE TEMPORARY TABLE add_costid AS
-SELECT  a.*
-      , CASE
-            WHEN b.cost_id IN (
-                --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
-                -- 24.11.23添加46500701
-                -- 25.3.18 添加57563973 57563977 57563982 57563985 57563991
-                                '51240623',
-                                '51240618',
-                                '49187018',
-                                '49187023',
-                                '49187033',
-                                '49187044',
-                                '49187048',
-                                '49187055',
-                                '49187063',
-                                '58028438',
-                                '58028429',
-                                '58028422',
-                                '56517598',
-                                '56517590',
-                                '58028413',
-                                '58028405',
-                                '57563973',
-                                '57563977',
-                                '57563982',
-                                '57563985',
-                                '57563991',
-                                '46500712',
-                                '46500718',
-                                '46500701',
-                                '51842463',
-                                '51842455',
-                                '49203184',
-                                '50841483',
-                                '50841487',
-                                '51829940',
-                                '51829945',
-                                '51829951',
-                                '51829957',
-                                '51829964',
-                                '49187070',
-                                '49187077',
-                                '49187087'
-                ) THEN 'ADQ账户不解析'
-            WHEN b.cost_id IS NULL THEN a.cost_id --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
-            ELSE b.cost_id END  cost_id2
-      , CASE
-            WHEN b.cost_id IN (
-                --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
-                -- 24.11.23添加46500701
-                -- 24.12.18 张惠晶：一颗豆子主体不能用了，更换成乐岁精彩
-                -- 25.3.18 添加57563973 57563977 57563982 57563985 57563991
-                                '51240623',
-                                '51240618',
-                                '49187018',
-                                '49187023',
-                                '49187033',
-                                '49187044',
-                                '49187048',
-                                '49187055',
-                                '49187063',
-                                '58028438',
-                                '58028429',
-                                '58028422',
-                                '56517598',
-                                '56517590',
-                                '58028413',
-                                '58028405',
-                                '57563973',
-                                '57563977',
-                                '57563982',
-                                '57563985',
-                                '57563991',
-                                '46500712',
-                                '46500718',
-                                '46500701',
-                                '51842463',
-                                '51842455',
-                                '49203184',
-                                '50841483',
-                                '50841487',
-                                '51829940',
-                                '51829945',
-                                '51829951',
-                                '51829957',
-                                '51829964',
-                                '49187070',
-                                '49187077',
-                                '49187087'
-                ) THEN 'ADQ账户不解析'
-            ELSE a.ad_id END    ad_id2
-      , CASE
-            WHEN b.cost_id IN (
-                --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
-                -- 24.11.23添加46500701
-                -- 24.12.18 张惠晶：一颗豆子主体不能用了，更换成乐岁精彩
-                -- 25.3.18 添加57563973 57563977 57563982 57563985 57563991
-                                '51240623',
-                                '51240618',
-                                '49187018',
-                                '49187023',
-                                '49187033',
-                                '49187044',
-                                '49187048',
-                                '49187055',
-                                '49187063',
-                                '58028438',
-                                '58028429',
-                                '58028422',
-                                '56517598',
-                                '56517590',
-                                '58028413',
-                                '58028405',
-                                '57563973',
-                                '57563977',
-                                '57563982',
-                                '57563985',
-                                '57563991',
-                                '46500712',
-                                '46500718',
-                                '46500701',
-                                '51842463',
-                                '51842455',
-                                '49203184',
-                                '50841483',
-                                '50841487',
-                                '51829940',
-                                '51829945',
-                                '51829951',
-                                '51829957',
-                                '51829964',
-                                '49187070',
-                                '49187077',
-                                '49187087'
-                ) THEN 'ADQ账户不解析'
-            ELSE a.sucai_id END sucai_id2
-      , COALESCE(a.country_code, c.areacode) AS country_code_1
+SELECT a.*
+     , CASE
+           WHEN b.cost_id IN (
+               --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+               -- 24.11.23添加46500701
+               -- 25.3.18 添加57563973 57563977 57563982 57563985 57563991
+                              '51240623',
+                              '51240618',
+                              '49187018',
+                              '49187023',
+                              '49187033',
+                              '49187044',
+                              '49187048',
+                              '49187055',
+                              '49187063',
+                              '58028438',
+                              '58028429',
+                              '58028422',
+                              '56517598',
+                              '56517590',
+                              '58028413',
+                              '58028405',
+                              '57563973',
+                              '57563977',
+                              '57563982',
+                              '57563985',
+                              '57563991',
+                              '46500712',
+                              '46500718',
+                              '46500701',
+                              '51842463',
+                              '51842455',
+                              '49203184',
+                              '50841483',
+                              '50841487',
+                              '51829940',
+                              '51829945',
+                              '51829951',
+                              '51829957',
+                              '51829964',
+                              '49187070',
+                              '49187077',
+                              '49187087'
+               ) THEN 'ADQ账户不解析'
+           WHEN b.cost_id IS NULL THEN a.cost_id --20250312 汤文奇 如果计划id无法解析直接取reportlink里的zh_id
+           ELSE b.cost_id END                  cost_id2
+     , CASE
+           WHEN b.cost_id IN (
+               --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+               -- 24.11.23添加46500701
+               -- 24.12.18 张惠晶：一颗豆子主体不能用了，更换成乐岁精彩
+               -- 25.3.18 添加57563973 57563977 57563982 57563985 57563991
+                              '51240623',
+                              '51240618',
+                              '49187018',
+                              '49187023',
+                              '49187033',
+                              '49187044',
+                              '49187048',
+                              '49187055',
+                              '49187063',
+                              '58028438',
+                              '58028429',
+                              '58028422',
+                              '56517598',
+                              '56517590',
+                              '58028413',
+                              '58028405',
+                              '57563973',
+                              '57563977',
+                              '57563982',
+                              '57563985',
+                              '57563991',
+                              '46500712',
+                              '46500718',
+                              '46500701',
+                              '51842463',
+                              '51842455',
+                              '49203184',
+                              '50841483',
+                              '50841487',
+                              '51829940',
+                              '51829945',
+                              '51829951',
+                              '51829957',
+                              '51829964',
+                              '49187070',
+                              '49187077',
+                              '49187087'
+               ) THEN 'ADQ账户不解析'
+           ELSE a.ad_id END                    ad_id2
+     , CASE
+           WHEN b.cost_id IN (
+               --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
+               -- 24.11.23添加46500701
+               -- 24.12.18 张惠晶：一颗豆子主体不能用了，更换成乐岁精彩
+               -- 25.3.18 添加57563973 57563977 57563982 57563985 57563991
+                              '51240623',
+                              '51240618',
+                              '49187018',
+                              '49187023',
+                              '49187033',
+                              '49187044',
+                              '49187048',
+                              '49187055',
+                              '49187063',
+                              '58028438',
+                              '58028429',
+                              '58028422',
+                              '56517598',
+                              '56517590',
+                              '58028413',
+                              '58028405',
+                              '57563973',
+                              '57563977',
+                              '57563982',
+                              '57563985',
+                              '57563991',
+                              '46500712',
+                              '46500718',
+                              '46500701',
+                              '51842463',
+                              '51842455',
+                              '49203184',
+                              '50841483',
+                              '50841487',
+                              '51829940',
+                              '51829945',
+                              '51829951',
+                              '51829957',
+                              '51829964',
+                              '49187070',
+                              '49187077',
+                              '49187087'
+               ) THEN 'ADQ账户不解析'
+           ELSE a.sucai_id END                 sucai_id2
+     , COALESCE(a.country_code, c.areacode) AS country_code_1
 FROM dw.dwd_xt_user_mid a
-LEFT JOIN (SELECT advertiser_id AS cost_id
-                , promotion_id  AS ad_id
-           FROM ods.ods_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
-           WHERE cdate <= '${datebuf}'
-           GROUP BY advertiser_id
-                  , promotion_id) b
-ON a.ad_id = b.ad_id
-LEFT JOIN ods.ods_place_order_detail c
-ON a.place_order_id = c.place_order_id;
+         LEFT JOIN (SELECT advertiser_id AS cost_id
+                         , promotion_id  AS ad_id
+                    FROM ods.ods_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
+                    WHERE cdate <= '${datebuf}'
+                    GROUP BY advertiser_id
+                           , promotion_id) b
+                   ON a.ad_id = b.ad_id
+         LEFT JOIN ods.ods_place_order_detail c
+                   ON a.place_order_id = c.place_order_id;
 
 INSERT
-OVERWRITE
-TABLE
-dw.dwd_xt_user
-PARTITION
-(
-dt = '${datebuf}'
-)
-SELECT
-    place_order_id
-     ,member_id
+    OVERWRITE
+    TABLE dw.dwd_xt_user
+    PARTITION
+    (dt = '${datebuf}')
+SELECT place_order_id
+     , member_id
      , cat
      , ad_department
      , platform
      , IF(platform_name = '' OR platform_name IS NULL, '其他', platform_name) AS platform_name
      , h5_id
+     , h5_owner_name
      , p_source
      , IF(pos = '' OR pos IS NULL, '其他', pos)                               AS pos
      , price
@@ -312,10 +307,5 @@ SELECT
      , extra
      , country_code_1
 FROM add_costid
---where member_status = 1
---and trade_state in ('SUCCESS','PREPARE')
---and sales_id > 0
--- and to_date(created_at) <= '2024-07-31'
---and to_date(created_at) >= '2024-08-20'
 ;
 DFS -touchz /olap/db/dwd_xt_user/dt=${datebuf}/_SUCCESS;

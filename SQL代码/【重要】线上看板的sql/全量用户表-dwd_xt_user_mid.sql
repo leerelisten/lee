@@ -2,7 +2,7 @@
 
 SET mapred.job.name="dwd_xt_user_mid#${datebuf}";
 USE dw;
-CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
+CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid_temp
 (
     place_order_id      int COMMENT 'place_order_id',
     member_id           int COMMENT '用户ID',
@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
     platform            string COMMENT '渠道',
     platform_name       string COMMENT '渠道(中文)',
     h5_id               int COMMENT 'h5id',
+    h5_owner_name       string COMMENT 'H5归属人',
     p_source            string COMMENT '渠道编号',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
@@ -68,10 +69,7 @@ CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
     country_code        string COMMENT '国家编码'
 )
     COMMENT '培训业务-期次用户明细-中间表'
-    ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/olap/db/dwd_xt_user_mid/';
+    STORED AS ORC;
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -339,6 +337,25 @@ FROM base_user t1
                    ON t1.unionid = t3.ex_unionid
 ;
 
+
+
+DROP TABLE IF EXISTS tencent_click;
+CREATE TEMPORARY TABLE tencent_click AS
+SELECT *
+FROM (SELECT click_id
+           , REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
+                            '')                                                 tx_sucai_id
+           , GET_JSON_OBJECT(report_link_json, '$.impression_id')               impression_id
+           , GET_JSON_OBJECT(report_link_json, '$.request_id')                  request_id
+           , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
+           , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
+      FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+      WHERE click_id IS NOT NULL
+        AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
+        AND platform = 'tencent') temp
+WHERE rank = 1;
+
+
 DROP TABLE IF EXISTS base_user_add_adid;
 CREATE TEMPORARY TABLE base_user_add_adid AS
     -- 补充百度、抖音的计划id，腾讯的计划id和素材id
@@ -460,43 +477,13 @@ FROM (SELECT *
       WHERE rank = 1) t2
      ON t1.bd_vid = t2.click_id
          LEFT JOIN
-     (SELECT *
-      FROM (SELECT click_id
-                 , REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
-                                  '')                                                 tx_sucai_id
-                 , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
-                 , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-            FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-            WHERE click_id IS NOT NULL
-              AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
-              AND platform = 'tencent') temp
-      WHERE rank = 1) t5
+     tencent_click t5
      ON t1.qz_gdt = t5.click_id
          LEFT JOIN
-     (SELECT *
-      FROM (SELECT REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
-                                  '')                                                 tx_sucai_id
-                 , GET_JSON_OBJECT(report_link_json, '$.impression_id')               impression_id
-                 , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
-                 , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-            FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-            WHERE click_id IS NOT NULL
-              AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
-              AND platform = 'tencent') temp
-      WHERE rank = 1) t3
+     tencent_click t3
      ON t3.impression_id = t1.gdt_vid
          LEFT JOIN
-     (SELECT *
-      FROM (SELECT REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
-                                  '')                                                 tx_sucai_id
-                 , GET_JSON_OBJECT(report_link_json, '$.request_id')                  request_id
-                 , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')                  tx_adid
-                 , ROW_NUMBER() OVER (PARTITION BY click_id ORDER BY created_at DESC) rank
-            FROM ods.ods_marketing_ad_click --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-            WHERE click_id IS NOT NULL
-              AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
-              AND platform = 'tencent') temp
-      WHERE rank = 1) t6
+     tencent_click t6
      ON t6.request_id = t1.gdt_vid
          LEFT JOIN
      (SELECT *
@@ -637,6 +624,7 @@ SELECT t1.id
      , t1.baidu_sucai_id
      , t1.dy_sucai_id
      , t2.ad_department
+     , t2.h5_owner_name
 FROM base_user_add_adid t1
          LEFT JOIN
      (SELECT h5_id
@@ -649,6 +637,7 @@ FROM base_user_add_adid t1
            , platform_name
            , mobile
            , price
+           , h5_owner_name    -- h5归属人
       FROM (SELECT h5_id
                  , category
                  , ad_department
@@ -674,6 +663,7 @@ FROM base_user_add_adid t1
                                    WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                    ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
                  , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY id DESC)                          row_1            --取更新后的最新一条
+                 , sa.clean_name AS                                                                 h5_owner_name
             FROM dim.dim_place_h5 h5
                      LEFT JOIN (SELECT full_name, long_name
                                 FROM ods.ods_place_config
@@ -684,6 +674,8 @@ FROM base_user_add_adid t1
                                 FROM ods.ods_place_config
                                 WHERE type = 'link_type') lt
                                ON h5.link_type = lt.full_name
+                     LEFT JOIN (SELECT id, clean_name FROM dwd.dwd_place_sales) sa
+                               ON h5.owner_uid = sa.id
             WHERE TO_DATE(updated_at) <= '${datebuf}') tt
       WHERE row_1 = 1) t2
      ON t1.h5_id = t2.h5_id
@@ -736,6 +728,7 @@ FROM (SELECT t1.id
            , t1.price
            , t1.mobile
            , t1.ad_department
+           , t1.h5_owner_name
            , CASE
                  WHEN t1.platform = 'douyin' AND t1.report_link LIKE '%promotionid%'
                      THEN
@@ -969,7 +962,7 @@ SELECT t1.*
                          FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(t1.goods_name, 2, 6), 'yyMMdd'), 'yyyy-MM-dd')) >= 3
                THEN '2是'
            ELSE '1否' END                                               is_get_ticket
-     , IF(t3.user_id IS NOT NULL, 1, 0)                                   ifcollect
+     , IF(t3.user_id IS NOT NULL, 1, 0)                                 ifcollect
      , NVL(IF(TRIM(t3.sex) = '', NULL, t3.sex), '未填写')               sex
      , NVL(t3.age, 0)                                                   age
      , NVL(IF(TRIM(t3.age_level) = '', NULL, t3.age_level), '未填写')   age_level
@@ -1069,7 +1062,7 @@ FROM mid_v3 t1
 
 INSERT
     OVERWRITE
-    TABLE dw.dwd_xt_user_mid
+    TABLE dw.dwd_xt_user_mid_temp
 SELECT id                                                                     AS place_order_id
      , member_id
      , cat
@@ -1077,6 +1070,7 @@ SELECT id                                                                     AS
      , platform
      , IF(platform_name = '' OR platform_name IS NULL, '其他', platform_name) AS platform_name
      , h5_id
+     , h5_owner_name
      , p_source
      , IF(pos = '' OR pos IS NULL, '其他', pos)                               AS pos
      , price
