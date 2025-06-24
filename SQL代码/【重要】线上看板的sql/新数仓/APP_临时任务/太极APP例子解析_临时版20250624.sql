@@ -78,22 +78,23 @@ OUTPUTFORMAT
 
 SET mapred.job.name="dwd_taji_app_xt_user#${datebuf}";
 -- 太极APP所有例子，再此解析leads
-DROP TABLE IF EXISTS temp.app_xinsi;
-CREATE TABLE IF NOT EXISTS  temp.app_xinsi AS
+DROP TABLE IF EXISTS temp.taiji_app_leads;
+CREATE TABLE IF NOT EXISTS  temp.taiji_app_leads AS
 select
 *
-FROM  dw.dwd_xt_user_mid
+FROM  dw.dwd_xt_user
 where platform ='taijixuetang'
 and cat ='太极'
+and dt ='${datebuf}'
 ;
 
 -- 设备device_id 和OAID对应关系，获取不为空的 MD5的（OAID）,做后续关联
 drop table if exists temp.app_xinsi_device_oaid;
 CREATE TABLE IF NOT EXISTS temp.app_xinsi_device_oaid AS
-SELECT app_xinsi.*
+SELECT taiji_app_leads.*
       ,REGEXP_EXTRACT(report_link, 'device_id=([^&]+)', 1) AS device_id
       ,device.oaid AS oaid
-FROM temp.app_xinsi
+FROM temp.taiji_app_leads
          LEFT JOIN (SELECT device_id
                          , max(oaid) AS oaid
                     FROM ods.ods_taiji_device device
