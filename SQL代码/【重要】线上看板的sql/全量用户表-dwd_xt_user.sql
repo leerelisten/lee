@@ -11,7 +11,7 @@ CREATE  TABLE IF NOT EXISTS dw.dwd_xt_user
     platform            string COMMENT '渠道',
     platform_name       string COMMENT '渠道(中文)',
     h5_id               int COMMENT 'h5id',
-    h5_owner_name       string COMMENT 'H5归属人',
+    h5_owner_name       string COMMENT 'h5归属人',
     p_source            string COMMENT '渠道编号',
     pos                 string COMMENT '版位',
     price               string COMMENT '价格',
