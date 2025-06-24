@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS `dwd.dwd_taji_app_xt_user`(
   `platform` string COMMENT '渠道',
   `platform_name` string COMMENT '渠道（中文）',
   `h5_id` int COMMENT 'h5id',
+  `h5_owner_name` int COMMENT 'H5归属人',
   `p_source` string COMMENT '渠道编号',
   `pos` string COMMENT '版位',
   `price` string COMMENT '价格',
@@ -126,6 +127,7 @@ SELECT place_order_id,
        platform,
        platform_name,
        h5_id,
+       h5_owner_name,
        p_source,
        pos,
        price,
@@ -206,6 +208,7 @@ SELECT a.place_order_id
      , a.platform
      , a.platform_name
      , a.h5_id
+     , a.h5_owner_name
      , a.p_source
      , a.pos
      , a.price
