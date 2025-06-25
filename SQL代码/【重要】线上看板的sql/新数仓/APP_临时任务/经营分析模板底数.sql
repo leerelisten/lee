@@ -638,7 +638,9 @@ SELECT
      ,cat
      ,ad_department
      ,platform_name
+     ,platform_type
      ,pos
+     ,pos_1
      ,h5_id
      ,app_name
      ,ai_type
