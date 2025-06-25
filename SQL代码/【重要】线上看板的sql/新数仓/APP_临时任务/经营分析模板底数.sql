@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     roi_D4                    DECIMAL(18, 4) COMMENT 'D4ROI',
     roi_D8                    DECIMAL(18, 4) COMMENT 'D8ROI',
     roi                       DECIMAL(18, 4) COMMENT 'ROI',
+    pay_sum_D4                DECIMAL(18, 4) COMMENT 'D4gmv',
+    pay_sum_D8                DECIMAL(18, 4) COMMENT 'D8GMV',
+    pay_sum                   DECIMAL(18, 4) COMMENT '总GMV',
     conv_rate_d4              DECIMAL(18, 4) COMMENT 'D4转化率 (%) ',
     conv_rate_d8              DECIMAL(18, 4) COMMENT 'D8转化率 (%) ',
     conv_rate                 DECIMAL(18, 4) COMMENT '总转化率 (%)',
@@ -646,9 +649,9 @@ SELECT
      ,roi_D4
      ,roi_D8
      ,roi
-     , pay_sum_D4
-     , pay_sum_D8
-     , pay_sum
+     ,pay_sum_D4
+     ,pay_sum_D8
+     ,pay_sum
      ,conv_rate_d4
      ,conv_rate_d8
      ,conv_rate
