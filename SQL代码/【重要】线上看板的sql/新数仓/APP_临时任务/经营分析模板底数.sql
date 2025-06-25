@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     grouptype                 STRING COMMENT '分组类型',
     cat                       STRING COMMENT '品类"',
     ad_department             STRING COMMENT '投放部门',
+    link_type_v2              string COMMENT '链路类型(新)',
     platform_name             STRING COMMENT '平台名称',
     platform_type             STRING COMMENT '平台类型',
     pos                       STRING COMMENT '版位',
@@ -349,6 +350,7 @@ CREATE TEMPORARY TABLE user_info AS
         ) g
                            ON a.goods_name = g.goods_name
                                AND a.member_id = g.member_id
+        where a.goods_name rlike '太极'
     )
 ;
 
@@ -364,6 +366,7 @@ CREATE TEMPORARY TABLE mid AS
              , app_name
              , cat
              , SPLIT(department, '-')[0] AS ai_type
+             , link_type_v2
              , ad_department
              , platform_name
              , pos
@@ -518,6 +521,7 @@ CREATE TEMPORARY TABLE mid AS
                , goods_name
                , cat
                , ad_department
+               , link_type_v2
                , SPLIT(department, '-')[0]
                , platform_name
                , pos
@@ -533,19 +537,20 @@ CREATE TEMPORARY TABLE r1 as
     (SELECT '${datebuf}'                                           AS d_date
           , substr(goods_name,2,7) as goods_name
           , CASE
-                WHEN GROUPING__ID =  511 THEN '1_期次x品类'
-                WHEN GROUPING__ID =  255 THEN '2_期次x品类x投放部门'
-                WHEN GROUPING__ID =  239 THEN '3_期次x品类x投放部门x版位1'
-                WHEN GROUPING__ID =  251 THEN '4_期次x品类x投放部门xapp_name'
-                WHEN GROUPING__ID =  235 THEN '5_期次x品类x投放部门x版位1xapp_name'
-                WHEN GROUPING__ID =  509 THEN '6_期次x品类xAI&人工'
-                WHEN GROUPING__ID =  508 THEN '7_期次x品类xAI&人工xSOP'
-                WHEN GROUPING__ID =  444 THEN '8_期次x品类x助手渠道xAI&人工xSOP'
-                WHEN GROUPING__ID =  236 THEN '9_期次x品类x投放部门x版位1xAI&人工xSOP'
+                WHEN GROUPING__ID =  1023  THEN '1_期次x品类'
+                WHEN GROUPING__ID =  511   THEN '2_期次x品类x投放部门'
+                WHEN GROUPING__ID =  495   THEN '3_期次x品类x投放部门x版位1'
+                WHEN GROUPING__ID =  1019  THEN '4_期次x品类xapp_name'
+                WHEN GROUPING__ID =  507   THEN '5_期次x品类x投放部门xapp_name'
+                WHEN GROUPING__ID =  491   THEN '6_期次x品类x投放部门x版位1xapp_name'
+                WHEN GROUPING__ID =  767   THEN '7_期次x品类x链路类型'
+                WHEN GROUPING__ID =  1021  THEN '8_期次x品类xAI&人工'
+                WHEN GROUPING__ID =  1020  THEN '9_期次x品类xAI&人工xSOP'
             END                                                    AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, 'ALL-汇总')                                     AS cat                    --20241125新增品类
           , NVL(ad_department, 'ALL-汇总')                           AS ad_department
+          , NVL(link_type_v2, 'ALL-汇总')                           AS link_type_v2
           , NVL(platform_name, 'ALL-汇总')                           AS platform_name
           , NVL(platform_type, 'ALL-汇总')                          AS platform_type
           , NVL(pos, 'ALL-汇总')                                     AS pos
@@ -607,6 +612,7 @@ CREATE TEMPORARY TABLE r1 as
      GROUP BY substr(goods_name,2,7)
             , cat
             , ad_department
+            , link_type_v2
             , platform_name
             , platform_type
             , pos
@@ -616,15 +622,15 @@ CREATE TEMPORARY TABLE r1 as
             , ai_type
             , sales_sop_type
          GROUPING SETS (
-            (substr(goods_name,2,7), cat)                                                     --00111111111 511
-            , (substr(goods_name,2,7),  cat, ad_department)                                     --00011111111 255
-            , ( substr(goods_name,2,7), cat, ad_department,pos_1)                               --00011101111 239
-            , ( substr(goods_name,2,7), cat, ad_department,app_name)                            --00011111011 251
-            , ( substr(goods_name,2,7), cat, ad_department, pos_1,app_name)                     --00011101011 235
-            , ( substr(goods_name,2,7), cat, ai_type)                                           --00111111101 509
-            , ( substr(goods_name,2,7), cat, ai_type, sales_sop_type)                           --00111111100 508
-            , ( substr(goods_name,2,7), cat, platform_type, ai_type, sales_sop_type )           --00110111100 444
-            , ( substr(goods_name,2,7), cat, ad_department, pos_1, ai_type, sales_sop_type)     --00011101100 236
+              (substr(goods_name,2,7), cat)                                                     --001111111111 1023
+            , (substr(goods_name,2,7),  cat, ad_department)                                     --000111111111 511
+            , ( substr(goods_name,2,7), cat, ad_department,pos_1)                               --000111101111 495
+            , ( substr(goods_name,2,7), cat, app_name)                                          --001111111011 1019
+            , ( substr(goods_name,2,7), cat, ad_department,app_name)                            --000111111011 507
+            , ( substr(goods_name,2,7), cat, ad_department, pos_1,app_name)                     --000111101011 491
+            , ( substr(goods_name,2,7), cat, link_type_v2)                                      --001011111111 767
+            , ( substr(goods_name,2,7), cat, ai_type)                                           --001111111101 1021
+            , ( substr(goods_name,2,7), cat, ai_type, sales_sop_type)                           --001111111100 1020
          )
     )
 ;
@@ -637,6 +643,7 @@ SELECT
      ,grouptype
      ,cat
      ,ad_department
+     ,link_type_v2
      ,platform_name
      ,platform_type
      ,pos
