@@ -1,22 +1,24 @@
---创建临时表存储文件整理数据
--- SELECT *
--- FROM dw.fenghao_data_demo0226;
--- CREATE TABLE dw.fenghao_data_demo0226
--- (
---     goods_name STRING COMMENT '期次',
---     sale_id    STRING COMMENT '销售名称'
--- )
---     COMMENT '销售封号表'
---     ROW FORMAT DELIMITED
---         FIELDS TERMINATED BY ','
---     STORED AS TEXTFILE;
--- -- hadoop dfs -put sales_data3.csv '/user/hive/warehouse/dw.db/fenghao_data_demo0226'
--- MSCK REPAIR TABLE dw.fenghao_data_demo0226;
---
--- SHOW CREATE TABLE dw.fenghao_data_demo0226;
+-- 1.整理指定期次销售封号数据到文件中 一般在这个文档中找销售封号/频繁信息 https://doc.weixin.qq.com/sheet/e3_ATMAQgZWAIgCN15qB16fmQt6gV1Kq?scode=AJMAPAdPAA4Qmts01VARcAUQaTAC4&tab=ruw5bk
+-- 2.第二步需要将封号信息对应的 期次 和销售 上传到临时表中
+-- 3.通过销售和期次去关联匹配拿到对应的 期次id、销售id、用户id
+-- 4.按照代码执行封号打标即可
 
--- SELECT *
--- FROM temp.fenghao_data_demo0516;
+
+
+-- 创建临时表存储文件整理数据
+CREATE TABLE dw.fenghao_data_demo0226
+(
+    goods_name STRING COMMENT '期次',
+    sale_name    STRING COMMENT '销售名称'
+)
+    COMMENT '销售封号表'
+    ROW FORMAT DELIMITED
+        FIELDS TERMINATED BY ','
+    STORED AS TEXTFILE;
+-- hadoop dfs -put sales_data3.csv '/user/hive/warehouse/dw.db/fenghao_data_demo0226'
+MSCK REPAIR TABLE dw.fenghao_data_demo0226;
+
+SHOW CREATE TABLE dw.fenghao_data_demo0226;
 
 SET hive.execution.engine = tez;
 DROP TABLE IF EXISTS sale_people_info;
@@ -35,7 +37,7 @@ FROM (
                   WHERE goods_name NOT IN ('所属期次', '期次')
               ) t1
          LEFT JOIN dwd.dwd_place_sales t2
-         ON t1.sale_id = t2.clean_name
+         ON t1.sale_name = t2.clean_name
 --          WHERE t2.id NOT IN (
 -- --           有些账户名会对应多个id 找相关负责人确定封号id       剔除乐学互娱账户
 --                              1938, 1249, 845, 2600, 1943, 110, 1944, 348, 2462, 2588, 1941, 1511, 2132, 2780, 2627,
@@ -45,7 +47,7 @@ FROM (
      ) a
 LEFT JOIN
 (
-    --取期次信息
+    --取期次iD信息
     SELECT goods_name
          , CONCAT(SUBSTR(goods_name, 2, 2), SUBSTR(goods_name, 4, 2),
                   SUBSTR(goods_name, 6, 2)) AS goods_period
@@ -64,6 +66,7 @@ LEFT JOIN
 ) c
 ON a.goods_name = c.goods_period
 union all
+--项目成员继承表
 select b.goods_name
      , c.clean_name
      , a.takeover_sales_id
