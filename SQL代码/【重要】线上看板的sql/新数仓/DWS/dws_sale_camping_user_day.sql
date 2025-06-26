@@ -165,7 +165,15 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     taiji_interest                  string COMMENT '对课程了解程度和兴趣度',
     taiji_influence                 string COMMENT '现在健康情况是否影响生活',
     d4_all_homework                 int COMMENT 'D4提交作业次数',
-    d7_all_homework                 int COMMENT 'D7提交作业次数'
+    d7_all_homework                 int COMMENT 'D7提交作业次数',
+    D0_homework                     int COMMENT 'D0是否交作业',
+    D1_homework                     int COMMENT 'D1是否交作业',
+    D2_homework                     int COMMENT 'D2是否交作业',
+    D3_homework                     int COMMENT 'D3是否交作业',
+    D4_homework                     int COMMENT 'D4是否交作业',
+    D5_homework                     int COMMENT 'D5是否交作业',
+    D6_homework                     int COMMENT 'D6是否交作业',
+    D7_homework                     int COMMENT 'D7是否交作业'
 
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
@@ -763,6 +771,14 @@ SELECT a.place_order_id
      , NVL(g.taiji_influence, '未知')                                                AS taiji_influence
      , hmk.d4_all_homework
      , hmk.d7_all_homework
+     , hmk.D0_homework
+     , hmk.D1_homework
+     , hmk.D2_homework
+     , hmk.D3_homework
+     , hmk.D4_homework
+     , hmk.D5_homework
+     , hmk.D6_homework
+     , hmk.D7_homework
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
