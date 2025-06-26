@@ -1,3 +1,8 @@
+-- 计算口径
+-- 1. 每日只计算最近10天的例子数据
+-- 2. 关联click表时，只取例子created_at 15天前和3天后的点击和回传数据。
+
+
 CREATE TABLE IF NOT EXISTS dws.dws_place_order_ad_parse_dt
 (
     place_order_id bigint COMMENT 'place_order_id',
@@ -17,6 +22,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_place_order_ad_parse_dt
     PARTITIONED BY (dt string);
 
 
+
 DROP TABLE IF EXISTS tencent_click;
 CREATE TEMPORARY TABLE tencent_click AS
 SELECT click_id
@@ -26,8 +32,9 @@ SELECT click_id
      , GET_JSON_OBJECT(report_link_json, '$.request_id')    request_id
      , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')    tx_adid
      , dt
-FROM ods.ods_marketing_ad_click_dt_tmp --一个click_id仅对应一条记录，防止存在脏数据取最新记录
-WHERE click_id IS NOT NULL
+FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+WHERE dt BETWEEN DATE_SUB('${datebuf}', 30) AND '${datebuf}'
+  AND click_id IS NOT NULL
   AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
   AND platform = 'tencent';
 
@@ -61,38 +68,37 @@ FROM (SELECT *
            , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt
            , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
            , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid
-           , dt
       FROM dwd.dwd_place_order_ad_parse_dt
-      WHERE dt = '${datebuf}') usr
+      WHERE dt BETWEEN DATE_SUB('${datebuf}', 10) AND '${datebuf}') usr
 -- 百度
          LEFT JOIN
      (SELECT click_id
            , GET_JSON_OBJECT(report_link_json, '$.pid') adid
            , GET_JSON_OBJECT(report_link_json, '$.aid') baidu_sucai_id
            , dt
-      FROM ods.ods_marketing_ad_click_dt_tmp --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+      FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
       WHERE click_id IS NOT NULL
         AND GET_JSON_OBJECT(report_link_json, '$.pid') IS NOT NULL
         AND platform = 'baidu') bd
      ON usr.bd_vid = bd.click_id
          AND usr.platform = 'baidu'
-         AND bd.dt BETWEEN DATE_SUB(usr.dt, 15) AND usr.dt
+         AND bd.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
 -- 腾讯
          LEFT JOIN
      tencent_click tx1
      ON usr.qz_gdt = tx1.click_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx1.dt BETWEEN DATE_SUB(usr.dt, 15) AND usr.dt
+         AND tx1.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
          LEFT JOIN
      tencent_click tx2
      ON usr.gdt_vid = tx2.impression_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx2.dt BETWEEN DATE_SUB(usr.dt, 15) AND usr.dt
+         AND tx2.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
          LEFT JOIN
      tencent_click tx3
      ON usr.gdt_vid = tx3.request_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx3.dt BETWEEN DATE_SUB(usr.dt, 15) AND usr.dt
+         AND tx3.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
 -- 抖音
          LEFT JOIN
      (SELECT click_id
@@ -100,19 +106,19 @@ FROM (SELECT *
            , GET_JSON_OBJECT(report_link_json, '$.creative_id')       creative_id
            , GET_JSON_OBJECT(report_link_json, '$.video_material_id') dy_sucai_id
            , dt
-      FROM ods.ods_marketing_ad_click_dt_tmp --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+      FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
       WHERE click_id IS NOT NULL
         AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
         AND platform = 'douyin') dy
      ON usr.clickid = dy.click_id
          AND usr.platform = 'douyin'
-         AND dy.dt BETWEEN DATE_SUB(usr.dt, 15) AND usr.dt;
+         AND dy.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3);
 
 -- 开启动态分区
-set hive.exec.dynamic.partition=true;
+SET hive.exec.dynamic.partition=true;
 -- 设置非严格模式
-set hive.exec.dynamic.partition.mode=nonstrict;
-set hive.support.concurrency=false;
+SET hive.exec.dynamic.partition.mode=nonstrict;
+SET hive.support.concurrency=false;
 -- 设置最大分区数，默认为100个
 SET hive.exec.max.dynamic.partitions=100000;
 SET hive.exec.max.dynamic.partitions.pernode=100000;
@@ -255,7 +261,7 @@ FROM (SELECT t1.place_order_id
                  WHEN LOWER(t1.platform) = 'tiktok'
                      THEN REGEXP_EXTRACT(t1.report_link, '&campaign_id=(\\d+)', 1)
         --20250609 当渠道为tiktok时从report_link中抓取投放计划id
-                 ELSE 'other'
+                 ELSE NULL
         END                                                                                               ad_id
 
 
@@ -293,8 +299,6 @@ FROM (SELECT t1.place_order_id
                      AND t1.tx_sucai_id IS NOT NULL
                      THEN t1.tx_sucai_id
         -- 20240821新增百度素材ID,用宏参数解析(百度搜索)
-
-                 WHEN t1.platform = 'baidu' THEN IF(REGEXP_EXTRACT(t1.report_link, '^\\d+$') IN (10, 11))
                  WHEN t1.platform = 'baidu'
                      AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 11) RLIKE '^\\d+$'--数字
                      AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'baidu_unitid') + 13, 11)) = 11
@@ -316,8 +320,8 @@ FROM (SELECT t1.place_order_id
            , ROW_NUMBER() OVER (PARTITION BY t1.place_order_id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
       FROM usr_dbt_parse t1
                LEFT JOIN
-           ods.ods_place_report_log_dt_tmp t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
-           ON t3.dt BETWEEN DATE_SUB(t1.dt, 15) AND t1.dt
+           ods.ods_place_report_log_dt t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
+           ON t3.dt BETWEEN DATE_SUB(t1.dt, 15) AND DATE_ADD(t1.dt, 3)
                AND t1.member_id = t3.member_id
                AND t3.created_at >= t1.wx_add_time
                AND t3.created_at >= t1.created_at
@@ -329,11 +333,11 @@ FROM (SELECT t1.place_order_id
                  , GET_JSON_OBJECT(report_link_json, '$.creative_id')       creative_id
                  , GET_JSON_OBJECT(report_link_json, '$.video_material_id') dy_sucai_id
                  , dt
-            FROM ods.ods_marketing_ad_click_dt_tmp --一个click_id仅对应一条记录，防止存在脏数据取最新记录
+            FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
             WHERE click_id IS NOT NULL
               AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
               AND platform = 'douyin') t4
-           ON t4.dt BETWEEN DATE_SUB(t1.dt, 15) AND t1.dt AND
+           ON t4.dt BETWEEN DATE_SUB(t1.dt, 15) AND DATE_ADD(t1.dt, 3) AND
               t4.click_id = REGEXP_EXTRACT(t3.report_link, 'clickid=([a-zA-Z0-9.]+)', 1)) t0
          LEFT JOIN
      (SELECT criteria_id
