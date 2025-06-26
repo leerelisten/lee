@@ -588,7 +588,7 @@ CREATE TEMPORARY TABLE r1 AS
 INSERT
     OVERWRITE
     TABLE
-    app.c_app_course_period_sale_deliver_dashboard
+    app.c_app_course_period_sale_deliver_adid_dashboard
     PARTITION
 (
     dt = '${datebuf}'
