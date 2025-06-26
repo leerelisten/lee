@@ -94,7 +94,7 @@ SELECT t1.id
      , t1.member_id
      , t3.cat
      , t1.platform
-     , nvl(t6.rights_owner_h5_id,t1.h5_id)  --250626 优先取换号报名表里的h5id
+     , nvl(t6.rights_owner_h5_id,t1.h5_id)  as h5_id--250626 优先取换号报名表里的h5id
      , t1.p_source
      , t1.report_link
      , CASE
