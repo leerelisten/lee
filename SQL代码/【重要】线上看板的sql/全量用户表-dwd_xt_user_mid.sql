@@ -94,7 +94,7 @@ SELECT t1.id
      , t1.member_id
      , t3.cat
      , t1.platform
-     , t1.h5_id
+     , nvl(t6.rights_owner_h5_id,t1.h5_id)  --250626 优先取换号报名表里的h5id
      , t1.p_source
      , t1.report_link
      , CASE
@@ -177,6 +177,8 @@ FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
                    ON t2.department = dept2.id
          LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp2
                    ON t2.user_group = grp2.id
+         LEFT JOIN (select * from dwd.dwd_crm_order_rights_owner where rights_owner_h5_id<>0) t6
+                   ON t5.xe_id = t6.user_id and t1.special_id=t6.owner_class
 ;
 
 
