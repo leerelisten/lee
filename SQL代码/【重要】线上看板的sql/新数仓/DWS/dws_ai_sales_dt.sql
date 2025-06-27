@@ -62,7 +62,7 @@ FROM (SELECT a.id
                -- innerjoin去除测试
                INNER JOIN
            dwd.dwd_place_sales b
-           ON a.userids = b.corp_userid
+           ON NVL(a.original_userid, a.userids) = b.corp_userid
                LEFT JOIN
            dim.dim_crm_wxwork_corps c
            ON b.corpid = c.corpid
