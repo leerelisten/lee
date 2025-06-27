@@ -37,23 +37,23 @@ SELECT id
      , corp_name
      , CONCAT(sales_name, '(', sales_id, ')_', corp_name) AS crm_sale_name
      , CASE SUBSTR(goods_name, 2, 6) >= '250223'
-           WHEN ai_version IN (1, 3, 7,16) THEN 'A'
-           WHEN ai_version in (6,11,17) THEN 'B'
+           WHEN ai_version IN (1, 3, 7, 16) THEN 'A'
+           WHEN ai_version IN (6, 11, 17) THEN 'B'
            ELSE '其他'
     END                                                   AS ai_type
 FROM (SELECT a.id
            , a.name
            , a.business
-           , a.training_camp_id              AS speical_id
+           , a.training_camp_id                AS speical_id
            , xs.goods_name
            , xs.cat
-           , a.userids                       AS corp_userid
+           , NVL(a.original_userid, a.userids) AS corp_userid
            , a.ai_version
-           , b.id                            AS sales_id
-           , b.name                          AS sales_name
-           , SPLIT(ps.clean_name, '_')[0]    AS sales_real_name
+           , b.id                              AS sales_id
+           , b.name                            AS sales_name
+           , SPLIT(ps.clean_name, '_')[0]      AS sales_real_name
            , b.corpid
-           , REPLACE(c.name, '小糖乐学', '') AS corp_name
+           , REPLACE(c.name, '小糖乐学', '')   AS corp_name
       FROM (SELECT * FROM dwd.dwd_crm_projects_dt WHERE dt = '${datebuf}') a
                -- innerjoin去除测试
                INNER JOIN

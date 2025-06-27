@@ -1,3 +1,6 @@
+-- 改动
+-- 2025.06.27 新增row_cost_id 便于关联原始账户id
+
 SET mapred.job.name="da_course_daily_cost_by_adid#${datebuf}";
 USE da;
 CREATE TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
@@ -14,6 +17,7 @@ CREATE TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
     name            string COMMENT '代理名称',
     advertiser_name string COMMENT '账户名称',
     cost_id         string COMMENT '账户id',
+    row_cost_id     string COMMENT '原始账户id',
     agent           string COMMENT '代理',
     ad_id           string COMMENT '计划id',
     type            string COMMENT '投放类型',
@@ -38,7 +42,6 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=2048;
 SET mapreduce.reduce.memory.mb=2048;
 SET hive.execution.engine=tez;
-
 
 WITH base AS
          (SELECT t1.cdate                      AS dt
@@ -130,6 +133,7 @@ WITH base AS
                      WHEN t2.d_platform = 'TikTok' AND cdate >= '2025-06-12'
                          THEN CONCAT(t1.advertiser_id, '&', t1.country_id)
                      ELSE t1.advertiser_id END AS costid
+               , t1.advertiser_id              AS row_cost_id
                , t1.promotion_id               AS adid
                , t1.cost
                , t1.show_cnt                   AS dv
@@ -207,9 +211,10 @@ WITH base AS
                      ELSE '其他'
                  END                           AS douyin_type
                , '自运营'                      AS douyin_flag
-               , CASE WHEN t2.d_platform = '谷歌' THEN t3.country_code
-                      WHEN t2.d_platform = 'TikTok' THEN t1.country_id
-                 END AS country_code
+               , CASE
+                     WHEN t2.d_platform = '谷歌' THEN t3.country_code
+                     WHEN t2.d_platform = 'TikTok' THEN t1.country_id
+                 END                           AS country_code
           FROM (SELECT cdate                      --抓取日期
                      , platform                   --渠道
                      , advertiser_id              --账户id
@@ -319,59 +324,6 @@ WITH base AS
                                          '49187077',
                                          '49187087'
               ))
---20250218 安晓康 调整 消耗类型 太极APP--》太极APP（抖音） 新增 太极APP（腾讯）
---背景 20250113 新增手工录入数据 太极APP 其对应3个版位 需要按照例子占比均摊
---    , user_info AS (
---     SELECT cost_id2
---          , d_date
---          , pos
---          , cnt
---          , all_cnt
---          , (NVL(cnt, 0) / all_cnt) AS coefficien
---     FROM (
---              SELECT cost_id2
---                   , d_date
---                   , pos
---                   , COUNT(member_id) OVER (PARTITION BY pos,d_date) AS cnt     --每个期次对应版位例子
---                   , COUNT(member_id) OVER (PARTITION BY d_date)     AS all_cnt --每个期次对应例子
---              FROM dws.dws_sale_camping_user_day
---              WHERE dt = '${datebuf}'
---                AND member_status = 1
---                AND trade_state IN ('SUCCESS', 'PREPARE')
---                AND sales_id > 0
---                AND pos IN ('抖音信息流下载', '腾讯信息流下载', '快手信息流下载') --只取太极APP对应的版位
---          ) a
---     GROUP BY cost_id2, d_date, pos, cnt, all_cnt
--- )
---    , base_data2 AS (
---     --关联例子获取版位和对应的消耗占比
---     SELECT dt,
---            cat,
---            platform,
---            price,
---            mobile,
---            link_type_v1,
---            link_type_v2,
---            CASE WHEN b.cost_id2 IS NOT NULL AND b.d_date IS NOT NULL THEN b.pos ELSE a.pos END                  AS pos,
---            open_agent,
---            operation_agent,
---            material_agent,
---            costid,
---            adid,
---            CASE WHEN b.cost_id2 IS NOT NULL AND b.d_date IS NOT NULL THEN a.cost * b.coefficien ELSE a.cost END AS cost,
---            dv,
---            ck,
---            type,
---            advertiser_name,
---            pay_count,
---            convert_cnt,
---            douyin_type
---     FROM base a
---              LEFT JOIN user_info b
---                        ON a.costid = b.cost_id2
---                            AND a.dt = b.d_date
--- )
-
 
 INSERT
 OVERWRITE
@@ -402,6 +354,7 @@ SELECT dt
      , operation_agent
      , advertiser_name
      , costid                                                                    AS cost_id
+     , row_cost_id
      , CONCAT_WS('-', SPLIT(advertiser_name, '-')[1], SPLIT(advertiser_name, '-')[2],
                  SPLIT(advertiser_name, '-')[3], SPLIT(advertiser_name, '-')[4]) AS agent
      , adid                                                                      AS ad_id
