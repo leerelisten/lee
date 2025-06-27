@@ -44,17 +44,24 @@ SELECT id
 FROM (SELECT a.id
            , a.name
            , a.business
-           , a.training_camp_id                AS speical_id
+           , a.training_camp_id              AS speical_id
            , xs.goods_name
            , xs.cat
-           , NVL(a.original_userid, a.userids) AS corp_userid
+           , a.corp_userid
            , a.ai_version
-           , b.id                              AS sales_id
-           , b.name                            AS sales_name
-           , SPLIT(ps.clean_name, '_')[0]      AS sales_real_name
+           , b.id                            AS sales_id
+           , b.name                          AS sales_name
+           , SPLIT(ps.clean_name, '_')[0]    AS sales_real_name
            , b.corpid
-           , REPLACE(c.name, '小糖乐学', '')   AS corp_name
-      FROM (SELECT * FROM dwd.dwd_crm_projects_dt WHERE dt = '${datebuf}') a
+           , REPLACE(c.name, '小糖乐学', '') AS corp_name
+      FROM (SELECT id
+                 , name
+                 , business
+                 , training_camp_id
+                 , NVL(original_userid, userids) AS corp_userid
+                 , ai_version
+            FROM dwd.dwd_crm_projects_dt
+            WHERE dt = '${datebuf}') a
                -- innerjoin去除测试
                INNER JOIN
            dwd.dwd_xiaoe_special xs
@@ -62,7 +69,7 @@ FROM (SELECT a.id
                -- innerjoin去除测试
                INNER JOIN
            dwd.dwd_place_sales b
-           ON NVL(a.original_userid, a.userids) = b.corp_userid
+           ON a.corp_userid = b.corp_userid
                LEFT JOIN
            dim.dim_crm_wxwork_corps c
            ON b.corpid = c.corpid
