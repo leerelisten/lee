@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     platform_name             STRING COMMENT '平台名称',
     pos                       STRING COMMENT '版位',
     pos_1                     STRING COMMENT '版位1',
-    h5_id                     STRING COMMENT 'H5ID',
     app_name                  STRING COMMENT '流量APP',
     ai_type                   STRING COMMENT 'AI类型 AI/人工',
     sales_sop_type            STRING COMMENT '销售SOP类型 A/B/其他',
