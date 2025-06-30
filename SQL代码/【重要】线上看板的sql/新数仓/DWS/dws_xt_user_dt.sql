@@ -435,12 +435,12 @@ FROM parse_users a
                      THEN '腾讯视频号信息流'
              -- 24.12.30 数据标准化暂时添加到此
                  ELSE IF(platform_section IS NULL OR platform_section IN ('其它', ''), '其他',
-                         platform_section) END                                                platform_section -- 20240808 腾讯公众号关注渠道的腾讯视频号不做映射处理，与肖傲确认，和腾讯渠道下面的腾讯视频号是两码事
+                         platform_section) END                                                pos -- 20240808 腾讯公众号关注渠道的腾讯视频号不做映射处理，与肖傲确认，和腾讯渠道下面的腾讯视频号是两码事
            , CONCAT(CAST(CASE
                              WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                              ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元',
                     IF(mobile_show IN (1, 2), '有手机号', '无手机号'))                        link_type
-           , NVL(lt.long_name, '无')                                                          d_link_type
+           , NVL(lt.long_name, '无')                                                          link_type_v2
            , IF(mobile_show IN (1, 2), '有手机号', '无手机号')                                mobile
            , CONCAT(CAST(CASE
                              WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
