@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_h5
 
 INSERT OVERWRITE TABLE dim.dim_place_h5
 SELECT a.id
-     , id
+     , id as h5_id
      , title
      , IF(special_id = '', NULL, special_id)                                             AS special_id
      , bussiness_line
