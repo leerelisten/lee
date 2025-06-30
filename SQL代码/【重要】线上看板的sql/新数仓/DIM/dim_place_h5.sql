@@ -122,3 +122,4 @@ FROM ods.ods_place_h5_dt a
       FROM ods.ods_crm_department_group
       WHERE parentid = 700) b
      ON a.ad_department = b.id
+WHERE a.dt='${datebuf}'
