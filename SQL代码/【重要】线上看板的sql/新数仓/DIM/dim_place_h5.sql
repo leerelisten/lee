@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_h5
 
 INSERT OVERWRITE TABLE dim.dim_place_h5
 SELECT a.id
-     , h5_id
+     , id
      , title
      , IF(special_id = '', NULL, special_id)                                             AS special_id
      , bussiness_line
@@ -116,7 +116,7 @@ SELECT a.id
      , IF(ori_bottom_pic = '' OR ori_bottom_pic = 'null', NULL, ori_bottom_pic)          AS ori_bottom_pic
      , IF(mp_show = '' OR mp_show = 'null', NULL, mp_show)                               AS mp_show
      , IF(owner_uid = '' OR owner_uid = 'null', NULL, owner_uid)                         AS owner_uid
-FROM ods.ods_dim_place_h5 a
+FROM ods.ods_place_h5_dt a
          LEFT JOIN
      (SELECT id, name
       FROM ods.ods_crm_department_group
