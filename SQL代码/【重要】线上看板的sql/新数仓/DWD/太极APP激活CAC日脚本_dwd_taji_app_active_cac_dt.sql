@@ -459,7 +459,7 @@ FROM temp.taiji_app_active_click_final_result a
 ;
 
 -- 获取最新分区的激活CAC的原始数据,插入到当前计算日期 datebuf分区当中
-INSERT OVERWRITE TABLE dwd.dwd_taiji_app_active_cac_dt PARTITION (dt = '${datebuf}')
+
 WITH latest_data AS (SELECT platform,
                             oaid_md5,
                             `qudao   `,
@@ -482,6 +482,7 @@ WITH latest_data AS (SELECT platform,
                          -- 获取最新分区的数据
                          SELECT MAX(dt) AS release_dt
                          FROM dwd.dwd_taiji_app_active_cac_dt))
+INSERT OVERWRITE TABLE dwd.dwd_taiji_app_active_cac_dt PARTITION (dt = '${datebuf}')
 SELECT NVL(final_data.platform, latest_data.platform)                 AS platform
      , NVL(final_data.oaid_md5, latest_data.oaid_md5)                 AS oaid_md5
      , NVL(final_data.qudao, `qudao   `)                              AS qudao
