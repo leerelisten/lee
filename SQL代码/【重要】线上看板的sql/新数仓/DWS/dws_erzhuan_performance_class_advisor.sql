@@ -55,7 +55,7 @@ FROM ods.ods_xiaoe_vip_member a
            , relate_member_id
 ) f
                    ON a.xiaoe_member_id = f.xiaoe_member_id
-WHERE b.title RLIKE '250330|250411' --每个月需调整
+WHERE b.title RLIKE '250424|250506|250522' --每个月需调整
   AND b.title LIKE '%筑基%'
   AND b.title NOT RLIKE '国际版|精修|同修|私域'
 ;
