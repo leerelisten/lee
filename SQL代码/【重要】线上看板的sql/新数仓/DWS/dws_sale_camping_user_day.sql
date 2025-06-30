@@ -336,7 +336,7 @@ SELECT a.place_order_id
                THEN '信息流三部-谷歌（东南亚）下载'
            WHEN a.platform_name = '太极APP' AND a.pos = '脸书（东南亚）下载' AND ad_department = '信息流三部'
                THEN '信息流三部-脸书（东南亚）下载'
-           WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
+           WHEN a.cat rlike '瑜伽|正位塑形瑜伽	' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（东南亚）'
