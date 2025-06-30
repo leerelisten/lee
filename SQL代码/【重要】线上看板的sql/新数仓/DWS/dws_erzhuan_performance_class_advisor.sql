@@ -84,7 +84,7 @@ GROUP BY title
 
 
 --插入表
-INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-05')
+INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-06')
 SELECT
      goods_name
     ,sales_name
