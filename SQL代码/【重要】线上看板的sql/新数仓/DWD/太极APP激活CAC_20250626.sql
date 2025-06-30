@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS `dwd.dwd_taiji_app_active_cac_dt`
     ,`cdate`            STRING COMMENT '点击日期'
     ,`created_at`       STRING COMMENT '创建时间'
     ,`updated_at`       STRING COMMENT '更新时间'
+    ,`is_used`          INT    COMMENT 'CAC是否被领用'
 )
     COMMENT '太极APP激活_计划CAC'
     PARTITIONED BY (
@@ -422,13 +423,13 @@ FROM plan_active
                          , cost
                          , cost_real
                     FROM da.da_course_daily_cost_by_adid
-                    WHERE dt = '2025-06-26'
+                    WHERE dt = '2025-06-29'
                     ) a
                    ON a.ad_id = plan_active.promotion_id
                         AND a.d_date = plan_active.cdate;
 
 -- 关联回设备激活
-INSERT OVERWRITE TABLE dwd.dwd_taiji_app_active_cac_dt PARTITION (dt = '2025-06-26')
+INSERT OVERWRITE TABLE dwd.dwd_taiji_app_active_cac_dt PARTITION (dt = '2025-06-29')
 SELECT platform
      , oaid_md5
      , qudao
@@ -445,6 +446,7 @@ SELECT platform
      , a.cdate
      , created_at
      , updated_at
+     , 0 AS is_used
 FROM temp.taiji_app_active_click_final_result a
          LEFT JOIN temp.taiji_app_active_click_cac b
                    ON a.promotion_id = b.promotion_id
