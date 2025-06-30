@@ -59,8 +59,6 @@ WHERE oaid_md5 <> ''
                        '0acf337871c557722e6c8479211cf0c6'
     )
   AND event_type = 'active'
-  -- 最近15天的激活数据
-  AND substr(created_at, 1,10) >= date_sub(current_date, 15)
 GROUP BY oaid_md5;
 
 -- 分渠道分别解析 太极APP的激活归因问题
@@ -177,47 +175,19 @@ SELECT
 FROM temp.base_data_taiji_app
 WHERE platform RLIKE 'gdt';
 
--- 点击 解析里面的 callback ，用作与激活表 关联
+-- 拿点击解析里面的 callback ，用作与激活表 关联
 DROP TABLE IF EXISTS temp.taiji_app_device_click;
 CREATE TABLE IF NOT EXISTS temp.taiji_app_device_click AS
 SELECT
-       oaid_md5
-     , idfa_md5
-     , platform AS from_platform
-     , contents
-     , CASE
-           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.callback')
-           WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.callback')
-           WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.callback')
-           WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.callback')
-           WHEN platform  RLIKE 'baidu'    THEN regexp_extract(get_json_object(contents, '$.callback_url'), '(&s=[^&]+.*?&ext_info=[^&]+)', 1)
-           ELSE COALESCE(
-                   CAST(get_json_object(contents, '$.callback') AS STRING),'无回传'
-                        )
-        END  AS parse_callback
-      , CASE WHEN platform  RLIKE 'gdt'      THEN get_json_object(contents, '$.adgroup_id')
-           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.promotionid')
-           WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.campaign_id')
-           WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.adid')
-           WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.campaignid')
-           WHEN platform  RLIKE 'vivo'     THEN get_json_object(contents, '$.plan_id')
-           WHEN platform  RLIKE 'oppo'     THEN get_json_object(contents, '$.plan_id')
-           WHEN platform  RLIKE 'baidu'    THEN get_json_object(contents, '$.pid')
-           ELSE COALESCE(
-                    CAST(get_json_object(contents, '$.promotionid') AS STRING),
-                    CAST(get_json_object(contents, '$.ad_id') AS STRING),
-                    CAST(get_json_object(contents, '$.campaign_id') AS STRING),
-                    CAST(get_json_object(contents, '$.campaignid') AS STRING),
-                    CAST(get_json_object(contents, '$.plan_id') AS STRING),
-                    CAST(get_json_object(contents, '$.pid') AS STRING)
-                        )
-        END  AS promotionid
-     ,get_json_object(contents, '$.material_id') AS material_id
-     ,created_at
-FROM ods.ods_ocpc_taiji_feedback
-where oaid_md5 <> ''
--- 点击时间最近30天的点击记录
-AND dt >= date_sub(current_date, 30)
+     oaid_md5
+    ,idfa_md5
+    ,from_platform
+    ,contents
+    ,parse_callback
+    ,promotionid
+    ,material_id
+    ,created_at
+FROM dwd.dwd_app_taiji_click_dt
 ;
 
 -- 能关联的直接关联 toutiao huawei kuaishou baidu汇总一个表
@@ -404,7 +374,8 @@ WITH plan_active AS (SELECT promotion_id
                           , cdate
                           , COUNT(1) AS palan_active_cnt
                      FROM temp.taiji_app_active_click_final_result
-                     GROUP BY promotion_id, cdate)
+                     GROUP BY promotion_id
+                            , cdate)
 
 SELECT plan_active.cdate
      , plan_active.promotion_id
