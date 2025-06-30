@@ -72,6 +72,7 @@ WITH base AS
                      WHEN t1.advertiser_id RLIKE '小店随心推' THEN '小店随心推'
                      WHEN t1.advertiser_id = '非标-大屏' THEN '大屏'
                      WHEN t1.advertiser_id = '直播二组-视频号直播（瑜伽）' THEN '腾讯视频号直播付费流（瑜伽）'
+                     WHEN t1.advertiser_id = '直播二组-视频号直播（古典舞）' THEN '腾讯视频号直播付费流（古典舞）'
                      WHEN t1.advertiser_id = '非标-太极APP（抖音）' THEN '抖音信息流下载'
                      WHEN t1.advertiser_id = '非标-太极APP（腾讯）' THEN '腾讯信息流下载'
                      WHEN t1.advertiser_id = '非标-太极APP（百度）' THEN '百度信息流下载'
@@ -255,7 +256,8 @@ WITH base AS
                                                            '直播二组-千川直播八段锦',
                                                            '信息流三部-谷歌（东南亚）下载',
                                                            '信息流三部-脸书（东南亚）下载',
-                                                           '直播一组-千川直播（虚拟）八段锦'
+                                                           '直播一组-千川直播（虚拟）八段锦',
+                                                           '直播二组-视频号直播（古典舞）'
                     ))
                    -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
                ) t1
