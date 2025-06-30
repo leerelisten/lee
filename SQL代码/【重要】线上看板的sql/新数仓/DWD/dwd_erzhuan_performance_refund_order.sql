@@ -86,7 +86,7 @@ SELECT
      ,concat(SUBSTR(order_period_name, 4, 5),REGEXP_REPLACE(sales_name_2,'（新）','')) as goods_period_sales_name
      , (price-refund_money) as gap
 from  dwd.dwd_edu_service_refund_orders
-where   substr(refund_created_at,1,10) between '2025-04-15'  and '2025-05-31'
+where   substr(refund_created_at,1,10) between '2025-05-10'  and '2025-06-30'
   and  goods_name rlike '炼气营|养正营'
   and  goods_name not rlike '测试|会员'
   AND order_status_description <> '交易关闭'
@@ -151,14 +151,14 @@ SELECT a.order_period_name
           0)                                                            AS refund_date_compare_current_month   --退款时间比较本月
      , IF(d.teacher IS NOT NULL, 1, 0)                                  AS is_current_month_teacher         --是否当月班主任
      , IF(e.teacher IS NOT NULL, 1, 0)                                  AS is_before_month_teacher          --班主任是否上个月统计过
-     , IF(SUBSTR(a.refund_created_at, 1, 10) > '2025-04-30', 1, 0)               AS refund_date_compare                 --退款日期和上月底做比较  注：每个月需调整
+     , IF(SUBSTR(a.refund_created_at, 1, 10) > '2025-05-31', 1, 0)               AS refund_date_compare                 --退款日期和上月底做比较  注：每个月需调整
      , IF(c.period_sales IS NOT NULL, c.department, nvl(h.department,0))                  AS department_comment               --部门备注
 FROM base_data a
          LEFT JOIN (
     --本月统计周期最大期次
     SELECT MAX(goods_period) AS goods_period
     FROM teacher_schedule_dim
-    WHERE performance_month = '2025-05' --本月 注：每个月需调整
+    WHERE performance_month = '2025-06' --本月 注：每个月需调整
 
 ) b ON 1 = 1
          LEFT JOIN
@@ -166,7 +166,7 @@ FROM base_data a
          (
              SELECT *
              FROM teacher_schedule_dim
-             WHERE performance_month = '2025-05' --本月 注：每个月需调整
+             WHERE performance_month = '2025-06' --本月 注：每个月需调整
          ) c
      ON a.goods_period_sales_name = c.period_sales
          LEFT JOIN
@@ -174,7 +174,7 @@ FROM base_data a
          (
              SELECT *
              FROM teacher_schedule_dim
-             WHERE performance_month = '2025-05' --本月 注：每个月需调整
+             WHERE performance_month = '2025-06' --本月 注：每个月需调整
          ) d
      ON a.sales_name_2 = d.teacher
          --班主任是否上个月统计过
@@ -182,7 +182,7 @@ FROM base_data a
      (
          SELECT *
          FROM teacher_schedule_dim
-         WHERE performance_month = '2025-04' --上个月 注：每个月需调整
+         WHERE performance_month = '2025-05' --上个月 注：每个月需调整
      ) e
      ON a.sales_name_2 = e.teacher
          left join
@@ -198,7 +198,7 @@ WHERE  a.gap not in (3980,2580,2189)
 ;
 
 --数据插入底表
-INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (date_month = '2025-05')
+INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (date_month = '2025-06')
 SELECT
        DISTINCT
        order_period_name
