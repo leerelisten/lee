@@ -88,7 +88,7 @@ select
 *
 FROM  dw.dwd_xt_user
 where platform ='taijixuetang'
-and dt ='{datebuf}'
+and dt ='${datebuf}'
 ;
 
 -- 设备device_id 和OAID对应关系，获取不为空的 MD5的（OAID）,做后续关联
@@ -395,7 +395,7 @@ FROM temp.taiji_app_add_adid a
 ;
 
 
-INSERT OVERWRITE TABLE dwd.dwd_taji_app_xt_user PARTITION (dt='{datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_taji_app_xt_user PARTITION (dt='${datebuf}')
 SELECT a.place_order_id,
        a.member_id,
        a.cat,
