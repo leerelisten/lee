@@ -1,6 +1,5 @@
 -- 增量数据，默认需要使用T - 2 之前的分区数据进行关联
 
-
 CREATE TABLE IF NOT EXISTS dws.dws_src_ngx_parse_appname
 (
     place_order_id bigint COMMENT 'place_order表主键ID',
@@ -16,9 +15,10 @@ CREATE TABLE IF NOT EXISTS dws.dws_src_ngx_parse_appname
     request_json   string COMMENT '请求体JSON'
 )
     COMMENT 'AI解析APP名称DWS明细表'
+    PARTITIONED BY (dt string COMMENT '分区')
     STORED AS ORC;
 
-INSERT OVERWRITE TABLE dws.dws_src_ngx_parse_appname
+INSERT OVERWRITE TABLE dws.dws_src_ngx_parse_appname PARTITION (dt = '${datebuf}')
 SELECT a.place_order_id
      , a.member_id
      , a.special_id
