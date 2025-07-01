@@ -272,7 +272,7 @@ SELECT a.place_order_id
      , a.h5_owner_name
      , CASE
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（瑜伽）'
-           WHEN a.cat = '古典舞' and pos = '腾讯视频号直播付费流'  THEN '腾讯视频号直播付费流（古典舞）'
+           WHEN a.cat = '古典舞' AND pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（古典舞）'
            WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯视频号直播付费流'
            ELSE a.pos END                                                            AS pos            --20250116 添加区分太极和瑜伽
      , a.price
@@ -286,7 +286,8 @@ SELECT a.place_order_id
     -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
            WHEN a.pos = '新浪粉丝通' AND ad_department = '信息流一部' THEN '信息流一部-新浪粉丝通'
-           WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播八段锦'
+           WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
+               THEN '直播二组-视频号直播八段锦'
            WHEN a.pos = '腾讯东南亚' THEN '海外投放组-腾讯东南亚'
            WHEN a.cat = '道门八段锦' AND a.pos = '千川直播' THEN '直播二组-千川直播八段锦' --2025-05-06 新增直播二组-千川直播八段锦
 
@@ -297,9 +298,17 @@ SELECT a.place_order_id
                 TO_DATE(a.created_at) <= '2025-03-31' THEN '直播三组-千川直播'
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
                 TO_DATE(a.created_at) > '2025-03-31' THEN '直播二组-千川直播'
+    -- 25.7.1 直播一部新增视频号直播投放
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播一部' AND a.price = '1元'
+               THEN '直播一组-视频号直播-太极-1元'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播一部' AND a.price = '6元'
+               THEN '直播一组-视频号直播-太极-6元'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播一部' AND a.price = '9元'
+               THEN '直播一组-视频号直播-太极-9元'
     -- 25.3.28新增9.9 元测试。
-           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND price = '9.9元' THEN '直播二组-视频号直播测试'
-           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.price = '9.9元' AND a.ad_department = '直播二部'
+               THEN '直播二组-视频号直播测试'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部' THEN '直播二组-视频号直播'
            WHEN a.pos = '千川直播' THEN '直播三组-千川直播'
            WHEN a.pos = '抖加' THEN '直播一组-抖加'
            WHEN a.pos = '小店随心推' THEN '直播一组-小店随心推'
@@ -337,8 +346,10 @@ SELECT a.place_order_id
                THEN '信息流三部-谷歌（东南亚）下载'
            WHEN a.platform_name = '太极APP' AND a.pos = '脸书（东南亚）下载' AND ad_department = '信息流三部'
                THEN '信息流三部-脸书（东南亚）下载'
-           WHEN a.cat rlike '瑜伽|正位塑形瑜伽	' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（瑜伽）'
-           WHEN a.cat = '古典舞' AND a.pos = '腾讯视频号直播付费流' THEN '直播二组-视频号直播（古典舞）' --20250630增加古典舞
+           WHEN a.cat RLIKE '瑜伽|正位塑形瑜伽	' AND a.ad_department = '直播二部' AND a.pos = '腾讯视频号直播付费流'
+               THEN '直播二组-视频号直播（瑜伽）'
+           WHEN a.cat = '古典舞' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
+               THEN '直播二组-视频号直播（古典舞）' --20250630增加古典舞
 
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'

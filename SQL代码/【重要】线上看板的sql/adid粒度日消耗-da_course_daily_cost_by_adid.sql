@@ -66,6 +66,9 @@ WITH base AS
                      WHEN t1.advertiser_id = '直播二组-视频号直播测试' THEN '腾讯视频号直播付费流'
                  -- 由于直播二组录错，25.3.24改成精准匹配
                      WHEN t1.advertiser_id = '直播二组-视频号直播' THEN '腾讯视频号直播付费流'
+                     WHEN t1.advertiser_id = '直播一组-视频号直播-太极-9元' THEN '腾讯视频号直播付费流'
+                     WHEN t1.advertiser_id = '直播一组-视频号直播-太极-6元' THEN '腾讯视频号直播付费流'
+                     WHEN t1.advertiser_id = '直播一组-视频号直播-太极-1元' THEN '腾讯视频号直播付费流'
                      WHEN t1.advertiser_id RLIKE '抖加' THEN '抖加'
                      WHEN t1.advertiser_id = '直播一组-千川直播（虚拟）' THEN '千川直播（虚拟）'
                      WHEN t1.advertiser_id = '直播三组-千川直播' THEN '千川直播'
@@ -257,7 +260,11 @@ WITH base AS
                                                            '信息流三部-谷歌（东南亚）下载',
                                                            '信息流三部-脸书（东南亚）下载',
                                                            '直播一组-千川直播（虚拟）八段锦',
-                                                           '直播二组-视频号直播（古典舞）'
+                                                           '直播二组-视频号直播（古典舞）',
+                                                           -- 25.7.1 直播一部新增 视频号直播投放
+                                                           '直播一组-视频号直播-太极-1元',
+                                                           '直播一组-视频号直播-太极-6元',
+                                                           '直播一组-视频号直播-太极-9元'
                     ))
                    -- WHERE cdate <= '${datebuf}' --20240821改为单dt内记录所有数据 -- 兼容导入数据
                ) t1
