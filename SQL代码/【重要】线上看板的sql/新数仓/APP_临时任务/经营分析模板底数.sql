@@ -15,15 +15,13 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     d4_coupon_type            string COMMENT '劵类型',
     add_way                   string COMMENT '添加客户来源',
     wx_type                   string COMMENT '加微方式',
+    if_sz                     string COMMENT '是否深转',
     cost_real                 DECIMAL(18, 4) COMMENT '实际消耗金额',
     user_num                  BIGINT COMMENT '例子数量',
     cac                       DECIMAL(18, 4) COMMENT 'cac',
     roi_D4                    DECIMAL(18, 4) COMMENT 'D4ROI',
     roi_D8                    DECIMAL(18, 4) COMMENT 'D8ROI',
     roi                       DECIMAL(18, 4) COMMENT 'ROI',
-    pay_sum_D4                DECIMAL(18, 4) COMMENT 'D4gmv',
-    pay_sum_D8                DECIMAL(18, 4) COMMENT 'D8GMV',
-    pay_sum                   DECIMAL(18, 4) COMMENT '总GMV',
     conv_rate_d4              DECIMAL(18, 4) COMMENT 'D4转化率 (%) ',
     conv_rate_d8              DECIMAL(18, 4) COMMENT 'D8转化率 (%) ',
     conv_rate                 DECIMAL(18, 4) COMMENT '总转化率 (%)',
@@ -65,7 +63,53 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     influence_rate            DECIMAL(10, 2) COMMENT '太极紧迫度(%)',
     sex_rate                  DECIMAL(10, 2) COMMENT '太极女性占比(%)',
     age_rate                  DECIMAL(10, 2) COMMENT '太极45+年龄占比(%)',
-    city_rate                 DECIMAL(10, 2) COMMENT '太极二线+城市占比(%)'
+    city_rate                 DECIMAL(10, 2) COMMENT '太极二线+城市占比(%)',
+    -- 详细计数指标
+    pay_sum_D4                DECIMAL(18, 4) COMMENT 'D4日正价课支付金额',
+    pay_sum_D8                DECIMAL(18, 4) COMMENT 'D8日正价课支付金额',
+    pay_sum                   DECIMAL(18, 4) COMMENT '总正价课支付金额',
+    pay_num_d4                float COMMENT 'D4日正价课订单数',
+    pay_num_d8                float COMMENT 'D8日正价课订单数',
+    pay_num                   float COMMENT '总正价课订单数',
+    wx_num_d4                 BIGINT COMMENT 'D4日加微数',
+    wx_num_d8                 BIGINT COMMENT 'D8日加微数',
+    wx_num                    BIGINT COMMENT '总加微数',
+    wx_active_num_d4          BIGINT COMMENT 'D4日主动加微数',
+    wx_active_num_d8          BIGINT COMMENT 'D8日主动加微数',
+    wx_active_num             BIGINT COMMENT '总主动加微数',
+    collect_num_d4            BIGINT COMMENT 'D4日填问卷例子数',
+    collect_num_d8            BIGINT COMMENT 'D8日填问卷例子数',
+    collect_num               BIGINT COMMENT '总填问卷例子数',
+    collect_active_num_d4     BIGINT COMMENT 'D4日主动填问卷例子数',
+    collect_active_num_d8     BIGINT COMMENT 'D8日主动填问卷例子数',
+    collect_active_num        BIGINT COMMENT '总主动填问卷例子数',
+    is_get_ticket_d4          BIGINT COMMENT 'D4日领券例子数',
+    is_get_ticket_d8          BIGINT COMMENT 'D8日领券例子数',
+    is_get_ticket             BIGINT COMMENT '总领券例子数',
+    is_get_ticket_order_d4    BIGINT COMMENT 'D4日领券成单数',
+    is_get_ticket_order_d8    BIGINT COMMENT 'D8日领券成单数',
+    is_get_ticket_order       BIGINT COMMENT '总领券成单数',
+    olduser_num               BIGINT COMMENT '重复例子数',
+    olduser_num30             BIGINT COMMENT '30天重复例子数',
+    ifcome0_cnt               BIGINT COMMENT '导学课到课数',
+    ifok0_cnt                 BIGINT COMMENT '导学课完课数',
+    ifcome1_cnt               BIGINT COMMENT 'D1到课数',
+    ifok1_cnt                 BIGINT COMMENT 'D1完课数',
+    ifcome2_cnt               BIGINT COMMENT 'D2到课数',
+    ifok2_cnt                 BIGINT COMMENT 'D2完课数',
+    ifcome3_cnt               BIGINT COMMENT 'D3到课数',
+    ifok3_cnt                 BIGINT COMMENT 'D3完课数',
+    ifcome4_cnt               BIGINT COMMENT 'D4到课数',
+    ifok4_cnt                 BIGINT COMMENT 'D4完课数',
+    D1_homework_cnt           BIGINT COMMENT 'D1作业数',
+    D2_homework_cnt           BIGINT COMMENT 'D2作业数',
+    D3_homework_cnt           BIGINT COMMENT 'D3作业数',
+    D4_homework_cnt           BIGINT COMMENT 'D4作业数',
+    interest_num              BIGINT COMMENT '太极兴趣度例子数',
+    influence_num             BIGINT COMMENT '太极紧迫度例子数',
+    sex_num                   BIGINT COMMENT '太极女性例子数',
+    age_num                   BIGINT COMMENT '太极45岁以上例子数',
+    city_num                  BIGINT COMMENT '太极二线及以上城市例子数'
 )
     COMMENT '经营分析底表'
     PARTITIONED BY (dt STRING)
@@ -74,6 +118,37 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     STORED AS TEXTFILE
 ;
 
+
+
+
+--深转账户信息
+DROP TABLE IF EXISTS sz_cost_info;
+CREATE TEMPORARY TABLE sz_cost_info AS
+SELECT account_id as cost_id
+     , DATE_ADD(CONCAT(SUBSTR(CONCAT('20', start_date), 1, 4), '-', SUBSTR(CONCAT('20', start_date), 5, 2), '-',
+                       SUBSTR(CONCAT('20', start_date), 7, 2)), -3) AS start_date
+     , ad_department
+FROM (
+         SELECT split(account_id,'_') [1] as account_id
+              , start_date
+              , '信息流四部' AS ad_department
+         FROM ods.ods_ad_account_convert_info
+         WHERE dt = DATE_SUB(CURRENT_DATE, 1)
+           AND conversion_goal = '深转'
+         GROUP BY split(account_id,'_') [1]
+                , start_date
+         UNION ALL
+         SELECT  account_id,
+                 MAX(period_start_date)    AS start_date,
+                 '直播一部'                    AS ad_department
+         FROM ods.ods_douyin_live_cost_id
+         WHERE dt = DATE_SUB(CURRENT_DATE, 1)
+           AND is_dp_transfer = '是'
+           AND period_start_date <> ''
+         GROUP BY  account_id
+
+     ) a
+;
 
 
 
@@ -429,6 +504,7 @@ CREATE TEMPORARY TABLE user_info AS
              ,D2_homework
              ,D3_homework
              ,D4_homework
+             ,IF(a.ad_department IN ('直播一部', '信息流四部'), IF(a.d_date >= h.start_date, '深转', '非深转'), 'all') AS if_sz
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -465,16 +541,13 @@ CREATE TEMPORARY TABLE user_info AS
         ) g
                            ON a.goods_name = g.goods_name
                                AND a.member_id = g.member_id
+                 left join sz_cost_info h
+                           on a.ad_department = h.ad_department
+                               and a.cost_id = h.cost_id
+
         where a.goods_name rlike '武当秘传太极养生功•5天训练营'
     )
 ;
-
-
--- SELECT
---  count(*) --2355034
--- FROM user_info
--- ;
-
 
 
 drop TABLE IF EXISTS mid ;
@@ -494,6 +567,7 @@ CREATE TEMPORARY TABLE mid AS
              , d4_coupon_type
              , add_way
              , wx_type
+             , if_sz
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -627,8 +701,6 @@ CREATE TEMPORARY TABLE mid AS
                       is_get_ticket_d8 = '2是', pay_num_d8,
                       0))                AS is_get_ticket_order_d8 --领劵购买订单数_d8
 
-
-
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, D1_homework,
                       0))                AS D1_homework
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, D2_homework,
@@ -652,6 +724,7 @@ CREATE TEMPORARY TABLE mid AS
                , d4_coupon_type
                , add_way
                , wx_type
+               , if_sz
     )
 ;
 
@@ -661,18 +734,19 @@ CREATE TEMPORARY TABLE r1 AS
     (SELECT '${datebuf}'                                                   AS d_date
           , SUBSTR(goods_name, 2, 7)                                       AS goods_name
           , CASE
-                WHEN GROUPING__ID = 2047  THEN '1_期次x品类'
-                WHEN GROUPING__ID = 1023  THEN '2_期次x品类x投放部门'
-                WHEN GROUPING__ID = 959   THEN '3_期次x品类x投放部门x版位1'
-                WHEN GROUPING__ID = 2015  THEN '4_期次x品类xapp_name'
-                WHEN GROUPING__ID = 991   THEN '5_期次x品类x投放部门xapp_name'
-                WHEN GROUPING__ID = 927   THEN '6_期次x品类x投放部门x版位1xapp_name'
-                WHEN GROUPING__ID = 1535  THEN '7_期次x品类x链路类型'
-                WHEN GROUPING__ID = 2031  THEN '8_期次x品类xAI&人工'
-                WHEN GROUPING__ID = 2023  THEN '9_期次x品类xAI&人工xSOP'
-                WHEN GROUPING__ID = 2043  THEN '10_期次x品类x劵类型'
-                WHEN GROUPING__ID = 2045  THEN '11_期次x品类x添加客户来源'
-                WHEN GROUPING__ID = 2046  THEN '12_期次x品类x加微方式'
+                WHEN GROUPING__ID = 4095  THEN '1_期次x品类'
+                WHEN GROUPING__ID = 2047  THEN '2_期次x品类x投放部门'
+                WHEN GROUPING__ID = 1919 THEN  '3_期次x品类x投放部门x版位1'
+                WHEN GROUPING__ID = 1918 THEN  '4_期次x品类x投放部门x版位1x是否深转'
+                WHEN GROUPING__ID = 4031  THEN '5_期次x品类xapp_name'
+                WHEN GROUPING__ID = 1983 THEN  '6_期次x品类x投放部门xapp_name'
+                WHEN GROUPING__ID = 1855 THEN  '7_期次x品类x投放部门x版位1xapp_name'
+                WHEN GROUPING__ID = 3071  THEN '8_期次x品类x链路类型'
+                WHEN GROUPING__ID = 4063  THEN '9_期次x品类xAI&人工'
+                WHEN GROUPING__ID = 4047  THEN '10_期次x品类xAI&人工xSOP'
+                WHEN GROUPING__ID = 4087  THEN '11_期次x品类x劵类型'
+                WHEN GROUPING__ID = 4091  THEN '12_期次x品类x添加客户来源'
+                WHEN GROUPING__ID = 4093  THEN '13_期次x品类x加微方式'
             END                                                            AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, 'ALL-汇总')                                             AS cat                       --20241125新增品类
@@ -687,15 +761,13 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(d4_coupon_type, 'ALL-汇总')                                  AS d4_coupon_type
           , NVL(add_way, 'ALL-汇总')                                         AS add_way
           , NVL(wx_type, 'ALL-汇总')                                         AS wx_type
+          , NVL(if_sz, 'ALL-汇总')                                          AS if_sz
           , SUM(cost_real)                                                 AS cost_real
           , SUM(user_num)                                                  AS user_num
           , NVL(SUM(cost_real) / SUM(user_num), 0)                         AS cac
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                       AS roi_D4
           , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                       AS roi_D8
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                          AS roi
-          , SUM(pay_sum_D4)                                                AS pay_sum_D4
-          , SUM(pay_sum_D8)                                                AS pay_sum_D8
-          , SUM(pay_sum)                                                   AS pay_sum
           , NVL(SUM(pay_num_d4) / SUM(user_num) * 100, 0)                  AS conv_rate_d4
           , NVL(SUM(pay_num_d8) / SUM(user_num) * 100, 0)                  AS conv_rate_d8
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                     AS conv_rate
@@ -738,8 +810,52 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(SUM(sex_num) / SUM(collect_num) * 100, 0)                  AS sex_rate                  --太极女性例子数
           , NVL(SUM(age_num) / SUM(collect_num) * 100, 0)                  AS age_rate                  --太极45岁以上例子数
           , NVL(SUM(city_num) / SUM(collect_num) * 100, 0)                 AS city_rate                 --太极二线及以上城市例子数
-
-
+          --把对应指标展示出来
+          , SUM(pay_sum_D4)                                                AS pay_sum_D4
+          , SUM(pay_sum_D8)                                                AS pay_sum_D8
+          , SUM(pay_sum)                                                   AS pay_sum
+          , SUM(pay_num_d4)                                                AS pay_num_d4                --正价课订单D4
+          , SUM(pay_num_d8)                                                AS pay_num_d8                --正价课订单D8
+          , SUM(pay_num)                                                   AS pay_num                   --正价课订单数
+          , SUM(wx_num_d4)                                                 AS wx_num_d4                 --加微数D4
+          , SUM(wx_num_d8)                                                 AS wx_num_d8                 --加微数D8
+          , SUM(wx_num)                                                    AS wx_num                    --加微数
+          , SUM(wx_active_num_d4)                                          AS wx_active_num_d4          --主动加微数D4
+          , SUM(wx_active_num_d8)                                          AS wx_active_num_d8          --主动加微数D8
+          , SUM(wx_active_num)                                             AS wx_active_num             --主动加微数
+          , SUM(collect_num_d4)                                            AS collect_num_d4            --填问卷例子数D4
+          , SUM(collect_num_d8)                                            AS collect_num_d8            --填问卷例子数D8
+          , SUM(collect_num)                                               AS collect_num               --填问卷例子数
+          , SUM(collect_active_num_d4)                                     AS collect_active_num_d4     --主动填问卷例子数D4
+          , SUM(collect_active_num_d8)                                     AS collect_active_num_d8     --主动填问卷例子数D8
+          , SUM(collect_active_num)                                        AS collect_active_num        --主动填问卷例子数
+          , SUM(is_get_ticket_d4)                                          AS is_get_ticket_d4          --领卷例子数 D4
+          , SUM(is_get_ticket_d8)                                          AS is_get_ticket_d8          --领劵例子数D8
+          , SUM(is_get_ticket)                                             AS is_get_ticket             --领劵例子数
+          , SUM(is_get_ticket_order_d4)                                    AS is_get_ticket_order_d4    --领劵成单数D4
+          , SUM(is_get_ticket_order_d8)                                    AS is_get_ticket_order_d8    --领劵成单数D8
+          , SUM(is_get_ticket_order)                                       AS is_get_ticket_order       --领劵成单数
+          , SUM(olduser_num)                                               AS olduser_num               --重复例子数
+          , SUM(olduser_num30)                                             AS olduser_num30             --30天重复例子数
+          , SUM(ifcome0)                                                   AS ifcome0_cnt                   --导学课到课数
+          , SUM(ifok0)                                                     AS ifok0_cnt                     --导学课完课数
+          , SUM(ifcome1)                                                   AS ifcome1_cnt                   --D1到课数
+          , SUM(ifok1)                                                     AS ifok1_cnt                     --D1完课数
+          , SUM(ifcome2)                                                   AS ifcome2_cnt                   --D2到课数
+          , SUM(ifok2)                                                     AS ifok2_cnt                     --D2完课数
+          , SUM(ifcome3)                                                   AS ifcome3_cnt                   --D3到课数
+          , SUM(ifok3)                                                     AS ifok3_cnt                     --D3完课数
+          , SUM(ifcome4)                                                   AS ifcome4_cnt                   --D4到课数
+          , SUM(ifok4)                                                     AS ifok4_cnt                     --D4完课数
+          , SUM(D1_homework)                                               AS D1_homework_cnt               --D1作业数
+          , SUM(D2_homework)                                               AS D2_homework_cnt               --D2作业数
+          , SUM(D3_homework)                                               AS D3_homework_cnt               --D3作业数
+          , SUM(D4_homework)                                               AS D4_homework_cnt               --D4作业数
+          , SUM(interest_num)                                              AS interest_num              --兴趣度例子数
+          , SUM(influence_num)                                             AS influence_num             --影响度例子数
+          , SUM(sex_num)                                                   AS sex_num                   --女性例子数
+          , SUM(age_num)                                                   AS age_num                   -- 45岁以上例子数
+          , SUM(city_num)                                                  AS city_num                  --二线及以上城市例子数
      FROM mid
      GROUP BY SUBSTR(goods_name, 2, 7)
             , cat
@@ -754,92 +870,136 @@ CREATE TEMPORARY TABLE r1 AS
             , d4_coupon_type
             , add_way
             , wx_type
+            , if_sz
          GROUPING SETS (
-            (SUBSTR(goods_name, 2, 7), cat)                                   --0011111111111 2047
-            , (SUBSTR(goods_name, 2, 7), cat, ad_department)                    --0001111111111 1023
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1)            --0001110111111 959
-            , ( SUBSTR(goods_name, 2, 7), cat, app_name)                        --0011111011111 2015
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, app_name)         --0001111011111 991
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, app_name)  --0001110011111 927
-            , ( SUBSTR(goods_name, 2, 7), cat, link_type_v2)                    --0010111111111 1535
-            , ( SUBSTR(goods_name, 2, 7), cat, ai_type)                         --0011111101111 2031
-            , ( SUBSTR(goods_name, 2, 7), cat, ai_type, sales_sop_type)         --0011111100111 2023
-            , ( SUBSTR(goods_name, 2, 7), cat, d4_coupon_type)                  --0011111111011 2043
-            , ( SUBSTR(goods_name, 2, 7), cat, add_way)                         --0011111111101 2045
-            , ( SUBSTR(goods_name, 2, 7), cat, wx_type)                         --0011111111110 2046
+            (SUBSTR(goods_name, 2, 7), cat)                                  --00111111111111 4095
+            , (SUBSTR(goods_name, 2, 7), cat, ad_department)                   --00011111111111 2047
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1)           --00011101111111 1919
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1,if_sz)     --00011101111110 1918
+            , ( SUBSTR(goods_name, 2, 7), cat, app_name)                       --00111110111111 4031
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, app_name)        --00011110111111 1983
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, app_name) --00011100111111 1855
+            , ( SUBSTR(goods_name, 2, 7), cat, link_type_v2)                   --00101111111111 3071
+            , ( SUBSTR(goods_name, 2, 7), cat, ai_type)                        --00111111011111 4063
+            , ( SUBSTR(goods_name, 2, 7), cat, ai_type, sales_sop_type)        --00111111001111 4047
+            , ( SUBSTR(goods_name, 2, 7), cat, d4_coupon_type)                 --00111111110111 4087
+            , ( SUBSTR(goods_name, 2, 7), cat, add_way)                        --00111111111011 4091
+            , ( SUBSTR(goods_name, 2, 7), cat, wx_type)                        --00111111111101 4093
 
          )
     )
 ;
 
 INSERT OVERWRITE TABLE app.app_goods_analysis_frame PARTITION (dt = '${datebuf}')
-SELECT
-     d_date
-     ,goods_name
-     ,grouptype
-     ,cat
-     ,ad_department
-     ,link_type_v2
-     ,platform_name
-     ,pos
-     ,pos_1
-     ,app_name
-     ,ai_type
-     ,sales_sop_type
-     ,d4_coupon_type
-     ,add_way
-     ,wx_type
-     ,cost_real
-     ,user_num
-     ,cac
-     ,roi_D4
-     ,roi_D8
-     ,roi
-     ,pay_sum_D4
-     ,pay_sum_D8
-     ,pay_sum
-     ,conv_rate_d4
-     ,conv_rate_d8
-     ,conv_rate
-     ,wx_rate_d4
-     ,wx_rate_d8
-     ,wx_rate
-     ,wx_active_rate_d4
-     ,wx_active_rate_d8
-     ,wx_active_rate
-     ,collect_rate_d4
-     ,collect_rate_d8
-     ,collect_rate
-     ,collect_active_rate_d4
-     ,collect_active_rate_d8
-     ,collect_active_rate
-     ,is_get_ticket_rate_d4
-     ,is_get_ticket_rate_d8
-     ,is_get_ticket_rate
-     ,is_get_ticket_cov_rate_d4
-     ,is_get_ticket_cov_rate_d8
-     ,is_get_ticket_cov_rate
-     ,m_olduv_rate
-     ,m_olduv_rate30
-     ,ifcome0_rate
-     ,ifok0_rate
-     ,ifcome1_rate
-     ,ifok1_rate
-     ,ifcome2_rate
-     ,ifok2_rate
-     ,ifcome3_rate
-     ,ifok3_rate
-     ,ifcome4_rate
-     ,ifok4_rate
-     ,D1_homework
-     ,D2_homework
-     ,D3_homework
-     ,D4_homework
-     ,interest_rate
-     ,influence_rate
-     ,sex_rate
-     ,age_rate
-     ,city_rate
+SELECT d_date
+     , goods_name
+     , grouptype
+     , cat
+     , ad_department
+     , link_type_v2
+     , platform_name
+     , pos
+     , pos_1
+     , app_name
+     , ai_type
+     , sales_sop_type
+     , d4_coupon_type
+     , add_way
+     , wx_type
+     , if_sz
+     , cost_real
+     , user_num
+     , cac
+     , roi_D4
+     , roi_D8
+     , roi
+     , conv_rate_d4
+     , conv_rate_d8
+     , conv_rate
+     , wx_rate_d4
+     , wx_rate_d8
+     , wx_rate
+     , wx_active_rate_d4
+     , wx_active_rate_d8
+     , wx_active_rate
+     , collect_rate_d4
+     , collect_rate_d8
+     , collect_rate
+     , collect_active_rate_d4
+     , collect_active_rate_d8
+     , collect_active_rate
+     , is_get_ticket_rate_d4
+     , is_get_ticket_rate_d8
+     , is_get_ticket_rate
+     , is_get_ticket_cov_rate_d4
+     , is_get_ticket_cov_rate_d8
+     , is_get_ticket_cov_rate
+     , m_olduv_rate
+     , m_olduv_rate30
+     , ifcome0_rate
+     , ifok0_rate
+     , ifcome1_rate
+     , ifok1_rate
+     , ifcome2_rate
+     , ifok2_rate
+     , ifcome3_rate
+     , ifok3_rate
+     , ifcome4_rate
+     , ifok4_rate
+     , D1_homework
+     , D2_homework
+     , D3_homework
+     , D4_homework
+     , interest_rate
+     , influence_rate
+     , sex_rate
+     , age_rate
+     , city_rate
+     , pay_sum_D4
+     , pay_sum_D8
+     , pay_sum
+     , pay_num_d4
+     , pay_num_d8
+     , pay_num
+     , wx_num_d4
+     , wx_num_d8
+     , wx_num
+     , wx_active_num_d4
+     , wx_active_num_d8
+     , wx_active_num
+     , collect_num_d4
+     , collect_num_d8
+     , collect_num
+     , collect_active_num_d4
+     , collect_active_num_d8
+     , collect_active_num
+     , is_get_ticket_d4
+     , is_get_ticket_d8
+     , is_get_ticket
+     , is_get_ticket_order_d4
+     , is_get_ticket_order_d8
+     , is_get_ticket_order
+     , olduser_num
+     , olduser_num30
+     , ifcome0_cnt
+     , ifok0_cnt
+     , ifcome1_cnt
+     , ifok1_cnt
+     , ifcome2_cnt
+     , ifok2_cnt
+     , ifcome3_cnt
+     , ifok3_cnt
+     , ifcome4_cnt
+     , ifok4_cnt
+     , D1_homework_cnt
+     , D2_homework_cnt
+     , D3_homework_cnt
+     , D4_homework_cnt
+     , interest_num
+     , influence_num
+     , sex_num
+     , age_num
+     , city_num
 FROM r1
 ;
 
