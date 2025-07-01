@@ -349,18 +349,7 @@ SELECT t1.id
 FROM base_user_add_adid t1
          LEFT JOIN
      (SELECT h5_id
-           , category AS cat  --品类信息
-           , ad_department
-           , platform         --渠道信息
-           , platform_section --版位信息
-           , link_type        --链路类型-旧
-           , d_link_type      --链路类型-新
-           , platform_name
-           , mobile
-           , price
-           , h5_owner_name    -- h5归属人
-      FROM (SELECT h5_id
-                 , category
+                 , category as cat
                  , ad_department
                  , platform
                  , NVL(IF(pltf.long_name = '腾讯pcad', '腾讯', pltf.long_name), platform)           platform_name    -- 20240808 添加腾讯公众号关注渠道，与肖傲沟通和腾讯区分开来
@@ -384,7 +373,6 @@ FROM base_user_add_adid t1
                                    WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                    ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
                  , SPLIT(sa.clean_name, '_')[0] AS                                                  h5_owner_name
-                 , ROW_NUMBER() OVER (PARTITION BY h5_id ORDER BY h5.id DESC)                       row_1            --取更新后的最新一条
             FROM dim.dim_place_h5 h5
                      LEFT JOIN (SELECT full_name, long_name
                                 FROM ods.ods_place_config
@@ -397,8 +385,7 @@ FROM base_user_add_adid t1
                                ON h5.link_type = lt.full_name
                      LEFT JOIN (SELECT id, clean_name FROM dwd.dwd_place_sales) sa
                                ON h5.owner_uid = sa.id
-            WHERE TO_DATE(updated_at) <= '${datebuf}') tt
-      WHERE row_1 = 1) t2
+            ) t2
      ON t1.h5_id = t2.h5_id
 ;
 
