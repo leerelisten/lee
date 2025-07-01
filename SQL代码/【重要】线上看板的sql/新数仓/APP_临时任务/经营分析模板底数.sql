@@ -118,7 +118,11 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     STORED AS TEXTFILE
 ;
 
-
+-- 在 Hive 查询前添加资源设置
+SET mapreduce.map.memory.mb=4096;
+SET mapreduce.reduce.memory.mb=8192;
+SET mapreduce.map.java.opts=-Xmx3072m;
+SET mapreduce.reduce.java.opts=-Xmx6144m;
 
 
 --深转账户信息
