@@ -381,7 +381,7 @@ SELECT a.place_order_id
                         '49187077',
                         '49187087'
     ), 'ADQ账户不解析', a.sucai_id) sucai_id2
-FROM temp.xinsi_app_add_adid a
+FROM temp.taiji_app_add_adid a
          LEFT JOIN (SELECT advertiser_id AS cost_id
                          , promotion_id  AS ad_id
                     FROM ods.ods_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
