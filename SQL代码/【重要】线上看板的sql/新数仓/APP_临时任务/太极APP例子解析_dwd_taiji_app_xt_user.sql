@@ -92,8 +92,8 @@ and dt ='${datebuf}'
 ;
 
 -- 设备device_id 和OAID对应关系，获取不为空的 MD5的（OAID）,做后续关联
-drop table if exists temp.app_xinsi_device_oaid;
-CREATE TABLE IF NOT EXISTS temp.app_xinsi_device_oaid AS
+drop table if exists temp.taiji_app_device_oaid;
+CREATE TABLE IF NOT EXISTS temp.taiji_app_device_oaid AS
 SELECT taiji_app_leads.*
       ,REGEXP_EXTRACT(report_link, 'device_id=([^&]+)', 1) AS device_id
       ,device.oaid AS oaid
@@ -174,7 +174,7 @@ SELECT place_order_id,
        country_code,
        device_id,
        oaid
-FROM temp.taiji_app_add_adid a
+FROM temp.taiji_app_device_oaid a
 left join (SELECT platform,
                   oaid_md5,
                   `qudao   `,
@@ -381,17 +381,20 @@ SELECT a.place_order_id
                         '49187077',
                         '49187087'
     ), 'ADQ账户不解析', a.sucai_id) sucai_id2
+ , COALESCE(a.country_code, c.areacode) AS country_code_1
 FROM temp.taiji_app_add_adid a
          LEFT JOIN (SELECT advertiser_id AS cost_id
                          , promotion_id  AS ad_id
                     FROM ods.ods_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
-                    WHERE cdate <= '2025-06-29'
+                    WHERE cdate <= '${datebuf}'
                       AND promotion_id <> 0 --异常数据
                       AND TRIM(promotion_id) <> ''
                       AND promotion_id IS NOT NULL
                     GROUP BY advertiser_id
                            , promotion_id) b
                    ON a.ad_id = b.ad_id
+   LEFT JOIN ods.ods_place_order_detail c
+                   ON a.place_order_id = c.place_order_id
 ;
 
 
