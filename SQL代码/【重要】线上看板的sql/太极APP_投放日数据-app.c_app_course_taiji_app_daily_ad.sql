@@ -53,7 +53,7 @@ CREATE  TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
     roi_weighted        float COMMENT '加权ROI=正价课GMV/加权实际支出',
     conv_rate           float COMMENT '转化率=正价课订单数/例子数(%)',
     cac                 float COMMENT 'CAC=实际支出/例子数(元/个)',
-    cac_weighted        float COMMENT 'CAC=实际支出/例子数(元/个)',
+    cac_weighted        float COMMENT 'CAC=加权实际支出/例子数(元/个)',
     wx_rate             float COMMENT '加微率=加微例子数/例子数(%)',
     wx_active_rate      float COMMENT '主动加微率=主动加微例子数/例子数(%)',
     collect_rate        float COMMENT '问卷率=填问卷例子数/例子数(%)',
@@ -240,7 +240,7 @@ FROM (
 drop TABLE IF EXISTS no_waster_process_data;
 CREATE TEMPORARY TABLE no_waster_process_data as
 SELECT
-    advertiser_id
+      advertiser_id
      , promotion_id
      , compensate_amount
      , start_date
@@ -307,7 +307,7 @@ FROM (
 DROP TABLE  IF EXISTS waste_all_data;
 CREATE TEMPORARY TABLE waste_all_data as
 SELECT
-    d_date
+      d_date
      ,advertiser_id
      ,promotion_id
      ,sum(peifu_amount) as peifu_amount
@@ -418,10 +418,10 @@ CREATE TEMPORARY TABLE relation_data AS
 -- 计算到天的一个 关联率 用来给消耗加权 当天解出来账户的例子数/当天的总例子数
 DROP TABLE day_parse_rate;
 CREATE TEMPORARY TABLE day_parse_rate AS
-SELECT d_date,
-       total_num,
-       parse_nums,
-       parse_nums / total_num AS parse_rate
+SELECT  d_date
+      , total_num
+      , parse_nums
+      , parse_nums / total_num AS parse_rate
 FROM (SELECT d_date
            , COUNT(*)                              total_num
            , SUM(if(cost_id2 ='99999', 0, 1))  AS parse_nums -- 前置已处理为 99999
@@ -436,45 +436,45 @@ FROM (SELECT d_date
 
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
-SELECT relation_data.d_date,
-       cat,
-       is_abroad,
-       ad_department,
-       platform_name,
-       price,
-       link_type_v2,
-       mobile,
-       pos,
-       agent,
-       cost_id,
-       cost_name,
-       ad_id,
-       cost,
-       cost_real,
-       cost_real * NVL (day_parse_rate.parse_rate,0)   AS cost_real_weighted,
-       peifu_amount,
-       submit_num,
-       payment_num,
-       user_num,
-       wx_num,
-       wx_active_num,
-       collect_num,
-       collect_active_num,
-       pay_user_num,
-       pay_num,
-       pay_sum,
-       ifcome0,
-       ifok0,
-       ifcome1,
-       ifok1,
-       ifcome2,
-       ifok2,
-       ifcome3,
-       ifok3,
-       ifcome4,
-       ifok4,
-       ifcome5,
-       ifok5
+SELECT  relation_data.d_date
+       , cat
+       , is_abroad
+       , ad_department
+       , platform_name
+       , price
+       , link_type_v2
+       , mobile
+       , pos
+       , agent
+       , cost_id
+       , cost_name
+       , ad_id
+       , cost
+       , cost_real
+       , cost_real * NVL (day_parse_rate.parse_rate,0)   AS cost_real_weighted
+       , peifu_amount
+       , submit_num
+       , payment_num
+       , user_num
+       , wx_num
+       , wx_active_num
+       , collect_num
+       , collect_active_num
+       , pay_user_num
+       , pay_num
+       , pay_sum
+       , ifcome0
+       , ifok0
+       , ifcome1
+       , ifok1
+       , ifcome2
+       , ifok2
+       , ifcome3
+       , ifok3
+       , ifcome4
+       , ifok4
+       , ifcome5
+       , ifok5
 FROM relation_data
 left join day_parse_rate
     on relation_data.d_date = day_parse_rate.d_date;
