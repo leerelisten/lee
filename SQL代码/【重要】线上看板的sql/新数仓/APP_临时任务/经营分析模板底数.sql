@@ -333,6 +333,7 @@ CREATE TEMPORARY TABLE users as
           , a.D4_all_homework
           , a.D7_all_homework
           , a.app_name
+          , if(trim(a.app_name) = '' or a.app_name is null or a.app_name ='未知','其他',app_name) as app_name
           , a.d4_coupon_type
           , b.wx_rel_status as wx_rel_status_d4
           , b.ifcollect as ifcollect_d4
