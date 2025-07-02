@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid_dashboard
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_period_adid_dashboard';
+;
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
