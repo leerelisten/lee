@@ -22,19 +22,10 @@
 -- 建表思路：消耗和用户通过渠道版位等维度，最细到计划进行full join，按天统计例子数、加微、转化、到课等指标
 SET mapred.job.name="c_app_course_taiji_app_daily_ad_#${datebuf}";
 USE app;
+
 CREATE  TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
 (
     d_date              string COMMENT '日期',
-    grouptype           string COMMENT '分组类型',
-    is_abroad           varchar(20) COMMENT '海内外',
-    cat                 STRING COMMENT '品类',
-    ad_department       STRING COMMENT '投放部门',
-    platform_name       string COMMENT '渠道 ',
-    pos                 string COMMENT '版位 ',
-    price               string COMMENT '价格 ',
-    link_type_v2        string COMMENT '链路类型(新) ',
-    mobile              string COMMENT '收集手机号',
-    agent               string COMMENT '代理',
     cost_id             string COMMENT '账户id',
     ad_id               string COMMENT '计划id',
     cost                float COMMENT '账面消耗(元)',
@@ -103,16 +94,9 @@ SET mapreduce.reduce.memory.mb=8192;
 DROP TABLE IF EXISTS cost_api;
 CREATE TEMPORARY TABLE cost_api AS
     (SELECT d_date          -- 投放日期
-          , cat             -- 品类
-          , platform        -- 渠道
-          , price           -- 价格
-          , mobile          -- 收集手机号
-          , link_type_v2    -- 链路类型(新),获客助手等
-          , pos             -- 版位
           , cost_id         -- 账户id
           , row_cost_id     -- 原始账户id
           , advertiser_name -- 账户名称
-          , agent
           , ad_id           -- 计划id
           , cost            -- 账面消耗
           , cost_real       -- 实际消耗
@@ -131,15 +115,6 @@ drop TABLE IF EXISTS mid;
 CREATE TEMPORARY TABLE mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
-             , cat
-             , is_abroad
-             , ad_department
-             , platform
-             , platform_name
-             , price
-             , link_type_v2
-             , mobile
-             , pos
              , active_cost_id as cost_id
              , ad_id
              , COUNT(member_id)                                                                   AS submit_num
@@ -198,15 +173,6 @@ CREATE TEMPORARY TABLE mid AS
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
           AND  d_date >= '2025-03-18' -- 点击只有到3月18号的 历史的解析不出来 暂时不解析
         GROUP BY TO_DATE(created_at)
-               , cat
-               , is_abroad
-               , ad_department
-               , platform
-               , platform_name
-               , price
-               , link_type_v2
-               , mobile
-               , pos
                , active_cost_id
                , ad_id)
 ;
@@ -338,16 +304,9 @@ drop TABLE IF EXISTS cost_api2;
 CREATE TEMPORARY TABLE cost_api2 as
 SELECT
        a.d_date          -- 投放日期
-     , a.cat             -- 品类
-     , a.platform        -- 渠道
-     , a.price           -- 价格
-     , a.mobile          -- 收集手机号
-     , a.link_type_v2    -- 链路类型(新),获客助手等
-     , a.pos             -- 版位
      , a.cost_id         -- 账户id
      , a.row_cost_id     -- 原始账户id
      , a.advertiser_name -- 账户名称
-     , a.agent
      , a.ad_id           -- 计划id
      , a.cost            -- 账面消耗
      , a.cost_real       -- 实际消耗
@@ -365,21 +324,13 @@ from  cost_api a
 DROP TABLE IF EXISTS relation_data;
 CREATE TEMPORARY TABLE relation_data AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
-          , COALESCE(b.cat, a.cat, '无')                                                                    AS cat
-          , COALESCE(b.is_abroad, IF(a.platform IN ('脸书', 'TikTok', '谷歌'), '海外', '国内'))               AS is_abroad
-          , COALESCE(b.ad_department, a.ad_department)                                                     AS ad_department
-          , COALESCE(b.platform_name, a.platform, '无')                                                     AS platform_name
-          , COALESCE(b.price, a.price, '无')                                                                AS price
-          , COALESCE(b.link_type_v2, a.link_type_v2, '无')                                                  AS link_type_v2
-          , COALESCE(b.mobile, a.mobile, '无')                                                              AS mobile
-          , COALESCE(b.pos, a.pos, '无')                                                                    AS pos
-          , COALESCE(a.agent, '无')                                                                         AS agent
+
           , CONCAT('id_', COALESCE(a.row_cost_id, b.cost_id, 'other'))                                      AS cost_id
           , COALESCE(a.advertiser_name, '')                                                                 AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                              AS ad_id
-          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END             AS cost
-          , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost_real ELSE NVL(a.cost_real, 0) END   AS cost_real
-          , nvl(a.peifu_amount,0)                                                                             AS peifu_amount
+          , NVL(a.cost, 0)                                                                                  AS cost
+          , NVL(a.cost_real, 0)                                                                            AS cost_real
+          , nvl(a.peifu_amount,0)                                                                            AS peifu_amount
           , NVL(submit_num, 0)                                                                              AS submit_num
           , NVL(payment_num, 0)                                                                             AS payment_num
           , NVL(user_num, 0)                                                                                AS user_num
@@ -405,12 +356,6 @@ CREATE TEMPORARY TABLE relation_data AS
      FROM cost_api2 a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
-                            AND a.cat = b.cat
-                            AND a.platform = b.platform_name
-                            AND a.pos = b.pos
-                            AND a.price = b.price
-                            AND a.link_type_v2 = b.link_type_v2
-                            AND a.mobile = b.mobile
                             AND a.row_cost_id = b.cost_id
                             AND a.ad_id = b.ad_id)
 ;
@@ -436,15 +381,6 @@ FROM (SELECT d_date
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
 SELECT  relation_data.d_date
-       , cat
-       , is_abroad
-       , ad_department
-       , platform_name
-       , price
-       , link_type_v2
-       , mobile
-       , pos
-       , agent
        , cost_id
        , cost_name
        , ad_id
@@ -484,28 +420,6 @@ INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${da
 -- CREATE TABLE temp.taiji_app_daily_ad_dashboard_20250702
 -- AS
 SELECT d_date
-     , CASE GROUPING__ID
-           WHEN 1023 THEN '1_海内外'
-           WHEN 511 THEN '2_海内外x品类'
-           WHEN 127 THEN '3_海内外x品类x投放部门x渠道'
-           WHEN 63 THEN '4_海内外x品类x投放部门x渠道x版位'
-           WHEN 479 THEN '5_海内外x品类x价格'
-           WHEN 31 THEN '6_海内外x品类x投放部门x渠道x版位x价格'
-           WHEN 15 THEN '7_海内外x品类x投放部门x渠道x版位x价格x新链路'
-           WHEN 7 THEN '8_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号'
-           WHEN 3 THEN '9_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理'
-           WHEN 1 THEN '10_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户'
-           WHEN 0 THEN '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
-    END                                                      AS grouptype
-     , is_abroad
-     , NVL(cat, 'ALL-汇总')                                  AS cat
-     , NVL(ad_department, 'ALL-汇总')                        AS ad_department
-     , NVL(platform_name, 'ALL-汇总')                        AS platform_name
-     , NVL(pos, 'ALL-汇总')                                  AS pos
-     , NVL(price, 'ALL-汇总')                                AS price
-     , NVL(link_type_v2, 'ALL-汇总')                         AS link_type_v2
-     , NVL(mobile, 'ALL-汇总')                               AS mobile
-     , NVL(agent, 'ALL-汇总')                                AS agent
      , NVL(cost_id, 'ALL-汇总')                               AS cost_id
      , NVL(ad_id, 'ALL-汇总')                                 AS ad_id
      , SUM(cost)                                             AS cost
@@ -559,31 +473,8 @@ FROM r1
 -- where cat is not null
 -- and cat <> '无'
 GROUP BY d_date
-       , is_abroad
-       , cat
-       , ad_department
-       , platform_name
-       , pos
-       , price
-       , link_type_v2
-       , mobile
-       , agent
        , cost_id
        , ad_id
-    GROUPING SETS (
-       (d_date, is_abroad)                                                                               -- 110000000000
-       , (d_date, is_abroad, cat)                                                                        -- 111000000000
-       , (d_date, is_abroad, cat, ad_department, platform_name)                                          -- 111110000000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos)                                     -- 111111000000
-       , (d_date, is_abroad, cat, price)                                                                 -- 111000100000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price)                              -- 111111100000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2)                -- 111111110000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile)        -- 111111111000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent) -- 111111111100
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent
-       , cost_id)                                                                                        -- 111111111110
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent, cost_id
-       , ad_id)                                                                                          -- 111111111111
-    )
+
 ;
 
