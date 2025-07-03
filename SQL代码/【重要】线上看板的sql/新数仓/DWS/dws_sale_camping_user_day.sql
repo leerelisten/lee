@@ -173,7 +173,10 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     D4_homework                     int COMMENT 'D4是否交作业',
     D5_homework                     int COMMENT 'D5是否交作业',
     D6_homework                     int COMMENT 'D6是否交作业',
-    D7_homework                     int COMMENT 'D7是否交作业'
+    D7_homework                     int COMMENT 'D7是否交作业',
+    process_type                    int COMMENT '是否AI全流程 1:全流程 0：正常流程',
+    is_sales_assign_order           int COMMENT '是否销售派单 1:是 0：否'
+
 
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
@@ -793,6 +796,8 @@ SELECT a.place_order_id
      , hmk.D5_homework
      , hmk.D6_homework
      , hmk.D7_homework
+     , nvl(pp.process_type,0) as process_type --是否AI全流程
+     , if(pd.special_id is not null and pd.member_id is not null ,1,0) as is_sales_assign_order
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
@@ -889,4 +894,35 @@ FROM (SELECT *
          LEFT JOIN
      (SELECT * FROM dws.dws_sale_buy_course_day_norefund WHERE dt = '${datebuf}') h
      ON a.xe_id = h.user_id
-         AND a.special_id = h.owner_class;
+         AND a.special_id = h.owner_class
+             left join
+             (
+                 --判断是否AI全流程
+             SELECT
+                 sales_id
+                ,speical_id
+                ,process_type
+            from dws.dws_ai_sales_dt
+             where dt = '${datebuf}'
+                 GROUP BY
+                        sales_id
+                        ,speical_id
+                        ,process_type
+             )pp
+         on a.special_id = pp.speical_id
+            and a.sales_id = pp.sales_id
+            LEFT JOIN
+                (
+                --是否销售派单
+                 SELECT
+                    special_id, member_id
+                FROM ods.ods_crm_ai_notifications
+                WHERE notify_type = 'sale_takeover'
+                  AND deleted_at = 0
+                GROUP BY special_id, member_id
+                    )pd
+         on a.special_id = pd.special_id
+            and a.member_id = pd.member_id
+
+
+;

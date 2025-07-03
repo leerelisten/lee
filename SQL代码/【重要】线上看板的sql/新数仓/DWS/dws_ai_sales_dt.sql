@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_ai_sales_dt
     corp_name       string COMMENT '企业微信主体name',
     crm_sale_name   string COMMENT 'CRM销售名称',
     ai_type         string COMMENT '分辨AI类型',
-    process_type    string COMMENT '是否全流程 1:全流程 2：正常流程'
+    process_type    string COMMENT '是否全流程 1:全流程 0：正常流程'
 ) COMMENT 'DWS层AI销售清单对应CRM销售名字表'
     PARTITIONED BY (dt string COMMENT '分区日期')
     STORED AS ORC;
