@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_ai_sales_dt
     corp_id         string COMMENT '企业微信主体ID',
     corp_name       string COMMENT '企业微信主体name',
     crm_sale_name   string COMMENT 'CRM销售名称',
-    ai_type         string COMMENT '分辨AI类型'
+    ai_type         string COMMENT '分辨AI类型',
+    process_type    string COMMENT '是否全流程 1:全流程 2：正常流程'
 ) COMMENT 'DWS层AI销售清单对应CRM销售名字表'
     PARTITIONED BY (dt string COMMENT '分区日期')
     STORED AS ORC;
@@ -37,10 +38,11 @@ SELECT id
      , corp_name
      , CONCAT(sales_name, '(', sales_id, ')_', corp_name) AS crm_sale_name
      , CASE SUBSTR(goods_name, 2, 6) >= '250223'
-           WHEN ai_version IN (1, 3, 7, 16) THEN 'A'
+           WHEN ai_version IN (1, 3, 7, 16,19) THEN 'A'  --新增 19为
            WHEN ai_version IN (6, 11, 17) THEN 'B'
            ELSE '其他'
     END                                                   AS ai_type
+    , if(ai_version in (11,16,17,18,19),1,0) as process_type
 FROM (SELECT a.id
            , a.name
            , a.business
