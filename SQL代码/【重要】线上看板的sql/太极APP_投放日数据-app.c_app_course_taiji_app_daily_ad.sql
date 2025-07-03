@@ -1,80 +1,65 @@
--- tittle
--- 投放日期 分组类型 
--- 品类 渠道 价格 新链路 手机号 版位 代理 账户id 计划id 
--- 账面支出 实际支出
--- 表单填写uv 支付成功uv 例子数(分配销售uv) 加微uv 问卷填写uv 正价课订单数 正价课金额 ROI=正价课金额/实际支出 转化率=正价课订单数/分配销售uv 实际CAC=实际支出/分配销售uv 
--- 加微率 主动加微率 问卷率 主动问卷填写率 导学课到课率 导学课完课率 D1-D5到课完课率
--- 主动加微uv 主动问卷填写uv 导学课到课uv 导学课完课uv D1-D5到课完课uv
--- #账面CAC=账面支出/分配销售uv #加微CAC=实际支出/加微uv #主动加微uv #主动问卷填写uv  #D1-D7到课完课作业uv #素材id #购买正价课uv
--- 回传预留: 提交表单回传 支付成功回传 加微成功回传 问卷填写回传 导学课到课回传 D1到课回传
 
--- 1_品类
--- 2_品类x渠道
--- 3_品类x渠道x版位
--- 4_品类x价格
--- 5_品类x渠道x版位x价格
--- 6_品类x渠道x版位x价格x新链路
--- 7_品类x渠道x版位x价格x新链路x手机号
--- 8_品类x渠道x版位x价格x新链路x手机号x代理
--- 9_品类x渠道x版位x价格x新链路x手机号x代理x账户
--- 10_品类x渠道x版位x价格x新链路x手机号x代理x账户x计划
-
--- 建表思路：消耗和用户通过渠道版位等维度，最细到计划进行full join，按天统计例子数、加微、转化、到课等指标
+-- 主表是消耗表 到天、账号、计划，其他都是他的属性，已主表的属性为主，例子段以同样的维度聚合。
 SET mapred.job.name="c_app_course_taiji_app_daily_ad_#${datebuf}";
 USE app;
 
-CREATE  TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
+CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
 (
-    d_date              string COMMENT '日期',
-    cost_id             string COMMENT '账户id',
-    ad_id               string COMMENT '计划id',
-    cost                float COMMENT '账面消耗(元)',
-    cost_real           float COMMENT '实际消耗(元)',
-    cost_real_weighted   float COMMENT '加权实际消耗(元)',
-    compensation_cost    float COMMENT '赔付金额(元)',
-    submit_num          int COMMENT '表单填写例子数(个)',
-    payment_num         int COMMENT '支付成功例子数(个)',
-    user_num            int COMMENT '例子数(个)',
-    wx_num              int COMMENT '加微例子数(个)',
-    collect_num         int COMMENT '填问卷例子数(个)',
-    pay_user_num        int COMMENT '购买正价课例子数(个)',
-    pay_num             float COMMENT '正价课订单数(单)',
-    pay_sum             float COMMENT '正价课GMV(元)',
-    roi                 float COMMENT 'ROI=正价课GMV/实际支出',
-    roi_weighted        float COMMENT '加权ROI=正价课GMV/加权实际支出',
-    conv_rate           float COMMENT '转化率=正价课订单数/例子数(%)',
-    cac                 float COMMENT 'CAC=实际支出/例子数(元/个)',
-    cac_weighted        float COMMENT 'CAC=加权实际支出/例子数(元/个)',
-    wx_rate             float COMMENT '加微率=加微例子数/例子数(%)',
-    wx_active_rate      float COMMENT '主动加微率=主动加微例子数/例子数(%)',
-    collect_rate        float COMMENT '问卷率=填问卷例子数/例子数(%)',
-    collect_active_rate float COMMENT '主动问卷率=主动填问卷例子数/例子数(%)',
-    ifcome0_rate        float COMMENT '导学课到课率(%)',
-    ifok0_rate          float COMMENT '导学课完课率(%)',
-    ifcome1_rate        float COMMENT 'D1到课率(%)',
-    ifok1_rate          float COMMENT 'D1完课率(%)',
-    ifcome2_rate        float COMMENT 'D2到课率(%)',
-    ifok2_rate          float COMMENT 'D2完课率(%)',
-    ifcome3_rate        float COMMENT 'D3到课率(%)',
-    ifok3_rate          float COMMENT 'D3完课率(%)',
-    ifcome4_rate        float COMMENT 'D4到课率(%)',
-    ifok4_rate          float COMMENT 'D4完课率(%)',
-    ifcome5_rate        float COMMENT 'D5到课率(%)',
-    ifok5_rate          float COMMENT 'D5完课率(%)',
-    wx_active_num       int COMMENT '主动加微例子数(个)',
-    collect_active_num  int COMMENT '主动填问卷例子数(个)',
-    ifcome0             int COMMENT '导学课到课例子数(个)',
-    ifok0               int COMMENT '导学课完课例子数(个)',
-    ifcome1             int COMMENT 'D1到课例子数(个)',
-    ifok1               int COMMENT 'D1完课例子数(个)',
-    ifcome2             int COMMENT 'D2到课例子数(个)',
-    ifok2               int COMMENT 'D2完课例子数(个)',
-    ifcome3             int COMMENT 'D3到课例子数(个)',
-    ifok3               int COMMENT 'D3完课例子数(个)',
-    ifcome4             int COMMENT 'D4到课例子数(个)',
-    ifok4               int COMMENT 'D4完课例子数(个)',
-    ifcome5             int COMMENT 'D5到课例子数(个)',
-    ifok5               int COMMENT 'D5完课例子数(个)'
+      d_date              string COMMENT '日期'
+    , cat                 string COMMENT '品类'
+    , ad_department       string COMMENT '投放部门'
+    , platform_name       string COMMENT '渠道'
+    , pos                 string COMMENT '版位'
+    , h5_id               string COMMENT 'h5_id'
+    , cost_id             string COMMENT '账户id'
+    , ad_id               string COMMENT '计划id'
+    , cost                float COMMENT  '账面消耗(元)'
+    , cost_real           float COMMENT  '实际消耗(元)'
+    , cost_real_weighted   float COMMENT '加权实际消耗(元)'
+    , compensation_cost    float COMMENT '赔付金额(元)'
+    , submit_num          int COMMENT    '表单填写例子数(个)'
+    , payment_num         int COMMENT    '支付成功例子数(个)'
+    , user_num            int COMMENT    '例子数(个)'
+    , wx_num              int COMMENT    '加微例子数(个)'
+    , collect_num         int COMMENT    '填问卷例子数(个)'
+    , pay_user_num        int COMMENT    '购买正价课例子数(个)'
+    , pay_num             float COMMENT '正价课订单数(单)'
+    , pay_sum             float COMMENT '正价课GMV(元)'
+    , roi                 float COMMENT 'ROI=正价课GMV/实际支出'
+    , roi_weighted        float COMMENT '加权ROI=正价课GMV/加权实际支出'
+    , conv_rate           float COMMENT '转化率=正价课订单数/例子数(%)'
+    , cac                 float COMMENT 'CAC=实际支出/例子数(元/个)'
+    , cac_weighted        float COMMENT 'CAC=加权实际支出/例子数(元/个)'
+    , wx_rate             float COMMENT '加微率=加微例子数/例子数(%)'
+    , wx_active_rate      float COMMENT '主动加微率=主动加微例子数/例子数(%)'
+    , collect_rate        float COMMENT '问卷率=填问卷例子数/例子数(%)'
+    , collect_active_rate float COMMENT '主动问卷率=主动填问卷例子数/例子数(%)'
+    , ifcome0_rate        float COMMENT '导学课到课率(%)'
+    , ifok0_rate          float COMMENT '导学课完课率(%)'
+    , ifcome1_rate        float COMMENT 'D1到课率(%)'
+    , ifok1_rate          float COMMENT 'D1完课率(%)'
+    , ifcome2_rate        float COMMENT 'D2到课率(%)'
+    , ifok2_rate          float COMMENT 'D2完课率(%)'
+    , ifcome3_rate        float COMMENT 'D3到课率(%)'
+    , ifok3_rate          float COMMENT 'D3完课率(%)'
+    , ifcome4_rate        float COMMENT 'D4到课率(%)'
+    , ifok4_rate          float COMMENT 'D4完课率(%)'
+    , ifcome5_rate        float COMMENT 'D5到课率(%)'
+    , ifok5_rate          float COMMENT 'D5完课率(%)'
+    , wx_active_num       int COMMENT '主动加微例子数(个)'
+    , collect_active_num  int COMMENT '主动填问卷例子数(个)'
+    , ifcome0             int COMMENT '导学课到课例子数(个)'
+    , ifok0               int COMMENT '导学课完课例子数(个)'
+    , ifcome1             int COMMENT 'D1到课例子数(个)'
+    , ifok1               int COMMENT 'D1完课例子数(个)'
+    , ifcome2             int COMMENT 'D2到课例子数(个)'
+    , ifok2               int COMMENT 'D2完课例子数(个)'
+    , ifcome3             int COMMENT 'D3到课例子数(个)'
+    , ifok3               int COMMENT 'D3完课例子数(个)'
+    , ifcome4             int COMMENT 'D4到课例子数(个)'
+    , ifok4               int COMMENT 'D4完课例子数(个)'
+    , ifcome5             int COMMENT 'D5到课例子数(个)'
+    , ifok5               int COMMENT 'D5完课例子数(个)'
 )
     COMMENT '培训主题数仓-投放数据日报表'
     PARTITIONED BY (dt STRING)
@@ -87,36 +72,43 @@ SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=8192;
-SET mapreduce.reduce.memory.mb=8192;
+
 
 -- api抓取的消耗数据
 DROP TABLE IF EXISTS cost_api;
 CREATE TEMPORARY TABLE cost_api AS
-    (SELECT d_date          -- 投放日期
-          , cost_id         -- 账户id
-          , row_cost_id     -- 原始账户id
-          , advertiser_name -- 账户名称
-          , ad_id           -- 计划id
-          , cost            -- 账面消耗
-          , cost_real       -- 实际消耗
-          , ad_department
+    (SELECT d_date                                  -- 投放日期
+          , max(cat)             AS cat             -- 品类
+          , cost_id                                 -- 账户id
+          , row_cost_id                             -- 原始账户id
+          , ad_id                                   -- 计划id
+          , MAX(advertiser_name) AS advertiser_name -- 账户名称
+          , MAX(platform)        AS platform        -- 渠道
+          , MAX(pos)             AS pos             -- 版位
+          , MAX(cost)            AS cost            -- 账面消耗
+          , MAX(cost_real)       AS cost_real       -- 实际消耗
+          , MAX(ad_department)   AS ad_department   -- 投放部门
      FROM da.da_course_daily_cost_by_adid
-     WHERE dt = '${datebuf}' -- 20240821改为单pt记录所有数据
+     WHERE dt = '${datebuf}'       -- 20240821改为单pt记录所有数据
 --     and dt >= '2024-07-06'
        AND d_date <= '${datebuf}'
-       AND d_date >= '2025-03-18' -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
+       AND d_date >= '2025-03-18'  -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
        AND cost_id RLIKE '太极APP' -- 只保留太极APP的消耗数据
---     and d_date >= '2024-07-06'
-    )
+     GROUP BY d_date
+            , cost_id
+            , row_cost_id
+            , ad_id)
 ;
 
+-- 按天的例子汇总 根据账户ID 和计划ID
 drop TABLE IF EXISTS mid;
 CREATE TEMPORARY TABLE mid AS
     ( -- 按日+adid维度聚合用户
         SELECT TO_DATE(created_at)                                                                AS d_date
-             , active_cost_id as cost_id
-             , ad_id
+             , active_cost_id                                                                     AS cost_id
+             , ad_id                                                                              AS ad_id
+             , concat_ws(',', COLLECT_SET(NVL(CAST( h5_id AS STRING),'未知')))                     AS h5_id
+             , MAX(cat)                                                                           AS cat
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
@@ -177,7 +169,8 @@ CREATE TEMPORARY TABLE mid AS
                , ad_id)
 ;
 
-
+-------------------------------------分割线 ----------------------------------------------
+-- 减配付的先预留，后续看怎么关联处理
 drop TABLE IF EXISTS compensate_data;
 CREATE TEMPORARY TABLE compensate_data as
 SELECT a.advertiser_id
@@ -206,7 +199,7 @@ FROM (
 drop TABLE IF EXISTS no_waster_process_data;
 CREATE TEMPORARY TABLE no_waster_process_data as
 SELECT
-      advertiser_id
+       advertiser_id
      , promotion_id
      , compensate_amount
      , start_date
@@ -298,18 +291,21 @@ GROUP BY
        ,promotion_id
 ;
 
-
+-------------------------------------分割线 ----------------------------------------------
 --消耗关联计算好的日赔付
-drop TABLE IF EXISTS cost_api2;
+DROP TABLE IF EXISTS cost_api2;
 CREATE TEMPORARY TABLE cost_api2 as
 SELECT
-       a.d_date          -- 投放日期
-     , a.cost_id         -- 账户id
-     , a.row_cost_id     -- 原始账户id
-     , a.advertiser_name -- 账户名称
-     , a.ad_id           -- 计划id
-     , a.cost            -- 账面消耗
-     , a.cost_real       -- 实际消耗
+       a.d_date                 -- 投放日期
+     , a.cat                    -- 品类
+     , a.platform               -- 渠道
+     , a.pos                    -- 版位
+     , a.cost_id                -- 账户id
+     , a.row_cost_id            -- 原始账户id
+     , a.advertiser_name        -- 账户名称
+     , a.ad_id                  -- 计划id
+     , a.cost                   -- 账面消耗
+     , a.cost_real              -- 实际消耗
      , nvl(b.peifu_amount,0) as peifu_amount
      , a.ad_department
 from  cost_api a
@@ -324,13 +320,17 @@ from  cost_api a
 DROP TABLE IF EXISTS relation_data;
 CREATE TEMPORARY TABLE relation_data AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
-
+          , COALESCE(a.cat,b.cat,'其他')                                                                     AS cat
+          , NVL(a.ad_department,'其他')                                                                      AS ad_department
+          , NVL(a.platform     ,'其他')                                                                      AS platform_name
+          , NVL(a.pos          ,'其他')                                                                      AS pos
+          , NVL(b.h5_id        ,'其他')                                                                      AS h5_id
           , CONCAT('id_', COALESCE(a.row_cost_id, b.cost_id, 'other'))                                      AS cost_id
-          , COALESCE(a.advertiser_name, '')                                                                 AS cost_name
+          , COALESCE(a.advertiser_name, '其他')                                                              AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                              AS ad_id
           , NVL(a.cost, 0)                                                                                  AS cost
-          , NVL(a.cost_real, 0)                                                                            AS cost_real
-          , nvl(a.peifu_amount,0)                                                                            AS peifu_amount
+          , NVL(a.cost_real, 0)                                                                             AS cost_real
+          , nvl(a.peifu_amount,0)                                                                           AS peifu_amount
           , NVL(submit_num, 0)                                                                              AS submit_num
           , NVL(payment_num, 0)                                                                             AS payment_num
           , NVL(user_num, 0)                                                                                AS user_num
@@ -354,13 +354,14 @@ CREATE TEMPORARY TABLE relation_data AS
           , NVL(ifcome5, 0)                                                                                 AS ifcome5
           , NVL(ifok5, 0)                                                                                   AS ifok5
      FROM cost_api2 a
-              FULL JOIN mid b
+              LEFT JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.row_cost_id = b.cost_id
                             AND a.ad_id = b.ad_id)
 ;
 
--- 计算到天的一个 关联率 用来给消耗加权 当天解出来账户的例子数/当天的总例子数
+-- 计算到天的一个 关联率 用来给消耗加权 当天解出来账户的例子数/当天的总例子数 作为加权系数
+-- 如当前 100个例子 解出来 50个，那么加权消耗 = 消耗 * 50/100
 DROP TABLE day_parse_rate;
 CREATE TEMPORARY TABLE day_parse_rate AS
 SELECT  d_date
@@ -368,7 +369,7 @@ SELECT  d_date
       , parse_nums
       , parse_nums / total_num AS parse_rate
 FROM (SELECT d_date
-           , COUNT(*)                              total_num
+           , COUNT(*)                             AS total_num
            , SUM(if(cost_id2 ='99999', 0, 1))     AS parse_nums -- 前置已处理为 99999
       FROM dws.dws_sale_taiji_app_camping_user_day
       WHERE member_status = 1
@@ -381,12 +382,17 @@ FROM (SELECT d_date
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
 SELECT  relation_data.d_date
+       , cat
+       , ad_department
+       , platform_name
+       , pos
+       , h5_id
        , cost_id
        , cost_name
        , ad_id
        , cost
        , cost_real
-       , cost_real * NVL (day_parse_rate.parse_rate,0)   AS cost_real_weighted
+       ,(cost_real * NVL (day_parse_rate.parse_rate,0))   AS cost_real_weighted
        , peifu_amount
        , submit_num
        , payment_num
@@ -420,8 +426,13 @@ INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${da
 -- CREATE TABLE temp.taiji_app_daily_ad_dashboard_20250702
 -- AS
 SELECT d_date
-     , NVL(cost_id, 'ALL-汇总')                               AS cost_id
-     , NVL(ad_id, 'ALL-汇总')                                 AS ad_id
+     , MAX(nvl(cat, '其他'))          AS cat
+     , MAX(nvl(ad_department, '其他'))                        AS ad_department
+     , MAX(nvl(platform_name, '其他'))                        AS platform_name
+     , MAX(nvl(pos, '其他')          )                        AS pos
+     , MAX(nvl(h5_id, '其他')        )                        AS h5_id
+     , NVL(cost_id, '其他')                                   AS cost_id
+     , NVL(ad_id, '其他')                                     AS ad_id
      , SUM(cost)                                             AS cost
      , SUM(cost_real)                                        AS cost_real
      , SUM(cost_real_weighted)                               AS cost_real_weighted
@@ -443,18 +454,18 @@ SELECT d_date
      , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
      , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
      , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
-     , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)               ifcome0_rate
-     , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)                 ifok0_rate
-     , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)               ifcome1_rate
-     , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)                 ifok1_rate
-     , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)               ifcome2_rate
-     , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)                 ifok2_rate
-     , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)               ifcome3_rate
-     , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)                 ifok3_rate
-     , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)               ifcome4_rate
-     , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)                 ifok4_rate
-     , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)               ifcome5_rate
-     , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)                 ifok5_rate
+     , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)            AS ifcome0_rate
+     , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)              AS ifok0_rate
+     , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)            AS ifcome1_rate
+     , NVL(SUM(ifok1) / SUM(user_num) * 100, 0)              AS ifok1_rate
+     , NVL(SUM(ifcome2) / SUM(user_num) * 100, 0)            AS ifcome2_rate
+     , NVL(SUM(ifok2) / SUM(user_num) * 100, 0)              AS ifok2_rate
+     , NVL(SUM(ifcome3) / SUM(user_num) * 100, 0)            AS ifcome3_rate
+     , NVL(SUM(ifok3) / SUM(user_num) * 100, 0)              AS ifok3_rate
+     , NVL(SUM(ifcome4) / SUM(user_num) * 100, 0)            AS ifcome4_rate
+     , NVL(SUM(ifok4) / SUM(user_num) * 100, 0)              AS ifok4_rate
+     , NVL(SUM(ifcome5) / SUM(user_num) * 100, 0)            AS ifcome5_rate
+     , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)              AS ifok5_rate
      , SUM(wx_active_num)                                    AS wx_active_num
      , SUM(collect_active_num)                               AS collect_active_num
      , SUM(ifcome0)                                          AS ifcome0
@@ -470,8 +481,6 @@ SELECT d_date
      , SUM(ifcome5)                                          AS ifcome5
      , SUM(ifok5)                                            AS ifok5
 FROM r1
--- where cat is not null
--- and cat <> '无'
 GROUP BY d_date
        , cost_id
        , ad_id
