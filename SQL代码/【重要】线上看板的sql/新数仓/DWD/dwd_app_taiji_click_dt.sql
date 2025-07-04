@@ -35,6 +35,7 @@ SELECT
            WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.callback')
            WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.callback')
            WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.callback')
+           WHEN platform  RLIKE 'vivo'     THEN get_json_object(contents, '$.request_id')
            WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.callback')
            WHEN platform  RLIKE 'baidu'    THEN regexp_extract(get_json_object(contents, '$.callback_url'), '(&s=[^&]+.*?&ext_info=[^&]+)', 1)
            ELSE COALESCE(

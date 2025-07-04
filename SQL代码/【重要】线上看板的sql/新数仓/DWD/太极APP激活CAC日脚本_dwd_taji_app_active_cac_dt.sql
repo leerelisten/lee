@@ -1,4 +1,4 @@
--- 该脚本主要是解析最近 15天的 太极APP的激活数据 重新计算激活CAC
+
 -- full join 历史最新的激活CAC数据 更新记录
 CREATE TABLE IF NOT EXISTS `dwd.dwd_taiji_app_active_cac_dt`
 (
@@ -141,7 +141,7 @@ SELECT
     , oaid_md5
     , qudao
     , callback
-    , callback AS parse_callback
+    , get_json_object(callback, '$.dataList.requestId')  AS parse_callback
     , created_at
     , updated_at
 FROM temp.base_data_taiji_app
@@ -229,6 +229,15 @@ SELECT platform,
        created_at,
        updated_at
 FROM temp.taiji_app_baidu_active_parse
+UNION ALL
+SELECT platform,
+       oaid_md5,
+       qudao,
+       callback,
+       parse_callback,
+       created_at,
+       updated_at
+FROM temp.taiji_app_vivo_active_parse
 ;
 
 -- 不能直接关联的 腾讯gdt vivo oppo 的卡最近一次点击时间归因
@@ -242,15 +251,6 @@ SELECT platform,
        created_at,
        updated_at
 FROM temp.taiji_app_tencent_active_parse
-UNION ALL
-SELECT platform,
-       oaid_md5,
-       qudao,
-       callback,
-       parse_callback,
-       created_at,
-       updated_at
-FROM temp.taiji_app_vivo_active_parse
 UNION ALL
 SELECT platform,
        oaid_md5,
@@ -277,7 +277,7 @@ WITH mid AS (
                 ,MAX(material_id)   AS material_id
                 ,MAX(created_at)    AS created_at
           FROM temp.taiji_app_device_click
-         WHERE from_platform RLIKE 'toutiao|kuaishou|huawei|baidu'
+         WHERE from_platform RLIKE 'toutiao|kuaishou|huawei|baidu|vivo'
          GROUP BY oaid_md5
                 , parse_callback
 
@@ -308,7 +308,7 @@ DROP TABLE IF EXISTS temp.taiji_app_active_click_recent_result;
 CREATE TABLE IF NOT EXISTS temp.taiji_app_active_click_recent_result AS
 WITH b AS (SELECT *
            FROM temp.taiji_app_device_click
-           WHERE from_platform RLIKE 'vivo|oppo|gdt')
+           WHERE from_platform RLIKE 'oppo|gdt')
 SELECT platform
      , oaid_md5
      , qudao
@@ -403,7 +403,7 @@ FROM plan_active
                    ON a.ad_id = plan_active.promotion_id
                         AND a.d_date = plan_active.cdate;
 
--- 近15天的激活数据 重新计算激活CAC 用做最终的回插底表
+
 DROP TABLE IF EXISTS temp.taiji_app_active_click_final_day;
 CREATE TABLE IF NOT EXISTS temp.taiji_app_active_click_final_day AS
 SELECT platform

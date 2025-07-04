@@ -23,26 +23,26 @@ CREATE TABLE IF NOT EXISTS dws.dws_ai_sales_dt
 
 
 INSERT OVERWRITE TABLE dws.dws_ai_sales_dt PARTITION (dt = '${datebuf}')
-SELECT id
-     , name
-     , business                                           AS xe_app_id
-     , speical_id
-     , goods_name
-     , cat
-     , corp_userid
-     , ai_version
-     , sales_id
-     , sales_name
-     , sales_real_name
-     , corpid                                             AS corp_id
-     , corp_name
-     , CONCAT(sales_name, '(', sales_id, ')_', corp_name) AS crm_sale_name
-     , CASE SUBSTR(goods_name, 2, 6) >= '250223'
-           WHEN ai_version IN (1, 3, 7, 16,19) THEN 'A'  --新增 19为
-           WHEN ai_version IN (6, 11, 17) THEN 'B'
+SELECT aa.id
+     , aa.name
+     , aa.business                                           AS xe_app_id
+     , aa.speical_id
+     , aa.goods_name
+     , aa.cat
+     , aa.corp_userid
+     , aa.ai_version
+     , aa.sales_id
+     , aa.sales_name
+     , aa.sales_real_name
+     , aa.corpid                                             AS corp_id
+     , aa.corp_name
+     , CONCAT(aa.sales_name, '(', aa.sales_id, ')_', aa.corp_name) AS crm_sale_name
+     , CASE SUBSTR(aa.goods_name, 2, 6) >= '250223'
+           WHEN aa.ai_version IN (1, 3, 7, 16,19) THEN 'A'  --新增 19为
+           WHEN aa.ai_version IN (6, 11, 17) THEN 'B'
            ELSE '其他'
     END                                                   AS ai_type
-    , if(ai_version in (11,16,17,18,19),1,0) as process_type
+    , if(dim.sop_type = 2,1,0) as process_type
 FROM (SELECT a.id
            , a.name
            , a.business
@@ -86,3 +86,5 @@ FROM (SELECT a.id
 --          OR (a.end_time >=
 --              CONCAT(DATE_ADD(FROM_UNIXTIME(UNIX_TIMESTAMP(SUBSTR(XS.goods_name, 2, 6), 'yyMMdd')), 3), ' 21:30:00'))
      ) aa
+left join dim.dim_ai_version_config dim
+on aa.ai_version = dim.id
