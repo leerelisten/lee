@@ -142,7 +142,11 @@ SELECT t1.id
                                    ,'p_686549afe4b0694ca0d57678'
                                    ,'p_6864da9ae4b0694ca0d4fa2b'
                                    ,'p_6855197de4b0694ca0cbf1d3'
-                                   ,'p_685f8129e4b0694c5af53f77')
+                                   ,'p_685f8129e4b0694c5af53f77'
+                                   ,'p_67aaf4b7e4b0694c5a8f33a9'
+                                   ,'p_6857be8ce4b0694ca0ccfe48'
+                                   ,'p_68676d92e4b0694ca0d6eb36'
+                                   ,'p_68676d64e4b0694ca0d6eb0a')
                 THEN NVL(dept2.name, '其他')
            ELSE NVL(dept.name, '其他')
     END                                                    AS department
@@ -157,7 +161,11 @@ SELECT t1.id
                                    ,'p_686549afe4b0694ca0d57678'
                                    ,'p_6864da9ae4b0694ca0d4fa2b'
                                    ,'p_6855197de4b0694ca0cbf1d3'
-                                   ,'p_685f8129e4b0694c5af53f77')
+                                   ,'p_685f8129e4b0694c5af53f77'
+                                   ,'p_67aaf4b7e4b0694c5a8f33a9'
+                                   ,'p_6857be8ce4b0694ca0ccfe48'
+                                   ,'p_68676d92e4b0694ca0d6eb36'
+                                   ,'p_68676d64e4b0694ca0d6eb0a')
                THEN NVL(grp2.name, '其他')
            ELSE NVL(grp.name, '其他')
     END                                                    AS user_group
