@@ -133,10 +133,31 @@ SELECT t1.id
      , CASE
            WHEN SUBSTR(t3.goods_name, 2, 6) IN ('250309', '250311', '250313', '250424', '250426')
                THEN NVL(dept2.name, '其他')
+     -- 20250704切换销售架构 以下special_id 取自7月4号的有效例子
+           WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
+                                   ,'p_685e4153e4b0694ca0d105f3'
+                                   ,'co_2zHt5vOV8oX2lPY9VcWQY9yejHp'
+                                   ,'p_68651baae4b0694c5af8f957'
+                                   ,'co_2zHwTsqDuyzGJOtNehDgDd0o3rk'
+                                   ,'p_686549afe4b0694ca0d57678'
+                                   ,'p_6864da9ae4b0694ca0d4fa2b'
+                                   ,'p_6855197de4b0694ca0cbf1d3'
+                                   ,'p_685f8129e4b0694c5af53f77')
+                THEN NVL(dept2.name, '其他')
            ELSE NVL(dept.name, '其他')
     END                                                    AS department
      , CASE
            WHEN SUBSTR(t3.goods_name, 2, 6) IN ('250309', '250311', '250313', '250424', '250426')
+               THEN NVL(grp2.name, '其他')
+           WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
+                                   ,'p_685e4153e4b0694ca0d105f3'
+                                   ,'co_2zHt5vOV8oX2lPY9VcWQY9yejHp'
+                                   ,'p_68651baae4b0694c5af8f957'
+                                   ,'co_2zHwTsqDuyzGJOtNehDgDd0o3rk'
+                                   ,'p_686549afe4b0694ca0d57678'
+                                   ,'p_6864da9ae4b0694ca0d4fa2b'
+                                   ,'p_6855197de4b0694ca0cbf1d3'
+                                   ,'p_685f8129e4b0694c5af53f77')
                THEN NVL(grp2.name, '其他')
            ELSE NVL(grp.name, '其他')
     END                                                    AS user_group
