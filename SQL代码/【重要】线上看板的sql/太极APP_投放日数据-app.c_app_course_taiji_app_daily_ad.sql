@@ -1,6 +1,6 @@
 
 -- 主表是消耗表 到天、账号、计划，其他都是他的属性，已主表的属性为主，例子段以同样的维度聚合。
-SET mapred.job.name="c_app_course_taiji_app_daily_ad_#2025-07-02";
+SET mapred.job.name="c_app_course_taiji_app_daily_ad_#${datebuf}";
 USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
 (
@@ -93,9 +93,9 @@ CREATE TEMPORARY TABLE cost_api AS
           , MAX(cost_real)       AS cost_real       -- 实际消耗
           , MAX(ad_department)   AS ad_department   -- 投放部门
      FROM da.da_course_daily_cost_by_adid
-     WHERE dt = '2025-07-02'       -- 20240821改为单pt记录所有数据
+     WHERE dt = '${datebuf}'       -- 20240821改为单pt记录所有数据
 --     and dt >= '2024-07-06'
-       AND d_date <= '2025-07-02'
+       AND d_date <= '${datebuf}'
        AND d_date >= '2025-03-18'  -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
        AND cost_id RLIKE '太极APP' -- 只保留太极APP的消耗数据
      GROUP BY d_date
@@ -170,7 +170,7 @@ CREATE TEMPORARY TABLE temp_mid AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
                       0))                                                                         AS cost_real
         FROM dws.dws_sale_taiji_app_camping_user_day
-        WHERE dt = '2025-07-02'
+        WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
           AND  d_date >= '2025-03-18' -- 点击只有到3月18号的 历史的解析不出来 暂时不解析
         GROUP BY TO_DATE(created_at)
@@ -189,7 +189,7 @@ CREATE TEMPORARY TABLE h5_id_weighted AS
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                         NULL))                                                                    AS user_num           -- 例子数
         FROM dws.dws_sale_taiji_app_camping_user_day
-        WHERE dt = '2025-07-02'
+        WHERE dt = '${datebuf}'
           AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
           AND  d_date >= '2025-03-18' -- 点击只有到3月18号的 历史的解析不出来 暂时不解析
         GROUP BY TO_DATE(created_at)
@@ -254,7 +254,7 @@ FROM (
          --计划粒度赔付金额
          SELECT *
          FROM dwd.dwd_douyin_adid_compensate_amount
-         WHERE dt = '2025-07-02'
+         WHERE dt = '${datebuf}'
      ) a
          LEFT JOIN 
       (select  cost_id
@@ -455,7 +455,7 @@ FROM (SELECT d_date
            , SUM(if(cost_id2 ='99999', 0, 1))     AS parse_nums -- 前置已处理为 99999
       FROM dws.dws_sale_taiji_app_camping_user_day
       WHERE member_status = 1
-        AND dt = '2025-07-02'
+        AND dt = '${datebuf}'
         AND trade_state IN ('SUCCESS', 'PREPARE')
         AND sales_id > 0
       -- and to_date(created_at) >= '2024-07-01'
@@ -511,7 +511,7 @@ left join day_parse_rate
     on relation_data.d_date = day_parse_rate.d_date;
 
 
-INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '2025-07-02')
+INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${datebuf}')
 -- 准备关联例子端 投放部门信息
 -- DROP TABLE IF EXISTS taiji_app_daily_ad_base_result;
 -- CREATE TEMPORARY TABLE  taiji_app_daily_ad_base_result AS
