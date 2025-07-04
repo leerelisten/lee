@@ -63,6 +63,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     wx_active_rate      float COMMENT '主动加微率(%)',
     collect_rate        float COMMENT '问卷率(%)',
     collect_active_rate float COMMENT '主动问卷率(%)',
+
+    assign_order_rate   float COMMENT '派单率(%)',
+    assign_sucess_rate float COMMENT '派单成功率(%)',
     ifcome0_rate        float COMMENT '导学课到课率(%)',
     ifok0_rate          float COMMENT '导学课完课率(%)',
     ifcome1_rate        float COMMENT 'D1到课率(%)',
@@ -77,6 +80,11 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     ifok5_rate          float COMMENT 'D5完课率(%)',
     wx_active_num       int COMMENT '主动加微例子数(个)',
     collect_active_num  int COMMENT '主动填问卷例子数(个)',
+
+    ai_user_num         int COMMENT 'AI接管例子数(个)',
+    assign_order_num    int COMMENT '派单例子数(个)',
+    assign_sucess_num  float COMMENT '派单成功转化订单数(单)',
+
     ifcome0             int COMMENT '导学课到课例子数(个)',
     ifok0               int COMMENT '导学课完课例子数(个)',
     ifcome1             int COMMENT 'D1到课例子数(个)',
@@ -182,6 +190,8 @@ WITH cost AS
           , a.d_date
           , a.dt
           , a.is_abroad
+          , a.process_type --是否全流程
+          , a.is_sales_assign_order --是否销售派单
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -272,6 +282,8 @@ WITH cost AS
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_abroad
+             , a.process_type --是否全流程
+             , a.is_sales_assign_order --是否销售派单
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -307,6 +319,22 @@ WITH cost AS
                 member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND ifcollect = 1 AND
                 collect_active = 1, member_id,
                 NULL))                                                                            AS collect_active_num -- 主动问卷uv
+
+              , COUNT(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND process_type = 1 , member_id,
+                NULL))                                                                            AS ai_user_num -- AI接管例子数
+
+             , COUNT(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND process_type = 1
+                    and is_sales_assign_order = 1, member_id,
+                NULL))                                                                            AS assign_order_num -- 销售派单例子数
+
+
+              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0
+                           and process_type = 1 and is_sales_assign_order = 1, pay_num,
+                      0))                                                                         AS assign_sucess_num       -- 销售派单成功转化数
+
+
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
@@ -454,6 +482,12 @@ WITH cost AS
           , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
+
+          , NVL(SUM(assign_order_num) / SUM(ai_user_num) * 100, 0) AS assign_order_rate
+          , NVL(SUM(assign_sucess_num) / SUM(assign_order_num) * 100, 0) AS assign_sucess_rate
+
+
+
           , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)            AS ifcome0_rate
           , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)              AS ifok0_rate
           , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)            AS ifcome1_rate
@@ -468,6 +502,10 @@ WITH cost AS
           , NVL(SUM(ifok5) / SUM(user_num) * 100, 0)              AS ifok5_rate
           , SUM(wx_active_num)                                    AS wx_active_num
           , SUM(collect_active_num)                               AS collect_active_num
+          , SUM(ai_user_num)                                     AS ai_user_num
+          , SUM(assign_order_num)                                AS assign_order_num
+          , SUM(assign_sucess_num)                               AS assign_sucess_num
+
           , SUM(ifcome0)                                          AS ifcome0
           , SUM(ifok0)                                            AS ifok0
           , SUM(ifcome1)                                          AS ifcome1
@@ -550,6 +588,9 @@ SELECT a.d_date
      , a.wx_active_rate
      , a.collect_rate
      , a.collect_active_rate
+     , a.assign_order_rate
+     , a.assign_sucess_rate
+
      , a.ifcome0_rate
      , a.ifok0_rate
      , a.ifcome1_rate
@@ -564,6 +605,9 @@ SELECT a.d_date
      , a.ifok5_rate
      , a.wx_active_num
      , a.collect_active_num
+     , a.ai_user_num
+     , a.assign_order_num
+     , a.assign_sucess_num
      , a.ifcome0
      , a.ifok0
      , a.ifcome1
@@ -639,6 +683,8 @@ GROUP BY a.d_date
        , a.wx_active_rate
        , a.collect_rate
        , a.collect_active_rate
+       , a.assign_order_rate
+       , a.assign_sucess_rate
        , a.ifcome0_rate
        , a.ifok0_rate
        , a.ifcome1_rate
@@ -653,6 +699,9 @@ GROUP BY a.d_date
        , a.ifok5_rate
        , a.wx_active_num
        , a.collect_active_num
+       , a.ai_user_num
+       , a.assign_order_num
+       , a.assign_sucess_num
        , a.ifcome0
        , a.ifok0
        , a.ifcome1
