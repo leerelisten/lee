@@ -1,17 +1,22 @@
 SET mapred.job.name="太极APP期次账号计划cac#${datebuf}";
 USE app;
-CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid_dashboard
+
+CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
 (
     d_date               string COMMENT '日期',
     is_abroad            STRING COMMENT '海外/国内',
     goods_name           string COMMENT '期次',
     grouptype            string COMMENT '分组类型',
-    cat                  string COMMENT '品类',         --20241125新增品类
-    ad_department        string COMMENT '投放部门',     --20250313新增投放部门
-    platform_name        string COMMENT '渠道',
-    pos                  string COMMENT '版位',
+    h5_cat                  string COMMENT 'h5_品类',
+    h5_ad_department        string COMMENT 'h5_投放部门',
+    h5_platform_name        string COMMENT 'h5_渠道',
+    h5_pos                  string COMMENT 'h5_版位',
     h5_id                string COMMENT 'h5id',
     h5_owner_name        string COMMENT 'h5归属人',
+    cost_cat               string COMMENT '投放_品类',
+    cost_ad_department     string COMMENT '投放_投放部门',
+    cost_platform_name     string COMMENT '投放_渠道',
+    cost_pos               string COMMENT '投放_版位',
     price                string COMMENT '价格',
     link_type_v2         string COMMENT '链路类型(新)',
     mobile               string COMMENT '收集手机号',
@@ -41,9 +46,9 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid_dashboard
     pay_sum_D9           float COMMENT 'D9正价课GMV(元)',
     pay_num_D14          float COMMENT 'D14正价课订单数(单)',
     pay_sum_D14          float COMMENT 'D14正价课GMV(元)',
-    pay_user_num         int COMMENT '购买正价课例子数(个)',
-    pay999_user_num      int COMMENT '购买999正价课例子数(个)',
-    pay1980_user_num     int COMMENT '购买1980正价课例子数(个)',
+    pay_user_num         int COMMENT   '购买正价课例子数(个)',
+    pay999_user_num      int COMMENT   '购买999正价课例子数(个)',
+    pay1980_user_num     int COMMENT   '购买1980正价课例子数(个)',
     pay_num              float COMMENT '正价课订单数(单)',
     pay_sum              float COMMENT '正价课GMV(元)',
     roi_D5               float COMMENT 'D5ROI',
@@ -99,8 +104,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid_dashboard
     roi_d6               decimal(10, 6) COMMENT 'D6ROI',
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10, 6) COMMENT 'D10ROI',
-    permission           string COMMENT '权限用户'
+    roi_d10              decimal(10, 6) COMMENT 'D10ROI'
 )
     COMMENT '培训主题数仓-太极APP_投放计划期次报表'
     PARTITIONED BY (dt STRING)
@@ -411,9 +415,8 @@ CREATE TEMPORARY TABLE mid AS
              , user_info.pos
              , user_info.h5_id
              , user_info.h5_owner_name
-             , CONCAT('id_', cost_id)                                                             AS cost_id
+             , CONCAT('id_', active_cost_id)                                                      AS cost_id
              , CONCAT('id_', ad_id)                                                               AS ad_id
-             , CONCAT('id_',active_cost_id)                                                       AS active_cost_id
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -550,21 +553,19 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , is_abroad
           , goods_name
           , CASE GROUPING__ID
-                WHEN 192 THEN '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活账户x激活计划' -- Binary: 000000110000
-                WHEN 0
-                    THEN '2_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户x激活账户x激活计划xh5_idx归属人' -- Binary: 000000000000
-            END                                                         AS grouptype
-          , NVL(cat, 'ALL-汇总')                                        AS cat               --20241125新增品类
-          , NVL(ad_department, 'ALL-汇总')                              AS ad_department
-          , NVL(platform_name, 'ALL-汇总')                              AS platform_name
-          , NVL(pos, 'ALL-汇总')                                        AS pos
+                WHEN 96 THEN '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活账户x激活计划' -- Binary: 000000110000
+                WHEN 0   THEN '2_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划xh5_idx归属人' -- Binary: 000000000000
+            END                                                        AS grouptype
+          , NVL(cat, 'ALL-汇总')                                        AS h5_cat               --20241125新增品类
+          , NVL(ad_department, 'ALL-汇总')                              AS h5_ad_department
+          , NVL(platform_name, 'ALL-汇总')                              AS h5_platform_name
+          , NVL(pos, 'ALL-汇总')                                        AS h5_pos
           , NVL(h5_id, 'ALL-汇总')                                      AS h5_id
           , NVL(h5_owner_name, '未知')                                  AS h5_owner_name
           , NVL(price, 'ALL-汇总')                                      AS price
           , NVL(link_type_v2, 'ALL-汇总')                               AS link_type_v2
           , NVL(mobile, 'ALL-汇总')                                     AS mobile
           , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
-          , NVL(active_cost_id, 'ALL-汇总')                             AS active_cost_id
           , NVL(ad_id, 'ALL-汇总')                                      AS ad_id
           , SUM(COST)                                                   AS COST
           , SUM(cost_real)                                              AS cost_real
@@ -664,29 +665,31 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
             , link_type_v2
             , mobile
             , cost_id
-            , active_cost_id
             , ad_id
          GROUPING SETS (
              (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            , cost_id, active_cost_id, ad_id) --00000011000000                                                                           -- 00000010000
+            , cost_id, ad_id) --0000001100000                                                                          -- 00000010000
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            , cost_id, active_cost_id,ad_id,h5_id, h5_owner_name)                                                        -- 00000000000
+            ,cost_id,ad_id,h5_id, h5_owner_name)                                                        -- 00000000000
          ));
 
 -- DROP TABLE IF EXISTS temp.app_course_taiji_app_period_adid_dashboard;
 -- CREATE TABLE IF NOT EXISTS temp.app_course_taiji_app_period_adid_dashboard AS
-INSERT OVERWRITE TABLE app.app_course_taiji_app_period_adid_dashboard PARTITION (dt ='${datebuf}')
+INSERT OVERWRITE TABLE app.app_course_taiji_app_period_adid PARTITION (dt ='${datebuf}')
 SELECT a.d_date
-
      , a.is_abroad
      , a.goods_name
      , a.grouptype
-     , a.cat
-     , a.ad_department
-     , a.platform_name
-     , a.pos
+     , a.h5_cat
+     , a.h5_ad_department
+     , a.h5_platform_name
+     , a.h5_pos
      , a.h5_id
      , a.h5_owner_name
+     , NVL(b.d_cat        ,'未知')     AS cost_cat
+     , NVL(b.ad_department,'未知')     AS cost_ad_department
+     , NVL(b.d_platform   ,'未知')     AS cost_platform_name
+     , NVL(b.d_pos        ,'未知')     AS cost_pos
      , a.price
      , a.link_type_v2
      , a.mobile
@@ -775,33 +778,30 @@ SELECT a.d_date
      , a.pay_num_d10
      , a.pay_sum_d10
      , a.roi_d10
-     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM c_app_course_period_adid_dashboard_temp a
-         LEFT JOIN (SELECT is_abroad
-                         , cat
-                         , platform_name
-                         , pos
-                         , ad_department
-                         , sale_department
-                         , sop_type
-                         , emails
-                    FROM dws.dws_report_permission_day
-                    WHERE dt = '${datebuf}'
-                      AND report_id = '1451') pm
-                   ON (pm.is_abroad = '全部' OR a.is_abroad = pm.is_abroad)
-                       AND (pm.cat = '全部' OR a.cat = pm.cat)
-                       AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
-                       AND (pm.pos = '全部' OR a.pos = pm.pos)
-                       AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
-
+         LEFT JOIN (SELECT
+      concat('id_',cost_id)            as cost_id                                                  -- 账户id
+     , operation_agent                                                          -- 开户代理
+     , ad_method                                                           -- 自投/代投
+     , full_version_name                                                   -- 完整名称
+     , d_cat
+     , d_platform
+     , d_pos
+     , ad_department
+FROM (SELECT *
+           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
+      FROM dim.dim_place_costname) tmp
+WHERE rnum = 1
+  and cost_id <> '') b
+on a.cost_id = b.cost_id
 GROUP BY a.d_date
      , a.is_abroad
      , a.goods_name
      , a.grouptype
-     , a.cat
-     , a.ad_department
-     , a.platform_name
-     , a.pos
+     , a.h5_cat
+     , a.h5_ad_department
+     , a.h5_platform_name
+     , a.h5_pos
      , a.h5_id
      , a.h5_owner_name
      , a.price
