@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS  temp.taiji_app_leads AS
 select
 *
 FROM  dw.dwd_xt_user
-where platform ='taijixuetang'
+where platform_name ='太极APP'
 and dt ='${datebuf}'
 ;
 
