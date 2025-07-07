@@ -542,7 +542,6 @@ CREATE TEMPORARY TABLE mid AS
                , user_info.pos
                , user_info.h5_id
                , user_info.h5_owner_name
-               , CONCAT('id_', cost_id)
                , user_info.active_cost_id
                , CONCAT('id_', ad_id));
 
