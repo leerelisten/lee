@@ -1,8 +1,3 @@
--- drop table app.c_app_course_roi_behavior_add_olduser_h5id;
--- alter table app.c_app_course_daily_live_dashboard add columns(
--- roi_D4                 float COMMENT 'D4 ROI',
--- roi_D8                 float COMMENT 'D8 ROI'
---)
 
 SET mapred.job.name="c_app_course_daily_live_dashboard#${datebuf}";
 USE app;
@@ -54,7 +49,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     d5_come_rate        float COMMENT 'D5到课率',
     d5_ok_rate          float COMMENT 'D5完课率',
     m_olduv_rate        float COMMENT '重复例子占比(%)',
-    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)'
+    m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)',
+    roi_D4              float COMMENT 'ROI_D4',
+    roi_D8              float COMMENT 'ROI_D8'
 )
     COMMENT '培训主题数仓-app层-直播日报表'
     PARTITIONED BY (dt STRING)
@@ -71,9 +68,6 @@ SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=2048;
 SET mapreduce.reduce.memory.mb=2048;
 -- SET hive.execution.engine=tez;
-
-
--- api抓取的消耗数据
 
 -- api抓取的消耗数据
 CREATE TEMPORARY TABLE cost_api AS
@@ -185,13 +179,13 @@ CREATE TEMPORARY TABLE mid AS
                        , link_type_v2
                        , mobile
                        , pos,cost_id,ad_id)                                                       AS submit_num_all     -- 250120 日+计划粒度的总提交表单用户
-        , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
+            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
                       0))                                                                         AS pay_num_D4            -- 正价课订单数
-        , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
+            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
                       0))                                                                         AS pay_sum_D4 
                       , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D8,
                       0))                                                                         AS pay_num_D8           -- 正价课订单数
-        , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
+            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
                       0))                                                                         AS pay_sum_D8
 
         FROM (SELECT * FROM dws.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
@@ -405,10 +399,10 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(ifok4, 0)                                          AS ifok4
           , NVL(ifcome5, 0)                                        AS ifcome5
           , NVL(ifok5, 0)                                          AS ifok5
-          , NVL(pay_num_D4, 0)                                        AS pay_num_D4
-          , NVL(pay_sum_D4, 0)                                        AS pay_sum_D4
-          , NVL(pay_num_D8, 0)                                        AS pay_num_D8
-          , NVL(pay_sum_D8, 0)                                        AS pay_sum_D8
+          , NVL(pay_num_D4, 0)                                     AS pay_num_D4
+          , NVL(pay_sum_D4, 0)                                     AS pay_sum_D4
+          , NVL(pay_num_D8, 0)                                     AS pay_num_D8
+          , NVL(pay_sum_D8, 0)                                     AS pay_sum_D8
      FROM cost_api2 a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
@@ -490,14 +484,12 @@ CREATE TEMPORARY TABLE result_adid AS
           , SUM(ifok5)                                            AS ifok5
           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
           , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
-
-          , SUM(pay_num_D4)                                          AS pay_num_D4           
-          , SUM(pay_sum_D4)                                          AS pay_sum_D4           
-          , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                 AS roi_D4              
-
-          , SUM(pay_num_D8)                                          AS pay_num_D8            
-          , SUM(pay_sum_D8)                                          AS pay_sum_D8            
-          , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                 AS roi_D8                
+          , SUM(pay_num_D4)                                       AS pay_num_D4
+          , SUM(pay_sum_D4)                                       AS pay_sum_D4
+          , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)              AS roi_D4
+          , SUM(pay_num_D8)                                       AS pay_num_D8
+          , SUM(pay_sum_D8)                                       AS pay_sum_D8
+          , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)              AS roi_D8
      FROM r1
      --where cat is not null
 --and cat <> '无'
@@ -528,11 +520,7 @@ CREATE TEMPORARY TABLE result_adid AS
 
 
 
-INSERT
-    OVERWRITE
-    TABLE app.c_app_course_daily_live_dashboard
-    PARTITION
-    (dt = '${datebuf}')
+INSERT OVERWRITE TABLE app.c_app_course_daily_live_dashboard PARTITION (dt = '${datebuf}')
 SELECT d_date
      , grouptype
      , cat
