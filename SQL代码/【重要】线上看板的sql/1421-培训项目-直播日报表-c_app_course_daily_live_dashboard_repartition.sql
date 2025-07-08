@@ -1,3 +1,9 @@
+-- alter table app.c_app_course_daily_live_dashboard_repartition add columns(
+-- roi_D4                 float COMMENT 'D4 ROI',
+-- roi_D8                 float COMMENT 'D8 ROI'
+--)
+
+
 CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
 (
     d_date              string COMMENT '日期',
@@ -113,6 +119,8 @@ SELECT a.d_date
      , a.m_olduv_rate
      , a.m_olduv_rate30
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+     , a.roi_D4
+     , a.roi_D8
      , a.d_date                               AS dt
 FROM app.c_app_course_daily_live_dashboard a
          LEFT JOIN (SELECT is_abroad
