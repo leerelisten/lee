@@ -465,7 +465,4 @@ SELECT a.place_order_id,
        a.sucai_id2,
        a.country_code_1
 FROm temp.dwd_taji_app_xt_user_parse  a
-left join temp.active_cac_weighted b
-on a.ad_id2 = b.ad_id2
-and a.click_date = b.click_date
 ;
