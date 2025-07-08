@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard_repartition
     d5_ok_rate          float COMMENT 'D5完课率',
     m_olduv_rate        float COMMENT '重复例子占比(%)',
     m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)',
+    roi_d4              float COMMENT 'D4 ROI',
+    roi_d8              float COMMENT 'D8 ROI',
     permission          string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-直播日报表-重新分区'
@@ -118,9 +120,9 @@ SELECT a.d_date
      , a.d5_ok_rate
      , a.m_olduv_rate
      , a.m_olduv_rate30
-     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
      , a.roi_D4
      , a.roi_D8
+      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
      , a.d_date                               AS dt
 FROM app.c_app_course_daily_live_dashboard a
          LEFT JOIN (SELECT is_abroad
@@ -187,5 +189,7 @@ GROUP BY a.d_date
        , a.d5_ok_rate
        , a.m_olduv_rate
        , a.m_olduv_rate30
+       , a.roi_D4
+       , a.roi_D8
        , a.d_date
 
