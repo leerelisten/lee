@@ -311,7 +311,7 @@ CREATE TEMPORARY TABLE mid AS
        -- AND a.member_status = 1
        AND a.trade_state IN ('SUCCESS', 'PREPARE')
        AND a.sales_id > 0
-       AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 60), 'yyMMdd')
+       AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 90), 'yyMMdd')
        AND SUBSTR(a.goods_name, 2, 6) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 0), 'yyMMdd')
        AND a.goods_name RLIKE '太极');
 
