@@ -69,7 +69,7 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
--- SET hive.execution.engine = tez;
+SET hive.execution.engine = tez;
 
 
 CREATE TEMPORARY TABLE tmp1 AS (SELECT m.member_id
@@ -490,7 +490,7 @@ FROM (SELECT cat
                LEFT JOIN old_user_30 c
                          ON a.member_id = c.oldid
                              AND a.goods_name = c.goods_name
-      WHERE SUBSTR(goods_name_period, 1, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 60), 'yyMMdd')
+      WHERE SUBSTR(goods_name_period, 1, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 90), 'yyMMdd')
         AND SUBSTR(goods_name_period, 1, 6) NOT IN ('240624', '240710')
       GROUP BY cat
              , goods_name_period
