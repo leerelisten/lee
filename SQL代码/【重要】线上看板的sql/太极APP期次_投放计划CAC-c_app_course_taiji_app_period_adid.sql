@@ -1,6 +1,5 @@
 SET mapred.job.name="太极APP期次账号计划cac#${datebuf}";
 USE app;
-
 CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
 (
     d_date               string COMMENT '日期',
@@ -111,6 +110,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
+    LOCATION '/dw/app/app_course_taiji_app_period_adid'
 ;
 
 SET hive.exec.compress.output=true;
