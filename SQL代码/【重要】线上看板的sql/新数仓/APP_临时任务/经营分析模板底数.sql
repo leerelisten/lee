@@ -457,7 +457,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.wx_active
              , a.collect_active
              , case when platform_name = '小糖私域' then 30 else COALESCE(a.cac, d.cac, 0) end                        AS cac
-             ,  case when platform_name = '小糖私域' then 30 else COALESCE(a.cac_real, d.cac_real, 0) end             AS cac_real
+             , case when platform_name = '小糖私域' then 30 else COALESCE(a.cac_real, d.cac_real, 0) end             AS cac_real
              , a.pay_num_D4
              , a.pay_sum_D4
              -- 24.09.25汪娇需求新增截止到D4，24点的数据
