@@ -619,7 +619,7 @@ SELECT a.place_order_id
     --20250221 增加TMK 30, 25.4.29日新增 TMK-海外召回，CAC也是30。
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30
     --20241211小糖私域CAC 45-->30
-           WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
+           WHEN TO_DATE(a.created_at) >= '2024-01-01' AND a.platform_name = '小糖私域' THEN 0
     --20241205小糖私域CAC 50-->45
            WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
            WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
@@ -664,7 +664,7 @@ SELECT a.place_order_id
     --20250221 增加TMK 30
            WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = 'TMK' THEN 30
     --20241211小糖私域CAC 45-->30
-           WHEN TO_DATE(a.created_at) >= '2024-12-11' AND a.platform_name = '小糖私域' THEN 30
+           WHEN TO_DATE(a.created_at) >= '2024-01-01' AND a.platform_name = '小糖私域' THEN 0
     --20241205小糖私域CAC 50-->45
            WHEN TO_DATE(a.created_at) >= '2024-12-05' AND a.platform_name = '小糖私域' THEN 45
            WHEN a.platform_name = '非标' AND a.pos = '大屏' THEN NULL --20241202剔除所有大屏
@@ -722,7 +722,7 @@ SELECT a.place_order_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , IF(xs.is_abroad = 1, '海外', '国内')                                          AS is_abroad      --20250122添加国内外标签
+     , IF(xs.is_abroad = 1, '海外', '国内')                                           AS is_abroad      --20250122添加国内外标签
      , a.country_code
      , a.ip                                                                          AS xff
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
