@@ -118,17 +118,17 @@ WITH user_info AS
     (SELECT '${datebuf}'                                                                                        AS d_date1
          , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                   DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)) AS week
-         , cat
-         , h5_id
-         , h5_owner_name
-         , title
-         , pos
-         , course
+         , NVL(cat          ,'周汇总')                                                                          AS cat
+         , NVL(h5_id        ,'周汇总')                                                                          AS h5_id
+         , NVL(h5_owner_name,'周汇总')                                                                          AS h5_owner_name
+         , NVL(title        ,'周汇总')                                                                          AS title
+         , NVL(pos          ,'周汇总')                                                                          AS pos
+         , NVL(course,       '周汇总')                                                                          AS course
          , SUM(wx_num)                                                                                         AS wx_num          --加微人数
          , SUM(wxdelete_num)                                                                                   AS wxdelete_num    --单删人数
          , SUM(user_num)                                                                                       AS user_num        --有效例子数
-         , CASE WHEN course = '艾灸体验课' THEN 0 ELSE SUM(pay_num) END                                        AS pay_num         --订单数
-         , CASE WHEN course = '艾灸体验课' THEN 0 ELSE SUM(pay_sum) END                                        AS pay_sum         --营收
+         , CASE WHEN course = '艾灸体验课' THEN 0 ELSE SUM(pay_num) END                                          AS pay_num         --订单数
+         , CASE WHEN course = '艾灸体验课' THEN 0 ELSE SUM(pay_sum) END                                          AS pay_sum         --营收
          , CASE
                WHEN course = '艾灸体验课' THEN 0
                ELSE NVL(SUM(pay_num) / SUM(user_num) * 100, 0) END                                             AS conv_rate       --转化率
@@ -136,22 +136,28 @@ WITH user_info AS
                WHEN course = '艾灸体验课' THEN 0
                ELSE NVL(SUM(pay_sum) / SUM(user_num), 0) END                                                   AS user_efficiency --人效
     FROM mid
-    GROUP BY '${datebuf}'
-           , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+    GROUP BY  CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                     DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
            , cat
            , h5_id
            , h5_owner_name
            , title
            , pos
-           , course)
+           , course
+   GROUPING SETS (
+                  (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
+                    , cat, h5_id, h5_owner_name, title, pos, course)
+                 ,(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)),cat)
+                 ,(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
+                )
 
-INSERT
-OVERWRITE
-TABLE
-app.c_app_course_xiaotangsiyu_yanxueshe_dashboard
-PARTITION
-(dt = '${datebuf}')
+
+)
+
+INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_yanxueshe_dashboard PARTITION (dt = '${datebuf}')
 SELECT a.d_date1
     ,a.week
     ,a.cat

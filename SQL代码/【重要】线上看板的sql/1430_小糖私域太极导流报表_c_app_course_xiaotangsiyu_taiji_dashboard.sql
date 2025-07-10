@@ -133,36 +133,37 @@ WITH user_info AS
     (SELECT '${datebuf}'                                                                                        AS d_date1
          , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                   DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)) AS week
-         , cat
-         , h5_id
-         , h5_owner_name
-         , title
-         , pos
-         , course
+         , NVL(cat,'周汇总')                                                                                    AS cat
+         , NVL(h5_id,'周汇总')                                                                                  AS h5_id
+         , NVL(h5_owner_name,'周汇总')                                                                          AS h5_owner_name
+         , NVL(title,'周汇总')                                                                                  AS title
+         , NVL(pos,'周汇总')                                                                                    AS pos
+         , NVL(course,'周汇总')                                                                                 AS course
          , SUM(user_num)                                                                                       AS user_num        --例子数
          , SUM(pay_num)                                                                                        AS pay_num         --正价课订单数
          , SUM(pay_sum)                                                                                        AS pay_sum         --正价课GMV
          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                                                          AS conv_rate       --转化率
          , NVL(SUM(pay_sum) / SUM(user_num), 0)                                                                AS user_efficiency --人效
     FROM mid
-    GROUP BY '${datebuf}'
-           , CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+    GROUP BY  CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                     DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
            , cat
            , h5_id
            , h5_owner_name
            , title
            , pos
-           , course)
-
-INSERT
-    OVERWRITE
-    TABLE
-    app.c_app_course_xiaotangsiyu_taiji_dashboard
-    PARTITION
-(
-    dt = '${datebuf}'
-)
+           , course
+    GROUPING SETS (
+                  (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
+                    , cat, h5_id, h5_owner_name, title, pos, course)
+                 ,(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)),cat)
+                 ,(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                    DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
+                )
+                )
+INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_taiji_dashboard PARTITION( dt = '${datebuf}')
 select  a.d_date1
      ,a.week
      ,a.cat
