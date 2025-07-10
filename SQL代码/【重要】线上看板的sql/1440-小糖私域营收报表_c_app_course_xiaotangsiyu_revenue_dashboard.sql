@@ -39,7 +39,7 @@ WITH user_info AS
              , a.platform
              , a.platform_name
              , a.h5_id
-             , a.h5_owner_name
+             , NVL(a.h5_owner_name,'未知') AS h5_owner_name
              , c.title
              , a.p_source
              , a.pos
@@ -138,7 +138,7 @@ WITH user_info AS
              , a.platform
              , a.platform_name
              , a.h5_id
-             , a.h5_owner_name
+             , NVL(a.h5_owner_name,'未知')               AS h5_owner_name
              , c.title
              , a.p_source
              , a.pos
