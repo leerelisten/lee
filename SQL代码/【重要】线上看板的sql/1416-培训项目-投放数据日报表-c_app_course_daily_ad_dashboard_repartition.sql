@@ -57,6 +57,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
     ifok4               int COMMENT 'D4完课例子数(个)',
     ifcome5             int COMMENT 'D5到课例子数(个)',
     ifok5               int COMMENT 'D5完课例子数(个)',
+    r_value_d4          decimal(10, 6) comment 'D4R值',
+    r_value_d8          decimal(10, 6) comment 'D8R值',
+    r_value             decimal(10, 6) comment 'R值',
     permission          string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据日报表-重新分区'
@@ -131,6 +134,9 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
+     , a.r_value_d4
+     , a.r_value_d8
+     , a.r_value
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
      , a.d_date                               AS dt
 FROM (SELECT *
@@ -163,4 +169,4 @@ GROUP BY a.d_date, a.grouptype, a.is_abroad, a.cat, a.ad_department, a.platform_
        , a.collect_rate, a.collect_active_rate, a.ifcome0_rate, a.ifok0_rate, a.ifcome1_rate, a.ifok1_rate
        , a.ifcome2_rate, a.ifok2_rate, a.ifcome3_rate, a.ifok3_rate, a.ifcome4_rate, a.ifok4_rate, a.ifcome5_rate
        , a.ifok5_rate, a.wx_active_num, a.collect_active_num, a.ifcome0, a.ifok0, a.ifcome1, a.ifok1, a.ifcome2, a.ifok2
-       , a.ifcome3, a.ifok3, a.ifcome4, a.ifok4, a.ifcome5, a.ifok5, a.dt
+       , a.ifcome3, a.ifok3, a.ifcome4, a.ifok4, a.ifcome5, a.ifok5, a.r_value_d4,a.r_value_d8,a.r_value,a.dt
