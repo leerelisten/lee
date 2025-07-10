@@ -80,7 +80,10 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
     ifcome4             int COMMENT 'D4到课例子数(个)',
     ifok4               int COMMENT 'D4完课例子数(个)',
     ifcome5             int COMMENT 'D5到课例子数(个)',
-    ifok5               int COMMENT 'D5完课例子数(个)'
+    ifok5               int COMMENT 'D5完课例子数(个)',
+    r_value_d4          decimal(10, 6) comment 'D4R值',
+    r_value_d8          decimal(10, 6) comment 'D8R值',
+    r_value             decimal(10, 6) comment 'R值'
 )
     COMMENT '培训主题数仓-投放数据日报表'
     PARTITIONED BY (dt STRING)
@@ -487,6 +490,9 @@ SELECT d_date
      , SUM(ifok4)                                            AS ifok4
      , SUM(ifcome5)                                          AS ifcome5
      , SUM(ifok5)                                            AS ifok5
+    , NVL(SUM(pay_sum_D4) / SUM(user_num) * 100, 0)          AS r_value_d4
+    , NVL(SUM(pay_sum_D8) / SUM(user_num) * 100, 0)          AS r_value_d8
+    , NVL(SUM(pay_sum) / SUM(user_num) * 100, 0)             AS r_value
 FROM r1
 -- where cat is not null
 -- and cat <> '无'

@@ -115,6 +115,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
     roi_d10              decimal(10, 6) COMMENT 'D10ROI',
+    r_value_d4           decimal(10, 6) comment 'D4R值',
+    r_value_d8           decimal(10, 6) comment 'D8R值',
+    r_value              decimal(10, 6) comment 'R值',
     permission           string COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放数据期次报表'
@@ -622,6 +625,9 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , SUM(ifok5)                                                  AS ifok5
           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)              AS m_olduv_rate-- 老用户例子占比
           , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)            AS m_olduv_rate30-- 老用户例子占比30
+          , NVL(SUM(pay_sum_D4) / SUM(user_num) * 100, 0)               AS r_value_d4
+          , NVL(SUM(pay_sum_D8) / SUM(user_num) * 100, 0)               AS r_value_d8
+          , NVL(SUM(pay_sum) / SUM(user_num) * 100, 0)                  AS r_value
      FROM mid
      GROUP BY is_abroad
             , goods_name
@@ -750,6 +756,9 @@ SELECT a.d_date
      , a.pay_num_d10
      , a.pay_sum_d10
      , a.roi_d10
+     , a.r_value_d4
+     , a.r_value_d8
+     , a.r_value
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM c_app_course_period_ad_dashboard_temp a
          LEFT JOIN (SELECT is_abroad
@@ -861,3 +870,6 @@ GROUP BY a.d_date
        , a.pay_num_d10
        , a.pay_sum_d10
        , a.roi_d10
+       , a.r_value_d4
+       , a.r_value_d8
+       , a.r_value
