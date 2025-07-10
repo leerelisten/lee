@@ -264,6 +264,7 @@ SELECT NVL(a.d_date, rd.d_date) AS d_date
 FROM pay_data a
          FULL JOIN refund_data rd ON a.title = rd.title
     AND a.d_date = rd.d_date
+    and a.cat = rd.cat
     AND a.pos = rd.pos
     AND a.course = rd.course
     AND a.h5_id = rd.h5_id
@@ -301,6 +302,8 @@ GROUP BY CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE
        , cat, h5_id, h5_owner_name, title, pos, course)
        , (CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                  DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
+        ,(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
+                 DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)),cat)
     )
 
 UNION ALL
@@ -328,6 +331,7 @@ GROUP BY CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)) -- 按月份分组
     GROUPING SETS (
        (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), cat,h5_id,h5_owner_name,title, pos, course)
        , (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)))
+       , (CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)),cat)
     )
 ;
 
