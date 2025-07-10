@@ -160,6 +160,14 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS pay_user_num       -- 购买正价课uv
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
                       0))                                                                         AS pay_num            -- 正价课订单数
+
+              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_d4,
+                      0))                                                                         AS pay_sum_d4            -- D4正价课GMV
+
+
+            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_d8,
+                      0))                                                                         AS pay_sum_d8            -- D8正价课GMV
+
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
                       0))                                                                         AS pay_sum            -- 正价课GMV
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome0,
@@ -385,6 +393,8 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(pay_user_num, 0)                                                                            AS pay_user_num
           , NVL(pay_num, 0)                                                                                 AS pay_num
           , NVL(pay_sum, 0)                                                                                 AS pay_sum
+          , NVL(pay_sum_d4, 0)                                                                              AS pay_sum_d4
+          , NVL(pay_sum_d8, 0)                                                                              AS pay_sum_d8
           , NVL(ifcome0, 0)                                                                                 AS ifcome0
           , NVL(ifok0, 0)                                                                                   AS ifok0
           , NVL(ifcome1, 0)                                                                                 AS ifcome1
