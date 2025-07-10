@@ -114,6 +114,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     ifok5               int COMMENT 'D5完课例子数(个)',
     m_olduv_rate        float COMMENT '重复例子占比(%)',
     m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)',
+    r_value_d4          decimal(10, 6) comment 'D4R值',
+    r_value_d8          decimal(10, 6) comment 'D8R值',
+    r_value             decimal(10, 6) comment 'R值',
     permission          STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-投放&销售数据期次报表(添加渠道、版位)'
@@ -617,7 +620,10 @@ CREATE TEMPORARY TABLE r1 AS
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate-- 老用户例子占比
-          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 老用户例子占比30
+          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30-- 重复例子占比(30天)
+          , NVL(SUM(pay_sum_D4) / SUM(user_num) , 0)              AS r_value_d4  -- D4 R值
+          , NVL(SUM(pay_sum_D8) / SUM(user_num) , 0)              AS r_value_d8  -- D8 R值
+          , NVL(SUM(pay_sum)    / SUM(user_num) , 0)              AS r_value     -- R值
      FROM mid
      GROUP BY is_abroad
             , goods_name
@@ -647,14 +653,7 @@ CREATE TEMPORARY TABLE r1 AS
          ))
 ;
 
-INSERT
-OVERWRITE
-TABLE
-app.c_app_course_period_sale_deliver_dashboard
-PARTITION
-(
-dt = '${datebuf}'
-)
+INSERT OVERWRITE TABLE app.c_app_course_period_sale_deliver_dashboard PARTITION (dt = '${datebuf}')
 SELECT a.d_date
      , a.is_abroad
      , a.goods_name
@@ -742,6 +741,9 @@ SELECT a.d_date
      , a.ifok5
      , a.m_olduv_rate
      , a.m_olduv_rate30
+     , a.r_value_d4
+     , a.r_value_d8
+     , a.r_value
      -- 24.10.09 新增给内容4部罗昊、王雅婷单独开瑜伽权限
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM r1 a
@@ -850,3 +852,7 @@ GROUP BY a.d_date
        , a.ifok5
        , a.m_olduv_rate
        , a.m_olduv_rate30
+       , a.r_value_d4
+       , a.r_value_d8
+       , a.r_value
+
