@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xiaotangsiyu_taiji_dashboard
     pay_sum         float COMMENT '营收(元)',
     conv_rate       float COMMENT '转化率=订单数/有效例子数(%)',
     user_efficiency float COMMENT '人效=营收/有效例子数(元/人)',
-    r_value         float COMMENT 'R值=GMV/有效例子数(元/人)',
     permission      STRING COMMENT '权限用户'
 )
     COMMENT '培训主题数仓-小糖私域太极导流报表'
@@ -144,8 +143,7 @@ WITH user_info AS
          , SUM(pay_num)                                                                                        AS pay_num         -- 正价课订单数
          , SUM(pay_sum)                                                                                        AS pay_sum         -- 正价课GMV
          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                                                          AS conv_rate       --转化率
-         , NVL(SUM(pay_sum) / SUM(user_num), 0)                                                                AS user_efficiency --人效
-         , SUM(pay_sum)/SUM(user_num)                                                                          AS r_value         -- R值
+         , NVL(SUM(pay_sum) / SUM(user_num), 0)                                                                AS user_efficiency --人效        -- R值
     FROM mid
     GROUP BY  CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                     DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END))
@@ -207,5 +205,4 @@ GROUP BY a.d_date1
        ,a.pay_num
        ,a.pay_sum
        ,a.conv_rate
-       ,a.user_efficiency
-       ,a.r_value;
+       ,a.user_efficiency;
