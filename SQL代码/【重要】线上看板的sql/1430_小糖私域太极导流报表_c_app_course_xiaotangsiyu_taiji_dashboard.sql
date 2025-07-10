@@ -178,7 +178,6 @@ select
      ,a.pay_sum
      ,a.conv_rate
      ,a.user_efficiency
-     ,a.r_value
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM result a
          LEFT JOIN (SELECT is_abroad
