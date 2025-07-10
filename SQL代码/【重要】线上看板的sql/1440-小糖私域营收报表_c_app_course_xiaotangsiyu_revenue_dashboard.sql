@@ -277,13 +277,13 @@ SELECT '${datebuf}'          AS d_date1
      , '周'                   AS dims
      , NVL(CONCAT(DATE_ADD(d_date, 1 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END), '至',
                   DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)),
-           'ALL-汇总')         AS month_week
-     , NVL(cat,'ALL-汇总')     AS cat
-     , NVL(h5_id, 'ALL-汇总')  AS h5_id
-     , NVL(h5_owner_name, 'ALL-汇总')  AS h5_owner_name
-     , NVL(title, 'ALL-汇总')  AS title
-     , NVL(pos, 'ALL-汇总')    AS pos
-     , NVL(course, 'ALL-汇总') AS course
+           '周-汇总')         AS month_week
+     , NVL(cat,'周-汇总')     AS cat
+     , NVL(h5_id, '周-汇总')  AS h5_id
+     , NVL(h5_owner_name, '周-汇总')  AS h5_owner_name
+     , NVL(title, '周-汇总')  AS title
+     , NVL(pos, '周-汇总')    AS pos
+     , NVL(course, '周-汇总') AS course
      , SUM(pay_num)          AS pay_num --正价课订单数
      , SUM(pay_sum)          AS pay_sum --正价课GMV
      , SUM(refund_sum)       AS refund_sum
@@ -310,13 +310,13 @@ UNION ALL
 --月维度
 SELECT '${datebuf}'                                                      AS d_date1
      , '月'                                                               AS dims
-     , NVL(CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), 'ALL-汇总') AS month_week -- 月份范围
-     , NVL(cat,'ALL-汇总')                                             AS cat
-     , NVL(h5_id, 'ALL-汇总')                                              AS h5_id
-     , NVL(h5_owner_name, 'ALL-汇总')                                      AS h5_owner_name
-     , NVL(title, 'ALL-汇总')                                              AS title
-     , NVL(pos, 'ALL-汇总')                                                AS pos
-     , NVL(course, 'ALL-汇总')                                             AS course
+     , NVL(CONCAT(TRUNC(d_date, 'MM'), '至', LAST_DAY(d_date)), '月-汇总') AS month_week -- 月份范围
+     , NVL(cat,'月-汇总')                                             AS cat
+     , NVL(h5_id, '月-汇总')                                              AS h5_id
+     , NVL(h5_owner_name, '月-汇总')                                      AS h5_owner_name
+     , NVL(title, '月-汇总')                                              AS title
+     , NVL(pos, '月-汇总')                                                AS pos
+     , NVL(course, '月-汇总')                                             AS course
      , SUM(pay_num)                                                      AS pay_num     -- 正价课订单数
      , SUM(pay_sum)                                                      AS pay_sum     -- 正价课GMV
      , SUM(refund_sum)                                                   AS refund_sum
