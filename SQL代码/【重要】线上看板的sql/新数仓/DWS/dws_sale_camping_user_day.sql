@@ -302,11 +302,14 @@ SELECT a.place_order_id
            WHEN a.cat = '太极' AND a.platform_name = '抖音' AND a.pos = '千川直播' AND
                 TO_DATE(a.created_at) > '2025-03-31' THEN '直播二组-千川直播'
     -- 25.7.1 直播一部新增视频号直播投放
-           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播一部' AND a.price = '1元'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND SPLIT(a.ad_department, '-')[0] = '直播一部' AND
+                a.price = '1元'
                THEN '直播一组-视频号直播-太极-1元'
-           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播一部' AND a.price = '6元'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND SPLIT(a.ad_department, '-')[0] = '直播一部' AND
+                a.price = '6元'
                THEN '直播一组-视频号直播-太极-6元'
-           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播一部' AND a.price = '9元'
+           WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND SPLIT(a.ad_department, '-')[0] = '直播一部' AND
+                a.price = '9元'
                THEN '直播一组-视频号直播-太极-9元'
     -- 25.3.28新增9.9 元测试。
            WHEN a.cat = '太极' AND a.pos = '腾讯视频号直播付费流' AND a.price = '9.9元' AND a.ad_department = '直播二部'
@@ -722,7 +725,7 @@ SELECT a.place_order_id
                    SUBSTR(a.goods_name, 4, 2),
                    SUBSTR(a.goods_name, 6, 2))
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , IF(xs.is_abroad = 1, '海外', '国内')                                           AS is_abroad      --20250122添加国内外标签
+     , IF(xs.is_abroad = 1, '海外', '国内')                                          AS is_abroad      --20250122添加国内外标签
      , a.country_code
      , a.ip                                                                          AS xff
      , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
@@ -796,8 +799,8 @@ SELECT a.place_order_id
      , hmk.D5_homework
      , hmk.D6_homework
      , hmk.D7_homework
-     , nvl(pp.process_type,0) as process_type --是否AI全流程
-     , if(pd.special_id is not null and pd.member_id is not null ,1,0) as is_sales_assign_order
+     , NVL(pp.process_type, 0)                                                       AS process_type   --是否AI全流程
+     , IF(pd.special_id IS NOT NULL AND pd.member_id IS NOT NULL, 1, 0)              AS is_sales_assign_order
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
@@ -895,34 +898,28 @@ FROM (SELECT *
      (SELECT * FROM dws.dws_sale_buy_course_day_norefund WHERE dt = '${datebuf}') h
      ON a.xe_id = h.user_id
          AND a.special_id = h.owner_class
-             left join
-             (
-                 --判断是否AI全流程
-             SELECT
-                 sales_id
-                ,speical_id
-                ,process_type
-            from dws.dws_ai_sales_dt
-             where dt = '${datebuf}'
-                 GROUP BY
-                        sales_id
-                        ,speical_id
-                        ,process_type
-             )pp
-         on a.special_id = pp.speical_id
-            and a.sales_id = pp.sales_id
-            LEFT JOIN
-                (
-                --是否销售派单
-                 SELECT
-                    special_id, member_id
-                FROM ods.ods_crm_ai_notifications
-                WHERE notify_type = 'sale_takeover'
-                  AND deleted_at = 0
-                GROUP BY special_id, member_id
-                    )pd
-         on a.special_id = pd.special_id
-            and a.member_id = pd.member_id
-
-
+         LEFT JOIN
+     (
+         --判断是否AI全流程
+         SELECT sales_id
+              , speical_id
+              , process_type
+         FROM dws.dws_ai_sales_dt
+         WHERE dt = '${datebuf}'
+         GROUP BY sales_id
+                , speical_id
+                , process_type) pp
+     ON a.special_id = pp.speical_id
+         AND a.sales_id = pp.sales_id
+         LEFT JOIN
+     (
+         --是否销售派单
+         SELECT special_id
+              , member_id
+         FROM ods.ods_crm_ai_notifications
+         WHERE notify_type = 'sale_takeover'
+           AND deleted_at = 0
+         GROUP BY special_id, member_id) pd
+     ON a.special_id = pd.special_id
+         AND a.member_id = pd.member_id
 ;
