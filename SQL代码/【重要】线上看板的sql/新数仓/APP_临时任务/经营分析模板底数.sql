@@ -766,7 +766,7 @@ CREATE TEMPORARY TABLE r1 AS
                 WHEN GROUPING__ID = 4087  THEN '11_期次x品类x劵类型'
                 WHEN GROUPING__ID = 4091  THEN '12_期次x品类x加微方式'
                 WHEN GROUPING__ID = 4093  THEN '13_期次x品类x加微状态'
-                WHEN GROUPING__ID = 1577  THEN '14_期次x品类x投放部门x版位1x链路类型'
+                WHEN GROUPING__ID = 895  THEN '14_期次x品类x投放部门x版位1x链路类型'
                 WHEN GROUPING__ID = 1911  THEN '15_期次x品类x投放部门x版位1x劵类型'
                 WHEN GROUPING__ID = 1915  THEN '16_期次x品类x投放部门x版位1x加微方式'
                 WHEN GROUPING__ID = 1917  THEN '17_期次x品类x投放部门x版位1x加微状态'
@@ -910,7 +910,7 @@ CREATE TEMPORARY TABLE r1 AS
             , ( SUBSTR(goods_name, 2, 7), cat, d4_coupon_type)                 --00111111110111 4087
             , ( SUBSTR(goods_name, 2, 7), cat, add_way)                        --00111111111011 4091
             , ( SUBSTR(goods_name, 2, 7), cat, wx_type)                        --00111111111101 4093
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department,link_type_v2,pos_1 )    --00001101111111 1577
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department,link_type_v2,pos_1 )    --00001101111111 895
             , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, d4_coupon_type) --00011101110111 1911
             , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, add_way)        --00011101111011 1915
             , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, wx_type)        --00011101111101 1917
