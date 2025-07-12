@@ -428,7 +428,7 @@ CREATE TEMPORARY TABLE user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
-             , a.ad_department
+             , SPLIT(a.ad_department, '-')[0] as ad_department
              , a.platform_name
              , CASE
                    WHEN (a.platform_name RLIKE '腾讯' OR (a.platform_name RLIKE '太极APP' AND a.pos = '腾讯信息流下载')) THEN '腾讯'
