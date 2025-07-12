@@ -151,7 +151,7 @@ CREATE TEMPORARY TABLE r1 AS
               left JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cost_id = b.cost_id
-                            AND a.ad_department = b.ad_department
+                            AND split(a.ad_department,'-')[0] = split(b.ad_department,'-')[0]
     )
 ;
 
