@@ -340,7 +340,7 @@ CREATE TEMPORARY TABLE users as
           , a.d_date
           , a.dt
           , a.is_abroad
-          , a.ad_department
+          , SPLIT(a.ad_department, '-')[0] as ad_department
           , a.is_old_user
           , a.is_old_user_30
           , a.is_get_ticket
@@ -428,7 +428,7 @@ CREATE TEMPORARY TABLE user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
-             , SPLIT(a.ad_department, '-')[0] as ad_department
+             , a.ad_department
              , a.platform_name
              , CASE
                    WHEN (a.platform_name RLIKE '腾讯' OR (a.platform_name RLIKE '太极APP' AND a.pos = '腾讯信息流下载')) THEN '腾讯'
