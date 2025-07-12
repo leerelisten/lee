@@ -138,7 +138,7 @@ CREATE TEMPORARY TABLE mid AS
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
-          , COALESCE(b.ad_department, a.ad_department)             AS ad_department
+          , COALESCE(a.ad_department, b.ad_department)             AS ad_department
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other')) AS cost_id
           , NVL(a.cost, 0)                                         AS cost
           , NVL(a.cost_real, 0)                                    AS cost_real

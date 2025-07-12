@@ -137,7 +137,7 @@ CREATE TEMPORARY TABLE mid AS
 drop TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
     (SELECT COALESCE(a.d_date, b.d_date)                                                                    AS d_date
-          , COALESCE(b.ad_department, a.ad_department)                                                      AS ad_department
+          , COALESCE(a.ad_department, b.ad_department)                                                      AS ad_department
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other'))                                          AS cost_id
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                          AS ad_id
           , NVL(a.cost, 0)            AS cost
@@ -151,7 +151,7 @@ CREATE TEMPORARY TABLE r1 AS
               left JOIN mid b
                         ON a.d_date = b.d_date
                             AND a.cost_id = b.cost_id
-                            and a.ad_department = b.ad_department
+                            AND split(a.ad_department,'-')[0] = split(b.ad_department,'-')[0]
                             and a.ad_id = b.ad_id
 
     )
