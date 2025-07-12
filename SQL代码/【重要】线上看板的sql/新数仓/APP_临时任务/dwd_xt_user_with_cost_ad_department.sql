@@ -92,8 +92,8 @@ WHERE rnum = 1
 ),
 base_xt_user AS (select *
                  from dw.dwd_xt_user
-                 where dt = '2025-07-11')
-INSERT OVERWRITE table dwd.dwd_xt_user_with_cost_ad_department partition (dt = '2025-07-11')
+                 where dt = '${datebuf')
+INSERT OVERWRITE table dwd.dwd_xt_user_with_cost_ad_department partition (dt = '${datebuf')
 select place_order_id,
        member_id,
        cat,
