@@ -111,6 +111,8 @@ FROM temp.taiji_app_leads
 
 drop TABLE if exists temp.taiji_app_add_adid;
 create TABLE if not exists temp.taiji_app_add_adid AS
+WITH max_dt AS (
+    SELECT max(dt) AS max_dt FROM dwd.dwd_taiji_app_active_cac_dt)
 SELECT place_order_id,
        member_id,
        cat,
@@ -167,10 +169,9 @@ SELECT place_order_id,
        address,
        city_level, work, collect_form_name, collect_time, extra, country_code, device_id, oaid
 FROM temp.taiji_app_device_oaid a
-    left join (SELECT platform, oaid_md5, qudao   , callback, parse_callback, cost_id, promotion_id, material_id, cost, cost_real, palan_active_cnt, real_active_cac, click_time, cdate, created_at, updated_at, is_used
+    left join (SELECT *
     FROM dwd.dwd_taiji_app_active_cac_dt
-    where dt = (select max (dt) as dt
-    FROM dwd.dwd_taiji_app_active_cac_dt)
+    where dt in (select max_dt from max_dt)
     ) b
 on MD5(a.oaid) = b.oaid_md5
 -- 卡成为例子最新的记录
