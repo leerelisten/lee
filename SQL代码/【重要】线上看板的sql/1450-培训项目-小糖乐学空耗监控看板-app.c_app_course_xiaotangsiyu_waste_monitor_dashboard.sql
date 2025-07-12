@@ -114,7 +114,7 @@ FROM (
               , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
-              , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
               , IF(t1.cost_real > 0 AND t1.user_num = 0, 1, 0)                                                AS is_waste --判断是否空耗
 
          FROM (
@@ -188,7 +188,7 @@ FROM (
               , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
-              , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
               , IF(t1.cost_real > 0 AND t1.user_num = 0, 1, 0)                                                AS is_waste --判断是否空耗
 
          FROM (
@@ -323,7 +323,7 @@ FROM (
               , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
-              , IF(t1.ad_department IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
               , IF(t1.cost_real > 0 AND t1.user_num = 0, 1, 0)                                                AS is_waste --判断是否空耗
 
          FROM (
