@@ -811,8 +811,8 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(SUM(is_get_ticket_d4) / SUM(user_num) * 100, 0)            AS is_get_ticket_rate_d4
           , NVL(SUM(is_get_ticket_d8) / SUM(user_num) * 100, 0)            AS is_get_ticket_rate_d8
           , NVL(SUM(is_get_ticket) / SUM(user_num) * 100, 0)               AS is_get_ticket_rate
-          , NVL(SUM(is_get_ticket_order_d4) / SUM(is_get_ticket) * 100, 0) AS is_get_ticket_cov_rate_d4 --领劵转化率
-          , NVL(SUM(is_get_ticket_order_d8) / SUM(is_get_ticket) * 100, 0) AS is_get_ticket_cov_rate_d8 --领劵转化率
+          , NVL(SUM(is_get_ticket_order_d4) / SUM(is_get_ticket_d4) * 100, 0) AS is_get_ticket_cov_rate_d4 --d8领劵转化率
+          , NVL(SUM(is_get_ticket_order_d8) / SUM(is_get_ticket_d8) * 100, 0) AS is_get_ticket_cov_rate_d8 --领劵转化率
           , NVL(SUM(is_get_ticket_order) / SUM(is_get_ticket) * 100, 0)    AS is_get_ticket_cov_rate    --领劵转化率
           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)                 AS m_olduv_rate-- 老用户例子占比
           , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)               AS m_olduv_rate30-- 老用户例子占比30
