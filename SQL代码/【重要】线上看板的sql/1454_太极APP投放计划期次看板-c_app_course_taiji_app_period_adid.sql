@@ -913,10 +913,10 @@ FROM result_base a
                     WHERE dt = '${datebuf}'
                       AND report_id = '1454') pm
                    ON (pm.is_abroad = '全部'          OR a.is_abroad = pm.is_abroad)
-                       AND (pm.cat = '全部'           OR a.cost_cat = pm.cat)
-                       AND (pm.platform_name = '全部' OR a.cost_platform_name = pm.platform_name)
-                       AND (pm.pos = '全部'           OR a.cost_pos = pm.pos)
-                       AND (pm.ad_department = '全部' OR a.cost_ad_department = pm.ad_department)
+                       AND (pm.cat = '全部'           OR a.h5_cat = pm.cat)
+                       AND (pm.platform_name = '全部' OR a.h5_platform_name = pm.platform_name)
+                       AND (pm.pos = '全部'           OR a.h5_pos = pm.pos)
+                       AND (pm.ad_department = '全部' OR a.h5_ad_department = pm.ad_department)
 GROUP BY
          a.d_date
        , a.is_abroad

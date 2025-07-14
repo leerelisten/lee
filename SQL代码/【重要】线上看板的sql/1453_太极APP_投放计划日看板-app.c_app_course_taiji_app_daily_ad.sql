@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
     , ifok4                INT    COMMENT 'D4完课例子数(个)'
     , ifcome5              INT    COMMENT 'D5到课例子数(个)'
     , ifok5                INT    COMMENT 'D5完课例子数(个)'
+    , permission           STRING COMMENT '权限字段'
 )
     COMMENT '培训主题数仓-投放数据日报表'
     PARTITIONED BY (dt STRING)
@@ -511,10 +512,10 @@ left join day_parse_rate
     on relation_data.d_date = day_parse_rate.d_date;
 
 
-INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${datebuf}')
+
 -- 准备关联例子端 投放部门信息
--- DROP TABLE IF EXISTS taiji_app_daily_ad_base_result;
--- CREATE TEMPORARY TABLE  taiji_app_daily_ad_base_result AS
+DROP TABLE IF EXISTS taiji_app_daily_ad_base_result;
+CREATE TEMPORARY TABLE  taiji_app_daily_ad_base_result AS
 SELECT d_date
      , MAX(NVL(cost_cat, '其他'))                            AS cost_cat
      , MAX(NVL(cost_ad_department, '其他'))                  AS cost_ad_department
@@ -582,3 +583,142 @@ GROUP BY d_date
        , r1.h5_id
 ;
 
+INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${datebuf}')
+SELECT   a.d_date
+       , a.cost_cat
+       , a.cost_ad_department
+       , a.cost_platform_name
+       , a.cost_pos
+       , a.h5_id
+       , a.h5_owner_name
+       , a.h5_cat
+       , a.h5_ad_department
+       , a.h5_platform_name
+       , a.h5_pos
+       , a.cost_id
+       , a.ad_id
+       , a.cost
+       , a.cost_real
+       , a.cost_real_weighted
+       , a.compensation_cost
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.pay_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi
+       , a.roi_weighted
+       , a.conv_rate
+       , a.cac
+       , a.cac_weighted
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM taiji_app_daily_ad_base_result a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1453') pm
+                   ON      (pm.cat = '全部'           OR a.cost_cat = pm.cat)
+                       AND (pm.platform_name = '全部' OR a.cost_platform_name = pm.platform_name)
+                       AND (pm.pos = '全部'           OR a.cost_pos = pm.pos)
+                       AND (pm.ad_department = '全部' OR a.cost_ad_department = pm.ad_department)
+GROUP BY
+    a.d_date
+  , a.cost_cat
+  , a.cost_ad_department
+  , a.cost_platform_name
+  , a.cost_pos
+  , a.h5_id
+  , a.h5_owner_name
+  , a.h5_cat
+  , a.h5_ad_department
+  , a.h5_platform_name
+  , a.h5_pos
+  , a.cost_id
+  , a.ad_id
+  , a.cost
+  , a.cost_real
+  , a.cost_real_weighted
+  , a.compensation_cost
+  , a.submit_num
+  , a.payment_num
+  , a.user_num
+  , a.wx_num
+  , a.collect_num
+  , a.pay_user_num
+  , a.pay_num
+  , a.pay_sum
+  , a.roi
+  , a.roi_weighted
+  , a.conv_rate
+  , a.cac
+  , a.cac_weighted
+  , a.wx_rate
+  , a.wx_active_rate
+  , a.collect_rate
+  , a.collect_active_rate
+  , a.ifcome0_rate
+  , a.ifok0_rate
+  , a.ifcome1_rate
+  , a.ifok1_rate
+  , a.ifcome2_rate
+  , a.ifok2_rate
+  , a.ifcome3_rate
+  , a.ifok3_rate
+  , a.ifcome4_rate
+  , a.ifok4_rate
+  , a.ifcome5_rate
+  , a.ifok5_rate
+  , a.wx_active_num
+  , a.collect_active_num
+  , a.ifcome0
+  , a.ifok0
+  , a.ifcome1
+  , a.ifok1
+  , a.ifcome2
+  , a.ifok2
+  , a.ifcome3
+  , a.ifok3
+  , a.ifcome4
+  , a.ifok4
+  , a.ifcome5
+  , a.ifok5
