@@ -2,10 +2,10 @@ SET mapred.job.name="太极APP期次账号计划cac#${datebuf}";
 USE app;
 CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
 (
-    d_date               string COMMENT '日期',
-    is_abroad            STRING COMMENT '海外/国内',
-    goods_name           string COMMENT '期次',
-    grouptype            string COMMENT '分组类型',
+    d_date                  STRING COMMENT '日期',
+    is_abroad               STRING COMMENT '海外/国内',
+    goods_name              STRING COMMENT '期次',
+    grouptype               STRING COMMENT '分组类型',
     h5_cat                  string COMMENT 'h5_品类',
     h5_ad_department        string COMMENT 'h5_投放部门',
     h5_platform_name        string COMMENT 'h5_渠道',
@@ -103,7 +103,8 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     roi_d6               decimal(10, 6) COMMENT 'D6ROI',
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
-    roi_d10              decimal(10, 6) COMMENT 'D10ROI'
+    roi_d10              decimal(10, 6) COMMENT 'D10ROI',
+    permission           STRING  COMMENT '权限字段'
 )
     COMMENT '培训主题数仓-太极APP_投放计划期次报表'
     PARTITIONED BY (dt STRING)
@@ -672,9 +673,8 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
             ,cost_id,ad_id,h5_id, h5_owner_name)                                                        -- 00000000000
          ));
 
--- DROP TABLE IF EXISTS temp.app_course_taiji_app_period_adid_dashboard;
--- CREATE TABLE IF NOT EXISTS temp.app_course_taiji_app_period_adid_dashboard AS
-INSERT OVERWRITE TABLE app.app_course_taiji_app_period_adid PARTITION (dt ='${datebuf}')
+DROP TABLE IF EXISTS result_base;
+CREATE TEMPORARY TABLE IF NOT EXISTS result_base AS
 SELECT a.d_date
      , a.is_abroad
      , a.goods_name
@@ -794,3 +794,229 @@ WHERE rnum = 1
   and cost_id <> '') b
 on a.cost_id = b.cost_id
 ;
+
+-- 关联权限字段 ：太极APP，部门权限控制，使用账户 所属部门做权限控制
+INSERT OVERWRITE TABLE app.app_course_taiji_app_period_adid PARTITION (dt ='${datebuf}')
+SELECT   a.d_date
+       , a.is_abroad
+       , a.goods_name
+       , a.grouptype
+       , a.h5_cat
+       , a.h5_ad_department
+       , a.h5_platform_name
+       , a.h5_pos
+       , a.h5_id
+       , a.h5_owner_name
+       , a.cost_cat
+       , a.cost_ad_department
+       , a.cost_platform_name
+       , a.cost_pos
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.cost_id
+       , a.ad_id
+       , a.cost
+       , a.cost_real
+       , a.cost_real_weghted
+       , a.compensation_cost
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.get_ticket_num
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.roi_D4_weighted
+       , a.pay_num_D5
+       , a.pay_sum_D5
+       , a.pay_num_D7
+       , a.pay_sum_D7
+       , a.pay_num_D8
+       , a.pay_sum_D8
+       , a.pay_num_D9
+       , a.pay_sum_D9
+       , a.pay_num_D14
+       , a.pay_sum_D14
+       , a.pay_user_num
+       , a.pay999_user_num
+       , a.pay1980_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi_D5
+       , a.roi_D7
+       , a.roi_D8
+       , a.roi_D8_weighted
+       , a.roi_D9
+       , a.roi_D14
+       , a.roi
+       , a.roi_weighted
+       , a.conv_rate
+       , a.cac
+       , a.cac_weighted
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.get_ticket_rate
+       , a.get_ticket_conv_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+       , a.pay_num_d3
+       , a.pay_sum_d3
+       , a.roi_d3
+       , a.pay_num_d6
+       , a.pay_sum_d6
+       , a.roi_d6
+       , a.pay_num_d10
+       , a.pay_sum_d10
+       , a.roi_d10
+       , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM result_base a
+         LEFT JOIN (SELECT is_abroad
+                         , cat
+                         , platform_name
+                         , pos
+                         , ad_department
+                         , sale_department
+                         , sop_type
+                         , emails
+                    FROM dws.dws_report_permission_day
+                    WHERE dt = '${datebuf}'
+                      AND report_id = '1454') pm
+                   ON (pm.is_abroad = '全部'          OR a.is_abroad = pm.is_abroad)
+                       AND (pm.cat = '全部'           OR a.cost_cat = pm.cat)
+                       AND (pm.platform_name = '全部' OR a.cost_platform_name = pm.platform_name)
+                       AND (pm.pos = '全部'           OR a.cost_pos = pm.pos)
+                       AND (pm.ad_department = '全部' OR a.cost_ad_department = pm.ad_department)
+GROUP BY
+         a.d_date
+       , a.is_abroad
+       , a.goods_name
+       , a.grouptype
+       , a.h5_cat
+       , a.h5_ad_department
+       , a.h5_platform_name
+       , a.h5_pos
+       , a.h5_id
+       , a.h5_owner_name
+       , a.cost_cat
+       , a.cost_ad_department
+       , a.cost_platform_name
+       , a.cost_pos
+       , a.price
+       , a.link_type_v2
+       , a.mobile
+       , a.cost_id
+       , a.ad_id
+       , a.cost
+       , a.cost_real
+       , a.cost_real_weghted
+       , a.compensation_cost
+       , a.submit_num
+       , a.payment_num
+       , a.user_num
+       , a.wx_num
+       , a.collect_num
+       , a.get_ticket_num
+       , a.pay_num_D4
+       , a.pay_sum_D4
+       , a.roi_D4
+       , a.roi_D4_weighted
+       , a.pay_num_D5
+       , a.pay_sum_D5
+       , a.pay_num_D7
+       , a.pay_sum_D7
+       , a.pay_num_D8
+       , a.pay_sum_D8
+       , a.pay_num_D9
+       , a.pay_sum_D9
+       , a.pay_num_D14
+       , a.pay_sum_D14
+       , a.pay_user_num
+       , a.pay999_user_num
+       , a.pay1980_user_num
+       , a.pay_num
+       , a.pay_sum
+       , a.roi_D5
+       , a.roi_D7
+       , a.roi_D8
+       , a.roi_D8_weighted
+       , a.roi_D9
+       , a.roi_D14
+       , a.roi
+       , a.roi_weighted
+       , a.conv_rate
+       , a.cac
+       , a.cac_weighted
+       , a.wx_rate
+       , a.wx_active_rate
+       , a.collect_rate
+       , a.collect_active_rate
+       , a.get_ticket_rate
+       , a.get_ticket_conv_rate
+       , a.ifcome0_rate
+       , a.ifok0_rate
+       , a.ifcome1_rate
+       , a.ifok1_rate
+       , a.ifcome2_rate
+       , a.ifok2_rate
+       , a.ifcome3_rate
+       , a.ifok3_rate
+       , a.ifcome4_rate
+       , a.ifok4_rate
+       , a.ifcome5_rate
+       , a.ifok5_rate
+       , a.wx_active_num
+       , a.collect_active_num
+       , a.ifcome0
+       , a.ifok0
+       , a.ifcome1
+       , a.ifok1
+       , a.ifcome2
+       , a.ifok2
+       , a.ifcome3
+       , a.ifok3
+       , a.ifcome4
+       , a.ifok4
+       , a.ifcome5
+       , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+       , a.pay_num_d3
+       , a.pay_sum_d3
+       , a.roi_d3
+       , a.pay_num_d6
+       , a.pay_sum_d6
+       , a.roi_d6
+       , a.pay_num_d10
+       , a.pay_sum_d10
+       , a.roi_d10
