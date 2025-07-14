@@ -564,7 +564,7 @@ CREATE TEMPORARY TABLE user_info AS
                            on a.ad_department = h.ad_department
                                and a.cost_id = h.cost_id
 
-        where a.goods_name rlike '武当秘传太极养生功•5天训练营'
+--         where a.goods_name rlike '武当秘传太极养生功•5天训练营'
     )
 ;
 
