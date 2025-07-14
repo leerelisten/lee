@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     add_way                   string COMMENT '添加客户来源',
     wx_type                   string COMMENT '加微方式',
     if_sz                     string COMMENT '是否深转',
+    mobile_type               string COMMENT '手机类型',
+    is_repeat                 string COMMENT '是否重复例子',
     cost_real                 DECIMAL(18, 4) COMMENT '实际消耗金额',
     user_num                  BIGINT COMMENT '例子数量',
     cac                       DECIMAL(18, 4) COMMENT 'cac',
@@ -364,6 +366,8 @@ CREATE TEMPORARY TABLE users as
           , if(D2_homework=1,1,0) as  D2_homework
           , if(D3_homework=1,1,0) as  D3_homework
           , if(D4_homework=1,1,0) as  D4_homework
+           ,if(a.mobile_type rlike 'iPhone' , 'iPhone',if(a.mobile_type not rlike 'iPhone' and a.mobile_type <> '未知' and a.mobile_type <> '','安卓','未知')) as mobile_type
+          ,if(a.is_old_user = 1 ,'重复用户','非重复用户') as is_repeat
      FROM dws.dws_sale_camping_user_day a
               LEFT JOIN dws.mid_sale_camping_user_four b
                         ON a.place_order_id=b.place_order_id
@@ -524,6 +528,8 @@ CREATE TEMPORARY TABLE user_info AS
              ,D3_homework
              ,D4_homework
              ,IF(a.ad_department IN ('直播一部', '信息流四部'), IF(a.d_date >= h.start_date, '深转', '非深转'), 'all') AS if_sz
+             , a.mobile_type
+             , a.is_repeat
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -587,6 +593,8 @@ CREATE TEMPORARY TABLE mid AS
              , add_way
              , wx_type
              , if_sz
+             , mobile_type
+             , is_repeat
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                AS cost
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
@@ -744,6 +752,8 @@ CREATE TEMPORARY TABLE mid AS
                , add_way
                , wx_type
                , if_sz
+               , mobile_type
+               , is_repeat
     )
 ;
 
@@ -752,25 +762,26 @@ DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
     (SELECT '${datebuf}'                                                   AS d_date
           , SUBSTR(goods_name, 2, 7)                                       AS goods_name
-          , CASE
-                WHEN GROUPING__ID = 4095  THEN '1_期次x品类'
-                WHEN GROUPING__ID = 2047  THEN '2_期次x品类x投放部门'
-                WHEN GROUPING__ID = 1919 THEN  '3_期次x品类x投放部门x版位1'
-                WHEN GROUPING__ID = 1918 THEN  '4_期次x品类x投放部门x版位1x是否深转'
-                WHEN GROUPING__ID = 4031  THEN '5_期次x品类xapp_name'
-                WHEN GROUPING__ID = 1983 THEN  '6_期次x品类x投放部门xapp_name'
-                WHEN GROUPING__ID = 1855 THEN  '7_期次x品类x投放部门x版位1xapp_name'
-                WHEN GROUPING__ID = 3071  THEN '8_期次x品类x链路类型'
-                WHEN GROUPING__ID = 4063  THEN '9_期次x品类xAI&人工'
-                WHEN GROUPING__ID = 4047  THEN '10_期次x品类xAI&人工xSOP'
-                WHEN GROUPING__ID = 4087  THEN '11_期次x品类x劵类型'
-                WHEN GROUPING__ID = 4091  THEN '12_期次x品类x加微方式'
-                WHEN GROUPING__ID = 4093  THEN '13_期次x品类x加微状态'
-                WHEN GROUPING__ID = 895  THEN '14_期次x品类x投放部门x版位1x链路类型'
-                WHEN GROUPING__ID = 1911  THEN '15_期次x品类x投放部门x版位1x劵类型'
-                WHEN GROUPING__ID = 1915  THEN '16_期次x品类x投放部门x版位1x加微方式'
-                WHEN GROUPING__ID = 1917  THEN '17_期次x品类x投放部门x版位1x加微状态'
-
+          , case   WHEN GROUPING__ID = 16383   THEN '1_期次x品类'
+                WHEN GROUPING__ID = 8191   THEN '2_期次x品类x投放部门'
+                WHEN GROUPING__ID = 7679  THEN  '3_期次x品类x投放部门x版位1'
+                WHEN GROUPING__ID = 7675  THEN  '4_期次x品类x投放部门x版位1x是否深转'
+                WHEN GROUPING__ID = 16127   THEN '5_期次x品类xapp_name'
+                WHEN GROUPING__ID = 7935  THEN  '6_期次x品类x投放部门xapp_name'
+                WHEN GROUPING__ID = 7423  THEN  '7_期次x品类x投放部门x版位1xapp_name'
+                WHEN GROUPING__ID = 12287   THEN '8_期次x品类x链路类型'
+                WHEN GROUPING__ID = 16255   THEN '9_期次x品类xAI&人工'
+                WHEN GROUPING__ID = 16191   THEN '10_期次x品类xAI&人工xSOP'
+                WHEN GROUPING__ID = 16351   THEN '11_期次x品类x劵类型'
+                WHEN GROUPING__ID = 16367   THEN '12_期次x品类x加微方式'
+                WHEN GROUPING__ID = 16375   THEN '13_期次x品类x加微状态'
+                WHEN GROUPING__ID = 3583  THEN '14_期次x品类x投放部门x版位1x链路类型'
+                WHEN GROUPING__ID = 7647   THEN '15_期次x品类x投放部门x版位1x劵类型'
+                WHEN GROUPING__ID = 7663   THEN '16_期次x品类x投放部门x版位1x加微方式'
+                WHEN GROUPING__ID = 7671   THEN '17_期次x品类x投放部门x版位1x加微状态'
+                WHEN GROUPING__ID = 16381   THEN '18_期次x品类x手机类型'
+                WHEN GROUPING__ID = 16253   THEN '19_期次x品类xAI&人工x手机类型'
+                WHEN GROUPING__ID = 16382   THEN '20_期次x品类x是否重复例子'
 
             END                                                            AS grouptype
           -- ,GROUPING__ID
@@ -787,6 +798,8 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(add_way, 'ALL-汇总')                                         AS add_way
           , NVL(wx_type, 'ALL-汇总')                                         AS wx_type
           , NVL(if_sz, 'ALL-汇总')                                          AS if_sz
+         , NVL(mobile_type, 'ALL-汇总')                                    AS mobile_type
+          , NVL(is_repeat, 'ALL-汇总')                                      AS is_repeat
           , SUM(cost_real)                                                 AS cost_real
           , SUM(user_num)                                                  AS user_num
           , NVL(SUM(cost_real) / SUM(user_num), 0)                         AS cac
@@ -896,24 +909,29 @@ CREATE TEMPORARY TABLE r1 AS
             , add_way
             , wx_type
             , if_sz
+            , mobile_type
+            , is_repeat
          GROUPING SETS (
-            (SUBSTR(goods_name, 2, 7), cat)                                  --00111111111111 4095
-            , (SUBSTR(goods_name, 2, 7), cat, ad_department)                   --00011111111111 2047
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1)           --00011101111111 1919
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1,if_sz)     --00011101111110 1918
-            , ( SUBSTR(goods_name, 2, 7), cat, app_name)                       --00111110111111 4031
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, app_name)        --00011110111111 1983
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, app_name) --00011100111111 1855
-            , ( SUBSTR(goods_name, 2, 7), cat, link_type_v2)                   --00101111111111 3071
-            , ( SUBSTR(goods_name, 2, 7), cat, ai_type)                        --00111111011111 4063
-            , ( SUBSTR(goods_name, 2, 7), cat, ai_type, sales_sop_type)        --00111111001111 4047
-            , ( SUBSTR(goods_name, 2, 7), cat, d4_coupon_type)                 --00111111110111 4087
-            , ( SUBSTR(goods_name, 2, 7), cat, add_way)                        --00111111111011 4091
-            , ( SUBSTR(goods_name, 2, 7), cat, wx_type)                        --00111111111101 4093
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department,link_type_v2,pos_1 )    --00001101111111 895
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, d4_coupon_type) --00011101110111 1911
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, add_way)        --00011101111011 1915
-            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, wx_type)        --00011101111101 1917
+              (SUBSTR(goods_name, 2, 7), cat)                                       --0011111111111111 16383
+            , (SUBSTR(goods_name, 2, 7), cat, ad_department)                        --0001111111111111 8191
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1)                --0001110111111111 7679
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1,if_sz)          --0001110111111011 7675
+            , ( SUBSTR(goods_name, 2, 7), cat, app_name)                            --0011111011111111 16127
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, app_name)             --0001111011111111 7935
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, app_name)      --0001110011111111 7423
+            , ( SUBSTR(goods_name, 2, 7), cat, link_type_v2)                        --0010111111111111 12287
+            , ( SUBSTR(goods_name, 2, 7), cat, ai_type)                             --0011111101111111 16255
+            , ( SUBSTR(goods_name, 2, 7), cat, ai_type, sales_sop_type)             --0011111100111111 16191
+            , ( SUBSTR(goods_name, 2, 7), cat, d4_coupon_type)                      --0011111111011111 16351
+            , ( SUBSTR(goods_name, 2, 7), cat, add_way)                             --0011111111101111 16367
+            , ( SUBSTR(goods_name, 2, 7), cat, wx_type)                             --0011111111110111 16375
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department,link_type_v2,pos_1 )   --0000110111111111 3583
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, d4_coupon_type)--0001110111011111 7647
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, add_way)       --0001110111101111 7663
+            , ( SUBSTR(goods_name, 2, 7), cat, ad_department, pos_1, wx_type)       --0001110111110111 7671
+            , ( SUBSTR(goods_name, 2, 7), cat, mobile_type)                         --0011111111111101 16381
+            , ( SUBSTR(goods_name, 2, 7), cat, ai_type,mobile_type)                 --0011111101111101 16253
+            , ( SUBSTR(goods_name, 2, 7), cat, is_repeat)                           --0011111111111110 16382
          )
     )
 ;
@@ -935,6 +953,8 @@ SELECT d_date
      , add_way
      , wx_type
      , if_sz
+     , mobile_type
+     , is_repeat
      , cost_real
      , user_num
      , cac
