@@ -313,7 +313,7 @@ CREATE TEMPORARY TABLE mid AS
        AND a.sales_id > 0
        AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 90), 'yyMMdd')
        AND SUBSTR(a.goods_name, 2, 6) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 0), 'yyMMdd')
-       AND a.goods_name RLIKE '太极');
+       AND a.goods_name RLIKE '太极养生功•5天训练营');
 
 
 CREATE TEMPORARY TABLE old_user_30 AS (SELECT member_id AS oldid
