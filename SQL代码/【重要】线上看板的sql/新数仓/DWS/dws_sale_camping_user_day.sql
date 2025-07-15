@@ -285,6 +285,10 @@ SELECT a.place_order_id
      , a.cost_id
      -- 24.11.26 lyf合并cost_id2逻辑
      , CASE
+    -- 25.07.14 太极APP、千川，区分品类+投放部门
+           WHEN a.pos in ('千川直播','千川直播（虚拟）','抖音信息流下载','腾讯信息流下载','百度信息流下载','百度搜索下载','oppo商店下载','oppo信息流下载','vivo商店下载','vivo信息流下载','华为商店下载','华为ads下载')
+                AND TO_DATE(a.created_at) >= '2025-07-14'
+                THEN concat(a.platform_name,'-',a.pos,'-',a.cat,'-',if(a.ad_department rlike '直播一部','直播一部',a.ad_department))
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
     -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
@@ -707,8 +711,8 @@ SELECT a.place_order_id
     END                                                                              AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
-           WHEN a.pos IN ('千川直播', '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                          '千川直播（虚拟）', '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚', '脸书（东南亚）下载',
+           WHEN a.pos IN ( '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
+                           '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚', '脸书（东南亚）下载',
                           '谷歌（东南亚）下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
@@ -719,6 +723,8 @@ SELECT a.place_order_id
                OR (a.pos = '腾讯视频号直播付费流' AND a.cat = '道门八段锦')
                OR
                 (a.pos IN ('TikTok（东南亚）', 'TikTok（北美）') AND TO_DATE(a.created_at) < '2025-06-12')
+               OR
+                (a.pos IN ('千川直播', '千川直播（虚拟）') AND TO_DATE(a.created_at) < '2025-07-14')
                THEN CONCAT_WS(
                    '-',
                    CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
