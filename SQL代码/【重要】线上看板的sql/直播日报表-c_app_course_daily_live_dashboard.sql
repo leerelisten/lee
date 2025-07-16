@@ -572,10 +572,9 @@ SELECT d_date
      ,roi_D4
      ,roi_D8
 FROM result_adid
-WHERE --platform_name = '抖音'
-  result_adid.ad_department rlike '直播一部'
-  --AND pos RLIKE '%直%'
-  --AND pos <> '千川直播'
+WHERE platform_name = '抖音'
+AND pos RLIKE '%直播%'
+AND pos <> '千川直播'
 --and link_type_v1!='无'
 --and h5_id!='未知'
 --and d_date>='2024-08-01'
