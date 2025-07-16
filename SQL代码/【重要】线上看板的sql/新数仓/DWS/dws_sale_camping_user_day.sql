@@ -291,7 +291,7 @@ SELECT a.place_order_id
     -- 25.07.14 太极APP、千川，区分品类+投放部门
            WHEN a.pos in ('千川直播','千川直播（虚拟）','抖音信息流下载','腾讯信息流下载','百度信息流下载','百度搜索下载','oppo商店下载','oppo信息流下载','vivo商店下载','vivo信息流下载','华为商店下载','华为ads下载')
                 AND TO_DATE(a.created_at) >= '2025-07-14'
-                THEN concat(a.platform_name,'-',a.pos,'-',a.cat,'-',if(a.ad_department rlike '直播一部','直播一部',a.ad_department))
+                THEN concat(a.platform_name,'-',a.pos,'-',a.cat,'-',a.ad_department)
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
     -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
