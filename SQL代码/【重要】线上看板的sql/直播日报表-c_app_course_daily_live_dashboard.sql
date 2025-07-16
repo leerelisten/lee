@@ -88,7 +88,7 @@ CREATE TEMPORARY TABLE cost_api AS
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
        AND d_date <= '${datebuf}'
-       and !(pos rlike '千川' and d_date<'2025-07-14' and cost_id <>'直播一组-千川直播（虚拟）'));
+       and (pos not rlike '千川' or d_date>='2025-07-14' or cost_id ='直播一组-千川直播（虚拟）'));
 
 
 CREATE TEMPORARY TABLE mid AS
@@ -573,7 +573,7 @@ SELECT d_date
      ,roi_D8
 FROM result_adid
 WHERE platform_name = '抖音'
-AND pos RLIKE '%直播%'
+AND pos like '%直播%'
 AND pos <> '千川直播'
 --and link_type_v1!='无'
 --and h5_id!='未知'
