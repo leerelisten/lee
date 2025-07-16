@@ -60,7 +60,11 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     `collect_form_name`   string COMMENT '问卷标题',
     `collect_time`        string COMMENT '问卷采集时间',
     `extra`               string COMMENT '问卷内容json',
-    `country_code`        string COMMENT '国家编码'
+    `country_code`        string COMMENT '国家编码',
+    ip_province           STRING COMMENT 'IP所在省份',
+    ip_city               STRING COMMENT 'IP所在城市',
+    ip_os                 STRING COMMENT '用户操作系统'
+
 )
     COMMENT '培训业务-期次用户明细'
     PARTITIONED BY (dt STRING)
@@ -94,6 +98,9 @@ SET hive.exec.parallel.thread.number=12;
 
 CREATE TEMPORARY TABLE add_costid AS
 SELECT a.*
+     , c.province as ip_province
+     , c.city as ip_city
+     , c.os as ip_os
      , CASE
            WHEN b.cost_id IN (
                --24.12.03 添加 51842463 51842455  51829940 51829945 51829951 51829957 51829964
@@ -241,6 +248,76 @@ FROM dw.dwd_xt_user_mid a
          LEFT JOIN ods.ods_place_order_detail c
                    ON a.place_order_id = c.place_order_id;
 
+
+
+--这部分单独处理 企微活码链路数据 ，企微活码 链路没有回传，跟h5绑定账户 所以这里从h5 取账户信息
+drop table if exists result_v1;
+create temporary table  result_v1 as
+select
+      a.place_order_id
+     , a.member_id
+     , a.cat
+     , a.ad_department
+     , a.platform
+     , a.platform_name
+     , a.h5_id
+     , a.h5_owner_name
+     , a.p_source
+     , a.pos
+     , a.price
+     , a.mobile
+     , a.link_type_v1
+     , a.link_type_v2
+     , a.report_link
+     , a.openid
+     , a.unionid
+     , a.phone
+     , a.sales_id
+     , a.sales_name
+     , a.sales_sop_type
+     , a.department
+     , a.user_group
+     , a.created_at
+     , a.pay_time
+     , a.pay_price
+     , a.transaction_id
+     , a.out_trade_no
+     , a.refund_time
+     , a.refund_price
+     , a.updated_at
+     , a.trade_state
+     , a.refunds
+     , a.member_status
+     , a.ip
+     , a.wx_rel_status
+     , a.wx_add_time
+     , a.special_id
+     , a.goods_name
+     , a.mch_id
+     , a.contact_ex_nickname
+     , a.is_get_ticket
+     , a.xe_id
+     , a.ifcollect
+     , a.sex
+     , a.age
+     , a.age_level
+     , a.address
+     , a.city_level
+     , a.work
+     , a.collect_form_name
+     , a.collect_time
+     , a.extra
+     , a.country_code_1
+     , a.ip_province
+     , a.ip_city
+     , a.ip_os
+     , if((trim(a.cost_id2) = '' or a.cost_id2 is null) and a.created_at >= '2025-07-10 00:00:00' and a.link_type_v2 = '企微活码',trim(b.remark),a.cost_id2 ) as cost_id2
+     , a.sucai_id2
+     , a.ad_id2
+from add_costid a
+left join dim.dim_place_h5 b
+on a.h5_id = b.h5_id
+;
 INSERT
     OVERWRITE
     TABLE dw.dwd_xt_user
@@ -303,6 +380,9 @@ SELECT place_order_id
      , collect_time
      , extra
      , country_code_1
-FROM add_costid
+     , ip_province
+     , ip_city
+     , ip_os
+FROM result_v1
 ;
 DFS -touchz /olap/db/dwd_xt_user/dt=${datebuf}/_SUCCESS;
