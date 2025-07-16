@@ -84,7 +84,7 @@ CREATE TEMPORARY TABLE cost_api AS
           , ad_id           -- 计划id
           , cost            -- 账面消耗
           , cost_real       -- 实际消耗
-          , ad_department
+          , if(cost_id='直播一组-千川直播（虚拟）' ,'直播一组-千川直播（虚拟）录入',ad_department)
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
        AND d_date <= '${datebuf}'
