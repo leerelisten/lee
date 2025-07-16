@@ -175,7 +175,10 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     D6_homework                     int COMMENT 'D6是否交作业',
     D7_homework                     int COMMENT 'D7是否交作业',
     process_type                    int COMMENT '是否AI全流程 1:全流程 0：正常流程',
-    is_sales_assign_order           int COMMENT '是否销售派单 1:是 0：否'
+    is_sales_assign_order           int COMMENT '是否销售派单 1:是 0：否',
+    ip_province                     STRING COMMENT 'IP所在省份',
+    ip_city                         STRING COMMENT 'IP所在城市',
+    ip_os                           STRING COMMENT '用户操作系统'
 
 
 ) COMMENT '训练营学员上课、购买正价课情况'
@@ -807,6 +810,9 @@ SELECT a.place_order_id
      , hmk.D7_homework
      , NVL(pp.process_type, 0)                                                       AS process_type   --是否AI全流程
      , IF(pd.special_id IS NOT NULL AND pd.member_id IS NOT NULL, 1, 0)              AS is_sales_assign_order
+     , a.ip_province
+     , a.ip_city
+     , a.ip_os
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
