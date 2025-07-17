@@ -61,13 +61,17 @@ GROUP BY report_id, all_permission, is_abroad, category, plat_pos, ad_dept, sale
 -- 关联维表，生成最终表。
 INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '${datebuf}')
 SELECT report_id
-     , IF(is_abroad IS NULL OR all_permission = 1, '全部', is_abroad) AS is_abroad
-     , IF(category IS NULL OR all_permission = 1, '全部', category) AS cat
-     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] IS NULL OR all_permission = 1, '全部', SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0]) AS platform_name
-     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] IS NULL OR all_permission = 1, '全部', SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1]) AS pos
-     , IF(nvl(dept.department, pd.ad_dept) IS NULL OR all_permission = 1, '全部', nvl(dept.department, pd.ad_dept)) AS ad_department
-     , IF(nvl(dept2.department, pd.sale_dept) IS NULL OR all_permission = 1, '全部', nvl(dept2.department, pd.sale_dept)) AS sale_department
-     , IF(sop_type IS NULL OR all_permission = 1, '全部', sop_type) AS sop_type
+     , IF(is_abroad IS NULL OR is_abroad = '' OR all_permission = 1, '全部', is_abroad) AS is_abroad
+     , IF(category IS NULL OR category = '' OR all_permission = 1, '全部', category)    AS cat
+     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] IS NULL OR all_permission = 1, '全部',
+          SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0])                             AS platform_name
+     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] IS NULL OR all_permission = 1, '全部',
+          SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1])                             AS pos
+     , IF(NVL(dept.department, pd.ad_dept) IS NULL OR all_permission = 1, '全部',
+          NVL(dept.department, pd.ad_dept))                                             AS ad_department
+     , IF(NVL(dept2.department, pd.sale_dept) IS NULL OR all_permission = 1, '全部',
+          NVL(dept2.department, pd.sale_dept))                                          AS sale_department
+     , IF(sop_type IS NULL OR sop_type = '' OR all_permission = 1, '全部', sop_type)    AS sop_type
      , emails
 FROM permission_detail pd
          LEFT JOIN dim.dim_permission_platform_pos pp
