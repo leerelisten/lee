@@ -1,67 +1,34 @@
-CREATE TABLE IF NOT EXISTS dim.dim_place_h5
+CREATE TABLE IF NOT EXISTS dim.dim_place_h5_zip
 (
-    `id`                 bigint,
-    `h5_id`              bigint,
-    `title`              STRING COMMENT '标题',
-    `special_id`         STRING COMMENT '专栏ID',
-    `bussiness_line`     STRING COMMENT 'appkphtrc9e6132 培训-舞蹈 appgxppmvex5184 培训-钢琴 2会员',
-    `main_pics`          string COMMENT '主体图',
-    `bottom_pic`         string COMMENT '底部图',
-    `hold_pic`           string COMMENT '挽留图片',
-    `price`              bigint COMMENT '价格(分)',
-    `sales`              STRING COMMENT '销售二维码数组',
-    `sales_group`        int COMMENT '销售推荐池',
-    `isdel`              int COMMENT '是否删除',
-    `begin_time`         timestamp COMMENT '开课时间',
-    `wxapp`              STRING COMMENT '小程序名称',
-    `form_title`         string COMMENT '表单头文案',
-    `form_pic`           string COMMENT '表单顶部图片',
-    `redeem`             string COMMENT '挽回配置',
-    `pay_notify_action`  STRING COMMENT '支付回调方法',
-    `hide_confirm`       int COMMENT '隐藏',
-    `created_at`         timestamp,
-    `updated_at`         timestamp,
-    `age_show`           int COMMENT '年龄是否显示 1 显示 0 不显示',
-    `mobile_show`        int COMMENT '是否收集手机号',
-    `gender_show`        int COMMENT '是否显示性别',
-    `sales_gender`       string COMMENT '销售分性别',
-    `platform`           string COMMENT '渠道',
-    `remark`             STRING COMMENT '备注',
-    `link_type`          int COMMENT '链路类型 1 小程序加微 2获客肋手',
-    `countdown_second`   int COMMENT '倒计时秒',
-    `config_id`          string COMMENT '企业微信活码配置ID',
-    `platform_section`   string COMMENT '版位',
-    `category`           string COMMENT '品类',
-    `corpid`             string COMMENT '企业微信id',
-    `creator_id`         bigint COMMENT '创建人',
-    `updator_id`         bigint COMMENT '更新人',
-    `report_type`        int COMMENT '1现在逻辑 2同一用户只回传1次B版，3不回传',
-    `ext_form_config`    STRING COMMENT '表单额外信息配置',
-    `is_refund`          int COMMENT '是否退款 0 不退款 1 退款',
-    `plan_id`            bigint COMMENT '投放计划ID',
-    `wxshop_id`          STRING COMMENT '视频号小店ID',
-    `wxshop_goods_id`    STRING COMMENT '视频号小店商品ID',
-    `pop_jiav`           int COMMENT '是否自动弹窗 1 自动弹窗 2 不自动弹窗',
-    `advertiser_id`      string COMMENT '广告id',
-    `instance_id`        string COMMENT '橙子建站获客助手组件id',
-    `special_sale_data`  STRING COMMENT '落地页多课程，课程下多接量池配置信息',
-    `period_id`          bigint COMMENT 'place_period的id 期次表id',
-    `area`               STRING COMMENT '地区：武汉、广州',
-    `email_show`         int COMMENT '是否收集email',
-    `ad_department`      string COMMENT '投放部门',
-    refund_minutes_limit int COMMENT '退款时间限制单位分钟',
-    has_ori              int COMMENT '是否有原价 默认0 无',
-    ori_price            int COMMENT '原价 价格(分)',
-    ori_bottom_pic       string COMMENT '原件 底部图',
-    mp_show              int COMMENT '0不授权 1公众号授权',
-    owner_uid            int COMMENT '归属人'
+    h5_id            bigint,
+    title            STRING COMMENT '标题',
+    bussiness_line   STRING COMMENT 'appkphtrc9e6132 培训-舞蹈 appgxppmvex5184 培训-钢琴 2会员',
+    price            bigint COMMENT '价格(分)',
+    isdel            int COMMENT '是否删除',
+    age_show         int COMMENT '年龄是否显示 1 显示 0 不显示',
+    mobile_show      int COMMENT '是否收集手机号',
+    gender_show      int COMMENT '是否显示性别',
+    platform         string COMMENT '渠道',
+    remark           STRING COMMENT '备注',
+    link_type        int COMMENT '链路类型 1 小程序加微 2获客肋手',
+    platform_section string COMMENT '版位',
+    category         string COMMENT '品类',
+    corpid           string COMMENT '企业微信id',
+    creator_id       bigint COMMENT '创建人',
+    updator_id       bigint COMMENT '更新人',
+    area             STRING COMMENT '地区：武汉、广州',
+    email_show       int COMMENT '是否收集email',
+    ad_department    string COMMENT '投放部门',
+    owner_uid        int COMMENT '归属人',
+    start_date       date COMMENT '开始时间',
+    end_date         date COMMENT '结束时间'
 ) COMMENT '历史H5维表'
     STORED AS ORC;
 
-
-INSERT OVERWRITE TABLE dim.dim_place_h5
-SELECT a.id
-     , a.id as h5_id
+-- 数据清洗
+DROP TABLE IF EXISTS place_h5;
+CREATE TEMPORARY TABLE place_h5 AS
+SELECT id                                                                                AS h5_id
      , title
      , IF(special_id = '', NULL, special_id)                                             AS special_id
      , bussiness_line
@@ -86,7 +53,7 @@ SELECT a.id
      , gender_show
      , IF(sales_gender = '', NULL, sales_gender)                                         AS sales_gender
      , IF(platform = '', NULL, platform)                                                 AS platform
-     , IF(remark = '' OR remark = 'null', NULL, remark)                                  AS remark
+     , IF(remark = '' OR remark = 'NULL', NULL, remark)                                  AS remark
      , link_type
      , countdown_second
      , IF(config_id = '', NULL, config_id)                                               AS config_id
@@ -96,30 +63,120 @@ SELECT a.id
      , creator_id
      , updator_id
      , report_type
-     , IF(ext_form_config = '' OR ext_form_config = 'null', NULL, ext_form_config)       AS ext_form_config
+     , IF(ext_form_config = '' OR ext_form_config = 'NULL', NULL, ext_form_config)       AS ext_form_config
      , is_refund
      , plan_id
-     , IF(wxshop_id = '' OR wxshop_id = 'null', NULL, wxshop_id)                         AS wxshop_id
-     , IF(wxshop_goods_id = '' OR wxshop_goods_id = 'null', NULL, wxshop_goods_id)       AS wxshop_goods_id
+     , IF(wxshop_id = '' OR wxshop_id = 'NULL', NULL, wxshop_id)                         AS wxshop_id
+     , IF(wxshop_goods_id = '' OR wxshop_goods_id = 'NULL', NULL, wxshop_goods_id)       AS wxshop_goods_id
      , pop_jiav
-     , IF(advertiser_id = '' OR advertiser_id = 'null', NULL, advertiser_id)             AS advertiser_id
-     , IF(instance_id = '' OR instance_id = 'null', NULL, instance_id)                   AS instance_id
-     , IF(special_sale_data = '' OR special_sale_data = 'null', NULL, special_sale_data) AS special_sale_data
+     , IF(advertiser_id = '' OR advertiser_id = 'NULL', NULL, advertiser_id)             AS advertiser_id
+     , IF(instance_id = '' OR instance_id = 'NULL', NULL, instance_id)                   AS instance_id
+     , IF(special_sale_data = '' OR special_sale_data = 'NULL', NULL, special_sale_data) AS special_sale_data
      , period_id
      , area
      , email_show
-     , IF(b.name = '' OR b.name = 'null', NULL, b.name)                                  AS ad_department
-     , IF(refund_minutes_limit = '' OR refund_minutes_limit = 'null', NULL,
+     , IF(ad_department = '' OR ad_department = 'NULL', NULL, ad_department)             AS ad_department
+     , IF(refund_minutes_limit = '' OR refund_minutes_limit = 'NULL', NULL,
           refund_minutes_limit)                                                          AS refund_minutes_limit
-     , IF(has_ori = '' OR has_ori = 'null', NULL, has_ori)                               AS has_ori
-     , IF(ori_price = '' OR ori_price = 'null', NULL, ori_price)                         AS ori_price
-     , IF(ori_bottom_pic = '' OR ori_bottom_pic = 'null', NULL, ori_bottom_pic)          AS ori_bottom_pic
-     , IF(mp_show = '' OR mp_show = 'null', NULL, mp_show)                               AS mp_show
-     , IF(owner_uid = '' OR owner_uid = 'null', NULL, owner_uid)                         AS owner_uid
-FROM ods.ods_place_h5_dt a
-         LEFT JOIN
-     (SELECT id, name
-      FROM ods.ods_crm_department_group
-      WHERE parentid = 700) b
-     ON a.ad_department = b.id
-WHERE a.dt='${datebuf}'
+     , IF(has_ori = '' OR has_ori = 'NULL', NULL, has_ori)                               AS has_ori
+     , IF(ori_price = '' OR ori_price = 'NULL', NULL, ori_price)                         AS ori_price
+     , IF(ori_bottom_pic = '' OR ori_bottom_pic = 'NULL', NULL, ori_bottom_pic)          AS ori_bottom_pic
+     , IF(mp_show = '' OR mp_show = 'NULL', NULL, mp_show)                               AS mp_show
+     , IF(owner_uid = '' OR owner_uid = 'NULL', NULL, owner_uid)                         AS owner_uid
+     , dt
+FROM ods.ods_place_h5_dt
+WHERE dt >= '2025-07-16';
+
+
+-- 拉链
+INSERT OVERWRITE TABLE dim.dim_place_h5_zip
+SELECT h5_id
+     , title
+     , bussiness_line
+     , price
+     , isdel
+     , age_show
+     , mobile_show
+     , gender_show
+     , platform
+     , remark
+     , link_type
+     , platform_section
+     , category
+     , corpid
+     , creator_id
+     , updator_id
+     , area
+     , email_show
+     , ad_department
+     , owner_uid
+     , IF(last_dt IS NULL, '2000-01-01 ', dt)                  AS start_date
+     , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
+FROM (SELECT *
+           , LAG(dt, 1) OVER (PARTITION BY h5_id ORDER BY dt ASC)  AS last_dt
+           , LEAD(dt, 1) OVER (PARTITION BY h5_id ORDER BY dt ASC) AS next_dt
+      FROM (SELECT h5_id
+                 , title
+                 , bussiness_line
+                 , price
+                 , isdel
+                 , age_show
+                 , mobile_show
+                 , gender_show
+                 , platform
+                 , remark
+                 , link_type
+                 , platform_section
+                 , category
+                 , corpid
+                 , creator_id
+                 , updator_id
+                 , area
+                 , email_show
+                 , ad_department
+                 , owner_uid
+                 , MIN(dt) AS dt
+            FROM place_h5
+            GROUP BY h5_id
+                   , title
+                   , bussiness_line
+                   , price
+                   , isdel
+                   , age_show
+                   , mobile_show
+                   , gender_show
+                   , platform
+                   , remark
+                   , link_type
+                   , platform_section
+                   , category
+                   , corpid
+                   , creator_id
+                   , updator_id
+                   , area
+                   , email_show
+                   , ad_department
+                   , owner_uid
+            UNION ALL
+            SELECT h5_id
+                 , title
+                 , bussiness_line
+                 , price
+                 , isdel
+                 , age_show
+                 , mobile_show
+                 , gender_show
+                 , platform
+                 , remark
+                 , link_type
+                 , platform_section
+                 , category
+                 , corpid
+                 , creator_id
+                 , updator_id
+                 , area
+                 , email_show
+                 , ad_department
+                 , owner_uid
+                 , cast(dt as string) as dt
+            FROM dim.dim_live1_place_h5_in) a) b;

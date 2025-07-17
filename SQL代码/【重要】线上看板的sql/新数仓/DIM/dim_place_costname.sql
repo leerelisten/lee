@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS dim.dim_place_costname
+CREATE TABLE IF NOT EXISTS dim.dim_place_costname_zip
 (
     `id`                  bigint,
     `name_type`           string COMMENT '类型 NEW  MODIFIED',
@@ -20,16 +20,50 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_costname
     `cost_id`             string COMMENT '广告账户id',
     `old_name`            string COMMENT '旧名称',
     `operator_man`        string COMMENT '操作人',
-    `created_at`          timestamp COMMENT '添加时间',
-    `updated_at`          timestamp COMMENT '修改时间',
     `area`                string COMMENT '地区：武汉、广州',
-    `ad_department`       string COMMENT '投放部门'
-) COMMENT '历史全部账户名称表'
+    `ad_department`       string COMMENT '投放部门',
+    start_date            date COMMENT '开始时间',
+    end_date              date COMMENT '结束时间'
+) COMMENT 'DIM层投放账户拉链表'
     STORED AS ORC;
 
 
-INSERT OVERWRITE TABLE dim.dim_place_costname
-SELECT a.id
+-- 每个分区中取一个最新纪录
+DROP TABLE IF EXISTS place_costname;
+CREATE TEMPORARY TABLE place_costname AS
+SELECT *
+FROM (SELECT id
+           , name_type
+           , main_account
+           , open_agent
+           , operation_agent
+           , material_agent
+           , ad_method
+           , d_cat
+           , d_platform
+           , d_pos
+           , age
+           , price
+           , collect_phone_type
+           , d_linktype
+           , sort_number
+           , full_version_name
+           , simple_version_name
+           , cost_id
+           , old_name
+           , IF(operator_man = '', NULL, operator_man)                 AS operator_man
+           , area
+           , IF(ad_department = '', NULL, ad_department)               AS ad_department
+           , dt
+           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY id DESC) AS rnk
+      -- 切片开始计算时间：2025-07-16，之前只有直播一部切片
+      FROM ods.ods_dim_place_costname_dt
+      WHERE dt >= '2025-07-16') a
+WHERE rnk = 1;
+
+
+INSERT OVERWRITE TABLE dim.dim_place_costname_zip
+SELECT id
      , name_type
      , main_account
      , open_agent
@@ -48,14 +82,82 @@ SELECT a.id
      , simple_version_name
      , cost_id
      , old_name
-     , IF(operator_man = '', NULL, operator_man)   AS operator_man
-     , created_at
-     , updated_at
+     , operator_man
      , area
-     , IF(b.name = '', NULL, b.name) AS ad_department
-FROM ods.ods_dim_place_costname a
-         LEFT JOIN
-     (SELECT id, name
-      FROM ods.ods_crm_department_group
-      WHERE parentid = 700) b
-     ON a.ad_department = b.id
+     , ad_department
+     , IF(last_dt IS NULL, '2000-01-01', dt)                   AS start_date
+     , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
+FROM (SELECT *
+           , LAG(dt, 1) OVER (PARTITION BY cost_id ORDER BY dt ASC)  AS last_dt
+           , LEAD(dt, 1) OVER (PARTITION BY cost_id ORDER BY dt ASC) AS next_dt
+      FROM (SELECT id
+                 , name_type
+                 , main_account
+                 , open_agent
+                 , operation_agent
+                 , material_agent
+                 , ad_method
+                 , d_cat
+                 , d_platform
+                 , d_pos
+                 , age
+                 , price
+                 , collect_phone_type
+                 , d_linktype
+                 , sort_number
+                 , full_version_name
+                 , simple_version_name
+                 , cost_id
+                 , old_name
+                 , operator_man
+                 , area
+                 , ad_department
+                 , MIN(dt) AS dt
+            FROM place_costname
+            GROUP BY id
+                   , name_type
+                   , main_account
+                   , open_agent
+                   , operation_agent
+                   , material_agent
+                   , ad_method
+                   , d_cat
+                   , d_platform
+                   , d_pos
+                   , age
+                   , price
+                   , collect_phone_type
+                   , d_linktype
+                   , sort_number
+                   , full_version_name
+                   , simple_version_name
+                   , cost_id
+                   , old_name
+                   , operator_man
+                   , area
+                   , ad_department
+            UNION ALL
+            SELECT id
+                 , name_type
+                 , main_account
+                 , open_agent
+                 , operation_agent
+                 , material_agent
+                 , ad_method
+                 , d_cat
+                 , d_platform
+                 , d_pos
+                 , age
+                 , price
+                 , collect_phone_type
+                 , d_linktype
+                 , sort_number
+                 , full_version_name
+                 , simple_version_name
+                 , cost_id
+                 , old_name
+                 , operator_man
+                 , area
+                 , ad_department
+                 , CAST(dt AS string)
+            FROM dim.dim_live1_place_costname_in) a) b;
