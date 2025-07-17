@@ -441,7 +441,7 @@ SELECT a.place_order_id,
        a.ad_id2,
        a.sucai_id2,
        a.country_code_1,
-       b.ad_department as cost_ad_department
+       NVL(b.ad_department,a.ad_department) as cost_ad_department
 FROm temp.dwd_taji_app_xt_user_parse a
          left join (SELECT cost_id as cost_id -- 账户id
                          , operation_agent    -- 开户代理

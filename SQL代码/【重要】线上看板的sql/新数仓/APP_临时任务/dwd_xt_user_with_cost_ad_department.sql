@@ -147,7 +147,7 @@ select place_order_id,
        collect_time,
        extra,
        country_code,
-       b.ad_department as cost_ad_department
+       NVL(b.ad_department,a.ad_department) as cost_ad_department
 from base_xt_user a
          left join cost_department b
                    on a.cost_id = b.cost_id
