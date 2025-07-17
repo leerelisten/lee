@@ -74,26 +74,22 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xt_user_with_cost_ad_department
 SET mapred.job.name="dwd_xt_user_with_ad_department#${datebuf}";
 
 
-with cost_department AS (
-    SELECT
-       cost_id              as cost_id                                                  -- 账户id
-     , operation_agent                                                          -- 开户代理
-     , ad_method                                                           -- 自投/代投
-     , full_version_name                                                   -- 完整名称
-     , d_cat
-     , d_platform
-     , d_pos
-     , ad_department
-FROM (SELECT *
-           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-      FROM dim.dim_place_costname) tmp
-WHERE rnum = 1
-  and cost_id <> ''
-),
-base_xt_user AS (select *
-                 from dw.dwd_xt_user
-                 where dt = '${datebuf}')
-INSERT OVERWRITE table dwd.dwd_xt_user_with_cost_ad_department partition (dt = '${datebuf}')
+with cost_department AS (SELECT cost_id as cost_id -- 账户id
+                              , operation_agent    -- 开户代理
+                              , ad_method          -- 自投/代投
+                              , full_version_name  -- 完整名称
+                              , d_cat
+                              , d_platform
+                              , d_pos
+                              , ad_department
+                              , start_date
+                              , end_date
+                         FROM dim.dim_place_costname_zip tmp
+                         WHERE cost_id <> ''),
+     base_xt_user AS (select *
+                      from dw.dwd_xt_user
+                      where dt = '${datebuf}')
+INSERT OVERWRITE TABLE dwd.dwd_xt_user_with_cost_ad_department PARTITION ( dt = '${datebuf}')
 select place_order_id,
        member_id,
        cat,
@@ -151,7 +147,8 @@ select place_order_id,
        collect_time,
        extra,
        country_code,
-     b.ad_department  as cost_ad_department
+       b.ad_department as cost_ad_department
 from base_xt_user a
-left join cost_department b
-on a.cost_id = b.cost_id
+         left join cost_department b
+                   on a.cost_id = b.cost_id
+                       and to_date(a.created_at) between b.start_date and b.end_date;

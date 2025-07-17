@@ -451,10 +451,10 @@ FROm temp.dwd_taji_app_xt_user_parse a
                          , d_platform
                          , d_pos
                          , ad_department
-                    FROM (SELECT *
-                               , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-                          FROM dim.dim_place_costname) tmp
-                    WHERE rnum = 1
-                      and cost_id <> '') b
+                         , start_date
+                         , end_date
+                    FROM dim.dim_place_costname_zip tmp
+                    WHERE  cost_id <> '') b
                    on a.cost_id2 = b.cost_id
+                   AND to_date(a.created_at)  between b.start_date and b.end_date
 ;
