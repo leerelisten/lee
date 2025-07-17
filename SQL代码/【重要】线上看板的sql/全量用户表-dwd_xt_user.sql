@@ -315,8 +315,8 @@ select
      , a.sucai_id2
      , a.ad_id2
 from add_costid a
-left join dim.dim_place_h5 b
-on a.h5_id = b.h5_id
+left join dim.dim_place_h5_zip b
+on a.h5_id = b.h5_id and to_date(a.created_at) between b.start_date and b.end_date
 ;
 INSERT
     OVERWRITE

@@ -71,9 +71,11 @@ WITH user_info AS
                                AND a.special_id = b.owner_class
                  LEFT JOIN (SELECT h5_id
                                  , title
-                                  FROM dim.dim_place_h5
+                                 , start_date
+                                 , end_date
+                                  FROM dim.dim_place_h5_zip
                             ) c
-                           ON a.h5_id = c.h5_id
+                           ON a.h5_id = c.h5_id and to_date(a.created_at) between c.start_date and c.end_date
         WHERE a.dt = '${datebuf}'
           AND TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'

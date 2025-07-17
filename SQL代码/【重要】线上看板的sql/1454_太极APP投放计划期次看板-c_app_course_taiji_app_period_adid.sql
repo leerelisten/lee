@@ -787,12 +787,11 @@ FROM c_app_course_period_adid_dashboard_temp a
      , d_platform
      , d_pos
      , ad_department
-FROM (SELECT *
-           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-      FROM dim.dim_place_costname) tmp
-WHERE rnum = 1
-  and cost_id <> '') b
-on a.cost_id = b.cost_id
+     , start_date
+     , end_date
+FROM dim.dim_place_costname_zip
+where cost_id <> '') b
+on a.cost_id = b.cost_id and a.d_date between b.start_date and b.end_date
 ;
 
 -- 关联权限字段 ：太极APP，部门权限控制，使用账户 所属部门做权限控制

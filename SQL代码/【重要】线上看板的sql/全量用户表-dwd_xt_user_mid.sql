@@ -402,7 +402,9 @@ FROM base_user_add_adid t1
                                    WHEN PMOD(price, 100) = 0 THEN CAST(ROUND(price / 100, 0) AS int)
                                    ELSE CAST(ROUND(price / 100, 2) AS string) END AS string), '元') price
                  , SPLIT(sa.clean_name, '_')[0] AS                                                  h5_owner_name
-            FROM dim.dim_place_h5 h5
+                 , h5.start_date
+                 , h5.end_date
+            FROM dim.dim_place_h5_zip h5
                      LEFT JOIN (SELECT full_name, long_name
                                 FROM ods.ods_place_config
                                 WHERE type = 'platform'
@@ -415,7 +417,7 @@ FROM base_user_add_adid t1
                      LEFT JOIN (SELECT id, clean_name FROM dwd.dwd_place_sales) sa
                                ON h5.owner_uid = sa.id
             ) t2
-     ON t1.h5_id = t2.h5_id
+     ON t1.h5_id = t2.h5_id and to_date(t1.created_at) between t2.start_date and t2.end_date
 ;
 
 

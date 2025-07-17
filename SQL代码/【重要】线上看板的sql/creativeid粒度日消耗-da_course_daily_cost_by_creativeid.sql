@@ -169,12 +169,10 @@ WITH base AS
                      , material_agent                                                      -- 素材代理
                      , ad_method                                                           -- 自投/代投
                      , full_version_name                                                   -- 完整名称
-
-                FROM (SELECT *
-                           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-                      FROM dim.dim_place_costname) tmp
-                WHERE rnum = 1) t2
-               ON t1.advertiser_id = t2.cost_id)
+                     , start_date
+                     , end_date
+                FROM  dim.dim_place_costname_zip where cost_id<>'') t2
+               ON t1.advertiser_id = t2.cost_id and t1.cdate between t2.start_date and t2.end_date)
 
 INSERT
 OVERWRITE

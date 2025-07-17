@@ -44,11 +44,10 @@ SELECT
      , d_cat
      , d_platform
      , d_pos
-FROM (SELECT *
-           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY updated_at DESC) AS rnum
-      FROM dim.dim_place_costname) tmp
-WHERE rnum = 1
-  and cost_id <> ''
+     , start_date
+     , end_date
+FROM dim.dim_place_costname_zip
+WHERE cost_id <> ''
 ;
 
 
@@ -133,7 +132,7 @@ FROM (
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
              AND split(t1.ad_department,'-')[0] = t2.ad_department
-                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id
+                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id and t1.d_date between t3.start_date and t3.end_date
      ) a
 
 GROUP BY NVL(cat, '汇总')
@@ -207,7 +206,7 @@ FROM (
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
              AND split(t1.ad_department,'-')[0] = t2.ad_department
-                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id
+                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id and t1.d_date between t3.start_date and t3.end_date
      ) a
 
 GROUP BY cat
@@ -344,7 +343,7 @@ FROM (
               ) t1
                   LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
              AND split(t1.ad_department,'-')[0] = t2.ad_department
-                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id
+                  LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id and t1.d_date between t3.start_date and t3.end_date
      ) a
 
 GROUP BY cat
