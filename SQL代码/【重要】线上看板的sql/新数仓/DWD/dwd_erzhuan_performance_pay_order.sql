@@ -293,6 +293,11 @@ FROM (
                     WHEN goods_name RLIKE '炼气营' AND goods_name RLIKE '精选' THEN '精选炼气营'
                     WHEN goods_name RLIKE '炼气营' THEN '炼气营' END AS goods_category --商品名称分类
               , CASE
+
+                --私域
+                    WHEN order_period_name RLIKE '私域' AND price = '3980.0' THEN 1.5 --999转3980
+                    WHEN order_period_name RLIKE '私域' AND price = '2580.0' THEN 1 --999转2580
+                    WHEN order_period_name RLIKE '私域' AND price = '1980.0' THEN 0.8 --1980转2180
              --1980转化情况
                     WHEN order_period_name RLIKE '28天' AND price = '3980.0' THEN 1 --1980转3980
                     WHEN order_period_name RLIKE '28天' AND price = '2580.0' THEN 0.65 --1980转2580
@@ -304,10 +309,7 @@ FROM (
                     WHEN order_period_name RLIKE '21天' AND price = '2580.0' THEN 0.65 --999转2580
                     WHEN order_period_name RLIKE '21天' AND price = '2180.0' THEN 0.55 --1980转2180
 
-                    --私域
-                    WHEN order_period_name RLIKE '私域' AND price = '3980.0' THEN 1.5 --999转3980
-                    WHEN order_period_name RLIKE '私域' AND price = '2580.0' THEN 1 --999转2580
-                    WHEN order_period_name RLIKE '私域' AND price = '1980.0' THEN 0.8 --1980转2180
+
 
 
              END                                               AS order_cnt      --订单数量
