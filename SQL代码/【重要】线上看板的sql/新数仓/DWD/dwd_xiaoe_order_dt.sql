@@ -43,7 +43,9 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_order_dt
     sys_shop_id         string COMMENT '店铺ID',
     conversion_stage    string COMMENT '转化阶段',
     order_coefficient   string COMMENT '订单系数',
-    order_amount        string COMMENT '订单金额'
+    order_amount        string COMMENT '订单金额',
+    cat                 string COMMENT '品类'
+
 )
     COMMENT 'DWD层小鹅通订单表'
     PARTITIONED BY (dt STRING)
@@ -143,6 +145,7 @@ SELECT a.id
      , if(xs1.goods_name rlike '武当秘传太极养生功','一转',pt1.conversion_stage)
      , pt.order_coefficient
      , pt.order_amount
+     , pt.cat  -- 新增品类字段
 FROM result a
          -- inner join去除测试商品
          INNER JOIN
@@ -201,6 +204,7 @@ FROM result a
 --              商品类型表
          SELECT id
               , name
+              , cat
               , order_coefficient --订单系数
               , order_amount      --订单金额
               , conversion_stage
