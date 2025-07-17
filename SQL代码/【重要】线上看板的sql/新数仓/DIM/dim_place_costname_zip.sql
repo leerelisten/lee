@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_costname_zip
     STORED AS ORC;
 
 
--- 每个分区中取一个最新纪录
+-- 每个分区中取一个最新纪录，
 DROP TABLE IF EXISTS place_costname;
 CREATE TEMPORARY TABLE place_costname AS
 SELECT *
@@ -63,7 +63,7 @@ WHERE rnk = 1;
 
 
 INSERT OVERWRITE TABLE dim.dim_place_costname_zip
-SELECT id
+SELECT b.id
      , name_type
      , main_account
      , open_agent
@@ -84,7 +84,7 @@ SELECT id
      , old_name
      , operator_man
      , area
-     , ad_department
+     , c.name                                                  AS ad_department
      , IF(last_dt IS NULL, '2000-01-01', dt)                   AS start_date
      , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
 FROM (SELECT *
@@ -160,4 +160,6 @@ FROM (SELECT *
                  , area
                  , ad_department
                  , CAST(dt AS string)
-            FROM dim.dim_live1_place_costname_in) a) b;
+            FROM dim.dim_live1_place_costname_in) a) b
+         LEFT JOIN (SELECT id, name FROM ods.ods_crm_department_group WHERE parentid = 700) c
+                   ON b.ad_department = c.id;
