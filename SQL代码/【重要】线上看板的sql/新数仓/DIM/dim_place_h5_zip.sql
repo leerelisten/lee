@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_h5_zip
 ) COMMENT '历史H5维表'
     STORED AS ORC;
 
--- 数据清洗
+-- 数据清洗，取2025-07-16为切片起点
 DROP TABLE IF EXISTS place_h5;
 CREATE TEMPORARY TABLE place_h5 AS
 SELECT id                                                                                AS h5_id
@@ -108,7 +108,7 @@ SELECT h5_id
      , updator_id
      , area
      , email_show
-     , ad_department
+     , c.name                                                  AS ad_department
      , owner_uid
      , IF(last_dt IS NULL, '2000-01-01 ', dt)                  AS start_date
      , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
@@ -178,5 +178,7 @@ FROM (SELECT *
                  , email_show
                  , ad_department
                  , owner_uid
-                 , cast(dt as string) as dt
-            FROM dim.dim_live1_place_h5_in) a) b;
+                 , CAST(dt AS string) AS dt
+            FROM dim.dim_live1_place_h5_in) a) b
+         LEFT JOIN (SELECT id, name FROM ods.ods_crm_department_group WHERE parentid = 700) c
+                   ON b.ad_department = c.id;
