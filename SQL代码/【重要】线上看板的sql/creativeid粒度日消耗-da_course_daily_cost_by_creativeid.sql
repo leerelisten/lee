@@ -590,7 +590,7 @@ SELECT dt                                                                       
                        THEN NVL(cost, 0) / (1 + 0.03) -- 20240813 新增腾讯公众号关注的返点
                    ELSE NVL(cost, 0)
                    END
-    END                                                                          AS cost_real
+   ELSE NVL(cost, 0) END                                                                          AS cost_real
      , dv                                                                        AS show_cnt
      , ck                                                                        AS click_cnt
      , pay_count                                                                    pay_cnt
