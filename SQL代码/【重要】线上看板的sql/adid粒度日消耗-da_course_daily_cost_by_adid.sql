@@ -667,7 +667,7 @@ SELECT dt
                CASE
                    -- 20240222调整
                    WHEN costid = '30999549'
-                       THEN 0 --20240527快手该账户实际消耗为0
+                       THEN 0 -- 20240527快手该账户实际消耗为0
                    WHEN platform = '抖音' AND pos = '头条信息流' AND
                         costid IN ('1780084400875661', '1783239915216971')
                        THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02), NVL(cost, 0) / (1 + 0.045))
@@ -784,7 +784,7 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.03) -- 20240813 新增腾讯公众号关注的返点
                    ELSE NVL(cost, 0)
                    END
-    END                                                                          AS cost_real
+           ELSE NVL(cost, 0) END                                                 AS cost_real
      , dv
      , ck
      , pay_count
