@@ -215,9 +215,11 @@ SELECT dt                                                                       
                 platform = '抖音' AND type = '代投' AND douyin_type = '四类' AND open_agent = '速及'
                THEN NVL(cost, 0) / (1 + 0.00)
     -- 25.07.16 同 杨雯文 确定，千川直播无返点
-           WHEN dt >= '2025-01-01' AND platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
+           WHEN dt >= '2025-01-01' AND dt <= '2025-07-17' AND platform = '抖音' AND pos = '千川直播' AND
+                open_agent = '创研'
                THEN NVL(cost, 0) / (1 + 0.00)
-           WHEN dt >= '2025-01-01' AND platform = '抖音' AND pos = '千川直播' AND open_agent = '速及'
+           WHEN dt >= '2025-01-01' AND dt <= '2025-07-17' AND platform = '抖音' AND pos = '千川直播' AND
+                open_agent = '速及'
                THEN NVL(cost, 0) / (1 + 0.01)
            WHEN dt >= '2025-01-01' AND (pos NOT RLIKE '千川直播') THEN
                CASE
