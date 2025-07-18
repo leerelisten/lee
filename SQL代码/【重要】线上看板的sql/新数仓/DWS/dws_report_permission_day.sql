@@ -34,7 +34,7 @@ SELECT report_id
      , TRIM(sop_type)  AS sop_type
 FROM (SELECT *
       FROM dwd.dwd_report_permission_day
-      WHERE dt = '2025-07-17') a
+      WHERE dt = '${datebuf}') a
          LATERAL VIEW EXPLODE(SPLIT(NVL(cat, '全部'), ',')) exploded_table AS category
          LATERAL VIEW EXPLODE(SPLIT(NVL(platform_pos, '全部'), ',')) exploded_table AS plat_pos
          LATERAL VIEW EXPLODE(SPLIT(NVL(ad_department, '全部'), ',')) exploded_table AS ad_dept
@@ -59,7 +59,7 @@ FROM explode_detial
 GROUP BY report_id, all_permission, is_abroad, category, plat_pos, ad_dept, sale_dept, sop_type;
 
 -- 关联维表，生成最终表。
-INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '2025-07-17')
+INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '${datebuf}')
 SELECT report_id
      , is_abroad
      , cat
