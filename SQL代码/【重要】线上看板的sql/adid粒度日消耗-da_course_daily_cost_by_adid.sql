@@ -100,9 +100,12 @@ WITH base AS
                , t2.material_agent             AS material_agent
                , CASE
                  -- 25.07.14 太极APP、千川，区分品类+投放部门
-                     WHEN t2.d_pos in ('千川直播','千川直播（虚拟）','抖音信息流下载','腾讯信息流下载','百度信息流下载','百度搜索下载','oppo商店下载','oppo信息流下载','vivo商店下载','vivo信息流下载','华为商店下载','华为ads下载')
+                     WHEN t2.d_pos IN
+                          ('千川直播', '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '百度信息流下载',
+                           '百度搜索下载', 'oppo商店下载', 'oppo信息流下载', 'vivo商店下载', 'vivo信息流下载',
+                           '华为商店下载', '华为ads下载')
                          AND cdate >= '2025-07-14'
-                         THEN concat(t2.d_platform,'-',t2.d_pos,'-',t2.d_cat,'-',t2.ad_department)
+                         THEN CONCAT(t2.d_platform, '-', t2.d_pos, '-', t2.d_cat, '-', t2.ad_department)
 
                      WHEN t2.d_pos = '百度信息流北京' AND cdate BETWEEN '2025-03-06' AND '2025-03-12' THEN '百度信息流北京'
                      WHEN t2.d_pos = '腾讯pcad(北京)' AND cdate BETWEEN '2025-03-14' AND '2025-03-17'
@@ -266,7 +269,7 @@ WITH base AS
                                                            '信息流三部-脸书（东南亚）下载',
                                                            '直播一组-千川直播（虚拟）八段锦',
                                                            '直播二组-视频号直播（古典舞）',
-                                                           -- 25.7.1 直播一部新增 视频号直播投放
+                    -- 25.7.1 直播一部新增 视频号直播投放
                                                            '直播一组-视频号直播-太极-1元',
                                                            '直播一组-视频号直播-太极-6元',
                                                            '直播一组-视频号直播-太极-9元'
@@ -291,8 +294,8 @@ WITH base AS
                      , start_date
                      , end_date
                 FROM dim.dim_place_costname_zip
-                WHERE cost_id<>'') t2
-               ON t1.advertiser_id = t2.cost_id and t1.cdate between t2.start_date and t2.end_date
+                WHERE cost_id <> '') t2
+               ON t1.advertiser_id = t2.cost_id AND t1.cdate BETWEEN t2.start_date AND t2.end_date
                    LEFT JOIN ods.ods_geotargets t3
                              ON t1.country_id = t3.criteria_id
           -- 24.11.23  过滤ADQ账户，避免影响日报
@@ -375,8 +378,21 @@ SELECT dt
      , type
      , cost
      , CASE
-           WHEN dt >= '2025-01-01' THEN
+           WHEN dt >= '2025-05-01' AND
+                platform = '抖音' AND type = '代投' AND douyin_type = '四类' AND open_agent = '速及'
+               THEN NVL(cost, 0) / (1 + 0.00)
+         -- 25.07.16 同 杨雯文 确定，千川直播无返点
+           WHEN dt >= '2025-01-01' AND (pos NOT RLIKE '千川直播') THEN
                CASE
+                   WHEN platform = '抖音' AND open_agent = '全时天地' AND douyin_type = '二类'
+                       THEN NVL(cost, 0) / (1 + 0.03)
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '数众新合' AND
+                        type = '代投' THEN IF(NVL(cost, 0) >= 50000, NVL(cost, 0) / (1 + 0.04),
+                                              NVL(cost, 0) / (1 + 0.03))
+                   WHEN pos IN ('百度信息流', '百度信息流北京') AND open_agent = '博伟' THEN NVL(cost, 0) / (1 + 0.48)
+                   WHEN pos = '百度搜索' AND open_agent = '博伟' THEN NVL(cost, 0) / (1 + 0.30)
+                   WHEN platform = '抖音' AND open_agent = '河北沅网' AND type = '代投' THEN NVL(cost, 0) * (1 + 0.04)
+
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
                        THEN NVL(cost, 0) / (1 + 0.00)
                    WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '速及'
@@ -436,16 +452,20 @@ SELECT dt
                    WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
                         open_agent IN ('微盟', '北京微盟') AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent = '京雅' AND
                         material_agent = '京雅' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.01)
-                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent = '京雅' AND
                         material_agent = '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent = '京雅' AND
                         material_agent <> '京雅' AND type = '自投'
                        THEN NVL(cost, 0) / (1 + 0.04)
-                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND open_agent = '京雅' AND
+                   WHEN platform IN ('腾讯', '腾讯pcad', '腾讯公众号关注', '腾讯优量汇') AND
+                        open_agent = '京雅' AND
                         material_agent <> '京雅' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.01)
 
@@ -460,7 +480,8 @@ SELECT dt
                                     THEN CASE
                                              WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
                                              WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
-                                             WHEN open_agent = '赢宝' THEN NVL(cost, 0) / (1 + 0.30) -- 去掉日期限制，回刷五月以来的数据
+                                             WHEN open_agent = '赢宝'
+                                                 THEN NVL(cost, 0) / (1 + 0.30) -- 去掉日期限制，回刷五月以来的数据
                                              ELSE NVL(cost, 0) END
                                 WHEN platform = '百度' AND type = '自投' AND pos = '百度搜索'
                                     THEN CASE
@@ -471,7 +492,8 @@ SELECT dt
                                     THEN CASE
                                              WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
                                              WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
-                                             WHEN open_agent = '赢宝' THEN NVL(cost, 0) / (1 + 0.48) -- 去掉日期限制，回刷五月以来的数据
+                                             WHEN open_agent = '赢宝'
+                                                 THEN NVL(cost, 0) / (1 + 0.48) -- 去掉日期限制，回刷五月以来的数据
                                              ELSE NVL(cost, 0) END
                                 WHEN platform = '百度' AND type = '自投' AND pos IN ('百度信息流', '百度信息流北京')
                                     THEN CASE
@@ -498,7 +520,8 @@ SELECT dt
                                     CASE
                                         WHEN type = '代投' THEN
                                             CASE
-                                                WHEN open_agent = '广知' AND dt >= '2025-03-01' THEN NVL(cost, 0)
+                                                WHEN open_agent = '广知' AND dt >= '2025-03-01'
+                                                    THEN NVL(cost, 0)
                                                 WHEN open_agent = '广知' AND dt < '2025-03-01'
                                                     THEN NVL(cost, 0) / (1 + 0.01)
                                                 WHEN open_agent IN ('云流量', '引领') THEN NVL(cost, 0)
@@ -525,16 +548,18 @@ SELECT dt
                                 WHEN pos = 'vivo信息流下载' THEN NVL(cost, 0) / (1 + 0.08)
                                 WHEN pos = '华为商店下载' THEN NVL(cost, 0) / (1 + 0.00)
                                 WHEN pos = '华为ads下载' THEN NVL(cost, 0) / (1 + 0.03)
-                                WHEN pos = '百度搜索或信息流下载' THEN
+                                WHEN pos IN ('百度信息流', '百度信息流北京', '百度搜索') THEN
                                     CASE
                                         WHEN type = '自投'
                                             THEN CASE
-                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.38)
+                                                     WHEN open_agent IN ('聚创', '优矩')
+                                                         THEN NVL(cost, 0) / (1 + 0.38)
                                                      WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.381)
                                                      ELSE NVL(cost, 0) END
                                         WHEN type = '代投'
                                             THEN CASE
-                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.33)
+                                                     WHEN open_agent IN ('聚创', '优矩')
+                                                         THEN NVL(cost, 0) / (1 + 0.33)
                                                      WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.331)
                                                      ELSE NVL(cost, 0) END
                                         ELSE NVL(cost, 0) END
@@ -542,12 +567,14 @@ SELECT dt
                                     CASE
                                         WHEN type = '自投'
                                             THEN CASE
-                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.35)
+                                                     WHEN open_agent IN ('聚创', '优矩')
+                                                         THEN NVL(cost, 0) / (1 + 0.35)
                                                      WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.351)
                                                      ELSE NVL(cost, 0) END
                                         WHEN type = '代投'
                                             THEN CASE
-                                                     WHEN open_agent IN ('聚创', '优矩') THEN NVL(cost, 0) / (1 + 0.30)
+                                                     WHEN open_agent IN ('聚创', '优矩')
+                                                         THEN NVL(cost, 0) / (1 + 0.30)
                                                      WHEN open_agent = '爱德' THEN NVL(cost, 0) / (1 + 0.301)
                                                      ELSE NVL(cost, 0) END
                                         ELSE NVL(cost, 0) END
@@ -559,10 +586,14 @@ SELECT dt
                    WHEN platform = '谷歌' AND dt < '2025-06-13'
                        THEN NVL(cost, 0) * (1 + 0.01)
                    -- 6月13日，海外返点调整
-                   WHEN platform = '脸书' AND dt >= '2025-06-13' AND type = '代投' THEN NVL(cost, 0) * (1 + 0.04)
-                   WHEN platform = '脸书' AND dt >= '2025-06-13' AND type = '自投' THEN NVL(cost, 0) * (1 - 0.04)
-                   WHEN platform = '谷歌' AND dt >= '2025-06-13' AND type = '代投' THEN NVL(cost, 0) * (1 + 0.06)
-                   WHEN platform = '谷歌' AND dt >= '2025-06-13' AND type = '自投' THEN NVL(cost, 0) * (1 + 0.01)
+                   WHEN platform = '脸书' AND dt >= '2025-06-13' AND type = '代投'
+                       THEN NVL(cost, 0) * (1 + 0.04)
+                   WHEN platform = '脸书' AND dt >= '2025-06-13' AND type = '自投'
+                       THEN NVL(cost, 0) * (1 - 0.04)
+                   WHEN platform = '谷歌' AND dt >= '2025-06-13' AND type = '代投'
+                       THEN NVL(cost, 0) * (1 + 0.06)
+                   WHEN platform = '谷歌' AND dt >= '2025-06-13' AND type = '自投'
+                       THEN NVL(cost, 0) * (1 + 0.01)
                    WHEN platform = 'TikTok' AND dt >= '2025-06-13' THEN NVL(cost, 0) * (1 - 0.02)
 
                    ELSE NVL(cost, 0)
@@ -607,7 +638,8 @@ SELECT dt
                        THEN NVL(cost, 0) / (1 + 0.08)
                    WHEN platform = '腾讯' AND open_agent RLIKE '微盟' AND type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.03)
-                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent RLIKE '京雅' AND type = '代投'
+                   WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent RLIKE '京雅' AND
+                        type = '代投'
                        THEN NVL(cost, 0) / (1 + 0.05)
                    WHEN platform = '腾讯' AND open_agent RLIKE '京雅' AND material_agent NOT RLIKE '京雅' AND
                         type = '代投'
@@ -635,7 +667,8 @@ SELECT dt
                    -- 20240222调整
                    WHEN costid = '30999549'
                        THEN 0 --20240527快手该账户实际消耗为0
-                   WHEN platform = '抖音' AND pos = '头条信息流' AND costid IN ('1780084400875661', '1783239915216971')
+                   WHEN platform = '抖音' AND pos = '头条信息流' AND
+                        costid IN ('1780084400875661', '1783239915216971')
                        THEN IF(dt <= '2024-02-29', NVL(cost, 0) / (1 + 0.02), NVL(cost, 0) / (1 + 0.045))
                    WHEN platform = '抖音' AND type = '自投'
                        THEN CASE
@@ -675,39 +708,48 @@ SELECT dt
                    WHEN platform = '快手' AND type = '代投'
                        THEN IF(dt < '2023-11-07', NVL(cost, 0) / (1 + 0.06),
                                IF(dt < '2024-01-01', NVL(cost, 0) / (1 + 0.05), NVL(cost, 0) / (1 + 0.02)))
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%新慧%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%新慧%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20231110调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%新慧%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%君子%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%君子%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20231213调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%君子%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%海河%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%海河%'
                        THEN NVL(cost, 0) / (1 + 0.5)
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%海河%'
                        THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%一周%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%一周%'
                        THEN NVL(cost, 0) / (1 + 0.5)
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%一周%'
                        THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%鑫鼎润宏%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%鑫鼎润宏%'
                        THEN NVL(cost, 0) / (1 + 0.5) --20240105调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%鑫鼎润宏%'
                        THEN NVL(cost, 0) / (1 + 0.3)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%星选%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%星选%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20240122调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%星选%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%赢宝%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%赢宝%'
                        THEN NVL(cost, 0) / (1 + 0.45) --20240123调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%赢宝%'
                        THEN NVL(cost, 0) / (1 + 0.2)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%掌聚%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%掌聚%'
                        THEN NVL(cost, 0) / (1 + 0.5) --20240223调整
                    WHEN platform = '百度' AND pos = '百度搜索' AND operation_agent LIKE '%掌聚%'
                        THEN NVL(cost, 0) / (1 + 0.25)
-                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND operation_agent LIKE '%原生泸州%'
+                   WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
+                        operation_agent LIKE '%原生泸州%'
                        THEN NVL(cost, 0) / (1 + 0.5) --20240313调整
                    WHEN platform = '百度' AND pos IN ('百度信息流', '百度信息流北京') AND
                         (operation_agent LIKE '%聚胜%' OR operation_agent LIKE '%优矩%')
