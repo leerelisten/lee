@@ -34,7 +34,7 @@ SELECT report_id
      , TRIM(sop_type)  AS sop_type
 FROM (SELECT *
       FROM dwd.dwd_report_permission_day
-      WHERE dt = '${datebuf}') a
+      WHERE dt = '2025-07-17') a
          LATERAL VIEW EXPLODE(SPLIT(NVL(cat, '全部'), ',')) exploded_table AS category
          LATERAL VIEW EXPLODE(SPLIT(NVL(platform_pos, '全部'), ',')) exploded_table AS plat_pos
          LATERAL VIEW EXPLODE(SPLIT(NVL(ad_department, '全部'), ',')) exploded_table AS ad_dept
@@ -59,25 +59,42 @@ FROM explode_detial
 GROUP BY report_id, all_permission, is_abroad, category, plat_pos, ad_dept, sale_dept, sop_type;
 
 -- 关联维表，生成最终表。
-INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE dws.dws_report_permission_day PARTITION (dt = '2025-07-17')
 SELECT report_id
-     , IF(is_abroad IS NULL OR is_abroad = '' OR all_permission = 1, '全部', is_abroad) AS is_abroad
-     , IF(category IS NULL OR category = '' OR all_permission = 1, '全部', category)    AS cat
-     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] IS NULL OR all_permission = 1, '全部',
-          SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0])                             AS platform_name
-     , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] IS NULL OR all_permission = 1, '全部',
-          SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1])                             AS pos
-     , IF(NVL(dept.department, pd.ad_dept) IS NULL OR all_permission = 1, '全部',
-          NVL(dept.department, pd.ad_dept))                                             AS ad_department
-     , IF(NVL(dept2.department, pd.sale_dept) IS NULL OR all_permission = 1, '全部',
-          NVL(dept2.department, pd.sale_dept))                                          AS sale_department
-     , IF(sop_type IS NULL OR sop_type = '' OR all_permission = 1, '全部', sop_type)    AS sop_type
-     , emails
-FROM permission_detail pd
-         LEFT JOIN dim.dim_permission_platform_pos pp
-                   ON pd.plat_pos = pp.record_id
-         LEFT JOIN dim.dim_permission_department_group dept
-                   ON pd.ad_dept = dept.record_id
-         LEFT JOIN dim.dim_permission_department_group dept2
-                   ON pd.sale_dept = dept2.record_id
-WHERE emails IS NOT NULL
+     , is_abroad
+     , cat
+     , platform_name
+     , pos
+     , ad_department
+     , sale_department
+     , sop_type
+     , CONCAT_WS(',', COLLECT_SET(emails)) AS emails
+FROM (SELECT report_id
+           , IF(is_abroad IS NULL OR is_abroad = '' OR all_permission = 1, '全部', is_abroad) AS is_abroad
+           , IF(category IS NULL OR category = '' OR all_permission = 1, '全部', category)    AS cat
+           , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0] IS NULL OR all_permission = 1, '全部',
+                SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[0])                             AS platform_name
+           , IF(SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1] IS NULL OR all_permission = 1, '全部',
+                SPLIT(NVL(pp.platform_pos, pd.plat_pos), '-')[1])                             AS pos
+           , IF(NVL(dept.department, pd.ad_dept) IS NULL OR all_permission = 1, '全部',
+                NVL(dept.department, pd.ad_dept))                                             AS ad_department
+           , IF(NVL(dept2.department, pd.sale_dept) IS NULL OR all_permission = 1, '全部',
+                NVL(dept2.department, pd.sale_dept))                                          AS sale_department
+           , IF(sop_type IS NULL OR sop_type = '' OR all_permission = 1, '全部', sop_type)    AS sop_type
+           , emails
+      FROM permission_detail pd
+               LEFT JOIN dim.dim_permission_platform_pos pp
+                         ON pd.plat_pos = pp.record_id
+               LEFT JOIN dim.dim_permission_department_group dept
+                         ON pd.ad_dept = dept.record_id
+               LEFT JOIN dim.dim_permission_department_group dept2
+                         ON pd.sale_dept = dept2.record_id
+      WHERE emails IS NOT NULL) a
+GROUP BY report_id
+       , is_abroad
+       , cat
+       , platform_name
+       , pos
+       , ad_department
+       , sale_department
+       , sop_type
