@@ -81,7 +81,10 @@ SELECT
      ,  ad_id -- 计划id
      , cost                                                 -- 账面消耗
      , cost_real                                            -- 实际消耗
-     , '海外投放部' as  ad_department
+     , case when cost_id = '海外投放组-TikTok（北美）' then '海外投放一部'
+        when  cost_id = '直播一组-千川直播（虚拟）' then '直播一部-4组'
+        when cost_id  = '直播二组-千川直播' then '直播二部'
+        end as ad_department
 from da.da_course_daily_cost_by_adid
 WHERE dt = '${datebuf}' --
   AND
