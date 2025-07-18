@@ -49,12 +49,16 @@ CREATE TEMPORARY TABLE cost_api AS
      WHERE dt = '${datebuf}' -- 20240821改为单pt记录所有数据
 --     and dt >= '2024-07-06'
        AND d_date <= '${datebuf}'
-       AND (pos <> '千川直播（虚拟）' OR cost_id NOT RLIKE '^[0-9]+$')
+        AND (pos <> '千川直播（虚拟）' OR d_date >= '2025-07-14')
+
        AND (ad_department <> '信息流三部' OR cost_id NOT RLIKE '^[0-9]+$')
-       AND (pos <> '千川直播' OR cost_id NOT RLIKE '^[0-9]+$')
---        AND (pos <> 'TikTok（北美）' OR cost_id NOT RLIKE '^[0-9]+$')
+--       and (pos <> '千川直播（虚拟）' or cost_id NOT RLIKE '^[0-9]+$' )
+--        AND (pos <> '千川直播' OR cost_id NOT RLIKE '^[0-9]+$')
+       AND (pos <> '千川直播' OR d_date >= '2025-07-14')
        AND (pos <> 'TikTok（北美）' OR   d_date >= '2025-06-12')   --20250612 tiktok  录入消耗 改成 api  把之前录入数据排除掉
-       and (pos <> '海外投放组-TikTok（北美）' OR   d_date > '${datebuf}')
+       and (pos <> '海外投放组-TikTok（北美）' OR   d_date > '${datebuf}') --之后录的的数据都不要
+       and (cost_id <> '直播一组-千川直播（虚拟）' OR   d_date > '${datebuf}') --之后录的的数据都不要
+        and (cost_id <> '直播二组-千川直播' '' OR   d_date > '${datebuf}') --之后录的的数据都不要
     )
 ;
 
@@ -79,8 +83,13 @@ SELECT
      , '海外投放部' as  ad_department
 from da.da_course_daily_cost_by_adid
 WHERE dt = '${datebuf}' --
-  AND d_date   < '2025-06-12'
-  and cost_id = '海外投放组-TikTok（北美）'
+ AND
+    ((d_date   < '2025-06-12'
+        and cost_id = '海外投放组-TikTok（北美）')
+    or ( d_date< '2025-07-14' and cost_id  = '直播一组-千川直播（虚拟）')
+
+    or  ( d_date< '2025-07-14' and cost_id  = '直播二组-千川直播')
+        )
 ;
 
 drop TABLE IF EXISTS api_data_all;
