@@ -381,7 +381,11 @@ SELECT dt
            WHEN dt >= '2025-05-01' AND
                 platform = '抖音' AND type = '代投' AND douyin_type = '四类' AND open_agent = '速及'
                THEN NVL(cost, 0) / (1 + 0.00)
-         -- 25.07.16 同 杨雯文 确定，千川直播无返点
+    -- 25.07.16 同 杨雯文 确定，千川直播无返点
+           WHEN dt >= '2025-01-01' AND platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
+               THEN NVL(cost, 0) / (1 + 0.00)
+           WHEN dt >= '2025-01-01' AND platform = '抖音' AND pos = '千川直播' AND open_agent = '速及'
+               THEN NVL(cost, 0) / (1 + 0.01)
            WHEN dt >= '2025-01-01' AND (pos NOT RLIKE '千川直播') THEN
                CASE
                    WHEN platform = '抖音' AND open_agent = '全时天地' AND douyin_type = '二类'
@@ -392,11 +396,6 @@ SELECT dt
                    WHEN pos IN ('百度信息流', '百度信息流北京') AND open_agent = '博伟' THEN NVL(cost, 0) / (1 + 0.48)
                    WHEN pos = '百度搜索' AND open_agent = '博伟' THEN NVL(cost, 0) / (1 + 0.30)
                    WHEN platform = '抖音' AND open_agent = '河北沅网' AND type = '代投' THEN NVL(cost, 0) * (1 + 0.04)
-
-                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '创研'
-                       THEN NVL(cost, 0) / (1 + 0.00)
-                   WHEN platform = '抖音' AND pos = '千川直播' AND open_agent = '速及'
-                       THEN NVL(cost, 0) / (1 + 0.01)
                    -- 未接入消耗
                    --    when platform = '抖音' and pos = '本地推' and open_agent rlike '创研' and type = '自投'
                    --        then nvl(cost, 0) / (1 + 0.02)
