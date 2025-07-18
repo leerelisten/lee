@@ -34,7 +34,8 @@ SELECT report_id
      , TRIM(sop_type)  AS sop_type
 FROM (SELECT *
       FROM dwd.dwd_report_permission_day
-      WHERE dt = '${datebuf}') a
+      WHERE dt = '${datebuf}'
+        AND email IS NOT NULL) a
          LATERAL VIEW EXPLODE(SPLIT(NVL(cat, '全部'), ',')) exploded_table AS category
          LATERAL VIEW EXPLODE(SPLIT(NVL(platform_pos, '全部'), ',')) exploded_table AS plat_pos
          LATERAL VIEW EXPLODE(SPLIT(NVL(ad_department, '全部'), ',')) exploded_table AS ad_dept
