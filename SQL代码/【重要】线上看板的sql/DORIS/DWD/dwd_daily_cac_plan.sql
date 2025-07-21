@@ -42,7 +42,7 @@ from (select *
 where if_waste = 0
   and if_paichu = 0
   and if_ziran = 0
-  AND TO_DATE(d_date) > DATE_SUB(CURRENT_DATE(), 8)  --近5天数据取平均值
+  AND TO_DATE(d_date) > DATE_SUB(CURRENT_DATE(), 6)  --近5天数据取平均值
 group by cost_id, ad_id
 ;
 
