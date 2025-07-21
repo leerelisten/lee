@@ -154,7 +154,7 @@ FROM (SELECT t1.place_order_id
            , t1.wx_rel_status
            , t1.wx_add_time
            , CASE
-                 WHEN t1.platform = 'douyin' AND t1.report_link LIKE '%promotionid%'
+                 WHEN t1.platform = 'douyin' AND t1.report_link RLIKE 'promotionid'
                      THEN
                      CASE
                          WHEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19) RLIKE '^\\d+$'
@@ -163,7 +163,7 @@ FROM (SELECT t1.place_order_id
                              THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'promotionid') + 12, 19)
                          ELSE
                              CASE
-                                 WHEN t1.report_link LIKE '%adid%'
+                                 WHEN t1.report_link LIKE 'adid'
                                      AND
                                       SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16) RLIKE '^\\d+$'
                                      AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)) =
@@ -174,7 +174,7 @@ FROM (SELECT t1.place_order_id
 
 
                  WHEN t1.platform = 'douyin'
-                     AND t1.report_link LIKE '%adid%'
+                     AND t1.report_link LIKE 'adid'
                      AND SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16) RLIKE '^\\d+$'
                      AND LENGTH(SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)) = 16
                      THEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'adid') + 5, 16)
@@ -185,7 +185,7 @@ FROM (SELECT t1.place_order_id
                      AND LENGTH(t1.ad_id) = 19
                      THEN t1.ad_id
 
-                 WHEN t1.platform = 'douyin' AND t1.ad_id IS NULL AND t3.report_link LIKE '%promotionid%'
+                 WHEN t1.platform = 'douyin' AND t1.ad_id IS NULL AND t3.report_link LIKE 'promotionid'
                      THEN
                      CASE
                          WHEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'promotionid') + 12, 19) RLIKE '^\\d+$'
@@ -194,7 +194,7 @@ FROM (SELECT t1.place_order_id
                              THEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'promotionid') + 12, 19)
                          END
 
-                 WHEN t1.platform = 'douyin' AND t1.ad_id IS NULL AND t3.report_link NOT LIKE '%promotionid%'
+                 WHEN t1.platform = 'douyin' AND t1.ad_id IS NULL AND t3.report_link NOT LIKE 'promotionid'
                      THEN t4.adid
 
                  WHEN t1.platform = 'wx'
@@ -272,7 +272,7 @@ FROM (SELECT t1.place_order_id
 
            , CASE
                  WHEN t1.platform = 'douyin'
-                     AND t1.report_link LIKE '%promotionid%'
+                     AND t1.report_link LIKE 'promotionid'
                      THEN
                      CASE
                          WHEN SUBSTR(t1.report_link, INSTR(t1.report_link, 'material_id') + 12, 19) RLIKE
@@ -288,7 +288,7 @@ FROM (SELECT t1.place_order_id
                      THEN t1.dy_sucai_id
 
                  WHEN t1.platform = 'douyin' AND t1.dy_sucai_id IS NULL AND
-                      t3.report_link LIKE '%material_id%'
+                      t3.report_link LIKE 'material_id'
                      THEN
                      CASE
                          WHEN SUBSTR(t3.report_link, INSTR(t3.report_link, 'material_id') + 12, 19) RLIKE
@@ -300,11 +300,11 @@ FROM (SELECT t1.place_order_id
                          END
 
                  WHEN t1.platform = 'douyin' AND t1.dy_sucai_id IS NULL AND
-                      t3.report_link NOT LIKE '%material_id%'
+                      t3.report_link NOT LIKE 'material_id'
                      THEN t4.dy_sucai_id
 
                  WHEN t1.platform IN ('wx', 'wxmini', 'wxpcad', 'manual', 'wxyoulianghui', 'wxyoulianhui')
-                     AND (t1.report_link LIKE '%gdt_vid%' OR t1.report_link LIKE '%qz_gdt%')
+                     AND (t1.report_link LIKE 'gdt_vid' OR t1.report_link LIKE 'qz_gdt')
                      AND t1.tx_sucai_id IS NOT NULL
                      THEN t1.tx_sucai_id
         -- 20240821新增百度素材ID,用宏参数解析(百度搜索)
