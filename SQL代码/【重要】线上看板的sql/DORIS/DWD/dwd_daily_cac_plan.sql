@@ -1,9 +1,9 @@
 
 CREATE TABLE if not exists dwd.dwd_daily_cac_plan
 (
-    d_date    DATE COMMENT '日期',
-    cost_id   INT COMMENT '账户ID',
-    ad_id     INT COMMENT '计划ID',
+    d_date    string COMMENT '日期',
+    cost_id   string COMMENT '账户ID',
+    ad_id     string COMMENT '计划ID',
     cost_real DECIMAL(10, 2) COMMENT '实际消耗(元)',
     user_num  INT COMMENT '例子数(个)',
     cac       DECIMAL(10, 2) COMMENT 'cac'
@@ -71,6 +71,7 @@ and ad_department = '直播二部'
 and substr(goods_name,2,6) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 0), 'yyMMdd')
 and cost_id <> 'id_99999'
 and cost_id rlike '视频号直播'
+and cost_id not rlike '测试'
 and cost_real > 0
 group by goods_name,cost_id
 ;
@@ -86,7 +87,7 @@ select d_date
 from flag_data
 union all
 
-select d_date
+select '${datebuf}' as d_date
      , cost_id
      , cost_id        as                      ad_id
      , sum(cost_real) as                      cost_real
@@ -94,5 +95,5 @@ select d_date
      , nvl(sum(cost_real) / sum(user_num), 0) cac
 from video_data
 where rn <= 2 --只取近2期
-group by d_date, cost_id, cost_id
+group by cost_id, cost_id
 ;
