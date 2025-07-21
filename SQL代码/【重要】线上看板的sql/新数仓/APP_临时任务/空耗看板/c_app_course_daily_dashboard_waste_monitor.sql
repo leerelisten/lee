@@ -104,8 +104,13 @@ CREATE TEMPORARY TABLE api_data_all as
 -- union all
 --拼接上面完整数据
 SELECT
-    *
+    d_date
+    ,ad_department
+    ,cost_id
+    ,sum(cost) as cost
+    ,sum(cost_real) as cost_real
 from cost_api
+group by d_date, ad_department, cost_id
 ;
 
 DROP TABLE IF EXISTS mid;
