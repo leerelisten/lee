@@ -28,7 +28,6 @@ DROP TABLE IF EXISTS base_user_row_data;
 CREATE TABLE base_user_row_data AS
 SELECT t1.id                                               AS place_order_id
      , t1.member_id
-     , t1.report_link
      , t3.category                                            cat
      , t1.platform
      , t1.h5_id
@@ -47,16 +46,16 @@ SELECT t1.id                                               AS place_order_id
      , CASE
            WHEN t1.platform = 'baidu'
                THEN CASE
-                        WHEN t1.report_link LIKE '%a_id=ss%'
+                        WHEN t1.report_link RLIKE 'a_id=ss'
                             THEN 'a_id=ss'
-                        WHEN t1.report_link LIKE '%a_id=xxl%'
+                        WHEN t1.report_link RLIKE 'a_id=xxl'
                             THEN 'a_id=xxl'
                         ELSE '无'
                END
            ELSE '无'
     END                                                    AS a_id       -- 为匹配手工h5维表中百度渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
      , CASE
-           WHEN t1.platform = 'wx' AND t1.report_link LIKE '%form_type=2%'
+           WHEN t1.platform = 'wx' AND t1.report_link RLIKE 'form_type=2'
                THEN 'form_type=2'
            ELSE '无'
     END                                                    AS form_type  -- 为匹配手工h5维表中腾讯渠道下回传的特殊参数作为匹配参数，其他情况定义为“无”
