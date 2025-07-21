@@ -189,7 +189,7 @@ SELECT
     ,material_id
     ,created_at
 FROM dwd.dwd_app_taiji_click
-WHERE dt >=DATE_SUB(curdate(),interval 15  DAY) -- 卡最近 15 天的点击记录 不然数据量有点大
+WHERE dt >=DATE_SUB(curdate(),interval 7  DAY) -- 卡最近 15 天的点击记录 不然数据量有点大
 ;
 
 -- 能关联的直接关联 toutiao huawei kuaishou baidu汇总一个表
@@ -459,7 +459,7 @@ WITH latest_data AS (SELECT platform,
 
 SELECT NVL(final_data.platform, latest_data.platform)                 AS platform
      , NVL(final_data.oaid_md5, latest_data.oaid_md5)                 AS oaid_md5
-     , NVL(final_data.qudao, `qudao   `)                              AS qudao
+     , NVL(final_data.qudao, `qudao`)                                 AS qudao
      , NVL(final_data.callback, latest_data.callback)                 AS callback
      , NVL(final_data.parse_callback, latest_data.parse_callback)     AS parse_callback
      , NVL(final_data.cost_id, latest_data.cost_id)                   AS cost_id
