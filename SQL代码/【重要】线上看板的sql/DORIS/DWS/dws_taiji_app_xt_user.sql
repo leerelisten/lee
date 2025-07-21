@@ -275,7 +275,7 @@ FROM tmp.taiji_app_add_adid a
                    ON a.ad_id = b.ad_id
 ;
 
-
+TRUNCATE TABLE dws.dws_taji_app_xt_user;
 INSERT INTO dws.dws_taji_app_xt_user ( place_order_id, member_id, ad_department, platform,
                                      platform_name, h5_id, h5_owner_name,
                                      pos, price,
