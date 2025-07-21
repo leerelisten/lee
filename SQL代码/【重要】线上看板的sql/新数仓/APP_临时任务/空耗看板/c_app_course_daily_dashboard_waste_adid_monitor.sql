@@ -120,7 +120,7 @@ CREATE TEMPORARY TABLE mid AS
                     when cost_id2 in ('信息流一部-新浪粉丝通') then '信息流一部'
                     else ad_department end as ad_department
              , cost_id2 as cost_id
-             ,if( ad_department IN ('信息流三部','直播二部') ,cost_id2,ad_id) as ad_id
+             ,if( ad_department IN ('信息流三部','直播二部') or cost_id2 rlike '千川直播' ,cost_id2,ad_id) as ad_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
@@ -141,7 +141,7 @@ CREATE TEMPORARY TABLE mid AS
                       when cost_id2 in ('海外投放组-TikTok（北美）') then '海外投放部'
                       when cost_id2 in ('信息流一部-新浪粉丝通') then '信息流一部'
                       else ad_department end
-               ,if( ad_department IN ('信息流三部','直播二部') ,cost_id2,ad_id)
+               ,if( ad_department IN ('信息流三部','直播二部') or cost_id2 rlike '千川直播' ,cost_id2,ad_id)
                , cost_id2
     )
 ;
