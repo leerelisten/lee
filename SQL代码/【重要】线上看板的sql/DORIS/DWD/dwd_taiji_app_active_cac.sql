@@ -432,7 +432,7 @@ FROM tmp.taiji_app_active_click_final_result a
                        AND a.cdate = b.cdate
 ;
 
--- 获取最新分区的激活CAC的原始数据,插入到当前计算日期 datebuf分区当中
+TRUNCATE TABLE dwd.dwd_taiji_app_active_cac;
 INSERT INTO   dwd.dwd_taiji_app_active_cac(platform, oaid_md5, `qudao`, callback, parse_callback, cost_id, promotion_id, material_id, cost, cost_real, palan_active_cnt, real_active_cac, click_time, cdate, created_at, updated_at, is_used, dt)
 WITH latest_data AS (SELECT platform,
                             oaid_md5,
