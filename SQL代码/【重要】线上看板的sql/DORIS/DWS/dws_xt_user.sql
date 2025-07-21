@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_xt_user
 (
     place_order_id bigint COMMENT '继承place_order id',
     member_id STRING,
+    report_link STRING COMMENT 'report_link',
     ad_department STRING COMMENT '投放部门',
     platform STRING COMMENT '渠道',
     platform_name STRING COMMENT '渠道(中文)',
@@ -27,6 +28,7 @@ DROP TABLE IF EXISTS base_user_row_data;
 CREATE TABLE base_user_row_data AS
 SELECT t1.id                                               AS place_order_id
      , t1.member_id
+     , t1.report_link
      , t3.category                                            cat
      , t1.platform
      , t1.h5_id
@@ -93,6 +95,7 @@ TRUNCATE TABLE dws.dws_xt_user;
 INSERT INTO dws.dws_xt_user
 SELECT t1.place_order_id
      , t1.member_id
+     , t1.report_link
      , t2.ad_department
      , t1.platform
      , t2.platform_name
