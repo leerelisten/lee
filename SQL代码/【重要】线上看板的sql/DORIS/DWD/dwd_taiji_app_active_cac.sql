@@ -297,7 +297,7 @@ SELECT a.platform
      , a.updated_at
 FROM tmp.taiji_app_active_click_relation a
     LEFT JOIN tmp.click_relation_mid mid
-        ON (a.oaid_md5 = mid.oaid_md5 AND mid.parse_callback LIKE CONCAT('%', a.parse_callback, '%'))
+        ON (a.oaid_md5 = mid.oaid_md5 AND mid.parse_callback RLIKE CONCAT( a.parse_callback))
 ;
 
 -- 检查是否发散 左表数据 250711
