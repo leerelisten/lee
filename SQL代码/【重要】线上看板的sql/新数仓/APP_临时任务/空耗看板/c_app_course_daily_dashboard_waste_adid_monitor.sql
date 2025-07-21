@@ -36,7 +36,7 @@ CREATE TEMPORARY TABLE cost_api AS
           , cost_id                                              -- 账户id
           , advertiser_name                                      -- 账户名称
           , agent
-          , IF(ad_department = '信息流三部', cost_id, ad_id) AS ad_id -- 计划id
+          , IF(ad_department = '信息流三部' or cost_id rlike '千川直播', cost_id, ad_id) AS ad_id -- 计划id
           , cost                                                 -- 账面消耗
           , cost_real                                            -- 实际消耗
           , CASE
