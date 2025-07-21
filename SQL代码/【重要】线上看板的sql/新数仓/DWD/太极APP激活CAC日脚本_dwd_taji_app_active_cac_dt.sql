@@ -1,4 +1,4 @@
-·-- 增加reducer 的内存
+-- 增加reducer 的内存
 SET mapreduce.reduce.memory.mb=4096;
 -- 开启并行执行
 SET hive.exec.parallel=true;
