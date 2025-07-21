@@ -436,7 +436,7 @@ FROM tmp.taiji_app_active_click_final_result a
 INSERT INTO   dwd.dwd_taiji_app_active_cac(platform, oaid_md5, `qudao`, callback, parse_callback, cost_id, promotion_id, material_id, cost, cost_real, palan_active_cnt, real_active_cac, click_time, cdate, created_at, updated_at, is_used, dt)
 WITH latest_data AS (SELECT platform,
                             oaid_md5,
-                            `qudao  `,
+                            `qudao   `,
                             callback,
                             parse_callback,
                             cost_id,
@@ -459,7 +459,7 @@ WITH latest_data AS (SELECT platform,
 
 SELECT NVL(final_data.platform, latest_data.platform)                 AS platform
      , NVL(final_data.oaid_md5, latest_data.oaid_md5)                 AS oaid_md5
-     , NVL(final_data.qudao, `qudao`)                                 AS qudao
+     , NVL(final_data.qudao, `qudao   `)                                 AS qudao
      , NVL(final_data.callback, latest_data.callback)                 AS callback
      , NVL(final_data.parse_callback, latest_data.parse_callback)     AS parse_callback
      , NVL(final_data.cost_id, latest_data.cost_id)                   AS cost_id
