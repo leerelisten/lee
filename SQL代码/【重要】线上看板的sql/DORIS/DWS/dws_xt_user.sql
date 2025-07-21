@@ -80,7 +80,7 @@ SELECT t1.id                                               AS place_order_id
      , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') AS goods_name
      , t1.mch_id
      , t5.xe_id
-FROM (SELECT * FROM mysql_tdlive.tdlive.place_order WHERE DATE(created_at) = '2025-07-20') t1
+FROM (SELECT * FROM mysql_tdlive.tdlive.place_order WHERE DATE(created_at) = '${datebuf}') t1
          INNER JOIN mysql_tdlive.tdlive.xiaoe_special t3
                     ON t1.special_id = t3.xe_id
          LEFT JOIN mysql_tdlive.tdlive.place_member t4
