@@ -1,9 +1,9 @@
 
 CREATE TABLE if not exists dwd.dwd_daily_cac_plan
 (
-    d_date    DATE COMMENT '日期',
-    cost_id   INT COMMENT '账户ID',
-    ad_id     INT COMMENT '计划ID',
+    d_date    string COMMENT '日期',
+    cost_id   string COMMENT '账户ID',
+    ad_id     string COMMENT '计划ID',
     cost_real DECIMAL(10, 2) COMMENT '实际消耗(元)',
     user_num  INT COMMENT '例子数(个)',
     cac       DECIMAL(10, 2) COMMENT 'cac'
