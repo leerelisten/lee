@@ -583,7 +583,7 @@ SELECT a.d_date
      , a.roi_D14
      , a.roi
      , a.conv_rate
-     , a.cac
+     , null as cac
      , a.wx_rate
      , a.wx_active_rate
      , a.collect_rate
