@@ -1,6 +1,6 @@
 
 -- full join 历史最新的激活CAC数据 更新记录
-CREATE TABLE IF NOT EXISTS dwd_taiji_app_active_cac
+CREATE TABLE IF NOT EXISTS dwd.dwd_taiji_app_active_cac
 (
       `id`   bigint  NOT NULL AUTO_INCREMENT
      , `platform`         STRING COMMENT '渠道'
