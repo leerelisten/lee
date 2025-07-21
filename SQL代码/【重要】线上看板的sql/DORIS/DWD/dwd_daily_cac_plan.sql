@@ -18,7 +18,7 @@ partitioned by (
 --处理非视频号的计划cac数据
 drop table if exists flag_data;
 create temporary table flag_data as
-select d_date
+select '${datebuf}' as d_date
      , cost_id
      , ad_id
      , sum(cost_real) as                      cost_real
@@ -43,7 +43,7 @@ where if_waste = 0
   and if_paichu = 0
   and if_ziran = 0
   AND TO_DATE(d_date) > DATE_SUB(CURRENT_DATE(), 6)  --近5天数据取平均值
-group by d_date, cost_id, ad_id
+group by cost_id, ad_id
 ;
 
 
