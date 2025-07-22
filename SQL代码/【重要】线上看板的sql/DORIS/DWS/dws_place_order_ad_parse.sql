@@ -89,13 +89,13 @@ FROM (SELECT *
 -- 百度
          LEFT JOIN
      (SELECT click_id
-           , JSON_EXTRACT(report_link_json, '$.pid') adid
-           , JSON_EXTRACT(report_link_json, '$.aid') baidu_sucai_id
+           , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.pid'),'"','')  adid
+           , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.aid'),'"','')  baidu_sucai_id
       FROM mysql_2016hd.2016hd.marketing_ad_click
       WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
         AND click_id IS NOT NULL
-        AND JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
-          , '$.pid') IS NOT NULL
+        AND REGEXP_REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
+          , '$.pid') ,'"','') IS NOT NULL
         AND platform = 'baidu') bd
      ON usr.bd_vid = bd.click_id
          AND usr.platform = 'baidu'
@@ -123,8 +123,8 @@ FROM (SELECT *
       FROM mysql_2016hd.2016hd.marketing_ad_click
       WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
         AND click_id IS NOT NULL
-        AND JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
-          , '$.promotion_id') IS NOT NULL
+        AND REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
+          , '$.promotion_id') ,'"','')IS NOT NULL
         AND platform = 'douyin') dy
      ON usr.clickid = dy.click_id
          AND usr.platform = 'douyin';
