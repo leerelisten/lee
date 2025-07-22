@@ -34,7 +34,7 @@ from (select *
                  , sum(cost_real) as cost_real
                  , sum(user_num)  as user_num
             from app.c_app_course_daily_dashboard_waste_adid_monitor
-            where dt = '${datebuf}'
+            where dt = date_sub('${datebuf}',1)
 --               and d_date >= '2025-07-01'
               and cost_id not rlike '太极APP|视频号直播'
             group by d_date, cost_id, ad_id) a
@@ -65,7 +65,7 @@ select
     , sum(user_num) as user_num
     , row_number() over (partition by cost_id order by substr(goods_name,2,6) desc ) as rn
 from app.c_app_course_period_ad_dashboard
-where dt = '${datebuf}'
+where dt = date_sub('${datebuf}',1)
 and grouptype = '10_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x账户'
 and ad_department = '直播二部'
 and substr(goods_name,2,6) <= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 0), 'yyMMdd')
