@@ -47,7 +47,7 @@ where if_waste = 0
   and if_paichu = 0
   and if_ziran = 0
   AND d_date = '${datebuf}'
-group by cost_id, ad_id
+group by cost_id, ad_id,d_date
 ;
 
 
