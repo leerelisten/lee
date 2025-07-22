@@ -36,7 +36,7 @@ from (select *
             from app.c_app_course_daily_dashboard_waste_adid_monitor
             where dt = date_sub('${datebuf}',1)
 --               and d_date >= '2025-07-01'
-              and cost_id not rlike '太极APP|视频号直播'
+              and cost_id not rlike '太极APP|视频号直播|千川直播'
             group by d_date, cost_id, ad_id) a
       where cost_id <> 'id_SUCCESS') aa
 where if_waste = 0
