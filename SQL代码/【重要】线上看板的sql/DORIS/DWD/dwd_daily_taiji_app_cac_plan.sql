@@ -26,8 +26,8 @@ FROM (SELECT d_date
         AND trade_state IN ('SUCCESS', 'PREPARE')
         AND sales_id > 0
         -- and to_date(created_at) >= '2024-07-01'
-        AND d_date >= date_sub(${datebuf}, 7)
-        AND d_date <= date_sub(${datebuf}, 1)
+        AND d_date >= date_sub('${datebuf}', 7)
+        AND d_date <= date_sub('${datebuf}', 1)
       group by d_date) T;
 
 drop table cost_api;
@@ -50,8 +50,8 @@ FROM (SELECT d_date                                  -- 投放日期
       FROM da.da_course_daily_cost_by_adid
       WHERE dt = date_sub('${datebuf}',1)                   -- 20240821改为单pt记录所有数据
 --     and dt >= '2024-07-06'
-        AND d_date <= date_sub(${datebuf}, 1)
-        AND d_date >= date_sub(${datebuf}, 7) -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
+        AND d_date <= date_sub('${datebuf}', 1)
+        AND d_date >= date_sub('${datebuf}', 7) -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
         AND cost_id RLIKE '太极APP'               -- 只保留太极APP的消耗数据
       GROUP BY d_date
              , cost_id
@@ -74,8 +74,8 @@ where dt = date_sub('${datebuf}',1)
   and ad_id <> ''
   and cost_id2 <> '99999'
   and cost_id2 is not null
-  and d_date >= date_sub(${datebuf}, 7)
-  and d_date <= date_sub(${datebuf}, 1)
+  and d_date >= date_sub('${datebuf}', 7)
+  and d_date <= date_sub('${datebuf}', 1)
 GROUP BY cost_id2
        , ad_id
 ;
