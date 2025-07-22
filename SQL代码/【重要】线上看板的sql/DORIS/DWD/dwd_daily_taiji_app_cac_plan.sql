@@ -96,9 +96,9 @@ FROM cost_api a
 ;
 INSERT OVERWRITE table dwd.dwd_daily_taiji_app_cac_plan partition (dt = '${datebuf}')
 select
-     `current_date`() AS d_date,
-       row_cost_id,
-       ad_id,
+      `current_date`() AS d_date,
+       concat('id_',row_cost_id) AS row_cost_id,
+       concat('id_',ad_id) AS ad_id,
        cost_real,
        user_num,
        cac,
