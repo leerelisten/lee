@@ -155,7 +155,7 @@ WITH base AS
                      , json_data
                 FROM ods.ods_marketing_report_material --api抓取的原始数据
                 WHERE cdate >= '2024-06-29'
-                  AND material_name <> '--' --过滤这个是基于什么原因不明确，先沿用之前的
+                  AND material_name not in ('--','-')  --过滤这个是基于什么原因不明确，先沿用之前的
                ) t1
                    LEFT JOIN
                (SELECT ad_department                                                       -- 25.03.11 新增投放部门
