@@ -32,7 +32,7 @@ SELECT od.id                  AS place_order_id
      , wx.wx_rel_status
      , wx.wx_add_time
      , TO_DATE(od.created_at) AS dt
-FROM ods.ods_place_order od
+FROM (SELECT * FROM ods.ods_place_order WHERE TO_DATE(created_at) >= '2025-01-01') od
          LEFT JOIN
      dwd.dwd_place_order_added_wx wx
      ON od.id = wx.place_order_id;
