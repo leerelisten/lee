@@ -33,15 +33,16 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_fact_sales_order_payment
     pay_date                 DATE           COMMENT '支付日期',
     ai_type                  STRING         COMMENT 'AI类型',
     owner_department         STRING         COMMENT '归属部门',
+    operator_name            STRING         COMMENT '运营',
     goods_jiedian            STRING         COMMENT '商品阶段(D4前/D4后/D8后)',
-    owner_period             STRING         COMMENT '归属期次',
     if_overdue_time          INT            COMMENT '是否超时转人工(0否/1是)',
     user_num                 INT            COMMENT '用户数',
     order_cnt                DECIMAL(10, 2) COMMENT '订单计数(1/0.5/0.25)',
-    order_amount             DECIMAL(18, 2) COMMENT '订单金额'
+    order_amount             DECIMAL(18, 2) COMMENT '订单金额',
+    pos                      STRING         COMMENT '版位'
 )
     COMMENT '销售订单支付标签数据'
-    PARTITIONED BY (date_monnth string COMMENT '月份')
+    PARTITIONED BY (date_month string COMMENT '月份')
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
@@ -62,7 +63,7 @@ SELECT
      ,link_adress
      ,pay_way
      ,should_pay_price
-     ,price
+     , case when price = '5980.0' then 1980 else price end as price
      ,platform
      ,transaction_id
      ,out_order_id
@@ -75,34 +76,40 @@ SELECT
      ,refund_created_at
      ,order_status_description
      ,order_type
-     , substr(order_period_name,2,7) as order_period
+     , substr(order_period_name,4,5) as order_period
      ,REGEXP_REPLACE(sales_name_2,'（新）','') as sales_name_2
      ,substr(pay_time,1,10) as pay_date
-     , concat(substr(order_period_name,2,7),REGEXP_REPLACE(sales_name_2,'（新）','')) as period_sales_name
+     , concat(substr(order_period_name,4,5),REGEXP_REPLACE(sales_name_2,'（新）','')) as period_sales_name
 from  dwd.dwd_edu_service_payment_orders
-where   substr(pay_time,1,10) between '2025-03-25'  and '2025-04-30'
-  and goods_name rlike '筑基|柔骨活血'
-  and goods_name not rlike '测试|同修|精修|海外共修'
-  and (order_period_name rlike '5天训练营' or order_period_name is null  or order_period_name='')
+where   substr(pay_time,1,10) between '2025-05-26'  and '2025-06-30'
+  and goods_name rlike '筑基'
+  and goods_name not rlike '测试|同修|精修|海外共修|定金'
+  and (order_period_name rlike '武当秘传太极养生功•5天训练营' or order_period_name is null  or order_period_name='')
 ;
 
+
+
+
+--销售维表
 drop TABLE IF EXISTS goal_data;
 CREATE TEMPORARY TABLE goal_data as
 SELECT
-    goods_period
-     ,flag
-     ,department
-     ,sales_name
-     ,r_value
-     ,user_num
-     ,cost_real
-     ,cac
-     ,start_date
-     ,d4_time
-     ,end_date
-     ,concat(goods_period,sales_name) as period_sales_name
-from dwd.dwd_sales_goal_period_detail
-where user_num >1  --筛选掉一些为空的数据
+      goods_name
+       ,period_sales
+       ,goods_period
+       ,department
+      , ai_type_flag
+       ,user_group
+       ,sales_name
+       ,sales_sop_type
+       ,start_date
+       ,d4_time  --D4 23:30
+       ,end_time  --D90点
+       , operator_name --运营
+       , alter_sop_type
+from dim.dim_sales_performance_analysis   --销售维表
+where date_month = '2025-06' --每个月需调整
+
 ;
 
 DROP TABLE IF EXISTS result_v1;
@@ -138,18 +145,20 @@ SELECT DISTINCT t1.order_period_name
               , t1.pay_date
               , t1.ai_type
               , t1.owner_department
+              , t1.operator_name
               , t1.goods_jiedian
-              , IF(t1.goods_jiedian IN ('D4前', 'D4后'), t1.order_period,
-                   IF(t1.goods_jiedian = 'D8后' AND t2.sales_name IS NOT NULL AND t1.pay_time >= t2.d4_time AND
-                      t1.pay_time < t2.end_date, t2.goods_period, NULL)
-    )                                                                            AS owner_period
               , IF(t3.goods_name IS NOT NULL AND t3.member_id IS NOT NULL, 1, 0) AS if_overdue_time --是否超时转人工
               , 1                                                                AS user_num
               , CASE
+                  --额外处理逻辑
+                   WHEN t1.goods_name RLIKE '21天' AND t1.goods_name RLIKE '筑基'  and (t1.price/1980)>= 0.8 then 1
+
                     WHEN t1.goods_name RLIKE '28天' AND t1.goods_name RLIKE '筑基' THEN 1
                     WHEN t1.goods_name RLIKE '21天' AND t1.goods_name RLIKE '筑基' THEN 0.5
-                    WHEN t1.goods_name RLIKE '柔骨活血' THEN 0.25 END                AS order_cnt
-              , price                                                            AS order_amount
+
+                    END                AS order_cnt
+              , t1.price                                                            AS order_amount
+              , platform_section as pos --版位
 FROM (
          SELECT DISTINCT a.order_period_name
                        , a.member_id
@@ -179,36 +188,25 @@ FROM (
                        , a.order_type
                        , a.order_period
                        , a.sales_name_2
-                       , a.pay_date
-                       , IF(b.period_sales_name IS NOT NULL, b.flag, NULL) AS ai_type
-                       , IF(b.period_sales_name IS NOT NULL, CONCAT(b.flag, '-', b.department),
+                       , a.pay_time as pay_date
+                       , nvl(b.alter_sop_type,0) as alter_sop_type
+                       , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
+                       , IF(b.period_sales IS NOT NULL, CONCAT(b.ai_type_flag, '-', b.department),
                             NULL)                                          AS owner_department
+                       , nvl(b.operator_name,'无') as operator_name --运营操作人
                        , IF(pay_time < IF(c.goods_period IS NOT NULL, c.d4_time, '0000-01-01'), 'D4前',
-                            IF(pay_time < IF(c.goods_period IS NOT NULL, c.end_date, '0000-01-01'), 'D4后',
-                               IF(pay_date >= IF(c.goods_period IS NOT NULL, c.end_date, '9999-01-01'), 'D8后',
+                            IF(pay_time < IF(c.goods_period IS NOT NULL, c.end_time, '0000-01-01'), 'D4后',
+                               IF(pay_time >= IF(c.goods_period IS NOT NULL, c.end_time, '9999-01-01'), 'D8后',
                                   NULL)))                                  AS goods_jiedian
                        , IF(c.goods_period IS NOT NULL, c.d4_time, NULL)   AS d4_time
-                       , IF(c.goods_period IS NOT NULL, c.end_date, NULL)  AS d8_time
+                       , IF(c.goods_period IS NOT NULL, c.end_time, NULL)  AS d8_time
          FROM base_data a
                   LEFT JOIN goal_data b --匹配期次销售
-                            ON a.period_sales_name = b.period_sales_name
+                            ON a.period_sales_name = b.period_sales
                   LEFT JOIN goal_data c --只匹配期次
                             ON a.order_period = c.goods_period
      ) t1
-         LEFT JOIN (
-             --为了判断D8后的成单期次
-    SELECT goods_period
-         , sales_name
-         , d4_time
-         , end_date
-    FROM goal_data
-    GROUP BY goods_period
-           , sales_name
-           , d4_time
-           , end_date
-) t2
-                   ON t1.sales_name_2 = t2.sales_name
-                       AND t1.pay_time >= t2.d4_time AND t1.pay_time < t2.end_date
+
          LEFT JOIN
      (
          --判断是否超时转人工
@@ -227,10 +225,13 @@ FROM (
      ) t3
      ON t1.order_period_name = t3.goods_name
          AND t1.member_id = t3.member_id
+left join dim.place_h5 h5
+on t1.h5_id = h5.id
+where t1.owner_department <> ''
 ;
 
 
-INSERT OVERWRITE TABLE dwd.dwd_fact_sales_order_payment PARTITION (date_monnth = '2025-04')
+INSERT OVERWRITE TABLE dwd.dwd_fact_sales_order_payment PARTITION (date_month = '2025-06')
 SELECT
     order_period_name
     ,member_id
@@ -263,10 +264,14 @@ SELECT
     ,pay_date
     ,ai_type
     ,owner_department
-    ,goods_jiedian
-    ,owner_period
+    ,operator_name
+    , if(if_overdue_time= 1 and goods_jiedian= 'D4前','D4后',goods_jiedian) as goods_jiedian
     ,if_overdue_time
     ,user_num
     ,order_cnt
     ,order_amount
+    ,pos
 from result_v1
+
+;
+
