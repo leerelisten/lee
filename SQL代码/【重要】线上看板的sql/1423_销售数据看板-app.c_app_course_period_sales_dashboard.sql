@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
     roi_D14             float COMMENT 'D14ROI',
     roi                 float COMMENT 'ROI',
     conv_rate           float COMMENT '转化率(%)',
-    cac                 float COMMENT 'CAC(元/个)',
+    --cac                 float COMMENT 'CAC(元/个)',
     wx_rate             float COMMENT '加微率(%)',
     wx_active_rate      float COMMENT '主动加微率(%)',
     collect_rate        float COMMENT '问卷率(%)',
@@ -583,7 +583,7 @@ SELECT a.d_date
      , a.roi_D14
      , a.roi
      , a.conv_rate
-     , null as cac
+     --, null as cac
      , a.wx_rate
      , a.wx_active_rate
      , a.collect_rate
