@@ -73,6 +73,7 @@ SELECT   id
               when name='三丰八段锦【海内外精修】' then '二转'
               when name='三丰八段锦精选【海内外精修】' then '二转'
               when name='三丰太极九势' then '三转'
+              when name='三丰太极九势【精选版】' then '三转'
             -- 古典舞成单期次类型转化阶段
               WHEN name = '形韵课'          THEN '二转'
               WHEN name = '形韵课阶段班'     THEN '二转'
@@ -81,10 +82,10 @@ SELECT   id
               WHEN name = '海外形韵课阶段班' THEN '二转'
               WHEN name = '海外形韵课补差价' THEN '二转'
               WHEN name = '舞韵课'         THEN '三转'
-              WHEN name = '形韵课阶段班'    THEN '三转'
+              WHEN name = '舞韵课阶段班'    THEN '三转'
               WHEN name = '舞韵课补差价'    THEN '三转'
               WHEN name = '海外舞韵课'      THEN '三转'
-              WHEN name = '海外形韵课阶段班' THEN '三转'
+              WHEN name = '海外舞韵课阶段班' THEN '三转'
               WHEN name = '海外舞韵课补差价' THEN '三转'
          end as conversion_stage
     FROM ods.ods_crm_product_types;
