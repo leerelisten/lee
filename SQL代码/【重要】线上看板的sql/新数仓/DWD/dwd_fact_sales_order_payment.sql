@@ -1,5 +1,4 @@
 
-
 CREATE TABLE IF NOT EXISTS dwd.dwd_fact_sales_order_payment
 (
     order_period_name        STRING         COMMENT '订单期次名称',
@@ -25,12 +24,12 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_fact_sales_order_payment
     department               STRING         COMMENT '部门',
     user_group               STRING         COMMENT '用户组',
     refund_money             DECIMAL(18, 2) COMMENT '退款金额',
-    refund_created_at        TIMESTAMP      COMMENT '退款创建时间',
+    refund_created_at        string      COMMENT '退款创建时间',
     order_status_description STRING         COMMENT '订单状态描述',
     order_type               STRING         COMMENT '订单类型',
     order_period             STRING         COMMENT '订单期次',
     sales_name_2             STRING         COMMENT '销售名称2',
-    pay_date                 DATE           COMMENT '支付日期',
+    pay_date                 string           COMMENT '支付日期',
     ai_type                  STRING         COMMENT 'AI类型',
     owner_department         STRING         COMMENT '归属部门',
     operator_name            STRING         COMMENT '运营',
@@ -46,7 +45,6 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_fact_sales_order_payment
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE;
-
 drop TABLE IF EXISTS base_data;
 CREATE TEMPORARY TABLE base_data as
 SELECT
@@ -90,26 +88,38 @@ where   substr(pay_time,1,10) between '2025-05-26'  and '2025-06-30'
 
 
 
+
 --销售维表
 drop TABLE IF EXISTS goal_data;
 CREATE TEMPORARY TABLE goal_data as
-SELECT
-      goods_name
-       ,period_sales
-       ,goods_period
-       ,department
-      , ai_type_flag
-       ,user_group
-       ,sales_name
-       ,sales_sop_type
-       ,start_date
-       ,d4_time  --D4 23:30
-       ,end_time  --D90点
-       , operator_name --运营
-       , alter_sop_type
-from dim.dim_sales_performance_analysis   --销售维表
-where date_month = '2025-06' --每个月需调整
-
+select goods_name
+     , period_sales
+     , ai_type_flag
+     , goods_period
+     , department
+     , sales_name
+     , start_date
+     , d4_time       --D4 23:30
+     , end_time      --D90点
+     , operator_name --运营
+     , alter_sop_type
+from (select *
+           , row_number() over (partition by period_sales order by case when ai_type_flag = 'AI' then 1 when ai_type_flag = '人工' then 2 end asc) as rn
+      from (SELECT distinct goods_name
+                          , period_sales
+                          , ai_type_flag
+                          , goods_period
+                          , department
+                          , sales_name
+                          , start_date
+                          , d4_time       --D4 23:30
+                          , end_time      --D90点
+                          , operator_name --运营
+                          , alter_sop_type
+            from dim.dim_sales_performance_analysis --销售维表
+            where date_month = '2025-06' --每个月需调整
+           ) a) aa
+where rn =1
 ;
 
 DROP TABLE IF EXISTS result_v1;
@@ -190,7 +200,8 @@ FROM (
                        , a.sales_name_2
                        , a.pay_time as pay_date
                        , nvl(b.alter_sop_type,0) as alter_sop_type
-                       , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
+                       , if(b.period_sales is null,'无',if(b.alter_sop_type = '无','人工','AI')) as ai_type
+--                        , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
                        , IF(b.period_sales IS NOT NULL, CONCAT(b.ai_type_flag, '-', b.department),
                             NULL)                                          AS owner_department
                        , nvl(b.operator_name,'无') as operator_name --运营操作人
@@ -227,13 +238,13 @@ FROM (
          AND t1.member_id = t3.member_id
 left join dim.place_h5 h5
 on t1.h5_id = h5.id
-where t1.owner_department <> ''
+-- where t1.owner_department <> ''
 ;
 
 
 INSERT OVERWRITE TABLE dwd.dwd_fact_sales_order_payment PARTITION (date_month = '2025-06')
-SELECT
-    order_period_name
+select
+     order_period_name
     ,member_id
     ,h5_id
     ,user_id
@@ -271,7 +282,11 @@ SELECT
     ,order_cnt
     ,order_amount
     ,pos
-from result_v1
+    from (SELECT *
+               , row_number() over (partition by order_period,member_id order by pay_time desc ) as rn
+          from result_v1
+          )a
+where rn = 1
 
 ;
 
