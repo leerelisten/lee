@@ -1,19 +1,21 @@
-
 CREATE TABLE if not exists dwd.dwd_daily_taiji_app_cac_plan
 (
-    d_date    string COMMENT '日期',
-    cost_id   string COMMENT '账户ID',
-    ad_id     string COMMENT '计划ID',
-    cost_real DECIMAL(10, 2) COMMENT '实际消耗(元)',
-    user_num  INT COMMENT '例子数(个)',
-    cac       DECIMAL(10, 2) COMMENT 'cac',
-    cac_weighted       DECIMAL(10, 2) COMMENT '加权cac'
+    d_date         string COMMENT '日期',
+    cost_id        string COMMENT '账户ID',
+    ad_id          string COMMENT '计划ID',
+    cost_real      DECIMAL(10, 2) COMMENT '实际消耗(元)',
+    user_num       INT COMMENT '例子数(个)',
+    cac            DECIMAL(10, 2) COMMENT 'cac',
+    cac_weighted   DECIMAL(10, 2) COMMENT '加权cac',
+    goods_name     STRING COMMENT '期次名称',
+    cat            STRING COMMENT '品类',
+    today_user_num INT COMMENT '今日计划例子数'
 ) COMMENT '太极APP_日计划CAC'
-partitioned by (
-    dt string comment '日期分区'
-    )
+    partitioned by (
+        dt string comment '日期分区'
+        )
 ;
-
+MSCK repair table dw.dws_taji_app_xt_user;
 DROP TABLE day_parse_rate;
 CREATE TEMPORARY TABLE day_parse_rate AS
 SELECT sum(parse_nums) / sum(total_num) AS parse_rate
@@ -94,16 +96,39 @@ FROM cost_api a
          left join day_parse_rate c
                    on 1 = 1
 ;
+
+drop table today_user_num ;
+create temporary table today_user_num AS
+select
+      goods_name
+     ,cat
+     ,ad_id2 as ad_id
+     ,count(1) as cnt
+from dw.dws_taji_app_xt_user
+where dt ='${datebuf}'
+and trade_state in ('PREPARE','SUCCESS')
+and member_status = 1
+and sales_id > 0
+and ad_id2 is not null
+group by goods_name
+        ,cat
+        ,ad_id2;
+
+
 INSERT OVERWRITE table dwd.dwd_daily_taiji_app_cac_plan partition (dt = '${datebuf}')
 select
-      `current_date`() AS d_date,
-       concat('id_',row_cost_id) AS row_cost_id,
-       concat('id_',ad_id) AS ad_id,
-       cost_real,
-       user_num,
-       cac,
-       cac_weighted
+        `current_date`() AS d_date
+       , concat('id_',row_cost_id) AS row_cost_id
+       , concat('id_',ad_id) AS ad_id
+       , cost_real
+       , user_num
+       , cac
+       , cac_weighted
+       , today_user_num.goods_name
+       , today_user_num.cat
+       , today_user_num.cnt AS today_user_num
 FROM result_base
+left join today_user_num
+on result_base.ad_id = today_user_num.ad_id
 where cac > 0
 ;
-

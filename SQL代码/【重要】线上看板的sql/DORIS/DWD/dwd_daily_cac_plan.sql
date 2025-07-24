@@ -1,16 +1,18 @@
-
 CREATE TABLE if not exists dwd.dwd_daily_cac_plan
 (
-    d_date    string COMMENT '日期',
-    cost_id   string COMMENT '账户ID',
-    ad_id     string COMMENT '计划ID',
-    cost_real DECIMAL(10, 2) COMMENT '实际消耗(元)',
-    user_num  INT COMMENT '例子数(个)',
-    cac       DECIMAL(10, 2) COMMENT 'cac'
+    d_date         string COMMENT '日期',
+    cost_id        string COMMENT '账户ID',
+    ad_id          string COMMENT '计划ID',
+    cost_real      DECIMAL(10, 2) COMMENT '实际消耗(元)',
+    user_num       INT COMMENT '例子数(个)',
+    cac            DECIMAL(10, 2) COMMENT 'cac',
+    goods_name     STRING COMMENT '期次名称',
+    cat            STRING COMMENT '品类',
+    today_user_num INT COMMENT '今日计划例子数'
 ) COMMENT '日计划CAC'
-partitioned by (
-    dt string comment '日期分区'
-    )
+    partitioned by (
+        dt string comment '日期分区'
+        )
 ;
 
 
@@ -77,7 +79,8 @@ group by goods_name,cost_id
 ;
 
 
-insert overwrite table  dwd.dwd_daily_cac_plan partition (dt = '${datebuf}')
+drop table if exists result_cac_data;
+create temporary table result_cac_data AS
 select d_date
      , cost_id
      , ad_id
@@ -97,3 +100,36 @@ from video_data
 where rn <= 2 --只取近2期
 group by cost_id, cost_id
 ;
+
+msck repair table dw.dws_xt_user;
+drop table today_user_num ;
+create temporary table today_user_num AS
+select
+      goods_name
+     ,cat
+     ,concat('id_',ad_id) as ad_id
+     ,count(1) as cnt
+from dw.dws_xt_user
+where dt ='${datebuf}'
+and trade_state in ('PREPARE','SUCCESS')
+and member_status = 1
+and sales_id > 0
+and ad_id is not null
+group by goods_name
+        ,cat
+        ,ad_id;
+
+insert overwrite table  dwd.dwd_daily_cac_plan partition (dt = '${datebuf}')
+select  d_date
+       , cost_id
+       , result_cac_data.ad_id
+       , cost_real
+       , user_num
+       , cac
+       , today_user_num.goods_name
+       , today_user_num.cat
+       , today_user_num.cnt AS today_user_num
+FROM result_cac_data
+left join today_user_num
+on result_cac_data.ad_id = today_user_num.ad_id
+where cac > 0;
