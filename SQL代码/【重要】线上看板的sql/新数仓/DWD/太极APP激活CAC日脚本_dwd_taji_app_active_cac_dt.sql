@@ -5,6 +5,7 @@ SET hive.exec.parallel=true;
 -- 最大并行度 12
 SET hive.exec.parallel.thread.number=12;
 -- full join 历史最新的激活CAC数据 更新记录
+SET mapred.job.name="太极APP_激活账号计划解析#${datebuf}";
 CREATE TABLE IF NOT EXISTS `dwd.dwd_taiji_app_active_cac_dt`
 (
      `platform`         STRING COMMENT '渠道'
