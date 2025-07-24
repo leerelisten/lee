@@ -149,37 +149,37 @@ from (select *
      on a.period_sales = b.period_sales
 ;
 
-
-drop table result_v2;
-create temporary table result_v2 as
-select
-             goods_name
-           , period_sales
-           , goods_period
-           , department
-           , flag
-           , user_group
-           , sales_name
-           , sales_sop_type
-           , user_num
-           , cost_real
-           , cac
-           , start_date
-           , d4_time
-           , end_time
-           , operator_name
-           , is_people
-           , is_part_time
-           , if_ai_type
-           , alter_sop_type
-           , if_high_efficiency
-from (select
-        *
-           , row_number() over (partition by period_sales,flag order by case when flag = 'AI' then 1 when flag = '人工' then 2 end asc) as rn
-      from result_v1
-      )a
-where rn = 1
-;
+--
+-- drop table result_v2;
+-- create temporary table result_v2 as
+-- select
+--              goods_name
+--            , period_sales
+--            , goods_period
+--            , department
+--            , flag
+--            , user_group
+--            , sales_name
+--            , sales_sop_type
+--            , user_num
+--            , cost_real
+--            , cac
+--            , start_date
+--            , d4_time
+--            , end_time
+--            , operator_name
+--            , is_people
+--            , is_part_time
+--            , if_ai_type
+--            , alter_sop_type
+--            , if_high_efficiency
+-- from (select
+--         *
+--            , row_number() over (partition by period_sales,flag order by case when flag = 'AI' then 1 when flag = '人工' then 2 end asc) as rn
+--       from result_v1
+--       )a
+-- where rn = 1
+-- ;
 
 
 
@@ -205,5 +205,5 @@ select
        ,if_ai_type
        ,alter_sop_type
        ,if_high_efficiency
-from result_v2
+from result_v1
 ;
