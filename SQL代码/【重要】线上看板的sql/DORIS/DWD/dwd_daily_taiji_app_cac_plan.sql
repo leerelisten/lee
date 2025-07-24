@@ -118,8 +118,8 @@ group by goods_name
 INSERT OVERWRITE table dwd.dwd_daily_taiji_app_cac_plan partition (dt = '${datebuf}')
 select
         `current_date`() AS d_date
-       , concat('id_',row_cost_id) AS row_cost_id
-       , concat('id_',ad_id) AS ad_id
+       , concat('id_',row_cost_id)      AS cost_id
+       , concat('id_',result_base.ad_id) AS ad_id
        , cost_real
        , user_num
        , cac
