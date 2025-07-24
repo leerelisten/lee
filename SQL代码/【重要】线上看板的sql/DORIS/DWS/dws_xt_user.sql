@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS dws.dws_xt_user
 (
     place_order_id bigint COMMENT '继承place_order id',
@@ -18,7 +19,9 @@ CREATE TABLE IF NOT EXISTS dws.dws_xt_user
     sales_id STRING COMMENT '销售id',
     trade_state STRING COMMENT '交易状态',
     member_status  INT COMMENT '用户状态',
-    special_id STRING COMMENT '专栏id'
+    special_id STRING COMMENT '专栏id',
+    goods_name STRING COMMENT '期次名称',
+    cat         STRING COMMENT '品类'
 )
     COMMENT '培训业务-期次用户明细-中间表';
 
@@ -112,10 +115,14 @@ SELECT t1.place_order_id
      , t1.trade_state
      , t1.member_status
      , t1.special_id
+     , sp.goods_name
+     , sp.cat
 
 FROM base_user_row_data t1
          LEFT JOIN dws.dws_place_order_ad_parse t3
                    ON t1.place_order_id = t3.place_order_id
+         LEFT JOIN (SELECT * FROM wuhan_hive.dwd.dwd_xiaoe_special) sp
+                         ON t1.special_id = sp.special_id
          LEFT JOIN
      (SELECT h5_id
            , category                               AS                                        cat
@@ -156,4 +163,5 @@ FROM base_user_row_data t1
                          ON h5.link_type = lt.full_name
                LEFT JOIN (SELECT id, clean_name FROM wuhan_hive.dwd.dwd_place_sales) sa
                          ON h5.owner_uid = sa.id) t2
+
      ON t1.h5_id = t2.h5_id AND DATE(t1.created_at) BETWEEN t2.start_date AND t2.end_date;
