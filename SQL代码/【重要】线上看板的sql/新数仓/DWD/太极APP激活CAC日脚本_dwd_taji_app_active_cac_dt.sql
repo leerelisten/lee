@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS `dwd.dwd_taiji_app_active_cac_dt`
     STORED AS TEXTFILE;
 
 
-
+-- 修改只拿今日激活的设备数
 -- 先排除oaid_md5 为空的情况,然后暂时排除oaid_md5或者 andriod_md5 为空的 不唯一的情况
 DROP TABLE IF EXISTS temp.base_data_taiji_app;
 CREATE TABLE IF NOT EXISTS temp.base_data_taiji_app AS
@@ -65,6 +65,7 @@ WHERE oaid_md5 <> ''
                        '0acf337871c557722e6c8479211cf0c6'
     )
   AND event_type = 'active'
+  AND to_date(created_at) ='${datebuf}' -- 只拿今日激活的人数
 GROUP BY oaid_md5;
 
 -- 分渠道分别解析 太极APP的激活归因问题
@@ -181,7 +182,7 @@ SELECT
 FROM temp.base_data_taiji_app
 WHERE platform RLIKE 'gdt';
 
--- 拿点击解析里面的 callback ，用作与激活表 关联
+-- 拿点击解析里面的 callback ，用作与激活表 关联 激活记录只获取近60天的避免数据量过大
 DROP TABLE IF EXISTS temp.taiji_app_device_click;
 CREATE TABLE IF NOT EXISTS temp.taiji_app_device_click AS
 SELECT
@@ -194,6 +195,7 @@ SELECT
     ,material_id
     ,created_at
 FROM dwd.dwd_app_taiji_click_dt
+where dt>= date_sub('${datebuf}',60)
 ;
 
 -- 能关联的直接关联 toutiao huawei kuaishou baidu汇总一个表
