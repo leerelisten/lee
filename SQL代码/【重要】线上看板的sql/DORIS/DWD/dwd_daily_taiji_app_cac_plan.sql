@@ -126,7 +126,7 @@ select
        , cac_weighted
        , today_user_num.goods_name
        , today_user_num.cat
-       , today_user_num.cnt AS today_user_num
+       , NVL(today_user_num.cnt,0) AS today_user_num
 FROM result_base
 left join today_user_num
 on result_base.ad_id = today_user_num.ad_id

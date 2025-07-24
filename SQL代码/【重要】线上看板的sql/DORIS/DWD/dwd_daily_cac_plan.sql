@@ -128,7 +128,7 @@ select  d_date
        , cac
        , today_user_num.goods_name
        , today_user_num.cat
-       , today_user_num.cnt AS today_user_num
+       , NVL(today_user_num.cnt,0) AS today_user_num
 FROM result_cac_data
 left join today_user_num
 on result_cac_data.ad_id = today_user_num.ad_id
