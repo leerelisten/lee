@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS app.app_goods_analysis_frame
     d_date                    STRING COMMENT '日期',
     goods_name                STRING COMMENT '商品期次',
     grouptype                 STRING COMMENT '分组类型',
+    grouptype2                STRING COMMENT '分组类型(简称)',
     cat                       STRING COMMENT '品类"',
     ad_department             STRING COMMENT '投放部门',
     link_type_v2              string COMMENT '链路类型(新)',
@@ -940,6 +941,29 @@ INSERT OVERWRITE TABLE app.app_goods_analysis_frame PARTITION (dt = '${datebuf}'
 SELECT d_date
      , goods_name
      , grouptype
+     , CASE
+           WHEN grouptype = '1_期次x品类' THEN '1_整体'
+           WHEN grouptype = '2_期次x品类x投放部门' THEN '2_投放部门'
+           WHEN grouptype = '3_期次x品类x投放部门x版位1' THEN '3_渠道'
+           WHEN grouptype = '4_期次x品类x投放部门x版位1x是否深转' THEN '4_渠道_深转'
+           WHEN grouptype = '5_期次x品类xapp_name' THEN '5_整体_流量来源'
+           WHEN grouptype = '6_期次x品类x投放部门xapp_name' THEN '6_投放部门_流量来源'
+           WHEN grouptype = '7_期次x品类x投放部门x版位1xapp_name' THEN '7_渠道_流量来源'
+           WHEN grouptype = '8_期次x品类x链路类型' THEN '8_整体_链路'
+           WHEN grouptype = '9_期次x品类xAI&人工' THEN '9_整体_销售'
+           WHEN grouptype = '10_期次x品类xAI&人工xSOP' THEN '10_整体_SOP'
+           WHEN grouptype = '11_期次x品类x劵类型' THEN '11_整体_劵'
+           WHEN grouptype = '12_期次x品类x加微方式' THEN '12_整体_加微方式'
+           WHEN grouptype = '13_期次x品类x加微状态' THEN '13_整体_加微状态'
+           WHEN grouptype = '14_期次x品类x投放部门x版位1x链路类型' THEN '14_渠道_链路'
+           WHEN grouptype = '15_期次x品类x投放部门x版位1x劵类型' THEN '15_渠道_券类型'
+           WHEN grouptype = '16_期次x品类x投放部门x版位1x加微方式' THEN '16_渠道_加微方式'
+           WHEN grouptype = '17_期次x品类x投放部门x版位1x加微状态' THEN '17_渠道_加微状态'
+           WHEN grouptype = '18_期次x品类x手机类型' THEN '18_手机类型'
+           WHEN grouptype = '19_期次x品类xAI&人工x手机类型' THEN '19_销售_手机类型'
+           WHEN grouptype = '20_期次x品类x是否重复例子' THEN '20_整体_重复例子'
+           ELSE grouptype
+    END AS grouptype2
      , cat
      , ad_department
      , link_type_v2
