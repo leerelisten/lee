@@ -43,10 +43,7 @@ from (select *
               and cost_id not rlike '太极APP|视频号直播|千川直播'
             group by d_date, cost_id, ad_id) a
       where cost_id <> 'id_SUCCESS') aa
-where if_waste = 0
-  and if_paichu = 0
-  and if_ziran = 0
-  AND d_date = '${datebuf}'
+where  d_date = '${datebuf}'
 group by cost_id, ad_id,d_date
 ;
 
