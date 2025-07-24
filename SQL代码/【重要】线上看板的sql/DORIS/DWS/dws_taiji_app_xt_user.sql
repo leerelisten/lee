@@ -2,7 +2,6 @@
 -- 2、通过device_id，关联 taji_device（太极APP设备信息），获取OAID
 -- 3、MD5(OAID) 加密后关联ocpc_taiji_feedback  广告点击记录，获取点击记录，取成为例子时间最近的一条点击记录为末次归因,取计划ID、素材ID。PS:成为例子后用户还是会有点击广告的操作
 -- eg:用户A在，今天有10次点击记录，其成为例子时间为  12：00 ，那么会归因于成为例子最近的一条点击记录 11：59 分，解析其计划ID、素材ID
-
 CREATE TABLE IF NOT EXISTS dws.dws_taji_app_xt_user
 (
     id bigint NOT NULL  AUTO_INCREMENT ,
@@ -36,7 +35,9 @@ CREATE TABLE IF NOT EXISTS dws.dws_taji_app_xt_user
     cost_id2            string COMMENT '解析后的costid',
     ad_id2              string COMMENT '解析后计划ID',
     sucai_id2           string COMMENT '解析后素材ID',
-    cost_ad_department  string COMMENT '账号-投放部门'
+    cost_ad_department  string COMMENT '账号-投放部门',
+    goods_name          string COMMENT '期次',
+    cat                 string COMMENT '品类'
 )
 COMMENT '太极APP当天例子解析'
 ;
@@ -280,7 +281,8 @@ INSERT INTO dws.dws_taji_app_xt_user ( place_order_id, member_id, ad_department,
                                      platform_name, h5_id, h5_owner_name,
                                      pos, price,
                                      cost_id, ad_id, sucai_id, report_link, sales_id, created_at, click_date
-                                    , active_date, trade_state, member_status, special_id,   device_id, oaid, cost_id2, ad_id2, sucai_id2, cost_ad_department)
+                                    , active_date, trade_state, member_status, special_id,   device_id, oaid, cost_id2, ad_id2, sucai_id2,
+                                      cost_ad_department,goods_name,cat)
 SELECT a.place_order_id,
        a.member_id,
        a.ad_department,
@@ -306,8 +308,12 @@ SELECT a.place_order_id,
        a.cost_id2,
        a.ad_id2,
        a.sucai_id2,
-       NVL(b.ad_department,a.ad_department) as cost_ad_department
+       NVL(b.ad_department,a.ad_department) as cost_ad_department,
+       sp.goods_name,
+       sp.cat
 FROm tmp.dwd_taji_app_xt_user_parse a
+    LEFT JOIN (SELECT * FROM wuhan_hive.dwd.dwd_xiaoe_special) sp
+                         ON a.special_id = sp.special_id
          left join (SELECT cost_id as cost_id -- 账户id
                          , operation_agent    -- 开户代理
                          , ad_method          -- 自投/代投
