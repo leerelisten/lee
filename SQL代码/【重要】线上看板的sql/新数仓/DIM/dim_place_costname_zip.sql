@@ -61,13 +61,6 @@ FROM (SELECT id
       WHERE dt >= '2025-07-16') a
 WHERE rnk = 1;
 
-SELECT *
-FROM place_costname
-WHERE cost_id IN ('1828993079666059', '1816238448296010');
-
-SELECT *
-FROM result;
-
 INSERT OVERWRITE TABLE dim.dim_place_costname_zip
 SELECT b.id
      , name_type
