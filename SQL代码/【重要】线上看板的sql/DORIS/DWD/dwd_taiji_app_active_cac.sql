@@ -25,7 +25,14 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_taiji_app_active_cac
     COMMENT '太极APP激活_计划CAC'
 ;
 
+-- 设置查询内存限制为16GB
+SET query_mem_limit=17179869184;
 
+-- 设置导入内存限制为16GB
+SET load_mem_limit=17179869184;
+
+-- 设置当前会话的内存限制
+SET exec_mem_limit=17179869184;
 
 -- 先排除oaid_md5 为空的情况,然后暂时排除oaid_md5或者 andriod_md5 为空的 不唯一的情况
 DROP TABLE IF EXISTS tmp.base_data_taiji_app;
