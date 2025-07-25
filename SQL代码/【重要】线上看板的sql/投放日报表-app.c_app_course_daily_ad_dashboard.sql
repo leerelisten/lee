@@ -500,9 +500,9 @@ SELECT d_date
      , SUM(ifok4)                                            AS ifok4
      , SUM(ifcome5)                                          AS ifcome5
      , SUM(ifok5)                                            AS ifok5
-    , NVL(SUM(pay_sum_D4) / SUM(user_num) * 100, 0)          AS r_value_d4
-    , NVL(SUM(pay_sum_D8) / SUM(user_num) * 100, 0)          AS r_value_d8
-    , NVL(SUM(pay_sum) / SUM(user_num) * 100, 0)             AS r_value
+    , NVL(SUM(pay_sum_D4) / SUM(user_num) , 0)               AS r_value_d4
+    , NVL(SUM(pay_sum_D8) / SUM(user_num) , 0)               AS r_value_d8
+    , NVL(SUM(pay_sum) / SUM(user_num) , 0)                  AS r_value
 FROM r1
 -- where cat is not null
 -- and cat <> '无'
