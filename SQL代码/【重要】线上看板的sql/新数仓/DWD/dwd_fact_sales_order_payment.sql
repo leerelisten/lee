@@ -202,7 +202,7 @@ FROM (
                        , a.sales_name_2
                        , a.pay_time as pay_date
                        , nvl(b.alter_sop_type,0) as alter_sop_type
-                       , if(b.period_sales is null,'无',if(b.alter_sop_type = '无','人工','AI')) as ai_type
+                       , if(b.period_sales is null,'关联不上',if(b.alter_sop_type = '无','人工','AI')) as ai_type
 --                        , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
                        , IF(b.period_sales IS NOT NULL, CONCAT(b.ai_type_flag, '-', b.department),
                             NULL)                                          AS owner_department

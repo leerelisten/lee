@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_fact_sales_order_refund
     ai_type                  STRING COMMENT 'AI类型',
     owner_department         STRING COMMENT '归属部门',
     goods_jiedian            STRING COMMENT '商品阶段(D4前/D4后/D8后)',
-    if_overdue_time          INT COMMENT '是否超时转人工(0否/1是)',
+    if_overdue_time          INT COMMENT    '是否超时转人工(0否/1是)',
     order_cnt                DECIMAL(10, 2) COMMENT '订单计数(1/0.5/0.25)',
     order_amount             DECIMAL(18, 2) COMMENT '订单金额',
     refund_created_at_2      string COMMENT '退款创建时间',
@@ -214,7 +214,7 @@ FROM (
                        , a.sales_name_2
                        , a.pay_time as pay_date
 --                       , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
-                      , if(b.period_sales is null,'无',if(b.alter_sop_type = '无','人工','AI')) as ai_type
+                      , if(b.period_sales is null,'关联不上',if(b.alter_sop_type = '无','人工','AI')) as ai_type
                        , IF(b.period_sales IS NOT NULL, CONCAT(b.ai_type_flag, '-', b.department),
                             NULL)                                          AS owner_department
                         , DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(CONCAT('20', order_period_start_date), 'yyyyMMdd')),
@@ -349,7 +349,8 @@ select order_period_name
        ,pay_date
        ,ai_type
        ,owner_department
-       ,goods_jiedian
+--        ,goods_jiedian
+      ,if(if_overdue_time= 1 and goods_jiedian= 'D4前','D4后',goods_jiedian) as goods_jiedian
        ,if_overdue_time
        ,order_cnt
        ,order_amount
