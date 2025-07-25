@@ -51,16 +51,22 @@ FROM (SELECT id
            , simple_version_name
            , cost_id
            , old_name
-           , IF(operator_man = '', NULL, operator_man)                 AS operator_man
+           , IF(operator_man = '', NULL, operator_man)                    AS operator_man
            , area
-           , IF(ad_department = '', NULL, ad_department)               AS ad_department
+           , IF(ad_department = '', NULL, ad_department)                  AS ad_department
            , dt
-           , ROW_NUMBER() OVER (PARTITION BY cost_id ORDER BY id DESC) AS rnk
+           , ROW_NUMBER() OVER (PARTITION BY dt,cost_id ORDER BY id DESC) AS rnk
       -- 切片开始计算时间：2025-07-16，之前只有直播一部切片
       FROM ods.ods_dim_place_costname_dt
       WHERE dt >= '2025-07-16') a
 WHERE rnk = 1;
 
+SELECT *
+FROM place_costname
+WHERE cost_id IN ('1828993079666059', '1816238448296010');
+
+SELECT *
+FROM result;
 
 INSERT OVERWRITE TABLE dim.dim_place_costname_zip
 SELECT b.id
