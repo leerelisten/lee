@@ -175,14 +175,14 @@ create temporary table ltv_result as
 select '${datebuf}' as d_date
      ,is_abroad
      ,CASE GROUPING__ID
-          WHEN 7 THEN '1_品类' -- Binary: 000111111111
-          WHEN 5 THEN '2_品类x训练营期次' -- Binary: 000011111111
-          WHEN 11 THEN '3_投放部门' -- Binary: 000001111111
-          WHEN 9 THEN '4_投放部门x训练营期次' -- Binary: 000000111111
-          WHEN 8 THEN '5_投放部门x版位1x训练营期次' -- Binary: 000000001111
+          WHEN 7 THEN '1_海内外x品类' -- Binary: 000111111111
+          WHEN 5 THEN '2_海内外x品类x训练营期次' -- Binary: 000011111111
+          WHEN 11 THEN '3_海内外x投放部门' -- Binary: 000001111111
+          WHEN 9 THEN '4_海内外x投放部门x训练营期次' -- Binary: 000000111111
+          WHEN 8 THEN '5_海内外x投放部门x版位1x训练营期次' -- Binary: 000000001111
     END as grouptype
      ,cat,ad_department,pos_1,goods_name
-     ,(1-sum(lv1_refund_num)/sum(lv1_pay_num))*(sum(lv1_pay_sum)+sum(lv2_pay_sum)+sum(lv3_pay_sum)+sum(lv4_pay_sum)+sum(lv5_pay_sum))/sum(lv1_pay_sum) AS ltvm_rate
+     ,nvl((1-sum(lv1_refund_num)/sum(lv1_pay_num))*(sum(lv1_pay_sum)+sum(lv2_pay_sum)+sum(lv3_pay_sum)+sum(lv4_pay_sum)+sum(lv5_pay_sum))/sum(lv1_pay_sum),0) AS ltvm_rate
      ,sum(lv1_pay_num) AS lv1_pay_num
      ,sum(lv1_refund_num) AS lv1_refund_num
      ,sum(lv2_pay_num) AS lv2_pay_num
