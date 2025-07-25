@@ -1,6 +1,6 @@
 -- 由于25年对销售架构进行了变动，且销售统一使用AI服务，期间数据混乱，使用维表进行此期间内的数据修复。
 
-CREATE TABLE dim.dim_sales_ai_250321_temp
+CREATE TABLE dim.dim_ai_sales_250321_changes_in
 (
     `goods_name`             string COMMENT '商品名称',
     `period`                 string COMMENT '期次',
@@ -12,6 +12,11 @@ CREATE TABLE dim.dim_sales_ai_250321_temp
 )
     COMMENT '25年销售架构变更，修正维表，适用于250301期-250321期'
     STORED AS ORCFILE;
+MSCK REPAIR TABLE dim.dim_ai_sales_250321_changes_in;
+
+select * From dim.dim_ai_sales_250321_changes_in;
+
+show CREATE TABLE dim.dim_ai_sales_250321_changes_in;
 
 SELECT goods_name, sales
 FROM dwd.dwd_ai_version_0320

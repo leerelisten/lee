@@ -268,7 +268,7 @@ FROM base_user_row_data t1
          LEFT JOIN (SELECT * FROM dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai -- 20250311增加AI销售清单
                    ON t1.sales_id = ai.sales_id
                        AND t1.goods_name = ai.goods_name
-         LEFT JOIN dim.dim_sales_ai_250321_temp tmp -- 20250320增加陈雪萍AI标签
+         LEFT JOIN dim.dim_ai_sales_250321_changes_in tmp -- 20250320增加陈雪萍AI标签
                    ON t1.goods_name = tmp.goods_name
                        AND t1.sales_real_name = tmp.sales_real_name
 ;
