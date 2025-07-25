@@ -261,7 +261,7 @@ SELECT a.place_order_id
      , a.link_type_v1
      , IF(a.link_type_v2 = '新一键', '新一键授权', a.link_type_v2) AS link_type_v2
      , a.cost_id
-     , NVL(a.cost_id, '99999')                                                       AS cost_id2
+     , COALESCE(a.cost_id,a.cost_id2 '99999')                                        AS cost_id2
      , NVL(a.cost_id2,'99999')                                                       AS active_cost_id
      , a.active_date                                                                 AS active_date
      , a.click_date                                                                  AS click_date
