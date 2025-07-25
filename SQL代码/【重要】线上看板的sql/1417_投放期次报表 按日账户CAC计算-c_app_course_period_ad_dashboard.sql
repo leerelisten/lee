@@ -625,9 +625,9 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , SUM(ifok5)                                                  AS ifok5
           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)              AS m_olduv_rate-- 老用户例子占比
           , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)            AS m_olduv_rate30-- 老用户例子占比30
-          , NVL(SUM(pay_sum_D4) / SUM(user_num), 0)                     AS r_value_d4
-          , NVL(SUM(pay_sum_D8) / SUM(user_num), 0)                     AS r_value_d8
-          , NVL(SUM(pay_sum) / SUM(user_num), 0)                        AS r_value
+          , NVL(SUM(NVL(pay_sum_D4, 0)), 0) / NVL(SUM(NVL(user_num, 0)), 0) AS r_value_d4
+          , NVL(SUM(NVL(pay_sum_D8, 0)), 0) / NVL(SUM(NVL(user_num, 0)), 0) AS r_value_d8
+          , NVL(SUM(NVL(pay_sum, 0)), 0)    / NVL(SUM(NVL(user_num, 0)), 0) AS r_value
      FROM mid
      GROUP BY is_abroad
             , goods_name
