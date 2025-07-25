@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_fact_sales_order_payment
     order_type               STRING         COMMENT '订单类型',
     order_period             STRING         COMMENT '订单期次',
     sales_name_2             STRING         COMMENT '销售名称2',
-    pay_date                 string           COMMENT '支付日期',
+    pay_date                 string         COMMENT '支付日期',
+    alter_sop_type           string         COMMENT 'sop类型',
     ai_type                  STRING         COMMENT 'AI类型',
     owner_department         STRING         COMMENT '归属部门',
     operator_name            STRING         COMMENT '运营',
@@ -153,6 +154,7 @@ SELECT DISTINCT t1.order_period_name
               , t1.order_period
               , t1.sales_name_2
               , t1.pay_date
+              , t1.alter_sop_type
               , t1.ai_type
               , t1.owner_department
               , t1.operator_name
@@ -273,6 +275,7 @@ select
     ,order_period
     ,sales_name_2
     ,pay_date
+    ,alter_sop_type
     ,ai_type
     ,owner_department
     ,operator_name
