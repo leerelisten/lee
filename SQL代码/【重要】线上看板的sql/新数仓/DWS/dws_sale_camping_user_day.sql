@@ -289,9 +289,11 @@ SELECT a.place_order_id
      -- 24.11.26 lyf合并cost_id2逻辑
      , CASE
     -- 25.07.14 太极APP、千川，区分品类+投放部门
-           WHEN a.pos in ('千川直播','千川直播（虚拟）','抖音信息流下载','腾讯信息流下载','百度信息流下载','百度搜索下载','oppo商店下载','oppo信息流下载','vivo商店下载','vivo信息流下载','华为商店下载','华为ads下载')
-                AND TO_DATE(a.created_at) >= '2025-07-14'
-                THEN concat(a.platform_name,'-',a.pos,'-',a.cat,'-',a.ad_department)
+           WHEN a.pos IN
+                ('千川直播', '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '百度信息流下载', '百度搜索下载',
+                 'oppo商店下载', 'oppo信息流下载', 'vivo商店下载', 'vivo信息流下载', '华为商店下载', '华为ads下载')
+               AND TO_DATE(a.created_at) >= '2025-07-14'
+               THEN CONCAT(a.platform_name, '-', a.pos, '-', a.cat, '-', a.ad_department)
            WHEN a.pos = '本地推直播' THEN '直播一组-本地推直播'
     -- 25.4.29 新增 6个录入消耗的版位
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
@@ -404,207 +406,118 @@ SELECT a.place_order_id
      , a.sales_id
      , a.sales_name
      , a.sales_sop_type
-     , IF(b.user_id IS NOT NULL, 1, 0)                                               AS ifbuy
-     , b.first_pay_time
-     , NVL(b.pay_num, 0)                                                             AS pay_num
-     , NVL(b.pay_sum, 0)                                                             AS pay_sum
-     , b.first_order_state
-     , b.first_refund_money
-     , b.first_refund_created_at
+     , IF(a.user_id IS NOT NULL, 1, 0)                                               AS ifbuy
+     , a.first_pay_time
+     , NVL(a.pay_num, 0)                                                             AS pay_num
+     , NVL(a.pay_sum, 0)                                                             AS pay_sum
+     , a.first_order_state
+     , a.first_refund_money
+     , a.first_refund_created_at
      , IF(f.member_id IS NOT NULL, 1, 0)                                             AS is_old_user
      , IF(e.member_id IS NOT NULL, 1, 0)                                             AS is_old_user_30
      , NVL(CASE
                -- 25.4.21日修改：从250420期开始，使用D4新口径，如果有下单10分未支付订单，则消息提醒销售，若购买，则D4前单子算作人工
-               WHEN (d.special_id IS NULL) OR (SUBSTR(a.goods_name, 2, 6) < '250420')
+               WHEN (d.special_id IS NULL) OR (a.period_goods_date < '250420')
                    THEN CASE
-                            WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                                 b.first_pay_time IS NOT NULL
-                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
-                                         3 * 24 * 3600) < 79020
-                                , 1, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-                            WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                                THEN IF(b.first_pay_time < xs.d4_end_time, 1, 0)
-                            WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                         3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                                , 1, 0)
-                            WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                                THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                          TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                         3 * 24) < 8.5
-                                , 1, 0) -- 0910起有晨课班,时间节点为早上8.30
+                            WHEN a.goods_name RLIKE '线上训练营' AND a.period_goods_date >= '240930' AND
+                                 a.first_pay_time IS NOT NULL
+                                THEN IF((a.first_pay_time_diff - 3 * 24 * 3600) < 79020, 1, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
+                            WHEN a.goods_name RLIKE '八段锦|5天训练营' AND a.first_pay_time IS NOT NULL
+                                THEN IF(a.first_pay_time < a.d4_end_time, 1, 0)
+                            WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND a.first_pay_time IS NOT NULL
+                                THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) <
+                                        IF(a.period_goods_date >= '240903', 21, 20 + 5 / 6), 1, 0)
+                            WHEN a.goods_name RLIKE '晨课' AND a.first_pay_time IS NOT NULL
+                                THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) < 8.5, 1, 0) -- 0910起有晨课班,时间节点为早上8.30
                             ELSE 0 END
                ELSE 0 END, 0)                                                        AS pay_user_num_D4
 
      , NVL(CASE
-               WHEN (d.special_id IS NULL) OR (SUBSTR(a.goods_name, 2, 6) < '250420')
+               WHEN (d.special_id IS NULL) OR (a.period_goods_date < '250420')
                    THEN
                    CASE
                        --25.04.24更新，海外使用 d4_end_time 计算
-                       WHEN xs.is_abroad = 1 AND xs.cat = '太极' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_num, 0)
+                       WHEN a.is_abroad = 1 AND a.cat = '太极' AND a.first_pay_time IS NOT NULL
+                           THEN IF(a.first_pay_time < a.d4_end_time, a.first_pay_num, 0)
                        -- 24.09.29更新，从0930期开始接下来要跑的“线上训练营”的版本d4是7点55上课，9点57下课哈
-                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                            b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
-                                    3 * 24 * 3600) < 79020
-                           , b.first_pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
-                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_num, 0)
-                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                    3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                           , b.first_pay_num, 0)
-                       WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                    3 * 24) < 8.5
-                           , b.first_pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
+                       WHEN a.goods_name RLIKE '线上训练营' AND a.period_goods_date >= '240930' AND
+                            a.first_pay_time IS NOT NULL
+                           THEN IF((a.first_pay_time_diff - 3 * 24 * 3600) < 79020, a.first_pay_num, 0) -- 9点57后30分钟，24.10.16张远要求，改成921点57分
+                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND a.first_pay_time IS NOT NULL
+                           THEN IF(a.first_pay_time < a.d4_end_time, a.first_pay_num, 0)
+                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND a.first_pay_time IS NOT NULL
+                           THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) <
+                                   IF(a.period_goods_date >= '240903', 21, 20 + 5 / 6), a.first_pay_num, 0)
+                       WHEN a.goods_name RLIKE '晨课' AND a.first_pay_time IS NOT NULL
+                           THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) < 8.5, a.first_pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
                        ELSE 0 END
                ELSE 0 END
     , 0)                                                                             AS pay_num_D4
      , NVL(CASE
-               WHEN (d.special_id IS NULL) OR (SUBSTR(a.goods_name, 2, 6) < '250420')
+               WHEN (d.special_id IS NULL) OR (a.period_goods_date < '250420')
                    THEN
                    CASE
                        --25.04.24更新，海外使用 d4_end_time 计算
-                       WHEN xs.is_abroad = 1 AND xs.cat = '太极' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_sum, 0)
-                       WHEN a.goods_name RLIKE '线上训练营' AND SUBSTR(a.goods_name, 2, 6) >= '240930' AND
-                            b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) -
-                                    3 * 24 * 3600) < 79020
-                           , b.first_pay_sum, 0) -- 21点57后30分钟，24.10.16张远要求，改成921点57分
-                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(b.first_pay_time < xs.d4_end_time, b.first_pay_sum, 0)
-                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                    3 * 24) < IF(SUBSTR(a.goods_name, 2, 6) >= '240903', 21, 20 + 5 / 6)
-                           , b.first_pay_sum, 0)
-                       WHEN a.goods_name RLIKE '晨课' AND b.first_pay_time IS NOT NULL
-                           THEN IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-                                     TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 -
-                                    3 * 24) < 8.5
-                           , b.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
+                       WHEN a.is_abroad = 1 AND a.cat = '太极' AND a.first_pay_time IS NOT NULL
+                           THEN IF(a.first_pay_time < a.d4_end_time, a.first_pay_sum, 0)
+                       WHEN a.goods_name RLIKE '线上训练营' AND a.period_goods_date >= '240930' AND
+                            a.first_pay_time IS NOT NULL
+                           THEN IF((a.first_pay_time_diff - 3 * 24 * 3600) < 79020, a.first_pay_sum, 0) -- 21点57后30分钟，24.10.16张远要求，改成921点57分
+                       WHEN a.goods_name RLIKE '八段锦|5天训练营' AND a.first_pay_time IS NOT NULL
+                           THEN IF(a.first_pay_time < a.d4_end_time, a.first_pay_sum, 0)
+                       WHEN a.goods_name NOT RLIKE '八段锦|5天训练营' AND a.first_pay_time IS NOT NULL
+                           THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) <
+                                   IF(a.period_goods_date >= '240903', 21, 20 + 5 / 6), a.first_pay_sum, 0)
+                       WHEN a.goods_name RLIKE '晨课' AND a.first_pay_time IS NOT NULL
+                           THEN IF((a.first_pay_time_diff / 3600 -
+                                    3 * 24) < 8.5, a.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
                        ELSE 0 END
                ELSE 0 END
     , 0)                                                                             AS pay_sum_D4
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D4_24h
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D4_24h
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 3 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D4_24h
+     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, 1, 0)                        AS pay_user_num_D4_24h
+     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D4_24h
+     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D4_24h
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 4 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D5
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 4 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D5
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 4 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D5
+     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, 1, 0)                        AS pay_user_num_D5
+     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D5
+     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D5
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 5 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D6
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 5 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D6
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 5 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D6
+     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, 1, 0)                        AS pay_user_num_D6
+     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D6
+     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D6
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 6 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D7
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 6 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D7
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 6 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D7
+     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, 1, 0)                        AS pay_user_num_D7
+     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D7
+     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D7
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 7 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D8
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 7 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D8
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 7 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D8
+     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, 1, 0)                        AS pay_user_num_D8
+     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D8
+     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D8
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 8 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D9
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 8 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D9
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 8 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D9
+     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, 1, 0)                        AS pay_user_num_D9
+     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D9
+     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D9
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 9 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D10
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 9 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D10
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 9 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D10
+     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, 1, 0)                        AS pay_user_num_D10
+     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D10
+     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D10
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 10 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D11
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 10 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D11
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 10 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D11
+     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, 1, 0)                       AS pay_user_num_D11
+     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, a.first_pay_num, 0)         AS pay_num_D11
+     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, a.first_pay_sum, 0)         AS pay_sum_D11
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 11 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D12
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 11 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D12
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 11 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D12
+     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, 1, 0)                       AS pay_user_num_D12
+     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, a.first_pay_num, 0)         AS pay_num_D12
+     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, a.first_pay_sum, 0)         AS pay_sum_D12
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 12 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D13
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 12 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D13
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 12 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D13
+     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, 1, 0)                       AS pay_user_num_D13
+     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, a.first_pay_num, 0)         AS pay_num_D13
+     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, a.first_pay_sum, 0)         AS pay_sum_D13
 
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 13 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D14
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 13 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D14
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 13 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D14
+     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, 1, 0)                       AS pay_user_num_D14
+     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, a.first_pay_num, 0)         AS pay_num_D14
+     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, a.first_pay_sum, 0)         AS pay_sum_D14
      , IF(c.ifcome0 = 1, 1, 0)                                                       AS ifcome0
      , IF(c.ifok0 = 1, 1, 0)                                                         AS ifok0
      , IF(c.ifcome1 = 1, 1, 0)                                                       AS ifcome1
@@ -714,8 +627,8 @@ SELECT a.place_order_id
     END                                                                              AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
-           WHEN a.pos IN ( '腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
-                           '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚', '脸书（东南亚）下载',
+           WHEN a.pos IN ('腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
+                          '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚', '脸书（东南亚）下载',
                           '谷歌（东南亚）下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
@@ -728,42 +641,20 @@ SELECT a.place_order_id
                 (a.pos IN ('TikTok（东南亚）', 'TikTok（北美）') AND TO_DATE(a.created_at) < '2025-06-12')
                OR
                 (a.pos IN ('千川直播', '千川直播（虚拟）') AND TO_DATE(a.created_at) < '2025-07-14')
-               THEN CONCAT_WS(
-                   '-',
-                   CONCAT('20', SUBSTR(a.goods_name, 2, 2)),
-                   SUBSTR(a.goods_name, 4, 2),
-                   SUBSTR(a.goods_name, 6, 2))
+               THEN a.goods_date
            ELSE TO_DATE(a.created_at) END                                            AS d_date
-     , IF(xs.is_abroad = 1, '海外', '国内')                                          AS is_abroad      --20250122添加国内外标签
+     , IF(a.is_abroad = 1, '海外', '国内')                                           AS is_abroad      --20250122添加国内外标签
      , a.country_code
      , a.ip                                                                          AS xff
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 0 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D1
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 0 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D1
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 0 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D1
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 1 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D2
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 1 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D2
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 1 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D2
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
-    , 1, 0)                                                                          AS pay_user_num_D3
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
-    , b.first_pay_num, 0)                                                            AS pay_num_D3
-     , IF(((TO_UNIX_TIMESTAMP(b.first_pay_time) -
-            TO_UNIX_TIMESTAMP(TO_DATE(a.goods_date))) / 3600 - 2 * 24) < 24
-    , b.first_pay_sum, 0)                                                            AS pay_sum_D3
+     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, 1, 0)                        AS pay_user_num_D1
+     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D1
+     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D1
+     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, 1, 0)                        AS pay_user_num_D2
+     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D2
+     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D2
+     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, 1, 0)                        AS pay_user_num_D3
+     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, a.first_pay_num, 0)          AS pay_num_D3
+     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, a.first_pay_sum, 0)          AS pay_sum_D3
      , d4_coupon_type.flag                                                           AS d4_coupon_type --20250609 期次+ 用户关联领劵表
      , NVL(g.is_interest, '未知')                                                    AS is_interest
      , NVL(g.is_influence, '未知')                                                   AS is_influence
@@ -813,28 +704,29 @@ SELECT a.place_order_id
      , a.ip_province
      , a.ip_city
      , a.ip_os
-FROM (SELECT *
-           -- 新增过年期间几个期次起始日期为25年2月1日
-           , IF(goods_name IN (
-                               '【250124期】•武当秘传太极养生功•5天训练营',
-                               '【250126期】•武当秘传太极养生功•5天训练营',
-                               '【250128期】•武当秘传太极养生功•5天训练营',
-                               '【250130期】•武当秘传太极养生功•5天训练营'
-        ), '2025-02-01', CONCAT_WS('-', CONCAT('20', SUBSTR(goods_name, 2, 2)),
-                                   SUBSTR(goods_name, 4, 2),
-                                   SUBSTR(goods_name, 6, 2))) AS goods_date
-      FROM dw.dwd_xt_user
-      WHERE dt = '${datebuf}'
-        AND TO_DATE(created_at) <= '${datebuf}'
-         --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
---         AND goods_name NOT LIKE '%测试%' --20241114新增剔除测试数据逻辑
-     ) a
-         LEFT JOIN (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
-                   ON a.xe_id = b.user_id
-                       AND a.special_id = b.owner_class
-         LEFT JOIN dwd.dwd_xiaoe_special xs
-                   ON a.special_id = xs.special_id
-    -- 25.4.18 新增逻辑：如果D4前下单未支付超过10分钟，则会通知销售追单，追到的单子，哪怕是D4前，也算作销售业绩
+FROM (SELECT aa.*
+           , b.*
+           , xs.goods_name
+           , xs.goods_start_date
+           , xs.goods_date
+           , xs.period_goods_date
+           , xs.d4_end_time
+           , xs.cat
+           , xs.is_abroad
+           , (TO_UNIX_TIMESTAMP(b.first_pay_time) -
+              TO_UNIX_TIMESTAMP(TO_DATE(xs.goods_date))) AS first_pay_time_diff
+      FROM (SELECT *
+            FROM dw.dwd_xt_user
+            WHERE dt = '${datebuf}'
+              AND TO_DATE(created_at) <= '${datebuf}') aa
+               LEFT JOIN
+               (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
+               ON aa.xe_id = b.user_id
+                   AND aa.special_id = b.owner_class
+               LEFT JOIN
+           dwd.dwd_xiaoe_special xs
+           ON aa.special_id = xs.special_id) a
+         -- 25.4.18 新增逻辑：如果D4前下单未支付超过10分钟，则会通知销售追单，追到的单子，哪怕是D4前，也算作销售业绩
          LEFT JOIN dwd.dwd_crm_ai_notifications d
                    ON a.special_id = d.special_id AND a.member_id = d.member_id
          LEFT JOIN (SELECT id
@@ -875,7 +767,7 @@ FROM (SELECT *
                    ON a.place_order_id = e.place_order_id
          LEFT JOIN d4_coupon_type -- 20250609 期次+ 用户关联领劵表
                    ON a.xe_id = d4_coupon_type.user_id
-                       AND SUBSTR(a.goods_name, 2, 6) = d4_coupon_type.taji_date
+                       AND a.period_goods_date = d4_coupon_type.taji_date
          LEFT JOIN (SELECT * FROM dwd.dwd_prcs_taiji_homework_info_dt WHERE dt = DATE_SUB('${datebuf}', 1)) hmk
                    ON hmk.place_order_id = a.place_order_id
     -- 关联标签表：历史沟通频次

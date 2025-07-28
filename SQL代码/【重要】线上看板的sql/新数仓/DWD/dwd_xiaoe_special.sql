@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_special
     `id`                 int COMMENT 'ID自增',
     `special_id`         string COMMENT 'xiaoe id',
     `goods_name`         string COMMENT '标题',
+    `period_goods_date`  string COMMENT '期次日期 yymmdd',
     `goods_date`         date COMMENT '期次日期',
     `goods_start_date`   date COMMENT '期次开始日期',
     `img_url_compressed` string COMMENT '图片',
@@ -197,6 +198,7 @@ INSERT OVERWRITE TABLE dwd.dwd_xiaoe_special
 SELECT id
      , special_id
      , goods_name
+     , DATE_FORMAT(goods_date, 'yyMMdd')                                AS period_goods_date
      , goods_date
      -- 新增过年期间几个期次起始日期为25年2月1日
      , CASE
@@ -206,7 +208,7 @@ SELECT id
                  '【250128期】•武当秘传太极养生功•5天训练营',
                  '【250130期】•武当秘传太极养生功•5天训练营') THEN '2025-02-01'
            ELSE goods_date
-    END AS goods_start_date
+    END                                                                 AS goods_start_date
      , img_url_compressed
      , sync_time
      , sale_status
@@ -223,7 +225,7 @@ SELECT id
      , period_type
      , period_value
      , is_abroad
-     , cat
+     , IF(cat = '古典舞' AND goods_date >= '2025-07-27', '中国舞', cat) AS cat
      , sys_version
      , sys_shop_id
      , type
