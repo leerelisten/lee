@@ -66,7 +66,7 @@ WITH user_info AS
                   0)                                                                    wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                    collect_active
-        FROM dw.dwd_xt_user a
+        FROM dw.dwd_xt_user_mid a
                  LEFT JOIN (SELECT * FROM dws.dws_sale_buy_course_day WHERE dt = '${datebuf}') b
                            ON a.xe_id = b.user_id
                                AND a.special_id = b.owner_class
@@ -77,8 +77,7 @@ WITH user_info AS
                             FROM dim.dim_place_h5_zip
                             ) c
                            ON a.h5_id = c.h5_id and to_date(a.created_at) between c.start_date and c.end_date
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(a.created_at) <= '${datebuf}'
+        WHERE TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
           AND pos NOT IN ('TMK往期召回')
           --AND a.goods_name RLIKE '太极|柔骨活血'
@@ -166,7 +165,7 @@ WITH user_info AS
                   0)                                                                    wx_active
              , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
                   0)                                                                    collect_active
-        FROM dw.dwd_xt_user a
+        FROM dw.dwd_xt_user_mid a
                  LEFT JOIN ( --退费信息
             SELECT a.user_id,
                    a.owner_class,
@@ -200,8 +199,7 @@ WITH user_info AS
                             FROM dim.dim_place_h5_zip
                             ) c
                            ON a.h5_id = c.h5_id and to_date(a.created_at) between c.start_date and c.end_date
-        WHERE a.dt = '${datebuf}'
-          AND TO_DATE(a.created_at) <= '${datebuf}'
+        WHERE TO_DATE(a.created_at) <= '${datebuf}'
           AND a.platform_name = '小糖私域'
           AND pos NOT IN ('TMK往期召回')
           --AND a.goods_name RLIKE '太极|柔骨活血'
