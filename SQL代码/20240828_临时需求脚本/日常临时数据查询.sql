@@ -1,0 +1,1144 @@
+
+--指定期次画像打标
+select a.member_id
+     , a.goods_name
+     , pos
+     , g.age
+     , g.city
+     , g.influence
+     , g.interest
+     , g.sex
+from (select member_id
+           , goods_name
+           , pos
+           , if(is_get_ticket = '2是',1,0) as is_get_ticket
+            , ifcollect
+      from dws.mid_sale_camping_user_eight
+      where dt in ('2025-07-01','2025-07-03')
+        and pos in (
+                    '百度搜索', '百度信息流', '百度轻舸搜索', '百度信息流北京'
+          )
+        and goods_name rlike '太极养生功•5天训练营'
+        and member_status = 1
+        AND trade_state IN ('SUCCESS', 'PREPARE')
+        AND sales_id > 0
+      ) a
+         LEFT JOIN (
+    -- 新增画像数据 添加去重
+    SELECT member_id
+         , goods_name
+         , IF(
+            taiji_interest IN ('曾经线上或线下学习过太极，计划提高',
+                               '知道太极养生对健康的帮助，想学习太极'), 1,
+            0)                                                                                       interest
+         , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0) influence
+         , IF(sex = '女', 1, 0)                                                                      sex
+         , IF(age_level IN
+              ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
+              1, 0)                                                                                  age
+         , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)                            city
+    FROM app.c_app_course_xt_user_profile
+    WHERE dt = '2025-07-10'
+    GROUP BY member_id
+           , goods_name
+           , IF(
+            taiji_interest IN
+            ('曾经线上或线下学习过太极，计划提高',
+             '知道太极养生对健康的帮助，想学习太极'), 1,
+            0)
+           , IF(taiji_influence IN ('有时影响生活，需要调理改善', '影响不大，或已经找到改善方式'), 1, 0)
+           , IF(sex = '女', 1, 0)
+           , IF(age_level IN
+                ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
+                1, 0)
+           , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)) g
+                   ON a.goods_name = g.goods_name
+                       AND a.member_id = g.member_id
+;
+
+
+
+--指定版位期次画像漏斗
+select a.member_id,
+       a.goods_name,
+       a.ad_department,
+       a.biaodan,
+       a.is_pay_num,
+       a.is_add_wecaht,
+       a.ifcome0,
+       a.ifok0,
+       a.ifcome1,
+       a.ifok1,
+       a.ifcome2,
+       a.ifok2,
+       a.ifcome3,
+       a.ifok3,
+       a.ifcome4,
+       a.ifok4,
+       a.is_coupon,
+       a.is_buy
+from (select member_id
+           , goods_name
+           , ad_department
+           , 1                                                                as biaodan
+           , if(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, 1, 0) as is_pay_num
+           , IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                wx_rel_status IN (2, 3, 4), 1,
+                0)                                                            as is_add_wecaht
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifcome0,
+            0)                                                                as ifcome0
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifok0,
+            0)                                                                as ifok0
+
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifcome1,
+            0)                                                                as ifcome1
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifok1,
+            0)                                                                as ifok1
+
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifcome2,
+            0)                                                                as ifcome2
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifok2,
+            0)                                                                as ifok2
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifcome3,
+            0)                                                                as ifcome3
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifok3,
+            0)                                                                as ifok3
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifcome4,
+            0)                                                                as ifcome4
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0,
+            ifok4,
+            0)                                                                as ifok4
+
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND is_get_ticket = '2是',
+            1,
+            0)                                                                as is_coupon
+           , iF(
+            member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and pay_num > 0,
+            1,
+            0)                                                                as is_buy
+      from dws.dws_sale_camping_user_day
+      where dt = '2025-07-10'
+        and substr(goods_name, 2, 6) between '250701' and '250703'
+        and pos in (
+                    '百度搜索', '百度信息流', '百度轻舸搜索', '百度信息流北京'
+          )
+        and goods_name rlike '太极养生功•5天训练营'
+      )a
+;
+
+
+--分AI/人工 去看领劵率、领劵转化率
+select
+   goods_period
+    ,sales_sop_type
+    ,hours
+    ,user_num
+    ,is_get_ticket
+    ,is_get_ticket_order
+    ,nvl(is_get_ticket/user_num,0) as is_get_rate
+    ,nvl(is_get_ticket_order/is_get_ticket,0) as is_get_rate
+
+from (select substr(goods_name, 4, 5)  as goods_period
+           , SUBSTR(created_at, 1, 13) as hours
+           , if(sales_sop_type= '无','人工','AI') as sales_sop_type
+           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                    is_get_ticket = '2是', 1,
+                    0))                AS is_get_ticket       -- 领劵人数
+           , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                      NULL))           AS user_num            -- 例子数
+           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                    is_get_ticket = '2是', pay_num_D4,
+                    0))                AS is_get_ticket_order -- 领劵购买订单数
+      from dws.mid_sale_camping_user_four
+      where dt  between  '2025-06-21' and '2025-07-09'
+ --   and substr(goods_name,2,6) between '250621' and '250709'
+        and goods_name rlike '武当秘传太极养生功•5天训练营'
+      group by substr(goods_name, 4, 5)
+             , SUBSTR(created_at, 1, 13)
+             ,if(sales_sop_type= '无','人工','AI')
+      )a
+
+;
+
+
+--按照经营模版之前错误的处理逻辑
+select
+     goods_period
+    ,sales_sop_type
+    ,hours
+    ,user_num
+    ,is_get_tick_d4
+    , is_get_ticket_all
+    ,is_get_ticket_order
+    ,nvl(is_get_tick_d4/user_num,0) as is_get_rate
+    ,nvl(is_get_ticket_order/is_get_ticket_all,0) as is_get_order_rate
+
+from (select substr(goods_name, 4, 5)                as goods_period
+           , SUBSTR(created_at, 1, 13)               as hours
+           , if(sales_sop_type = '无', '人工', 'AI') as sales_sop_type
+           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                    get_ticket_all = '2是', 1,
+                    0))                              AS is_get_ticket_all       -- 领劵人数
+            , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                    is_get_ticket = '2是', 1,
+                    0))                              AS is_get_tick_d4       -- 领劵人数
+           , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                      NULL))                         AS user_num            -- 例子数
+           , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND
+                    is_get_ticket = '2是', pay_num_D4,
+                    0))                              AS is_get_ticket_order -- 领劵购买订单数
+      from (select a.*
+                 , b.is_get_ticket as get_ticket_all
+            from (select *
+                  from wuhan_hive.dws.mid_sale_camping_user_four
+                  where dt between '2025-06-01' and '2025-07-09'
+                    --   and substr(goods_name,2,6) between '250621' and '250709'
+                    and goods_name rlike '武当秘传太极养生功•5天训练营') a
+                     left join (select *
+                                from wuhan_hive.dws.dws_sale_camping_user_day
+                                where dt = '2025-07-12') b
+                               on a.place_order_id = b.place_order_id) aa
+      group by substr(goods_name, 4, 5)
+             , SUBSTR(created_at, 1, 13)
+             , if(sales_sop_type = '无', '人工', 'AI'))bb
+
+;
+
+
+
+--代理信息
+drop TABLE IF EXISTS cost_agent;
+CREATE TEMPORARY TABLE cost_agent as
+SELECT
+    concat('id_',cost_id)            as cost_id                                                  -- 账户id
+     , operation_agent                                                          -- 开户代理
+     , ad_method                                                           -- 自投/代投
+     , full_version_name                                                   -- 完整名称
+     , d_cat
+     , d_platform
+     , d_pos
+     , start_date
+     , end_date
+FROM dim.dim_place_costname_zip
+WHERE cost_id <> ''
+;
+
+drop table if exists message_data;
+create temporary table message_data as
+select a.d_date
+     , b.d_platform
+     , b.d_pos
+     , c.pos_1
+     , a.cost_id
+     , a.ad_id
+     , sum(cost_real) as cost_real
+     , sum(user_num) as user_num
+     , nvl(sum(cost_real)/sum(user_num),0) as cac
+from (select d_date
+           ,  split(cost_id,'&')[0]  as cost_id
+           , ad_id
+          , sum(cost_real) as cost_real
+          , sum(user_num) as user_num
+      from app.c_app_course_daily_dashboard_waste_adid_monitor
+      where dt = '2025-07-20'
+        and d_date >= '2025-07-01'
+      and cost_id not rlike '太极APP'
+      group by d_date,  split(cost_id,'&')[0], ad_id
+
+      ) a
+
+    left join  cost_agent b
+    on a.cost_id = b.cost_id
+    and a.d_date between b.start_date and b.end_date
+
+         left join
+     (SELECT pos
+           , pos_1
+      FROM ods.ods_pos_transform
+      WHERE dt = DATE_SUB(CURRENT_DATE, 1)
+      group by pos
+             , pos_1) c
+     on b.d_pos = c.pos
+group by a.d_date, b.d_platform, b.d_pos, c.pos_1, a.cost_id, a.ad_id
+
+;
+
+
+------历史数据到15点全数据
+
+-- 改用账户日CAC进行计算
+drop table if exists cost;
+CREATE TEMPORARY TABLE cost AS
+    (SELECT cost_id
+          , if(cost_id REGEXP '[\u4e00-\u9fa5]',cost_id,ad_id) as ad_id
+          , d_date
+          , SUM(cost)      AS cost
+          , SUM(cost_real) AS cost_real
+     FROM da.da_course_daily_cost_by_adid
+     WHERE dt = '2025-07-27'
+     GROUP BY cost_id
+            , if(cost_id REGEXP '[\u4e00-\u9fa5]',cost_id,ad_id)
+            , d_date);
+
+
+drop table if exists users;
+CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+    (SELECT a.member_id
+          , a.cat
+          , a.ad_department
+          , a.platform
+          , a.platform_name
+          , a.department
+          , a.user_group
+          , a.h5_id
+          , a.h5_owner_name
+          , a.pos
+          , a.price
+          , a.mobile
+          , a.link_type_v1
+          , a.link_type_v2
+          , a.cost_id
+          , a.cost_id2
+          , if(a.cost_id2 REGEXP '[\u4e00-\u9fa5]',a.cost_id2,a.ad_id) as ad_id
+          , a.sucai_id
+          , a.created_at
+          , a.wx_rel_status
+          , a.goods_name
+          , a.xe_id
+          , a.ifcollect
+          , a.trade_state
+          , a.member_status
+          , a.sales_id
+          , a.sales_name
+          , a.ifbuy
+          , a.first_pay_time
+          , a.pay_num
+          , a.pay_sum
+          , a.pay_num_D4
+          , a.pay_sum_D4
+          , a.pay_num_D4_24h
+          , a.pay_sum_D4_24h
+          , a.pay_num_D5
+          , a.pay_sum_D5
+          , a.pay_num_D6
+          , a.pay_sum_D6
+          , a.pay_num_D7
+          , a.pay_sum_D7
+          , a.pay_num_D8
+          , a.pay_sum_D8
+          , a.pay_num_D9
+          , a.pay_sum_D9
+          , a.pay_num_D14
+          , a.pay_sum_D14
+          , a.ifcome0
+          , a.ifok0
+          , a.ifcome1
+          , a.ifok1
+          , a.ifcome2
+          , a.ifok2
+          , a.ifcome3
+          , a.ifok3
+          , a.ifcome4
+          , a.ifok4
+          , a.ifcome5
+          , a.ifok5
+          , a.wx_active
+          , a.collect_active
+          , a.cac
+          , a.cac_real
+          , a.d_date
+          , a.dt
+          , a.is_get_ticket
+          , a.is_abroad
+          , a.pay_num_D1
+          , a.pay_sum_D1
+          , a.pay_num_D2
+          , a.pay_sum_D2
+          , a.pay_num_D3
+          , a.pay_sum_D3
+          , a.pay_num_D10
+          , a.pay_sum_D10
+          , a.is_old_user
+          , a.is_old_user_30
+     FROM dws.dws_sale_camping_user_day a
+     WHERE a.dt = '2025-07-27'
+       AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
+                          SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
+       AND a.created_at >= '2024-05-01'
+       --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--        AND a.goods_name NOT LIKE '%测试%'
+       AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
+    );
+
+
+drop table if exists user_num;
+CREATE TEMPORARY TABLE
+    user_num AS
+    (SELECT cost_id2
+          , ad_id
+          , d_date
+          , COUNT(*) num
+     FROM users
+     WHERE dt = '2025-07-27'
+       AND member_status = 1
+       AND trade_state IN ('SUCCESS', 'PREPARE')
+       AND sales_id > 0
+     -- and to_date(created_at) >= '2024-07-01'
+     GROUP BY cost_id2
+            , ad_id
+            , d_date);
+
+
+drop table if exists cac;
+CREATE TEMPORARY TABLE cac AS
+    (SELECT a.cost_id
+          , a.ad_id
+          , a.d_date
+          , NVL(a.cost / b.num, 0)      AS cac
+          , NVL(a.cost_real / b.num, 0) AS cac_real
+     FROM cost a
+              LEFT JOIN user_num b
+                        ON a.cost_id = b.cost_id2
+                            AND a.ad_id=b.ad_id
+                            AND a.d_date = b.d_date);
+
+
+drop table if exists user_info;
+CREATE TEMPORARY TABLE user_info AS
+    ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
+        SELECT a.member_id
+             , a.cat
+             , a.ad_department
+             , a.platform_name
+             , a.h5_id
+             , a.h5_owner_name
+             , a.pos
+             , a.mobile
+             , a.price
+             , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
+             , a.created_at
+             , a.wx_rel_status
+             , a.goods_name
+             , a.xe_id
+             , a.ifcollect
+             , a.trade_state
+             , a.member_status
+             , a.sales_id
+             , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
+             , a.ad_id
+             , a.ifbuy
+             , a.pay_num
+             , a.pay_sum
+             , a.ifcome0
+             , a.ifok0
+             , a.ifcome1
+             , a.ifok1
+             , a.ifcome2
+             , a.ifok2
+             , a.ifcome3
+             , a.ifok3
+             , a.ifcome4
+             , a.ifok4
+             , a.ifcome5
+             , a.ifok5
+             , a.wx_active
+             , a.collect_active
+             -- 人为定义非标等渠道的消耗
+             , COALESCE(a.cac, d.cac, 0)                                                     AS cac
+             , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , a.pay_num_D4
+             , a.pay_sum_D4
+             , a.pay_num_D5
+             , a.pay_sum_D5
+             , a.pay_num_D7
+             , a.pay_sum_D7
+             , a.pay_num_D8
+             , a.pay_sum_D8
+             , a.pay_num_D9
+             , a.pay_sum_D9
+             , a.pay_num_D14
+             , a.pay_sum_D14
+             , a.is_get_ticket
+             , a.is_abroad
+             , a.pay_num_D1
+             , a.pay_sum_D1
+             , a.pay_num_D2
+             , a.pay_sum_D2
+             , a.pay_num_D3
+             , a.pay_sum_D3
+             , a.pay_num_D6
+             , a.pay_sum_D6
+             , a.pay_num_D10
+             , a.pay_sum_D10
+             , a.is_old_user
+             , a.is_old_user_30
+        FROM users a
+                 LEFT JOIN cac d -- 消耗数据
+                           ON d.cost_id = a.cost_id2
+                               AND d.ad_id=a.ad_id
+                               AND d.d_date = a.d_date
+               );
+
+
+
+
+msck repair table dwd.dwd_daily_cac_plan;
+msck repair table dw.dws_xt_user;
+
+drop table if exists user_info2;
+create temporary table user_info2 as
+select member_id
+     ,member_status
+     ,trade_state
+     , sales_id
+     , created_at
+     , goods_name
+     , cat
+     , ad_department
+     , platform_name
+     , pos
+     , cost_id
+     , ad_id
+     , ifbuy
+     , pay_num
+     , pay_sum
+     , cac
+     , cac_real
+from user_info
+union all
+--当天解析的0-15点的例子
+
+select a.member_id,
+       a.member_status,
+       a.trade_state,
+       a.sales_id,
+       a.created_at,
+       a.goods_name,
+       a.cat,
+       a.ad_department,
+       a.platform_name,
+       a.pos,
+       a.cost_id,
+       a.ad_id,
+       a.ifbuy,
+       a.pay_num,
+       a.pay_sum,
+       b.cac as cac ,
+       b.cac as cac_real
+from (select
+           cast(member_id as int) as member_id
+           , member_status
+           , trade_state
+           , cast(sales_id as int)sales_id
+           , cast(created_at  as string) as created_at
+           , goods_name
+           , cat
+           , ad_department
+           , platform_name
+           , price
+           , pos
+           , cost_id
+           , ad_id
+           , 0 as ifbuy
+           , 0 as pay_num
+           , 0 as pay_sum
+      from dw.dws_xt_user
+      where dt = '2025-07-28'
+      ) a
+left join
+    (
+select split(ad_id, '_')[1] as ad_id
+      , max(cac)             as cac
+ from dwd.dwd_daily_cac_plan
+ where dt = '2025-07-28'
+ group by split(ad_id, '_')[1]
+
+    )b
+on a.ad_id = b.ad_id
+
+;
+
+
+drop table if exists mid;
+CREATE TEMPORARY TABLE mid AS
+    ( -- 按期次+投放属性聚合用户
+        SELECT TO_DATE(created_at)                                                      AS d_date
+             , goods_name
+             , cat
+             , ad_department
+             , platform_name
+             , pos
+             , CONCAT('id_', cost_id)                                                             AS cost_id
+             , CONCAT('id_', ad_id)                                                               AS ad_id
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
+                      0))                                                                         AS cost
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
+                      0))                                                                         AS cost_real
+             , COUNT(member_id)                                                                   AS submit_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                        NULL))                                                                    AS user_num           -- 例子数
+
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
+                      0))                                                                         AS pay_user_num       -- 购买正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
+                      ifbuy,
+                      0))                                                                         AS pay999_user_num    -- 购买999正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
+                      ifbuy,
+                      0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
+                      0))                                                                         AS pay_num            -- 正价课订单数
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
+                      0))                                                                         AS pay_sum            -- 正价课GMV
+
+        FROM user_info2
+        GROUP BY TO_DATE(created_at)
+               , goods_name
+               , cat
+               , ad_department
+               , platform_name
+               , pos
+               , CONCAT('id_', cost_id)
+               , CONCAT('id_', ad_id));
+
+
+
+drop table if exists temp.c_app_course_period_adid_dashboard_temp_0728;
+CREATE TABLE temp.c_app_course_period_adid_dashboard_temp_0728          AS
+    (SELECT '2025-07-28'                                                AS d_date
+          , goods_name
+          , NVL(cat, 'ALL-汇总')                                        AS cat               --20241125新增品类
+          , NVL(ad_department, 'ALL-汇总')                              AS ad_department
+          , NVL(platform_name, 'ALL-汇总')                              AS platform_name
+          , NVL(pos, 'ALL-汇总')                                        AS pos
+          , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
+          , NVL(ad_id, 'ALL-汇总')                                      AS ad_id
+          , SUM(COST)                                                   AS COST
+          , SUM(cost_real)                                              AS cost_real
+          , SUM(submit_num)                                             AS submit_num
+          , SUM(payment_num)                                            AS payment_num
+          , SUM(user_num)                                               AS user_num
+
+          , SUM(pay_user_num)                                           AS pay_user_num
+          , SUM(pay999_user_num)                                        AS pay999_user_num
+          , SUM(pay1980_user_num)                                       AS pay1980_user_num
+          , SUM(pay_num)                                                AS pay_num
+          , SUM(pay_sum)                                                AS pay_sum
+          , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
+          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
+          , NVL(SUM(cost_real) / SUM(user_num), 0)                      AS cac
+     FROM mid
+     GROUP BY  goods_name
+            , cat
+            , ad_department
+            , platform_name
+            , pos
+            , cost_id
+            , ad_id
+                                                     -- 00000000000
+         );
+
+
+select
+       goods_name
+     , cat
+     , ad_department
+     , platform_name
+     , pos
+     , split(cost_id, '_')[1]           AS  `账号ID`
+     , split(ad_id, '_')[1]             AS  `计划ID`
+     , cost
+     , cost_real
+     , cost_real                        AS  `实际消耗_太极APP加权`
+     , user_num                         AS  `例子数`
+     , pay_user_num
+     , pay999_user_num
+     , pay1980_user_num
+     , pay_num                          AS `一转订单数`
+     , pay_sum                          AS `GMV`
+     , roi
+     , roi AS roi_weighted
+     , conv_rate
+     , nvl(pay_user_num / user_num*100, 0) as conv_rate_2
+     , cac
+     , cac                              AS `CAC_太极APP加权`
+     , '信息流' AS flag
+from temp.c_app_course_period_adid_dashboard_temp_0728
+where  goods_name in (
+     '【250707期】•武当秘传太极养生功•5天训练营'
+    ,'【250709期】•武当秘传太极养生功•5天训练营'
+    ,'【250711期】•武当秘传太极养生功•5天训练营'
+    ,'【250713期】•武当秘传太极养生功•5天训练营'
+    ,'【250715期】•武当秘传太极养生功•5天训练营'
+    ,'【250717期】•武当秘传太极养生功•5天训练营'
+    ,'【250719期】•武当秘传太极养生功•5天训练营'
+    ,'【250721期】•武当秘传太极养生功•5天训练营'
+    ,'【250723期】•武当秘传太极养生功•5天训练营'
+    ,'【250725期】•武当秘传太极养生功•5天训练营'
+    ,'【250727期】•武当秘传太极养生功•5天训练营'
+    ,'【250729期】•武当秘传太极养生功•5天训练营'
+    )
+  and cat = '太极'
+  and platform_name <> '太极APP'
+;
+
+
+
+
+
+
+--------------------------------------doris sql----------------------------------------------------------
+
+-- 改用账户日CAC进行计算
+drop table if exists tmp.cost_xiansuo;
+CREATE  TABLE tmp.cost_xiansuo AS
+    (SELECT cost_id
+          , ad_id as ad_id
+          , d_date
+          , SUM(cost)      AS cost
+          , SUM(cost_real) AS cost_real
+     FROM wuhan_hive.da.da_course_daily_cost_by_adid
+     WHERE dt = '2025-07-27'
+     GROUP BY cost_id
+            , ad_id
+            , d_date);
+
+
+
+
+drop table if exists tmp.users_xiansuo;
+CREATE  TABLE tmp.users_xiansuo AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+    (SELECT a.member_id
+          , a.cat
+          , a.ad_department
+          , a.platform
+          , a.platform_name
+          , a.department
+          , a.user_group
+          , a.h5_id
+          , a.h5_owner_name
+          , a.pos
+          , a.price
+          , a.mobile
+          , a.link_type_v1
+          , a.link_type_v2
+          , a.cost_id
+          , a.cost_id2
+        --  , if(a.cost_id2 REGEXP '[\u4e00-\u9fa5]',a.cost_id2,a.ad_id) as ad_id
+          , a.ad_id
+          , a.sucai_id
+          , a.created_at
+          , a.wx_rel_status
+          , a.goods_name
+          , a.xe_id
+          , a.ifcollect
+          , a.trade_state
+          , a.member_status
+          , a.sales_id
+          , a.sales_name
+          , a.ifbuy
+          , a.first_pay_time
+          , a.pay_num
+          , a.pay_sum
+          , a.pay_num_D4
+          , a.pay_sum_D4
+          , a.pay_num_D4_24h
+          , a.pay_sum_D4_24h
+          , a.pay_num_D5
+          , a.pay_sum_D5
+          , a.pay_num_D6
+          , a.pay_sum_D6
+          , a.pay_num_D7
+          , a.pay_sum_D7
+          , a.pay_num_D8
+          , a.pay_sum_D8
+          , a.pay_num_D9
+          , a.pay_sum_D9
+          , a.pay_num_D14
+          , a.pay_sum_D14
+          , a.ifcome0
+          , a.ifok0
+          , a.ifcome1
+          , a.ifok1
+          , a.ifcome2
+          , a.ifok2
+          , a.ifcome3
+          , a.ifok3
+          , a.ifcome4
+          , a.ifok4
+          , a.ifcome5
+          , a.ifok5
+          , a.wx_active
+          , a.collect_active
+          , a.cac
+          , a.cac_real
+          , a.d_date
+          , a.dt
+          , a.is_get_ticket
+          , a.is_abroad
+          , a.pay_num_D1
+          , a.pay_sum_D1
+          , a.pay_num_D2
+          , a.pay_sum_D2
+          , a.pay_num_D3
+          , a.pay_sum_D3
+          , a.pay_num_D10
+          , a.pay_sum_D10
+          , a.is_old_user
+          , a.is_old_user_30
+     FROM wuhan_hive.dws.dws_sale_camping_user_day a
+     WHERE a.dt = '2025-07-27'
+       AND  STR_TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
+                          SUBSTR(a.goods_name, 6, 2)), '%Y-%m-%d') >= '2024-05-01'
+
+       AND a.created_at >= '2024-05-01'
+       -- 这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--        AND a.goods_name NOT LIKE '%测试%'
+       AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
+    );
+
+
+drop table if exists tmp.user_num_xiansuo;
+CREATE  TABLE tmp.user_num_xiansuo AS
+    (SELECT cost_id2
+          , ad_id
+          , d_date
+          , COUNT(*) num
+     FROM tmp.users_xiansuo
+     WHERE dt = '2025-07-27'
+       AND member_status = 1
+       AND trade_state IN ('SUCCESS', 'PREPARE')
+       AND sales_id > 0
+     -- and to_date(created_at) >= '2024-07-01'
+     GROUP BY cost_id2
+            , ad_id
+            , d_date);
+
+
+drop table if exists tmp.cac_xiansuo;
+CREATE  TABLE tmp.cac_xiansuo AS
+    (SELECT a.cost_id
+          , a.ad_id
+          , a.d_date
+          , NVL(a.cost / b.num, 0)      AS cac
+          , NVL(a.cost_real / b.num, 0) AS cac_real
+     FROM tmp.cost_xiansuo a
+              LEFT JOIN tmp.user_num_xiansuo b
+                        ON a.cost_id = b.cost_id2
+                            AND a.ad_id=b.ad_id
+                            AND a.d_date = b.d_date);
+
+
+drop table if exists tmp.user_info_xiansuo;
+CREATE  TABLE tmp.user_info_xiansuo AS
+    ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
+        SELECT a.member_id
+             , a.cat
+             , a.ad_department
+             , a.platform_name
+             , a.h5_id
+             , a.h5_owner_name
+             , a.pos
+             , a.mobile
+             , a.price
+             , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END AS link_type_v2
+             , a.created_at
+             , a.wx_rel_status
+             , a.goods_name
+             , a.xe_id
+             , a.ifcollect
+             , a.trade_state
+             , a.member_status
+             , a.sales_id
+             , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
+             , a.ad_id
+             , a.ifbuy
+             , a.pay_num
+             , a.pay_sum
+             , a.ifcome0
+             , a.ifok0
+             , a.ifcome1
+             , a.ifok1
+             , a.ifcome2
+             , a.ifok2
+             , a.ifcome3
+             , a.ifok3
+             , a.ifcome4
+             , a.ifok4
+             , a.ifcome5
+             , a.ifok5
+             , a.wx_active
+             , a.collect_active
+             -- 人为定义非标等渠道的消耗
+             , COALESCE(a.cac, d.cac, 0)                                                     AS cac
+             , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
+             , a.pay_num_D4
+             , a.pay_sum_D4
+             , a.pay_num_D5
+             , a.pay_sum_D5
+             , a.pay_num_D7
+             , a.pay_sum_D7
+             , a.pay_num_D8
+             , a.pay_sum_D8
+             , a.pay_num_D9
+             , a.pay_sum_D9
+             , a.pay_num_D14
+             , a.pay_sum_D14
+             , a.is_get_ticket
+             , a.is_abroad
+             , a.pay_num_D1
+             , a.pay_sum_D1
+             , a.pay_num_D2
+             , a.pay_sum_D2
+             , a.pay_num_D3
+             , a.pay_sum_D3
+             , a.pay_num_D6
+             , a.pay_sum_D6
+             , a.pay_num_D10
+             , a.pay_sum_D10
+             , a.is_old_user
+             , a.is_old_user_30
+        FROM tmp.users_xiansuo a
+                 LEFT JOIN tmp.cac_xiansuo d -- 消耗数据
+                           ON d.cost_id = a.cost_id2
+                               AND d.ad_id=a.ad_id
+                               AND d.d_date = a.d_date
+               );
+
+
+
+
+
+
+drop table if exists tmp.user_info2_xiansuo;
+create  table tmp.user_info2_xiansuo as
+select member_id
+     ,member_status
+     ,trade_state
+     , sales_id
+     , created_at
+     , goods_name
+     , cat
+     , ad_department
+     , platform_name
+     , pos
+     , cost_id
+     , ad_id
+     , ifbuy
+     , pay_num
+     , pay_sum
+     , cac
+     , cac_real
+from tmp.user_info_xiansuo
+union all
+-- 当天解析的0-15点的例子
+
+select a.member_id,
+       a.member_status,
+       a.trade_state,
+       a.sales_id,
+       a.created_at,
+       a.goods_name,
+       a.cat,
+       a.ad_department,
+       a.platform_name,
+       a.pos,
+       a.cost_id,
+       a.ad_id,
+       a.ifbuy,
+       a.pay_num,
+       a.pay_sum,
+       b.cac as cac ,
+       b.cac as cac_real
+from (select
+           cast(member_id as int) as member_id
+           , member_status
+           , trade_state
+           , cast(sales_id as int)sales_id
+           , cast(created_at  as string) as created_at
+           , goods_name
+           , cat
+           , ad_department
+           , platform_name
+           , price
+           , pos
+           , cost_id
+           , ad_id
+           , 0 as ifbuy
+           , 0 as pay_num
+           , 0 as pay_sum
+      from wuhan_hive.dw.dws_xt_user
+      where dt = '2025-07-28'
+      ) a
+left join
+    (
+select SUBSTRING(ad_id,4)as ad_id
+      , max(cac)             as cac
+ from wuhan_hive.dwd.dwd_daily_cac_plan
+ where dt = '2025-07-28'
+ group by SUBSTRING(ad_id,4)
+
+    )b
+on a.ad_id = b.ad_id
+
+;
+
+
+drop table if exists tmp.mid_xiansuo;
+CREATE  TABLE tmp.mid_xiansuo AS
+    ( -- 按期次+投放属性聚合用户
+        SELECT STR_TO_DATE(created_at, '%Y-%m-%d') AS d_date
+
+             , goods_name
+             , cat
+             , ad_department
+             , platform_name
+             , pos
+             , CONCAT('id_', cost_id)                                                             AS cost_id
+             , CONCAT('id_', ad_id)                                                               AS ad_id
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
+                      0))                                                                         AS cost
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real,
+                      0))                                                                         AS cost_real
+             , COUNT(member_id)                                                                   AS submit_num
+             , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
+                        NULL))                                                                    AS user_num           -- 例子数
+
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifbuy,
+                      0))                                                                         AS pay_user_num       -- 购买正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 0.5,
+                      ifbuy,
+                      0))                                                                         AS pay999_user_num    -- 购买999正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND pay_num = 1,
+                      ifbuy,
+                      0))                                                                         AS pay1980_user_num   -- 购买1980正价课uv
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num,
+                      0))                                                                         AS pay_num            -- 正价课订单数
+
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum,
+                      0))                                                                         AS pay_sum            -- 正价课GMV
+
+        FROM tmp.user_info2_xiansuo
+        GROUP BY STR_TO_DATE(created_at, '%Y-%m-%d')
+               , goods_name
+               , cat
+               , ad_department
+               , platform_name
+               , pos
+               , CONCAT('id_', cost_id)
+               , CONCAT('id_', ad_id));
+
+
+
+drop table if exists tmp.c_app_course_period_adid_dashboard_temp_0728;
+CREATE TABLE tmp.c_app_course_period_adid_dashboard_temp_0728          AS
+    (SELECT '2025-07-28'                                                AS d_date
+          , goods_name
+          , NVL(cat, 'ALL-汇总')                                        AS cat               -- 20241125新增品类
+          , NVL(ad_department, 'ALL-汇总')                              AS ad_department
+          , NVL(platform_name, 'ALL-汇总')                              AS platform_name
+          , NVL(pos, 'ALL-汇总')                                        AS pos
+          , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
+          , NVL(ad_id, 'ALL-汇总')                                      AS ad_id
+          , SUM(COST)                                                   AS COST
+          , SUM(cost_real)                                              AS cost_real
+          , SUM(submit_num)                                             AS submit_num
+          , SUM(payment_num)                                            AS payment_num
+          , SUM(user_num)                                               AS user_num
+
+          , SUM(pay_user_num)                                           AS pay_user_num
+          , SUM(pay999_user_num)                                        AS pay999_user_num
+          , SUM(pay1980_user_num)                                       AS pay1980_user_num
+          , SUM(pay_num)                                                AS pay_num
+          , SUM(pay_sum)                                                AS pay_sum
+          , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
+          , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
+          , NVL(SUM(cost_real) / SUM(user_num), 0)                      AS cac
+     FROM tmp.mid_xiansuo
+     GROUP BY  goods_name
+            , cat
+            , ad_department
+            , platform_name
+            , pos
+            , cost_id
+            , ad_id
+                                                     -- 00000000000
+         );
+
+
+
+select
+    *
+from (select goods_name
+           , cat
+           , ad_department
+           , platform_name
+           , pos
+           , SUBSTRING(cost_id, 4)                 AS `账号ID`
+           , SUBSTRING(ad_id, 4)                   AS `计划ID`
+           , cost
+           , cost_real
+           , cost_real                             AS `实际消耗_太极APP加权`
+           , user_num                              AS `例子数`
+           , pay_user_num
+           , pay999_user_num
+           , pay1980_user_num
+           , pay_num                               AS `一转订单数`
+           , pay_sum                               AS `GMV`
+           , roi
+           , roi                                   AS roi_weighted
+           , conv_rate
+           , nvl(pay_user_num / user_num * 100, 0) as conv_rate_2
+           , cac
+           , cac                                   AS `CAC_太极APP加权`
+           , '信息流'                              AS flag
+      from tmp.c_app_course_period_adid_dashboard_temp_0728
+      where goods_name in (
+                           '【250707期】•武当秘传太极养生功•5天训练营', '【250709期】•武当秘传太极养生功•5天训练营',
+                           '【250711期】•武当秘传太极养生功•5天训练营', '【250713期】•武当秘传太极养生功•5天训练营',
+                           '【250715期】•武当秘传太极养生功•5天训练营', '【250717期】•武当秘传太极养生功•5天训练营',
+                           '【250719期】•武当秘传太极养生功•5天训练营', '【250721期】•武当秘传太极养生功•5天训练营',
+                           '【250723期】•武当秘传太极养生功•5天训练营', '【250725期】•武当秘传太极养生功•5天训练营',
+                           '【250727期】•武当秘传太极养生功•5天训练营', '【250729期】•武当秘传太极养生功•5天训练营'
+          )
+        and cat = '太极'
+        and platform_name <> '太极APP'
+      )a
+;
+
+
+
+------------
