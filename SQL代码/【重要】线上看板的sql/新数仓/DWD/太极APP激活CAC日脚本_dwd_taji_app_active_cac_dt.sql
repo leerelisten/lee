@@ -376,40 +376,40 @@ SELECT platform
 FROM temp.taiji_app_active_click_relation_result;
 
 -- 计划激活消耗 CAC中间表
-DROP TABLE IF EXISTS temp.taiji_app_active_click_cac;
-CREATE TABLE IF NOT EXISTS temp.taiji_app_active_click_cac AS
-WITH plan_active AS (SELECT promotion_id
-                          , cdate
-                          , COUNT(1) AS palan_active_cnt
-                     FROM temp.taiji_app_active_click_final_result
-                     GROUP BY promotion_id
-                            , cdate)
-
-SELECT plan_active.cdate
-     , plan_active.promotion_id
-     , a.row_cost_id                                                         AS cost_id
-     , a.cost
-     , a.cost_real
-     , plan_active.palan_active_cnt
-     , IF(palan_active_cnt = 0, 0, NVL(a.cost_real, 0) / palan_active_cnt) AS real_active_cac
-FROM plan_active
-         LEFT JOIN (SELECT d_date
-                         , platform
-                         , pos
-                         , ad_department
-                         , name
-                         , advertiser_name
-                         , cost_id
-                         , row_cost_id -- 原始账号ID
-                         , ad_id
-                         , type
-                         , cost
-                         , cost_real
-                    FROM da.da_course_daily_cost_by_adid
-                    WHERE dt = '${datebuf}'
-                    ) a
-                   ON a.ad_id = plan_active.promotion_id
-                        AND a.d_date = plan_active.cdate;
+-- DROP TABLE IF EXISTS temp.taiji_app_active_click_cac;
+-- CREATE TABLE IF NOT EXISTS temp.taiji_app_active_click_cac AS
+-- WITH plan_active AS (SELECT promotion_id
+--                           , cdate
+--                           , COUNT(1) AS palan_active_cnt
+--                      FROM temp.taiji_app_active_click_final_result
+--                      GROUP BY promotion_id
+--                             , cdate)
+--
+-- SELECT plan_active.cdate
+--      , plan_active.promotion_id
+--      , a.row_cost_id                                                         AS cost_id
+--      , a.cost
+--      , a.cost_real
+--      , plan_active.palan_active_cnt
+--      , IF(palan_active_cnt = 0, 0, NVL(a.cost_real, 0) / palan_active_cnt) AS real_active_cac
+-- FROM plan_active
+--          LEFT JOIN (SELECT d_date
+--                          , platform
+--                          , pos
+--                          , ad_department
+--                          , name
+--                          , advertiser_name
+--                          , cost_id
+--                          , row_cost_id -- 原始账号ID
+--                          , ad_id
+--                          , type
+--                          , cost
+--                          , cost_real
+--                     FROM da.da_course_daily_cost_by_adid
+--                     WHERE dt = '${datebuf}'
+--                     ) a
+--                    ON a.ad_id = plan_active.promotion_id
+--                         AND a.d_date = plan_active.cdate;
 
 
 DROP TABLE IF EXISTS temp.taiji_app_active_click_final_day;
@@ -419,22 +419,22 @@ SELECT platform
      , qudao
      , callback
      , parse_callback
-     , b.cost_id
+     --, b.cost_id
      , a.promotion_id
      , a.material_id
-     , b.cost
-     , b.cost_real
-     , b.palan_active_cnt
-     , b.real_active_cac
+     --, b.cost
+     --, b.cost_real
+     --, b.palan_active_cnt
+     --, b.real_active_cac
      , click_time
      , a.cdate
      , created_at
      , updated_at
      , 0 AS is_used -- 重新计算的激活CAC数据,更新为未被领用
 FROM temp.taiji_app_active_click_final_result a
-         LEFT JOIN temp.taiji_app_active_click_cac b
-                   ON a.promotion_id = b.promotion_id
-                       AND a.cdate = b.cdate
+--          LEFT JOIN temp.taiji_app_active_click_cac b
+--                    ON a.promotion_id = b.promotion_id
+--                        AND a.cdate = b.cdate
 ;
 
 -- 获取最新分区的激活CAC的原始数据,插入到当前计算日期 datebuf分区当中
@@ -467,13 +467,18 @@ SELECT NVL(final_data.platform, latest_data.platform)                 AS platfor
      , NVL(final_data.qudao, `qudao   `)                              AS qudao
      , NVL(final_data.callback, latest_data.callback)                 AS callback
      , NVL(final_data.parse_callback, latest_data.parse_callback)     AS parse_callback
-     , NVL(final_data.cost_id, latest_data.cost_id)                   AS cost_id
+     , NULL                                                           AS cost_Id
+     --, NVL(final_data.cost_id, latest_data.cost_id)                   AS cost_id
      , NVL(final_data.promotion_id, latest_data.promotion_id)         AS promotion_id
      , NVL(final_data.material_id, latest_data.material_id)           AS material_id
-     , NVL(final_data.cost, latest_data.cost)                         AS cost
-     , NVL(final_data.cost_real, latest_data.cost_real)               AS cost_real
-     , NVL(final_data.palan_active_cnt, latest_data.palan_active_cnt) AS palan_active_cnt
-     , NVL(final_data.real_active_cac, latest_data.real_active_cac)   AS real_active_cac
+     , NULL                                                           AS cost
+     , NULL                                                           AS cost_real
+     , NULL                                                           AS palan_active_cnt
+     , NULL                                                           AS real_active_cac
+--      , NVL(final_data.cost, latest_data.cost)                         AS cost
+--      , NVL(final_data.cost_real, latest_data.cost_real)               AS cost_real
+--      , NVL(final_data.palan_active_cnt, latest_data.palan_active_cnt) AS palan_active_cnt
+--      , NVL(final_data.real_active_cac, latest_data.real_active_cac)   AS real_active_cac
      , NVL(final_data.click_time, latest_data.click_time)             AS click_time
      , NVL(final_data.cdate, latest_data.cdate)                       AS cdate
      , NVL(final_data.created_at, latest_data.created_at)             AS created_at
