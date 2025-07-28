@@ -59,7 +59,7 @@ TBLPROPERTIES (
   'transient_lastDdlTime'='1747033315');
 
 -- 执行定板插入语句
-INSERT INTO ods.ods_xiaoe_order_dt PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE ods.ods_xiaoe_order_dt PARTITION (dt = '${datebuf}')
 SELECT id,
        xe_id,
        user_id,
