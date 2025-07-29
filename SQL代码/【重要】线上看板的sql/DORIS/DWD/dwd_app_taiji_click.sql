@@ -61,6 +61,7 @@ FROM mysql_cpa.cpa.ocpc_taiji_feedback
 where oaid_md5 <> '' and oaid_md5 is not null
 and created_at >= curdate()
 ;
+set exec_mem_limit=8G;
 -- 插入昨天的点击数据
 INSERT  INTO dwd.dwd_app_taiji_click ( oaid_md5, idfa_md5, from_platform, contents, parse_callback, promotionid, material_id, created_at, dt)
 select
