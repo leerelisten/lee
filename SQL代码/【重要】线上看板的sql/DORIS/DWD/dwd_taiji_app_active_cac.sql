@@ -188,7 +188,7 @@ SELECT
     ,material_id
     ,created_at
 FROM dwd.dwd_app_taiji_click
-WHERE dt >=DATE_SUB(curdate(),interval 5  DAY) -- 卡最近 5 天的点击记录 不然数据量有点大
+WHERE dt >=DATE_SUB(curdate(),interval 4  DAY) -- 卡最近 4 天的点击记录 不然数据量有点大
 ;
 
 -- 能关联的直接关联 toutiao huawei kuaishou baidu汇总一个表
