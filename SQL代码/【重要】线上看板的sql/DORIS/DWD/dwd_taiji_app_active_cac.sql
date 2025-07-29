@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_taiji_app_active_cac
     COMMENT '太极APP激活_计划CAC'
 ;
 
-set exec_mem_limit=12G;
+set exec_mem_limit=16G;
 -- 先排除oaid_md5 为空的情况,然后暂时排除oaid_md5或者 andriod_md5 为空的 不唯一的情况
 DROP TABLE IF EXISTS tmp.base_data_taiji_app;
 CREATE TABLE IF NOT EXISTS tmp.base_data_taiji_app AS
