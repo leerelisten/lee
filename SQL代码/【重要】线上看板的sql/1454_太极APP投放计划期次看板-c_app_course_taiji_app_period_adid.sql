@@ -553,7 +553,7 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , is_abroad
           , goods_name
           , CASE GROUPING__ID
-                WHEN 96 THEN '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活账户x激活计划' -- Binary: 000000110000
+                WHEN 96 THEN '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划' -- Binary: 000000110000
                 WHEN 0   THEN '2_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划xh5_idx归属人' -- Binary: 000000000000
             END                                                        AS grouptype
           , NVL(cat, 'ALL-汇总')                                        AS h5_cat               --20241125新增品类
