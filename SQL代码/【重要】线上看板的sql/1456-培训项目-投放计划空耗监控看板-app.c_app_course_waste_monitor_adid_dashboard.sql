@@ -350,9 +350,11 @@ from result_v1 a
            , emails
       FROM dws.dws_report_permission_day
       WHERE dt = '${datebuf}'
-        AND report_id = '1450') pm
+        AND report_id = '1456') pm
      ON  (pm.cat = '全部' OR a.cat = pm.cat)
          AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
+         AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
+                       AND (pm.pos = '全部' OR a.pos = pm.pos)
 GROUP BY
     a.d_date
        ,a.date_month
