@@ -1,3 +1,4 @@
+-- Active: 1753167484944@@10.42.165.119@9030@dws
 -- 需求说明：https://wiki.tangdou.com/pages/viewpage.action?pageId=25178602
 -- 需要 以例子为主键，关联销售属性“集团部门，集团员工，专栏（商品名），用户类型，有无手机号”
 -- 新增统计指标 ：
@@ -10,21 +11,23 @@
 -- 回放率=每节课下课后15分钟后至下一节课开课前1小时观看回放用户数/例子数 -- 需要查看
 -- 需要根据需要再调整输出字段
 
+USE dws;
+CREATE TABLE  IF NOT EXISTS dws_crm_sales_assign_order_detail_day (
+    `place_order_id` bigint NULL COMMENT 'place_order_id',
+    `member_id` bigint NULL COMMENT 'member_id',
+    `special_id` text NULL COMMENT '期次ID',
+    `is_assign_order` int NULL DEFAULT '0' COMMENT '是否派单,1:是派单,0:不是派单',
+    `etl_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP comment '计算时间'
+) ENGINE = OLAP 
+DUPLICATE KEY (`place_order_id`, `member_id`) 
+COMMENT '集团销售数据统计-派单-天数据'
+;
 
-CREATE TABLE IF NOT EXISTS dws.dws_crm_sales_assign_order_detail
-(
-    place_order_id                  int COMMENT 'place_order_id',
-    member_id                       int COMMENT '用户ID',
-    special_id                      STRING COMMENT '专栏id',
-    is_assign_order int  COMMENT '是否派单,1:是派单,0:不是派单',
-    etl_time                      STRING COMMENT 'etl_time'
-) COMMENT '集团销售数据统计-派单,每天从Campion_user表中取created_at在30天内的的数据，用于同步到mysql，不存历史数据'
-    STORED AS orcfile;
 
-
+USE dws;
 insert
     overwrite
-table dws.dws_crm_sales_assign_order_detail 
+table dws_crm_sales_assign_order_detail_day 
 select
     place_order_id,
     member_id,
@@ -37,10 +40,9 @@ select
         and is_sales_assign_order = 1 then 1
         else 0
     end as is_assign_order -- 是否派单
-    ,'${datebuf}' as etl_time
-from dws.dws_sale_camping_user_day
+    ,from_unixtime(unix_timestamp(etl_time,"yyyy-MM-dd"),'yyyy-MM-dd HH:mm:ss') as etl_time 
+from wuhan_hive.dws.dws_sale_camping_user_day
 where
     dt = '${datebuf}'
 and date(created_at) >= date_sub('${datebuf}',30)
 ;
-
