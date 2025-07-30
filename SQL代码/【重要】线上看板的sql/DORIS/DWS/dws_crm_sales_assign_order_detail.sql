@@ -13,8 +13,8 @@
 -- 创建类似天 camping_user的表，只保留需要的字段，关联需要的表
 
 
-
-CREATE TABLE  IF NOT EXISTS dws.dws_crm_sales_assign_order_detail (
+USE dws;
+CREATE TABLE  IF NOT EXISTS dws_crm_sales_assign_order_detail (
     `place_order_id` bigint NULL COMMENT 'place_order_id',
     `member_id` bigint NULL COMMENT 'member_id',
     `special_id` text NULL COMMENT '期次ID',
