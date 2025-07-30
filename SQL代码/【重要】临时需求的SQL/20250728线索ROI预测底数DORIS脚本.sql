@@ -8,7 +8,7 @@ CREATE  TABLE tmp.cost_xiansuo AS
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
      FROM wuhan_hive.da.da_course_daily_cost_by_adid
-     WHERE dt = '2025-07-27'
+     WHERE dt = '2025-07-29'
      GROUP BY cost_id
             , ad_id
             , d_date);
@@ -61,7 +61,7 @@ CREATE  TABLE tmp.users_xiansuo AS -- 20240914 本地推直播:直播一组,腾�
           , a.is_abroad
 
      FROM wuhan_hive.dws.dws_sale_camping_user_day a
-     WHERE a.dt = '2025-07-27'
+     WHERE a.dt = '2025-07-29'
        AND  STR_TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2)), '%Y-%m-%d') >= '2024-05-01'
 
@@ -79,7 +79,7 @@ CREATE  TABLE tmp.user_num_xiansuo AS
           , d_date
           , COUNT(*) num
      FROM tmp.users_xiansuo
-     WHERE dt = '2025-07-27'
+     WHERE dt = '2025-07-29'
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
@@ -205,14 +205,14 @@ from (select
            , 0 as pay_num
            , 0 as pay_sum
       from wuhan_hive.dw.dws_xt_user
-      where dt = '2025-07-28'
+      where dt = '2025-07-30'
       ) a
 left join
     (
 select SUBSTRING(ad_id,4)as ad_id
       , max(cac)             as cac
  from wuhan_hive.dwd.dwd_daily_cac_plan
- where dt = '2025-07-28'
+ where dt = '2025-07-30'
  group by SUBSTRING(ad_id,4)
 
     )b
@@ -271,7 +271,7 @@ CREATE  TABLE tmp.mid_xiansuo AS
 
 drop table if exists tmp.c_app_course_period_adid_dashboard_temp_0728;
 CREATE TABLE tmp.c_app_course_period_adid_dashboard_temp_0728          AS
-    (SELECT '2025-07-28'                                                AS d_date
+    (SELECT '2025-07-30'                                                AS d_date
           , goods_name
           , NVL(cat, 'ALL-汇总')                                        AS cat               -- 20241125新增品类
           , NVL(ad_department, 'ALL-汇总')                              AS ad_department
