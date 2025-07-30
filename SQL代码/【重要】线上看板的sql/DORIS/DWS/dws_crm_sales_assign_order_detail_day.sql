@@ -25,8 +25,9 @@ COMMENT '集团销售数据统计-派单-天数据'
 
 
 USE dws;
+TRUNCATE TABLE dws_crm_sales_assign_order_detail;
 insert
-    overwrite
+    into
 table dws_crm_sales_assign_order_detail_day 
 select
     place_order_id,
@@ -40,7 +41,7 @@ select
         and is_sales_assign_order = 1 then 1
         else 0
     end as is_assign_order -- 是否派单
-    ,from_unixtime(unix_timestamp(etl_time,"yyyy-MM-dd"),'yyyy-MM-dd HH:mm:ss') as etl_time 
+    ,from_unixtime(unix_timestamp(date(created_at),"yyyy-MM-dd"),'yyyy-MM-dd HH:mm:ss') as etl_time 
 from wuhan_hive.dws.dws_sale_camping_user_day
 where
     dt = '${datebuf}'
