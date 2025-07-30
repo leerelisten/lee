@@ -229,15 +229,6 @@ SELECT platform,
        parse_callback,
        created_at,
        updated_at
-FROM tmp.taiji_app_baidu_active_parse
-UNION ALL
-SELECT platform,
-       oaid_md5,
-       qudao,
-       callback,
-       parse_callback,
-       created_at,
-       updated_at
 FROM tmp.taiji_app_vivo_active_parse
 ;
 
@@ -266,8 +257,8 @@ FROM tmp.taiji_app_oppo_active_parse
 
 -- 尝试直接关联点击表
 --
-DROP TABLE IF EXISTS tmp.click_relation_mid;
-CREATE TABLE IF NOT EXISTS tmp.click_relation_mid
+DROP TABLE IF EXISTS tmp.click_relation_mid_1;
+CREATE TABLE IF NOT EXISTS tmp.click_relation_mid_1
 AS          SELECT  oaid_md5
                    ,MAX(idfa_md5)      AS idfa_md5
                    ,MAX(from_platform) AS from_platform
@@ -277,7 +268,23 @@ AS          SELECT  oaid_md5
                    ,MAX(material_id)   AS material_id
                    ,MAX(created_at)    AS created_at
           FROM tmp.taiji_app_device_click
-         WHERE from_platform RLIKE 'toutiao|kuaishou|huawei|baidu|vivo'
+         WHERE from_platform RLIKE 'toutiao|kuaishou|huawei|vivo'
+         GROUP BY oaid_md5
+                , parse_callback;
+
+
+DROP TABLE IF EXISTS tmp.click_relation_mid_2;
+CREATE TABLE IF NOT EXISTS tmp.click_relation_mid_2
+AS          SELECT  oaid_md5
+                   ,MAX(idfa_md5)      AS idfa_md5
+                   ,MAX(from_platform) AS from_platform
+                   ,MAX(contents)      AS contents
+                   ,parse_callback
+                   ,MAX(promotionid)   AS promotionid
+                   ,MAX(material_id)   AS material_id
+                   ,MAX(created_at)    AS created_at
+          FROM tmp.taiji_app_device_click
+         WHERE from_platform RLIKE 'baidu'
          GROUP BY oaid_md5
                 , parse_callback;
 
@@ -289,14 +296,29 @@ SELECT a.platform
      , a.qudao
      , a.callback
      , a.parse_callback
-     , mid.promotionid   AS promotion_id
-     , mid.created_at    AS click_time
-     , mid.material_id   AS material_id
+     , mid1.promotionid   AS promotion_id
+     , mid1.created_at    AS click_time
+     , mid1.material_id   AS material_id
      , a.created_at
      , a.updated_at
 FROM tmp.taiji_app_active_click_relation a
-    LEFT JOIN tmp.click_relation_mid mid
-        ON (a.oaid_md5 = mid.oaid_md5 AND mid.parse_callback RLIKE CONCAT( a.parse_callback))
+    LEFT JOIN tmp.click_relation_mid_1 mid1
+        ON a.oaid_md5 = mid1.oaid_md5 AND mid1.parse_callback = a.parse_callback
+UNION ALL
+SELECT   a.platform
+       , a.oaid_md5
+       , a.qudao
+       , a.callback
+       , a.parse_callback
+       , mid2.promotionid   AS promotion_id
+       , mid2.created_at    AS click_time
+       , mid2.material_id   AS material_id
+       , a.created_at
+       , a.updated_at
+FROM tmp.taiji_app_baidu_active_parse a
+LEFT JOIN tmp.click_relation_mid_2 mid2
+ON a.oaid_md5 = mid2.oaid_md5 AND mid2.parse_callback  RLIKE a.parse_callback
+
 ;
 
 -- 检查是否发散 左表数据 250711
