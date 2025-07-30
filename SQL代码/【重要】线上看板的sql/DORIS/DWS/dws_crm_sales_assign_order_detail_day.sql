@@ -25,9 +25,9 @@ COMMENT '集团销售数据统计-派单-天数据'
 
 
 USE dws;
-TRUNCATE TABLE dws_crm_sales_assign_order_detail;
+TRUNCATE TABLE dws_crm_sales_assign_order_detail_day;
 insert
-    into
+    overwrite
 table dws_crm_sales_assign_order_detail_day 
 select
     place_order_id,
@@ -47,3 +47,4 @@ where
     dt = '${datebuf}'
 and date(created_at) >= date_sub('${datebuf}',30)
 ;
+
