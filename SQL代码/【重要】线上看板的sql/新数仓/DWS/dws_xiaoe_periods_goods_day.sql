@@ -56,7 +56,7 @@ SELECT t1.xe_id
 FROM (SELECT *
       FROM ods.ods_xiaoe_special
       WHERE goods_name NOT RLIKE '测试|定金|占座|老学员|回放|会员专享|内部'
-        AND goods_name RLIKE '正位塑形瑜伽|柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|通经活络•道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
+      --  AND goods_name RLIKE '正位塑形瑜伽|柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
         AND is_deleted = 0
         -- 2025.5.23 跟贾雷霆沟通，使用螳螂课堂ID匹配螳螂创建的课程
         AND (price_high > 19900 OR xe_id RLIKE '81136')
@@ -68,7 +68,7 @@ FROM (SELECT *
            ods.ods_xiaoe_class b
            ON a.xe_id = b.resource_id
       WHERE b.type IN (112, 113)
-      UNION ALL
+      UNION
 --20250423添加女儿情 中国舞
       SELECT a.*
       FROM ods.ods_xiaoe_special a
@@ -78,7 +78,7 @@ FROM (SELECT *
       WHERE a.goods_name RLIKE '中国舞'
         AND a.is_deleted = 0
         AND a.price_high > 19900) t1
-         LEFT JOIN
+          JOIN
      (SELECT id
            , xe_app_id
            , creator_id
@@ -87,10 +87,10 @@ FROM (SELECT *
            , created_at
            , updated_at
            , type
-      FROM ods.ods_xiaoe_class --班级表
+      FROM ods.ods_xiaoe_class a  --班级表
      ) t2
      ON t1.xe_id = t2.resource_id
-         LEFT JOIN
+          JOIN
      (
 --              商品类型表
          SELECT id
