@@ -1,4 +1,4 @@
--- Active: 1753167484944@@10.42.165.119@9030@dws
+
 -- 需求说明：https://wiki.tangdou.com/pages/viewpage.action?pageId=25178602
 -- 需要 以例子为主键，关联销售属性“集团部门，集团员工，专栏（商品名），用户类型，有无手机号”
 -- 新增统计指标 ：
@@ -14,7 +14,7 @@
 
 
 
-CREATE TABLE  IF NOT EXISTS `dws.dws_crm_sales_assign_order_detail` (
+CREATE TABLE  IF NOT EXISTS dws.dws_crm_sales_assign_order_detail (
     `place_order_id` bigint NULL COMMENT 'place_order_id',
     `member_id` bigint NULL COMMENT 'member_id',
     `special_id` text NULL COMMENT '期次ID',
@@ -28,7 +28,7 @@ COMMENT '集团销售数据统计-派单'
 
 
 USE dws;
-TRUNCATE TABLE dws.dws_crm_sales_assign_order_detail;
+TRUNCATE TABLE dws_crm_sales_assign_order_detail;
 
 with  t_dim_ai_version_config as (
     SELECT key_json,item
