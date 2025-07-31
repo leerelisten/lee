@@ -69,8 +69,6 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
-SET hive.execution.engine = tez;
-
 
 CREATE TEMPORARY TABLE tmp1 AS (SELECT m.member_id
                                 FROM ods.ods_xiaoe_special_member_relation m
