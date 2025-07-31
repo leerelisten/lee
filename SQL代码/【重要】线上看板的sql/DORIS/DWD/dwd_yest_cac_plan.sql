@@ -1,5 +1,4 @@
 
-
 CREATE TABLE if not exists dwd.dwd_yest_cac_plan
 (
     d_date            string COMMENT '日期',
@@ -9,7 +8,7 @@ CREATE TABLE if not exists dwd.dwd_yest_cac_plan
     user_num          INT COMMENT '例子数(个)',
     cac               DECIMAL(10, 2) COMMENT 'cac',
     cac_weighted       DECIMAL(10, 2) COMMENT 'cac_加权',
-    ad_department     string COMMENT '账号_投放部门'
+    ad_department      INT COMMENT '账号_投放部门ID'
 ) COMMENT '日计划CAC'
 partitioned by (
     dt string comment '日期分区'
@@ -43,11 +42,11 @@ from (select *
                  , sum(user_num)      AS  user_num
             from app.c_app_course_daily_dashboard_waste_adid_monitor
             where dt = '${datebuf}'
-             --  and d_date >= '2025-07-01'
+              -- and d_date >= '2025-07-01'
               and cost_id not rlike '太极APP|视频号直播|千川直播'
             group by d_date, cost_id, ad_id) a
       where cost_id <> 'id_SUCCESS') aa
-where  d_date = '${datebuf}'
+ where  d_date = '${datebuf}'
 group by cost_id, ad_id,d_date
 ;
 
@@ -67,7 +66,7 @@ FROM (
         AND sales_id > 0
         -- and to_date(created_at) >= '2024-07-01'
         -- AND d_date >= '2025-07-01'
-        AND d_date = '${datebuf}'
+         AND d_date = '${datebuf}'
       group by d_date
       ) T
 GROUP BY d_date
@@ -91,8 +90,8 @@ FROM (SELECT d_date                                  -- 投放日期
            , MAX(ad_department)   AS ad_department   -- 投放部门
       FROM da.da_course_daily_cost_by_adid
       WHERE dt = '${datebuf}'                  -- 20240821改为单pt记录所有数据
-        --AND d_date >= '2025-07-01' -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
-        AND d_date = '${datebuf}'
+       -- AND d_date >= '2025-07-01' -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
+         AND d_date = '${datebuf}'
         AND cost_id RLIKE '太极APP'        --  注销存在没有强转的账号
       GROUP BY d_date
              , cost_id
@@ -118,7 +117,7 @@ where dt = '${datebuf}'
   and ad_id <> ''
   and cost_id2 <> '99999'
   and cost_id2 is not null
- --  and d_date >= '2025-07-01'
+  -- and d_date >= '2025-07-01'
   and d_date = '${datebuf}'
 GROUP BY cost_id2
        , ad_id
@@ -153,7 +152,7 @@ SELECT   t1.d_date
        , t1.user_num
        , t1.cac
        , t1.cac_weighted
-       , nvl(t2.ad_department,t1.ad_department) AS ad_department
+       , t2.ad_department AS ad_department
        , t1.dt
 FROM (
 select
@@ -178,25 +177,26 @@ select   d_date
        , ad_department
        , d_date AS dt
 FROM result_base ) t1
-    LEFT JOIN
-               (SELECT ad_department                                                       -- 25.03.11 新增投放部门
-                     , cost_id                                                             -- 账户id
-                     , d_cat                                                               -- 品类
-                     , d_platform                                                          -- 渠道
-                     , price                                                               -- 价格
-                     , collect_phone_type                                                  -- 手机手机号类型
-                     , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
-                     , d_linktype                                          AS link_type_v2
-                     , d_pos                                                               -- 版位
-                     , open_agent                                                          -- 开户代理
-                     , operation_agent                                                     -- 运营代理
-                     , material_agent                                                      -- 素材代理
-                     , ad_method                                                           -- 自投/代投
-                     , full_version_name                                                   -- 完整名称
-                     , start_date
-                     , end_date
-                FROM dim.dim_place_costname_zip
-                WHERE cost_id <> '') t2
-               ON t1.cost_id = t2.cost_id AND t1.d_date BETWEEN t2.start_date AND t2.end_date
+    LEFT JOIN (select *
+               FROM (SELECT ad_department                                                       -- 25.03.11 新增投放部门
+                          , cost_id                                                             -- 账户id
+                          , d_cat                                                               -- 品类
+                          , d_platform                                                          -- 渠道
+                          , price                                                               -- 价格
+                          , collect_phone_type                                                  -- 手机手机号类型
+                          , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
+                          , d_linktype                                          AS link_type_v2
+                          , d_pos                                                               -- 版位
+                          , open_agent                                                          -- 开户代理
+                          , operation_agent                                                     -- 运营代理
+                          , material_agent                                                      -- 素材代理
+                          , ad_method                                                           -- 自投/代投
+                          , full_version_name                                                   -- 完整名称
+                          ,row_number() over (partition by cost_id order by id desc) AS rn
+                     FROM ods.ods_dim_place_costname_dt
+                     WHERE cost_id <> ''
+                       AND dt = '${datebuf}') tmp
+               WHERE rn = 1) t2
+               ON t1.cost_id = concat('id_',t2.cost_id)
 ;
 
