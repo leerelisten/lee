@@ -85,7 +85,7 @@ SELECT
     ,REGEXP_REPLACE(sales_name_2,'（新）','') as sales_name_2
      ,concat(SUBSTR(order_period_name, 4, 5),REGEXP_REPLACE(sales_name_2,'（新）','')) as goods_period_sales_name
 from  dwd.dwd_edu_service_payment_orders
-where   substr(pay_time,1,10) between '2025-05-10'  and '2025-06-30'
+where   substr(pay_time,1,10) between '2025-06-05'  and '2025-07-31'
   and  goods_name rlike '炼气营|养正营'
   and  goods_name not rlike '测试|会员'
 ;
@@ -111,7 +111,9 @@ where period_sales  <> '期次销售'
 --处理过程数据 到支付日期比较3月31日 AK列
 DROP TABLE IF EXISTS process_data;
 CREATE TEMPORARY TABLE process_data AS
-SELECT a.order_period_name
+SELECT
+
+     a.order_period_name
      , a.member_id
      , a.h5_id
      , a.user_id
@@ -149,14 +151,14 @@ SELECT a.order_period_name
           0)                                                            AS pay_date_compare_current_month   --支付时间比较本月
      , IF(d.teacher IS NOT NULL, 1, 0)                                  AS is_current_month_teacher         --是否当月班主任
      , IF(e.teacher IS NOT NULL, 1, 0)                                  AS is_before_month_teacher          --班主任是否上个月统计过
-     , IF(SUBSTR(a.pay_time, 1, 10) > '2025-05-31', 1, 0)               AS pay_date_compare                 --支付日期和上月底做比较  注：每个月需调整
+     , IF(SUBSTR(a.pay_time, 1, 10) > '2025-06-30', 1, 0)               AS pay_date_compare                 --支付日期和上月底做比较  注：每个月需调整
      , IF(c.period_sales IS NOT NULL, c.department, nvl(h.department,0))                  AS department_comment               --部门备注
 FROM base_data a
          LEFT JOIN (
     --本月统计周期最大期次
     SELECT MAX(goods_period) AS goods_period
     FROM teacher_schedule_dim
-    WHERE performance_month = '2025-06' --本月 注：每个月需调整
+    WHERE performance_month = '2025-07' --本月 注：每个月需调整
 
 ) b ON 1 = 1
          LEFT JOIN
@@ -164,7 +166,7 @@ FROM base_data a
          (
              SELECT *
              FROM teacher_schedule_dim
-             WHERE performance_month = '2025-06' --本月 注：每个月需调整
+             WHERE performance_month = '2025-07' --本月 注：每个月需调整
          ) c
      ON a.goods_period_sales_name = c.period_sales
          LEFT JOIN
@@ -172,7 +174,7 @@ FROM base_data a
          (
              SELECT *
              FROM teacher_schedule_dim
-             WHERE performance_month = '2025-06' --本月 注：每个月需调整
+             WHERE performance_month = '2025-07' --本月 注：每个月需调整
          ) d
      ON a.sales_name_2 = d.teacher
          --班主任是否上个月统计过
@@ -180,7 +182,7 @@ FROM base_data a
      (
          SELECT *
          FROM teacher_schedule_dim
-         WHERE performance_month = '2025-05' --上个月 注：每个月需调整
+         WHERE performance_month = '2025-06' --上个月 注：每个月需调整
      ) e
      ON a.sales_name_2 = e.teacher
 left join
@@ -195,7 +197,7 @@ left join
 ;
 
 --数据插入底表
-INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_pay_order PARTITION (date_month = '2025-06')
+INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_pay_order PARTITION (date_month = '2025-07')
 SELECT
        DISTINCT
        order_period_name
