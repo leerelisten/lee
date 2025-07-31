@@ -54,7 +54,7 @@ FROM (SELECT d_date                                  -- 投放日期
 --     and dt >= '2024-07-06'
         AND d_date <= date_sub('${datebuf}', 1)
         AND d_date >= date_sub('${datebuf}', 7) -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
-        AND cost_id RLIKE '太极APP'               -- 只保留太极APP的消耗数据
+        -- AND cost_id RLIKE '太极APP'               -- 只保留太极APP的消耗数据
       GROUP BY d_date
              , cost_id
              , row_cost_id
