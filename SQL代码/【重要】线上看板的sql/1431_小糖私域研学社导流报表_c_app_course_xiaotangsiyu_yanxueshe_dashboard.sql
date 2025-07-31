@@ -32,7 +32,7 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
-SET hive.execution.engine = tez;
+-- SET hive.execution.engine = tez;
 
 WITH user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态

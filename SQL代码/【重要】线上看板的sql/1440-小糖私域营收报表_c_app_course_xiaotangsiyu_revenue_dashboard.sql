@@ -29,7 +29,7 @@ SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
 SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
-SET hive.execution.engine = tez;
+-- SET hive.execution.engine = tez;
 DROP TABLE pay_data;
 CREATE TEMPORARY TABLE pay_data AS
 WITH user_info AS

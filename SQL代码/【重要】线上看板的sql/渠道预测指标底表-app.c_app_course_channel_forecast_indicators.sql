@@ -67,7 +67,7 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
-SET hive.execution.engine = tez;
+-- SET hive.execution.engine = tez;
 WITH tmp1 AS (SELECT m.member_id
               FROM ods.ods_xiaoe_special_member_relation m
                        LEFT JOIN ods.ods_xiaoe_special xs
