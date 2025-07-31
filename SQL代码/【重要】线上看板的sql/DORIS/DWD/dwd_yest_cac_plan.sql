@@ -8,7 +8,8 @@ CREATE TABLE if not exists dwd.dwd_yest_cac_plan
     cost_real         DECIMAL(10, 2) COMMENT '实际消耗(元)',
     user_num          INT COMMENT '例子数(个)',
     cac               DECIMAL(10, 2) COMMENT 'cac',
-    cac_weighted       DECIMAL(10, 2) COMMENT 'cac_加权'
+    cac_weighted       DECIMAL(10, 2) COMMENT 'cac_加权',
+    ad_department     string COMMENT '账号_投放部门'
 ) COMMENT '日计划CAC'
 partitioned by (
     dt string comment '日期分区'
@@ -23,12 +24,13 @@ partitioned by (
 drop table if exists flag_data;
 create temporary table flag_data as
 select
-      d_date
+       d_date
+     , max(ad_department)   AS ad_department
      , cost_id
      , ad_id
-     , sum(cost_real) as                      cost_real
-     , sum(user_num)  as                      user_num
-     , nvl(sum(cost_real) / sum(user_num), 0) cac
+     , sum(cost_real)                              AS cost_real
+     , sum(user_num)                               AS user_num
+     , nvl(sum(cost_real) / sum(user_num), 0)      AS cac
 from (select *
            , if(cost_real > 0 and user_num = 0, 1, 0) as if_waste  --是否空耗
            , if(cost_real = 0 and user_num = 0, 1, 0) as if_paichu --是否需要排除
@@ -36,15 +38,16 @@ from (select *
       from (select d_date
                  , cost_id
                  , ad_id
-                 , sum(cost_real) as cost_real
-                 , sum(user_num)  as user_num
+                 , max(ad_department) AS  ad_department
+                 , sum(cost_real)     AS  cost_real
+                 , sum(user_num)      AS  user_num
             from app.c_app_course_daily_dashboard_waste_adid_monitor
             where dt = '${datebuf}'
-             -- and d_date >= '2025-07-01'
+             --  and d_date >= '2025-07-01'
               and cost_id not rlike '太极APP|视频号直播|千川直播'
             group by d_date, cost_id, ad_id) a
       where cost_id <> 'id_SUCCESS') aa
- where  d_date = '${datebuf}'
+where  d_date = '${datebuf}'
 group by cost_id, ad_id,d_date
 ;
 
@@ -63,7 +66,7 @@ FROM (
         AND trade_state IN ('SUCCESS', 'PREPARE')
         AND sales_id > 0
         -- and to_date(created_at) >= '2024-07-01'
-       --  AND d_date >= '2025-07-01'
+        -- AND d_date >= '2025-07-01'
         AND d_date = '${datebuf}'
       group by d_date
       ) T
@@ -77,18 +80,20 @@ select
        d_date
      , row_cost_id
      , ad_id
-     , sum(cost_real) as cost_real
-     , sum(cost)      AS cost
+     , sum(cost_real)       AS cost_real
+     , sum(cost)            AS cost
+     , MAX(ad_department)   AS ad_department   -- 投放部门
 FROM (SELECT d_date                                  -- 投放日期
            , row_cost_id                             -- 原始账户id
            , ad_id                                   -- 计划id
            , MAX(cost)            AS cost            -- 账面消耗
            , MAX(cost_real)       AS cost_real       -- 实际消耗
+           , MAX(ad_department)   AS ad_department   -- 投放部门
       FROM da.da_course_daily_cost_by_adid
       WHERE dt = '${datebuf}'                  -- 20240821改为单pt记录所有数据
-       --  AND d_date >= '2025-07-01' -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
+        --AND d_date >= '2025-07-01' -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
         AND d_date = '${datebuf}'
-        AND cost_id RLIKE '太极APP'               -- 只保留太极APP的消耗数据
+        AND cost_id RLIKE '太极APP'        --  注销存在没有强转的账号
       GROUP BY d_date
              , cost_id
              , row_cost_id
@@ -113,7 +118,7 @@ where dt = '${datebuf}'
   and ad_id <> ''
   and cost_id2 <> '99999'
   and cost_id2 is not null
-  -- and d_date >= '2025-07-01'
+ --  and d_date >= '2025-07-01'
   and d_date = '${datebuf}'
 GROUP BY cost_id2
        , ad_id
@@ -123,6 +128,7 @@ drop table result_base;
 create temporary table result_base AS
 select a.d_date
      , a.row_cost_id
+     , a.ad_department
      , a.ad_id
      , a.cost_real
      , NVL(b.cnt,0)                               AS user_num
@@ -140,6 +146,16 @@ FROM cost_api a
 
 set hive.exec.dynamic.partition.mode=nonstrict;
 insert overwrite table  dwd.dwd_yest_cac_plan partition (dt)
+SELECT   t1.d_date
+       , t1.cost_id
+       , t1.ad_id
+       , t1.cost_real
+       , t1.user_num
+       , t1.cac
+       , t1.cac_weighted
+       , nvl(t2.ad_department,t1.ad_department) AS ad_department
+       , t1.dt
+FROM (
 select
       d_date
     , cost_id
@@ -148,6 +164,7 @@ select
     , user_num
     , cac
     , cac         AS cac_weighted
+    , ad_department
     , d_date      AS dt
 from flag_data
 union all
@@ -158,7 +175,28 @@ select   d_date
        , user_num
        , cac
        , cac_weighted
+       , ad_department
        , d_date AS dt
-FROM result_base
+FROM result_base ) t1
+    LEFT JOIN
+               (SELECT ad_department                                                       -- 25.03.11 新增投放部门
+                     , cost_id                                                             -- 账户id
+                     , d_cat                                                               -- 品类
+                     , d_platform                                                          -- 渠道
+                     , price                                                               -- 价格
+                     , collect_phone_type                                                  -- 手机手机号类型
+                     , CONCAT(NVL(price, ''), NVL(collect_phone_type, '')) AS link_type_v1 -- 链路类型(旧)
+                     , d_linktype                                          AS link_type_v2
+                     , d_pos                                                               -- 版位
+                     , open_agent                                                          -- 开户代理
+                     , operation_agent                                                     -- 运营代理
+                     , material_agent                                                      -- 素材代理
+                     , ad_method                                                           -- 自投/代投
+                     , full_version_name                                                   -- 完整名称
+                     , start_date
+                     , end_date
+                FROM dim.dim_place_costname_zip
+                WHERE cost_id <> '') t2
+               ON t1.cost_id = t2.cost_id AND t1.d_date BETWEEN t2.start_date AND t2.end_date
 ;
 
