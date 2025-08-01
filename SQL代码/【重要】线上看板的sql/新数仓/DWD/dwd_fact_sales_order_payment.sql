@@ -62,10 +62,10 @@ SELECT
      ,link_adress
      ,pay_way
      ,should_pay_price
---      , case when price = '5980.0' then 1980 else price end as price
      , case when (price-refund_money) = 999 then 999
          when (price-refund_money) = 1980 then 1980
-          when price = '5980.0' then 1980 else price end as    price
+          when price = '5980.0' then 1980 else price end as    price2
+     ,price
      ,platform
      ,transaction_id
      ,out_order_id
@@ -166,14 +166,14 @@ SELECT DISTINCT t1.order_period_name
               , 1                                                                AS user_num
               , CASE
                   --额外处理逻辑
-                   WHEN t1.goods_name RLIKE '21天' AND t1.goods_name RLIKE '筑基'  and (t1.price/1980)>= 0.8 then 1
-                   when (t1.price/1980) = 1 then 1
-                    when (t1.price/999) = 1 then 0.5
+                   WHEN t1.goods_name RLIKE '21天' AND t1.goods_name RLIKE '筑基'  and (t1.price2/1980)>= 0.8 then 1
+                   when (t1.price2/1980) = 1 then 1
+                    when (t1.price2/999) = 1 then 0.5
                     WHEN t1.goods_name RLIKE '28天' AND t1.goods_name RLIKE '筑基' THEN 1
                     WHEN t1.goods_name RLIKE '21天' AND t1.goods_name RLIKE '筑基' THEN 0.5
 
                     END                AS order_cnt
-              , t1.price                                                            AS order_amount
+              , t1.price2                                                            AS order_amount
               , platform_section as pos --版位
 FROM (
          SELECT DISTINCT a.order_period_name
@@ -190,6 +190,7 @@ FROM (
                        , a.pay_way
                        , a.should_pay_price
                        , a.price
+                       , a.price2
                        , a.platform
                        , a.transaction_id
                        , a.out_order_id
