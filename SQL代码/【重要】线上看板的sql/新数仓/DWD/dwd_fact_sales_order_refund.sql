@@ -89,7 +89,7 @@ SELECT
      , concat(substr(order_period_name,4,5),REGEXP_REPLACE(sales_name_2,'（新）','')) as period_sales_name
      ,(price-refund_money) as gap
 from  dwd.dwd_edu_service_refund_orders
-where   substr(refund_created_at,1,10) between '2025-05-26'  and '2025-06-30'
+where   substr(refund_created_at,1,10) between '2025-06-25'  and '2025-07-30'
 and goods_name rlike '筑基'
   and goods_name not rlike '测试|同修|精修|海外共修|定金'
   and (order_period_name rlike '武当秘传太极养生功•5天训练营' or order_period_name is null  or order_period_name='')
@@ -124,7 +124,7 @@ from (select *
                           , operator_name --运营
                           , alter_sop_type
             from dim.dim_sales_performance_analysis --销售维表
-            where date_month = '2025-06' --每个月需调整
+            where date_month = '2025-07' --每个月需调整
            ) a) aa
 where rn =1
 ;
@@ -317,7 +317,7 @@ where rn =1
 ;
 
 
-insert overwrite table dwd.dwd_fact_sales_order_refund partition (date_month = '2025-06')
+insert overwrite table dwd.dwd_fact_sales_order_refund partition (date_month = '2025-07')
 select order_period_name
        ,member_id
        ,h5_id

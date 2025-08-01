@@ -100,8 +100,7 @@ from (SELECT
 
 drop table if exists result_v1;
 create temporary table result_v1 as
-select
-       goods_name
+select goods_name
      , a.goods_period
      , a.period_sales
      , a.flag
@@ -119,24 +118,25 @@ select
      --判断是否人工核算 每个月需业务提供
      , case
            when a.period_sales in (
-                                   '0615期张文轩', '0615期郭小辉', '0617期杜智敏', '0617期王慕宇', '0619期邓阳',
-                                   '0621期郑玲利', '0623期笪磊'
+                                   '0713期胡亚南', '0713期程思远', '0713期张俊杰', '0717期曹筱晨', '0717期张鑫',
+                                   '0717期胡亚南', '0719期胡亚南', '0721期邢玉磊', '0721期张鑫', '0723期邢玉磊',
+                                   '0723期张鑫','0709期贾海月'
                ) then 1
            else 0 end             as is_people      --是否人工核算
      --判断是否兼职 每个月需业务提供
      , case
            when a.user_group in (
-                                 '二部三区6组', '二部三区7组', '二部三区8组'
-               ) or a.sales_name in (
-                                   '宋晨曦', '杨晨晨', '师小佳'
-               ) then 1
+                                 '二部三区6组', '二部三区7组', '二部三区8组', '二部三区5组', '兼职1组', '兼职2组',
+                                 '兼职3组', '兼职4组'
+               )
+               then 1
            else 0 end             as is_part_time   --是否兼职
      , nvl(b.sop_type, 0)         as if_ai_type     --是否AI接量
      , nvl(b.sop_type, '无')      as alter_sop_type --sop调整后
      , if(user_num > 500, 1, 0)   as if_high_efficiency
 from (select *
       from process_data
-      where goods_period between '0526期' and '0623期' --当期要统计的期次
+      where goods_period between '0625期' and '0723期' --当期要统计的期次
      ) a
          left join
      (select period_sales
@@ -145,7 +145,7 @@ from (select *
            , operator_name
            , sop_type
       from dim.dim_sales_operations
-      where date_month = '202506') b
+      where date_month = '202507') b
      on a.period_sales = b.period_sales
 ;
 
@@ -183,7 +183,7 @@ from (select *
 
 
 
-insert overwrite table dim.dim_sales_performance_analysis partition (date_month = '2025-06')
+insert overwrite table dim.dim_sales_performance_analysis partition (date_month = '2025-07')
 select
         goods_name
        ,period_sales
