@@ -278,7 +278,7 @@ SELECT a.place_order_id
      , a.h5_owner_name
      , CASE
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（瑜伽）'
-           WHEN a.cat = '古典舞' AND pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（古典舞）'
+           WHEN a.cat in('古典舞','中国舞')  AND pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（古典舞）'
            WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯视频号直播付费流'
            ELSE a.pos END                                                            AS pos            --20250116 添加区分太极和瑜伽
      , a.price
@@ -363,7 +363,7 @@ SELECT a.place_order_id
                THEN '信息流三部-脸书（东南亚）下载'
            WHEN a.cat RLIKE '瑜伽|正位塑形瑜伽	' AND a.ad_department = '直播二部' AND a.pos = '腾讯视频号直播付费流'
                THEN '直播二组-视频号直播（瑜伽）'
-           WHEN a.cat = '古典舞' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
+           WHEN a.cat in('古典舞','中国舞') AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
                THEN '直播二组-视频号直播（古典舞）' --20250630增加古典舞
 
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
