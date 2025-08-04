@@ -3,7 +3,7 @@ DROP TABLE IF EXISTS tmp.effective_order;
 CREATE  TABLE tmp.effective_order AS
 SELECT *
 FROM mysql_tdlive.tdlive.xiaoe_order
-WHERE  STR_TO_DATE(pay_time, '%Y-%m-%d %H:%i:%s') <= '2025-07-30 15:00:00'
+WHERE  STR_TO_DATE(pay_time, '%Y-%m-%d %H:%i:%s') <= '2025-08-04 15:00:00'
   AND resource_type IN (8, 100008)
   AND order_state IN (1, 10, 11)
   AND xiaoe_order_type != '开放API导入订单'
@@ -94,7 +94,7 @@ CREATE TABLE tmp.cost_taiji_app AS
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
      FROM wuhan_hive.da.da_course_daily_cost_by_adid
-     WHERE dt = '2025-07-29'
+     WHERE dt = '2025-08-03'
      GROUP BY row_cost_id
             , ad_id
             , d_date);
@@ -135,7 +135,7 @@ CREATE  TABLE tmp.users_taiji_app AS -- 20240914 本地推直播:直播一组,�
      WHERE  STR_TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2)), '%Y-%m-%d') >= '2024-05-01'
        AND a.created_at >= '2024-05-01'
-       AND a.dt ='2025-07-29'
+       AND a.dt ='2025-08-03'
        AND (a.platform_name != '小糖私域' OR a.pos != '私域群活码') -- 20241113 剔除私域群活码
     );
 
@@ -297,7 +297,7 @@ from (select member_id
            , 0 as pay_num
            , 0 as pay_sum
       from dws.dws_taji_app_xt_user
-      where created_at >= '2025-07-30'
+      where created_at >= '2025-08-04'
       ) a
 left join
     (
@@ -309,7 +309,7 @@ select
 from
     wuhan_hive.dwd.dwd_daily_taiji_app_cac_plan
 where
-    dt = '2025-07-30'
+    dt = '2025-08-04'
 group by
     SUBSTRING_INDEX(SUBSTRING_INDEX(ad_id, '_', 2), '_', -1)
 
@@ -371,7 +371,7 @@ CREATE  TABLE tmp.mid_taiji_app AS
 
 DROP TABLE IF EXISTS tmp.c_app_course_period_taiji_app_adid_dashboard_250728;
 CREATE TABLE tmp.c_app_course_period_taiji_app_adid_dashboard_250728 AS
-    (SELECT '2025-07-30'                                                AS d_date
+    (SELECT '2025-08-04'                                                AS d_date
           , goods_name                                                  AS goods_name
           , NVL(cat, '未知')                                             AS h5_cat               -- 20241125新增品类
           , NVL(ad_department, '未知')                                   AS h5_ad_department
@@ -437,16 +437,7 @@ tmp.c_app_course_period_taiji_app_adid_dashboard_250728
 where  h5_cat = '太极'
 and goods_name in (
 
-      '【250713期】•武当秘传太极养生功•5天训练营'
-    , '【250715期】•武当秘传太极养生功•5天训练营'
-    , '【250717期】•武当秘传太极养生功•5天训练营'
-    , '【250719期】•武当秘传太极养生功•5天训练营'
-    , '【250721期】•武当秘传太极养生功•5天训练营'
-    , '【250723期】•武当秘传太极养生功•5天训练营'
-    , '【250725期】•武当秘传太极养生功•5天训练营'
-    , '【250727期】•武当秘传太极养生功•5天训练营'
-    , '【250729期】•武当秘传太极养生功•5天训练营'
-    , '【250731期】•武当秘传太极养生功•5天训练营'
+'【250731期】•武当秘传太极养生功•5天训练营'
     )
 and h5_ad_department IN ('信息流三部','信息流四部')
 and cost_id not in ('id_99999','id_');
