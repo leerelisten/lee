@@ -1,4 +1,5 @@
 -- 培训项目-太极APP投放计划空耗监控看板
+SET mapred.job.name="1458-培训项目-太极APP投放计划空耗监控看板#${datebuf}";
 CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_waste_monitor_adid_dashboard
 (
     d_date                   string         COMMENT '分区日期',
