@@ -105,18 +105,18 @@ ON a.cost_id = b.cost_id
 DROP TABLE IF EXISTS result_base;
 CREATE TEMPORARY TABLE result_base AS
 SELECT CASE GROUPING__ID
-           WHEN 127 THEN '1_品类X月'
-           WHEN 95 THEN  '2_品类X月X投放部门'
-           WHEN 71 THEN  '3_品类X月X投放部门X渠道X版位'
-           WHEN 67 THEN  '4_品类X月X投放部门X渠道X版位X代理'
-           WHEN 65 THEN  '5_品类X月X投放部门X渠道X版位X代理X账户'
-           WHEN 64 THEN  '6_品类X月X投放部门X渠道X版位X代理X账户X计划'
-           WHEN 63 THEN  '7_品类X月X日期'
-           WHEN 31 THEN  '8_品类X月X日期X投放部门'
-           WHEN 7 THEN   '9_品类X月X日期X投放部门X渠道X版位'
-           WHEN 3 THEN   '10_品类X月X日期X投放部门X渠道X版位X代理'
-           WHEN 1 THEN   '11_品类X月X日期X投放部门X渠道X版位X代理X账户'
-           WHEN 0 THEN   '12_品类X月X日期X投放部门X渠道X版位X代理X账户X计划'
+           WHEN 127 THEN '1_品类X月份'
+           WHEN 95 THEN  '2_品类X月份X投放部门'
+           WHEN 71 THEN  '3_品类X月份X投放部门X渠道X版位'
+           WHEN 67 THEN  '4_品类X月份X投放部门X渠道X版位X代理'
+           WHEN 65 THEN  '5_品类X月份X投放部门X渠道X版位X代理X账户'
+           WHEN 64 THEN  '6_品类X月份X投放部门X渠道X版位X代理X账户X计划'
+           WHEN 63 THEN  '7_品类X日期'
+           WHEN 31 THEN  '8_品类X日期X投放部门'
+           WHEN 7 THEN   '9_品类X日期X投放部门X渠道X版位'
+           WHEN 3 THEN   '10_品类X日期X投放部门X渠道X版位X代理'
+           WHEN 1 THEN   '11_品类X日期X投放部门X渠道X版位X代理X账户'
+           WHEN 0 THEN   '12_品类X日期X投放部门X渠道X版位X代理X账户X计划'
            ELSE '其他'
     END                                                                                                          AS grouptype
      , d_cat                                                                                                     AS cat
