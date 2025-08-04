@@ -82,23 +82,23 @@ FROM (SELECT *
         AND platform = 'baidu') bd
      ON usr.bd_vid = bd.click_id
          AND usr.platform = 'baidu'
-         AND bd.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
+         AND bd.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
 -- 腾讯
          LEFT JOIN
      tencent_click tx1
      ON usr.qz_gdt = tx1.click_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx1.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
+         AND tx1.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
          LEFT JOIN
      tencent_click tx2
      ON usr.gdt_vid = tx2.impression_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx2.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
+         AND tx2.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
          LEFT JOIN
      tencent_click tx3
      ON usr.gdt_vid = tx3.request_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx3.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3)
+         AND tx3.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
 -- 抖音
          LEFT JOIN
      (SELECT click_id
@@ -112,7 +112,7 @@ FROM (SELECT *
         AND platform = 'douyin') dy
      ON usr.clickid = dy.click_id
          AND usr.platform = 'douyin'
-         AND dy.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 3);
+         AND dy.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15);
 
 -- 开启动态分区
 SET hive.exec.dynamic.partition=true;
@@ -321,7 +321,7 @@ FROM (SELECT t1.place_order_id
       FROM usr_dbt_parse t1
                LEFT JOIN
            ods.ods_place_report_log_dt t3 -- 20240912 头条直播换直播间或者换渠道加微，需要从report表取加微回传链接，因为头条直播转化目标为加微
-           ON t3.dt BETWEEN DATE_SUB(t1.dt, 15) AND DATE_ADD(t1.dt, 3)
+           ON t3.dt BETWEEN DATE_SUB(t1.dt, 15) AND DATE_ADD(t1.dt, 15)
                AND t1.member_id = t3.member_id
                AND t3.created_at >= t1.wx_add_time
                AND t3.created_at >= t1.created_at
@@ -337,7 +337,7 @@ FROM (SELECT t1.place_order_id
             WHERE click_id IS NOT NULL
               AND GET_JSON_OBJECT(report_link_json, '$.promotion_id') IS NOT NULL
               AND platform = 'douyin') t4
-           ON t4.dt BETWEEN DATE_SUB(t1.dt, 15) AND DATE_ADD(t1.dt, 3) AND
+           ON t4.dt BETWEEN DATE_SUB(t1.dt, 15) AND DATE_ADD(t1.dt, 15) AND
               t4.click_id = REGEXP_EXTRACT(t3.report_link, 'clickid=([a-zA-Z0-9.]+)', 1)) t0
          LEFT JOIN
      (SELECT criteria_id
