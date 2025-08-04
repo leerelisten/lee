@@ -171,7 +171,7 @@ SELECT a.d_date
      , a.adid_cost_real
      , a.cost_real_weighted                   AS adid_cost_real_weighted
      , a.cost_real_waste                      AS adid_waste_cost
-     , a.cost_real_weighted                   AS adid_waste_cost_weighted
+     , a.cost_real_waste_weighted             AS adid_waste_cost_weighted
      , a.cost_wasted_rate                     AS adid_waste_rate
      , a.total_plan_num                       AS ad_id_cnt
      , a.waste_plan_num                       AS waste_ad_id_cnt
@@ -206,6 +206,7 @@ GROUP BY a.d_date
        , a.cost_id
        , a.ad_id
        , a.adid_cost_real
+       , a.cost_real_weighted
        , a.cost_real_waste
        , a.cost_real_waste_weighted
        , a.cost_wasted_rate
