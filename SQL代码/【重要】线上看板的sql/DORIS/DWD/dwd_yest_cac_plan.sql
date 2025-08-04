@@ -8,7 +8,8 @@ CREATE TABLE if not exists dwd.dwd_yest_cac_plan
     user_num          INT COMMENT '例子数(个)',
     cac               DECIMAL(10, 2) COMMENT 'cac',
     cac_weighted       DECIMAL(10, 2) COMMENT 'cac_加权',
-    ad_department      INT COMMENT '账号_投放部门ID'
+    ad_department      INT COMMENT '账号_投放部门ID',
+    cat                string        COMMENT '账号_品类'
 ) COMMENT '日计划CAC'
 partitioned by (
     dt string comment '日期分区'
@@ -153,6 +154,7 @@ SELECT   t1.d_date
        , t1.cac
        , t1.cac_weighted
        , t2.ad_department AS ad_department
+       , t2.d_cat as cat
        , t1.dt
 FROM (
 select
@@ -197,6 +199,6 @@ FROM result_base ) t1
                      WHERE cost_id <> ''
                        AND dt = '${datebuf}') tmp
                WHERE rn = 1) t2
-               ON t1.cost_id = concat('id_',t2.cost_id)
+               ON split(t1.cost_id,'&')[0] = concat('id_',t2.cost_id)
 ;
 
