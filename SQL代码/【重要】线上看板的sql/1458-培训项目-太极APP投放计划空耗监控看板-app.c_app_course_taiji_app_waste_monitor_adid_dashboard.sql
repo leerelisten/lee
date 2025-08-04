@@ -1,4 +1,4 @@
--- 太极APP计划空耗看板
+-- 培训项目-太极APP投放计划空耗监控看板
 CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_waste_monitor_adid_dashboard
 (
     d_date                   string         COMMENT '分区日期',
@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_waste_monitor_adid_dashboa
     waste_ad_id_cnt          INT            COMMENT '空耗计划数(个)',
     waste_ad_id_rate         DECIMAL(19, 2) COMMENT '空耗计划数占比(%)',
     permission               STRING         COMMENT '权限用户'
-) COMMENT '太极APP投放计划空耗监控看板'
+) COMMENT '培训项目-太极APP投放计划空耗监控看板'
     PARTITIONED BY (dt STRING COMMENT '分区')
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
