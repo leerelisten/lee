@@ -1142,3 +1142,57 @@ from (select goods_name
 
 
 ------------
+
+-- 业绩道门八段锦 派单
+select goods_name
+     , sales_name
+     , count(case when process_type = 1 then member_id else null end)                              as ai_user_num
+     , sum(pay_num_final)                                                                          as pay_num
+     , sum(case when process_type = 1 and is_sales_assign_order = 1 then pay_num_final else 0 end) as pai_dan_pay_num
+from (select a.member_id
+           , a.cat
+           , a.ad_department
+           , a.platform_name
+           , a.department
+           , a.user_group
+           , a.h5_id
+           , a.cost_id2
+           , a.ad_id
+           , a.pos
+           , a.price
+           , a.mobile
+           , a.link_type_v2
+           , a.unionid
+           , a.created_at
+           , a.wx_add_time
+           , a.wx_rel_status
+           , a.special_id
+           , a.goods_name
+           , a.xe_id
+           , a.trade_state
+           , a.member_status
+           , a.sales_id
+           , a.sales_name
+           , a.sales_sop_type
+           , a.pay_num
+           , a.pay_sum
+           , a.is_abroad
+           , a.process_type
+           , a.is_sales_assign_order
+           , nvl(h.pay_num_allrefund,0)                    as pay_num_allrefund
+           , (nvl(a.pay_num,0) - nvl(h.pay_num_allrefund,0)) as pay_num_final
+      from (select *
+            from wuhan_hive.dws.dws_sale_camping_user_day
+            where dt = '2025-08-03'
+              and substr(goods_name, 2, 6) between '250625' and '250723'
+              and trade_state IN ('SUCCESS', 'PREPARE')
+              AND sales_id > 0
+              and member_status = 1
+              and goods_name rlike '道门八段锦'
+              and process_type = 1) a
+               left join
+           (SELECT * FROM wuhan_hive.dws.dws_sale_buy_course_day_norefund WHERE dt = '2025-08-03') h
+           ON a.xe_id = h.user_id
+               AND a.special_id = h.owner_class) aa
+
+group by goods_name, sales_name
