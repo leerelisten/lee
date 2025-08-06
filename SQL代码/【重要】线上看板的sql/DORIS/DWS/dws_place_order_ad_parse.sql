@@ -39,6 +39,14 @@ FROM mysql_tdlive.tdlive.place_order od
      ON od.id = wx.place_order_id
 WHERE DATE(od.created_at) = '${datebuf}';
 
+-- 第一步：拉取 MySQL 数据
+drop TABLE IF EXISTS tmp.tmp_raw_click;
+CREATE TABLE tmp.tmp_raw_click AS
+SELECT *
+FROM mysql_2016hd.2016hd.marketing_ad_click
+WHERE DATE(created_at) BETWEEN DATE_SUB('2025-08-06', 7) AND '2025-08-06'
+  AND click_id IS NOT NULL;
+
 
 
 DROP TABLE IF EXISTS tmp.tencent_click;
@@ -50,7 +58,7 @@ SELECT click_id
                '')                                                                                       impression_id
      , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.request_id'), '"', '') request_id
      , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.adgroup_id'), '"', '') tx_adid
-FROM mysql_2016hd.2016hd.marketing_ad_click
+FROM tmp.tmp_raw_click
 WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
   AND click_id IS NOT NULL
   AND JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.adgroup_id') IS NOT NULL
@@ -91,7 +99,7 @@ FROM (SELECT *
      (SELECT click_id
            , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.pid'),'"','')  adid
            , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.aid'),'"','')  baidu_sucai_id
-      FROM mysql_2016hd.2016hd.marketing_ad_click
+      FROM tmp.tmp_raw_click
       WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
         AND click_id IS NOT NULL
         AND REGEXP_REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
@@ -120,7 +128,7 @@ FROM (SELECT *
                      '')                                                                                         creative_id
            , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'),
                                   '$.video_material_id'), '"', '')                                               dy_sucai_id
-      FROM mysql_2016hd.2016hd.marketing_ad_click
+      FROM tmp.tmp_raw_click
       WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
         AND click_id IS NOT NULL
         AND REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
@@ -346,7 +354,7 @@ FROM (SELECT t1.place_order_id
                            '')    creative_id
                  , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.video_material_id'), '"',
                            '')    dy_sucai_id
-            FROM mysql_2016hd.2016hd.marketing_ad_click
+            FROM tmp.tmp_raw_click
             WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
               AND click_id IS NOT NULL
               AND JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.promotion_id') IS NOT NULL
