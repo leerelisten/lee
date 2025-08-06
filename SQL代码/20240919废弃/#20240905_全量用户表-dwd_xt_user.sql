@@ -1,6 +1,6 @@
 
 drop temporary function if exists unicode2string;
-create temporary function unicode2string as 'com.td.bigdata.udf.unicode.Unicode2String' using jar 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
+create temporary function unicode2string as 'com.td.bigdata.udf.unicode.Unicode2String' using jar 'hdfs:///wuhan_hive/udf_jars/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
 
 set mapred.job.name="dwd_xt_user#${datebuf}";
 use dw;

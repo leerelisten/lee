@@ -32,7 +32,7 @@ CREATE TEMPORARY TABLE activity_ngx_data
 );
 
 DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
-CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///user/admin/parse_url-3.0-SNAPSHOT.jar';
+CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///wuhan_hive/udf_jars/parse_url-3.0-SNAPSHOT.jar';
 
 
 LOAD DATA INPATH '/user/wuhanlexue/es/activity_ngx_bak/${datebuf}/*' OVERWRITE INTO TABLE activity_ngx_data;
