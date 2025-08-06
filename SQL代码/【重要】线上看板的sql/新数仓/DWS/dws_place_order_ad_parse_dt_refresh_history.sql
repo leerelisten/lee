@@ -3,7 +3,7 @@
 -- 2. 关联click表时，只取例子created_at 15天前和3天后的点击和回传数据。
 
 
-CREATE TABLE IF NOT EXISTS dws.dws_place_order_ad_parse_dt_0805test
+CREATE TABLE IF NOT EXISTS dws.dws_place_order_ad_parse_dt
 (
     place_order_id bigint COMMENT 'place_order_id',
     member_id      bigint COMMENT 'member_id',
@@ -129,7 +129,7 @@ SET hive.exec.max.dynamic.partitions=100000;
 SET hive.exec.max.dynamic.partitions.pernode=100000;
 
 
-INSERT OVERWRITE TABLE dws.dws_place_order_ad_parse_dt_0805test PARTITION (dt)
+INSERT OVERWRITE TABLE dws.dws_place_order_ad_parse_dt PARTITION (dt)
 SELECT t0.place_order_id
      , t0.member_id
      , t0.special_id
