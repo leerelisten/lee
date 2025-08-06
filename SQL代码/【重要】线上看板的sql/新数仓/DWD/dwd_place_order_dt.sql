@@ -3,7 +3,7 @@
 -- 解析目标：qz_gdt、clickid、gdt_vid
 -- 解析：promotionid、ad_id、wx_aid、weixinadinfo、aid、mastplanid、baidu_adid、adgroup_id
 DROP TEMPORARY FUNCTION IF EXISTS parse_url2;
-CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///user/admin/parse_url-3.0-SNAPSHOT.jar';
+CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///wuhan_hive/udf_jars/parse_url-3.0-SNAPSHOT.jar';
 
 
 CREATE TABLE IF NOT EXISTS dwd.dwd_place_order_dt
