@@ -1,8 +1,8 @@
 drop temporary function if exists unicode2string;
-create temporary function unicode2string as 'com.td.bigdata.udf.unicode.Unicode2String' using jar 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
+create temporary function unicode2string as 'com.td.bigdata.udf.unicode.Unicode2String' using jar 'hdfs:///wuhan_hive/udf_jars/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
 
 drop temporary function if exists city_parse;
-create temporary function city_parse as 'com.td.bigdata.udf.city.CityParse' using jar 'hdfs:///user/admin/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
+create temporary function city_parse as 'com.td.bigdata.udf.city.CityParse' using jar 'hdfs:///wuhan_hive/udf_jars/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
 
 -- alter table da.da_course_crm_userinfo change column col1 d_newuser string  comment '扩展-是否新用户(1新,2老),20230918开始';
 -- alter table da.da_course_crm_userinfo change column col2 d_toufang_source string comment '扩展-例子来源,20230918开始';
