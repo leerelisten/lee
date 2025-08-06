@@ -45,8 +45,7 @@ CREATE TABLE tmp.tmp_raw_click AS
 SELECT *
 FROM mysql_2016hd.2016hd.marketing_ad_click
 WHERE DATE(created_at) BETWEEN DATE_SUB('2025-08-06', 7) AND '2025-08-06'
-  AND click_id IS NOT NULL
-  AND platform = 'tencent';
+  AND click_id IS NOT NULL;
 
 
 
