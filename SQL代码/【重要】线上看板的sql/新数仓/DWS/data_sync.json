@@ -1,0 +1,59 @@
+{
+  "job": {
+    "content": [
+      {
+        "reader": {
+          "name": "hdfsreader",
+          "parameter": {
+            "column": [
+              {
+                "name": "goods_name",
+                "type": "string",
+                "index": 0
+              },
+              {
+                "name": "cat",
+                "type": "string",
+                "index": 1
+              }
+            ],
+            "defaultFS": "hdfs://${NameNodeNew}:8020",
+            "fieldDelimiter": "\u0001",
+            "encoding": "utf-8",
+            "compress": "gzip",
+            "fileType": "text",
+            "path": "/dw/app/c_app_erzhuan_period_sale_dashboard/dt=${datebuf}"
+          }
+        },
+        "writer": {
+          "name": "hdfswriter",
+          "parameter": {
+            "defaultFS": "hdfs://${NameNodeOld}:8020",
+            "fileType": "text",
+            "path": "/default/app/c_app_erzhuan_period_sale_dashboard/dt=${datebuf}",
+            "column": [
+              {
+                "name": "goods_name",
+                "type": "string"
+              },
+              {
+                "name": "cat",
+                "type": "string"
+              }
+            ],
+            "writeMode": "truncate",
+            "fieldDelimiter": "\u0001",
+            "encoding": "utf-8",
+            "compress": "gzip",
+            "fileName": "c_app_erzhuan_period_sale_dashboard"
+          }
+        }
+      }
+    ],
+    "setting": {
+      "speed": {
+        "channel": 3
+      }
+    }
+  }
+}

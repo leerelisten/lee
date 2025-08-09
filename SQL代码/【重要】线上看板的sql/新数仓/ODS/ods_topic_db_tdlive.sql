@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS dw.ods_topic_db_tdlive
     STORED AS TEXTFILE
     LOCATION '/olap/db/ods_topic_db_tdlive';
 
-DFS -cp /user/wuhanlexue/flume/topic_db_tdlive/${datebuf} /user/wuhanlexue/flume/topic_db_tdlive_bak/${datebuf};
+--  DFS -cp /user/wuhanlexue/flume/topic_db_tdlive/${datebuf} /user/wuhanlexue/flume/topic_db_tdlive_bak/${datebuf};
 
 
 
