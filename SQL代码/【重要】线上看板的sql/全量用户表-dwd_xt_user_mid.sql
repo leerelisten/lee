@@ -60,7 +60,10 @@ CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
     collect_form_name   string COMMENT '问卷标题',
     collect_time        string COMMENT '问卷采集时间',
     extra               string COMMENT '问卷内容json',
-    country_code        string COMMENT '国家编码'
+    country_code        string COMMENT '国家编码',
+    `group_sales_id`     int COMMENT '归属集团账号销售',
+   `group_sales_department` int COMMENT '归属集团账号销售部门',
+   `group_sales_user_group` int COMMENT '归属集团账号销售用户组'
 )
     COMMENT '培训业务-期次用户明细-中间表'
     STORED AS ORC;
@@ -187,6 +190,9 @@ SELECT t1.id
      , t1.mch_id
      , t5.xe_id
      , t2.corp_userid
+      ,t1.group_sales_id
+      ,t1.group_sales_department
+      ,t1.group_sales_user_group
 FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
          LEFT JOIN ods.ods_place_sales t2
                    ON t1.sales_id = t2.id
@@ -264,6 +270,9 @@ SELECT t1.id
      , t1.mch_id
      , t1.xe_id
      , t1.corp_userid
+      ,t1.group_sales_id
+      ,t1.group_sales_department
+      ,t1.group_sales_user_group
 FROM base_user_row_data t1
          LEFT JOIN (SELECT * FROM dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai -- 20250311增加AI销售清单
                    ON t1.sales_id = ai.sales_id
@@ -318,6 +327,9 @@ SELECT t1.id
      , t2.sucai_id
      , t2.cost_id_fb
      , t2.country_code
+      ,t1.group_sales_id
+      ,t1.group_sales_department
+      ,t1.group_sales_user_group
 FROM base_user t1
          LEFT JOIN
      dws.dws_place_order_ad_parse_dt t2
@@ -375,6 +387,9 @@ SELECT t1.id
      , t1.country_code
      , t2.ad_department
      , t2.h5_owner_name
+     ,t1.group_sales_id
+      ,t1.group_sales_department
+      ,t1.group_sales_user_group
 FROM base_user_add_adid t1
          LEFT JOIN
      (SELECT h5_id
@@ -511,4 +526,7 @@ SELECT id                                                                     AS
      , collect_time
      , extra
      , country_code
+      ,group_sales_id
+      ,group_sales_department
+      ,group_sales_user_group
 FROM mid_v4;
