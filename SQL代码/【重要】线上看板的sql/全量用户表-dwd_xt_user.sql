@@ -63,7 +63,10 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     `country_code`        string COMMENT '国家编码',
     ip_province           STRING COMMENT 'IP所在省份',
     ip_city               STRING COMMENT 'IP所在城市',
-    ip_os                 STRING COMMENT '用户操作系统'
+    ip_os                 STRING COMMENT '用户操作系统',
+    `group_sales_id`     int COMMENT '归属集团账号销售',
+   `group_sales_department` int COMMENT '归属集团账号销售部门',
+   `group_sales_user_group` int COMMENT '归属集团账号销售用户组'
 
 )
     COMMENT '培训业务-期次用户明细'
@@ -314,6 +317,9 @@ select
      , if((trim(a.cost_id2) = '' or a.cost_id2 is null) and a.created_at >= '2025-07-10 00:00:00' and a.link_type_v2 = '企微活码',trim(b.remark),a.cost_id2 ) as cost_id2
      , a.sucai_id2
      , a.ad_id2
+      ,a.group_sales_id
+      ,a.group_sales_department
+      ,a.group_sales_user_group
 from add_costid a
 left join dim.dim_place_h5_zip b
 on a.h5_id = b.h5_id and to_date(a.created_at) between b.start_date and b.end_date
@@ -383,6 +389,9 @@ SELECT place_order_id
      , ip_province
      , ip_city
      , ip_os
+      ,group_sales_id
+      ,group_sales_department
+      ,group_sales_user_group
 FROM result_v1
 ;
 DFS -touchz /olap/db/dwd_xt_user/dt=${datebuf}/_SUCCESS;
