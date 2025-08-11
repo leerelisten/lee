@@ -48,7 +48,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS `ods.ods_place_order_dt`
             'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat';
 
 -- 执行定板插入语句
-INSERT INTO ods.ods_place_order_dt PARTITION (dt = '${datebuf}')
+INSERT overwrite table ods.ods_place_order_dt PARTITION (dt = '${datebuf}')
 SELECT id,
        member_id,
        out_trade_no,
