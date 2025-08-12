@@ -3,7 +3,6 @@
 --20241114
 --1.添加部门 小组 销售名称
 --2.添加D4~D14上课情况
-
 CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
 (
     place_order_id                  int COMMENT 'place_order_id',
@@ -272,7 +271,7 @@ SELECT a.place_order_id
      , a.platform
      , CASE
            WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯'
-           ELSE a.platform_name END                                                           AS platform_name
+           ELSE a.platform_name END                                                                 AS platform_name
      , a.department
      , a.user_group
      , a.h5_id
@@ -281,11 +280,11 @@ SELECT a.place_order_id
            WHEN a.cat = '瑜伽' AND a.pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（瑜伽）'
            WHEN a.cat IN ('古典舞', '中国舞') AND pos = '腾讯视频号直播付费流' THEN '腾讯视频号直播付费流（古典舞）'
            WHEN a.cat = '太极' AND a.h5_id IN (906, 419) AND TO_DATE(a.created_at) < '2025-06-13' THEN '腾讯视频号直播付费流'
-           ELSE a.pos END                                                                     AS pos            --20250116 添加区分太极和瑜伽
+           ELSE a.pos END                                                                           AS pos            --20250116 添加区分太极和瑜伽
      , a.price
      , a.mobile
      , a.link_type_v1
-     , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END          AS link_type_v2
+     , CASE WHEN a.link_type_v2 = '新一键' THEN '新一键授权' ELSE a.link_type_v2 END                AS link_type_v2
      , a.cost_id
      -- 24.11.26 lyf合并cost_id2逻辑
      , CASE
@@ -389,7 +388,7 @@ SELECT a.place_order_id
                THEN '腾讯优量汇(北京)'
            WHEN a.platform_name = '腾讯公众号关注' AND a.pos = '腾讯朋友圈' AND
                 TO_DATE(a.created_at) BETWEEN '2025-04-01' AND '2025-04-03' THEN '腾讯公众号关注-腾讯朋友圈'
-           ELSE NVL(a.cost_id, '99999') END                                                   AS cost_id2
+           ELSE NVL(a.cost_id, '99999') END                                                         AS cost_id2
      , a.ad_id
      , a.sucai_id
      , a.unionid
@@ -407,15 +406,15 @@ SELECT a.place_order_id
      , a.sales_id
      , a.sales_name
      , a.sales_sop_type
-     , IF(a.user_id IS NOT NULL, 1, 0)                                                        AS ifbuy
+     , IF(a.user_id IS NOT NULL, 1, 0)                                                              AS ifbuy
      , a.first_pay_time
-     , NVL(a.pay_num, 0)                                                                      AS pay_num
-     , NVL(a.pay_sum, 0)                                                                      AS pay_sum
+     , NVL(a.pay_num, 0)                                                                            AS pay_num
+     , NVL(a.pay_sum, 0)                                                                            AS pay_sum
      , a.first_order_state
      , a.first_refund_money
      , a.first_refund_created_at
-     , IF(f.member_id IS NOT NULL, 1, 0)                                                      AS is_old_user
-     , IF(e.member_id IS NOT NULL, 1, 0)                                                      AS is_old_user_30
+     , IF(f.member_id IS NOT NULL, 1, 0)                                                            AS is_old_user
+     , IF(e.member_id IS NOT NULL, 1, 0)                                                            AS is_old_user_30
      , NVL(CASE
                -- 25.4.21日修改：从250420期开始，使用D4新口径，如果有下单10分未支付订单，则消息提醒销售，若购买，则D4前单子算作人工
                WHEN (d.special_id IS NULL) OR (a.period_goods_date < '250420')
@@ -431,7 +430,7 @@ SELECT a.place_order_id
                             WHEN a.goods_name RLIKE '晨课' AND a.first_pay_time IS NOT NULL
                                 THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) < 8.5, 1, 0) -- 0910起有晨课班,时间节点为早上8.30
                             ELSE 0 END
-               ELSE 0 END, 0)                                                                 AS pay_user_num_D4
+               ELSE 0 END, 0)                                                                       AS pay_user_num_D4
 
      , NVL(CASE
                WHEN (d.special_id IS NULL) OR (a.period_goods_date < '250420')
@@ -453,7 +452,7 @@ SELECT a.place_order_id
                            THEN IF((a.first_pay_time_diff / 3600 - 3 * 24) < 8.5, a.first_pay_num, 0) -- 0910起有晨课班,时间节点为早上8.30
                        ELSE 0 END
                ELSE 0 END
-    , 0)                                                                                      AS pay_num_D4
+    , 0)                                                                                            AS pay_num_D4
      , NVL(CASE
                WHEN (d.special_id IS NULL) OR (a.period_goods_date < '250420')
                    THEN
@@ -474,67 +473,67 @@ SELECT a.place_order_id
                                     3 * 24) < 8.5, a.first_pay_sum, 0) -- 0910起有晨课班,时间节点为早上8.30
                        ELSE 0 END
                ELSE 0 END
-    , 0)                                                                                      AS pay_sum_D4
+    , 0)                                                                                            AS pay_sum_D4
 
-     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, 1, 0)                                 AS pay_user_num_D4_24h
-     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D4_24h
-     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D4_24h
+     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, 1, 0)                                       AS pay_user_num_D4_24h
+     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D4_24h
+     , IF((a.first_pay_time_diff / 3600 - 3 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D4_24h
 
-     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, 1, 0)                                 AS pay_user_num_D5
-     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D5
-     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D5
+     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, 1, 0)                                       AS pay_user_num_D5
+     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D5
+     , IF((a.first_pay_time_diff / 3600 - 4 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D5
 
-     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, 1, 0)                                 AS pay_user_num_D6
-     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D6
-     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D6
+     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, 1, 0)                                       AS pay_user_num_D6
+     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D6
+     , IF((a.first_pay_time_diff / 3600 - 5 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D6
 
-     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, 1, 0)                                 AS pay_user_num_D7
-     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D7
-     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D7
+     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, 1, 0)                                       AS pay_user_num_D7
+     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D7
+     , IF((a.first_pay_time_diff / 3600 - 6 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D7
 
-     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, 1, 0)                                 AS pay_user_num_D8
-     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D8
-     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D8
+     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, 1, 0)                                       AS pay_user_num_D8
+     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D8
+     , IF((a.first_pay_time_diff / 3600 - 7 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D8
 
-     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, 1, 0)                                 AS pay_user_num_D9
-     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D9
-     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D9
+     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, 1, 0)                                       AS pay_user_num_D9
+     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D9
+     , IF((a.first_pay_time_diff / 3600 - 8 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D9
 
-     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, 1, 0)                                 AS pay_user_num_D10
-     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D10
-     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D10
+     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, 1, 0)                                       AS pay_user_num_D10
+     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D10
+     , IF((a.first_pay_time_diff / 3600 - 9 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D10
 
-     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, 1, 0)                                AS pay_user_num_D11
-     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, a.first_pay_num, 0)                  AS pay_num_D11
-     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, a.first_pay_sum, 0)                  AS pay_sum_D11
+     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, 1, 0)                                      AS pay_user_num_D11
+     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, a.first_pay_num, 0)                        AS pay_num_D11
+     , IF((a.first_pay_time_diff / 3600 - 10 * 24) < 24, a.first_pay_sum, 0)                        AS pay_sum_D11
 
-     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, 1, 0)                                AS pay_user_num_D12
-     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, a.first_pay_num, 0)                  AS pay_num_D12
-     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, a.first_pay_sum, 0)                  AS pay_sum_D12
+     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, 1, 0)                                      AS pay_user_num_D12
+     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, a.first_pay_num, 0)                        AS pay_num_D12
+     , IF((a.first_pay_time_diff / 3600 - 11 * 24) < 24, a.first_pay_sum, 0)                        AS pay_sum_D12
 
-     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, 1, 0)                                AS pay_user_num_D13
-     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, a.first_pay_num, 0)                  AS pay_num_D13
-     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, a.first_pay_sum, 0)                  AS pay_sum_D13
+     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, 1, 0)                                      AS pay_user_num_D13
+     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, a.first_pay_num, 0)                        AS pay_num_D13
+     , IF((a.first_pay_time_diff / 3600 - 12 * 24) < 24, a.first_pay_sum, 0)                        AS pay_sum_D13
 
-     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, 1, 0)                                AS pay_user_num_D14
-     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, a.first_pay_num, 0)                  AS pay_num_D14
-     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, a.first_pay_sum, 0)                  AS pay_sum_D14
-     , IF(c.ifcome0 = 1, 1, 0)                                                                AS ifcome0
-     , IF(c.ifok0 = 1, 1, 0)                                                                  AS ifok0
-     , IF(c.ifcome1 = 1, 1, 0)                                                                AS ifcome1
-     , IF(c.ifok1 = 1, 1, 0)                                                                  AS ifok1
-     , IF(c.ifcome2 = 1, 1, 0)                                                                AS ifcome2
-     , IF(c.ifok2 = 1, 1, 0)                                                                  AS ifok2
-     , IF(c.ifcome3 = 1, 1, 0)                                                                AS ifcome3
-     , IF(c.ifok3 = 1, 1, 0)                                                                  AS ifok3
-     , IF(c.ifcome4 = 1, 1, 0)                                                                AS ifcome4
-     , IF(c.ifok4 = 1, 1, 0)                                                                  AS ifok4
-     , IF(c.ifcome5 = 1, 1, 0)                                                                AS ifcome5
-     , IF(c.ifok5 = 1, 1, 0)                                                                  AS ifok5
+     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, 1, 0)                                      AS pay_user_num_D14
+     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, a.first_pay_num, 0)                        AS pay_num_D14
+     , IF((a.first_pay_time_diff / 3600 - 13 * 24) < 24, a.first_pay_sum, 0)                        AS pay_sum_D14
+     , IF(c.ifcome0 = 1, 1, 0)                                                                      AS ifcome0
+     , IF(c.ifok0 = 1, 1, 0)                                                                        AS ifok0
+     , IF(c.ifcome1 = 1, 1, 0)                                                                      AS ifcome1
+     , IF(c.ifok1 = 1, 1, 0)                                                                        AS ifok1
+     , IF(c.ifcome2 = 1, 1, 0)                                                                      AS ifcome2
+     , IF(c.ifok2 = 1, 1, 0)                                                                        AS ifok2
+     , IF(c.ifcome3 = 1, 1, 0)                                                                      AS ifcome3
+     , IF(c.ifok3 = 1, 1, 0)                                                                        AS ifok3
+     , IF(c.ifcome4 = 1, 1, 0)                                                                      AS ifcome4
+     , IF(c.ifok4 = 1, 1, 0)                                                                        AS ifok4
+     , IF(c.ifcome5 = 1, 1, 0)                                                                      AS ifcome5
+     , IF(c.ifok5 = 1, 1, 0)                                                                        AS ifok5
      , IF(wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
-          0)                                                                                  AS wx_active
+          0)                                                                                        AS wx_active
      , IF(ifcollect = 1 AND UNIX_TIMESTAMP(a.collect_time) - UNIX_TIMESTAMP(a.wx_add_time) <= 3600, 1,
-          0)                                                                                  AS collect_active
+          0)                                                                                        AS collect_active
      -- 人为定义非标等渠道的消耗
      , CASE
     --20250326 增加百度-非标 45
@@ -580,7 +579,7 @@ SELECT a.place_order_id
            WHEN a.pos = '糖豆信息流' THEN 50
            WHEN a.pos = '达人KOC' THEN 80
            WHEN a.platform_name = '小糖私域' THEN 50
-    END                                                                                       AS cac
+    END                                                                                             AS cac
      , CASE
     --20250326 增加百度-非标 45
            WHEN TO_DATE(a.created_at) >= '2025-03-24' AND a.platform_name = '百度' AND a.pos = '非标'
@@ -625,7 +624,7 @@ SELECT a.place_order_id
            WHEN a.pos = '糖豆信息流' THEN 50
            WHEN a.pos = '达人KOC' THEN 80
            WHEN a.platform_name = '小糖私域' THEN 50
-    END                                                                                       AS cac_real
+    END                                                                                             AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
            WHEN a.pos IN ('腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
@@ -643,34 +642,34 @@ SELECT a.place_order_id
                OR
                 (a.pos IN ('千川直播', '千川直播（虚拟）') AND TO_DATE(a.created_at) < '2025-07-14')
                THEN a.goods_date
-           ELSE TO_DATE(a.created_at) END                                                     AS d_date
-     , IF(a.is_abroad = 1, '海外', '国内')                                                    AS is_abroad      --20250122添加国内外标签
+           ELSE TO_DATE(a.created_at) END                                                           AS d_date
+     , IF(a.is_abroad = 1, '海外', '国内')                                                          AS is_abroad      --20250122添加国内外标签
      , a.country_code
-     , a.ip                                                                                   AS xff
-     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, 1, 0)                                 AS pay_user_num_D1
-     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D1
-     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D1
-     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, 1, 0)                                 AS pay_user_num_D2
-     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D2
-     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D2
-     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, 1, 0)                                 AS pay_user_num_D3
-     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, a.first_pay_num, 0)                   AS pay_num_D3
-     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, a.first_pay_sum, 0)                   AS pay_sum_D3
-     , d4_coupon_type.flag                                                                    AS d4_coupon_type --20250609 期次+ 用户关联领劵表
-     , NVL(g.is_interest, '未知')                                                             AS is_interest
-     , NVL(g.is_influence, '未知')                                                            AS is_influence
-     , NVL(g.sex, '未知')                                                                     AS sex
-     , NVL(g.age, '未知')                                                                     AS age
-     , NVL(g.city_level, '未知')                                                              AS city_level
-     , NVL(h.pay_num_norefund, 0)                                                             AS pay_num_norefund
-     , NVL(h.pay_sum_norefund, 0)                                                             AS pay_sum_norefund
-     , NVL(h.pay_num_refund, 0)                                                               AS pay_num_refund
-     , NVL(h.pay_sum_refund, 0)                                                               AS pay_sum_refund
-     , f.repeat_time                                                                          AS camping_repeat_time
-     , NVL(app.app_name, '未知')                                                              AS app_name
-     , NVL(app.mobile_type, '未知')                                                           AS mobile_type
-     , cls.acc_play_time                                                                      AS current_class_time
-     , cls.total_play_time                                                                    AS historical_class_time
+     , a.ip                                                                                         AS xff
+     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, 1, 0)                                       AS pay_user_num_D1
+     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D1
+     , IF((a.first_pay_time_diff / 3600 - 0 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D1
+     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, 1, 0)                                       AS pay_user_num_D2
+     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D2
+     , IF((a.first_pay_time_diff / 3600 - 1 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D2
+     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, 1, 0)                                       AS pay_user_num_D3
+     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, a.first_pay_num, 0)                         AS pay_num_D3
+     , IF((a.first_pay_time_diff / 3600 - 2 * 24) < 24, a.first_pay_sum, 0)                         AS pay_sum_D3
+     , d4_coupon_type.flag                                                                          AS d4_coupon_type --20250609 期次+ 用户关联领劵表
+     , NVL(g.is_interest, '未知')                                                                   AS is_interest
+     , NVL(g.is_influence, '未知')                                                                  AS is_influence
+     , NVL(g.sex, '未知')                                                                           AS sex
+     , NVL(g.age, '未知')                                                                           AS age
+     , NVL(g.city_level, '未知')                                                                    AS city_level
+     , NVL(h.pay_num_norefund, 0)                                                                   AS pay_num_norefund
+     , NVL(h.pay_sum_norefund, 0)                                                                   AS pay_sum_norefund
+     , NVL(h.pay_num_refund, 0)                                                                     AS pay_num_refund
+     , NVL(h.pay_sum_refund, 0)                                                                     AS pay_sum_refund
+     , f.repeat_time                                                                                AS camping_repeat_time
+     , NVL(app.app_name, '未知')                                                                    AS app_name
+     , NVL(app.mobile_type, '未知')                                                                 AS mobile_type
+     , cls.acc_play_time                                                                            AS current_class_time
+     , cls.total_play_time                                                                          AS historical_class_time
      , com.last_communication_time
      , com.sales_message_cnt
      , com.customer_message_cnt
@@ -681,15 +680,15 @@ SELECT a.place_order_id
      , buy.buy_time_cnt
      , buy.historical_payments
      , buy.max_stage
-     , NVL(g.address, '未知')                                                                 AS address
-     , NVL(g.from_big_city, '未知')                                                           AS from_big_city
-     , NVL(g.work, '未知')                                                                    AS work
-     , NVL(g.taiji_exp, '未知')                                                               AS taiji_exp
-     , NVL(g.taiji_basic, '未知')                                                             AS taiji_basic
-     , NVL(g.taiji_hope, '未知')                                                              AS taiji_hope
-     , NVL(g.taiji_cause, '未知')                                                             AS taiji_cause
-     , NVL(g.taiji_interest, '未知')                                                          AS taiji_interest
-     , NVL(g.taiji_influence, '未知')                                                         AS taiji_influence
+     , NVL(g.address, '未知')                                                                       AS address
+     , NVL(g.from_big_city, '未知')                                                                 AS from_big_city
+     , NVL(g.work, '未知')                                                                          AS work
+     , NVL(g.taiji_exp, '未知')                                                                     AS taiji_exp
+     , NVL(g.taiji_basic, '未知')                                                                   AS taiji_basic
+     , NVL(g.taiji_hope, '未知')                                                                    AS taiji_hope
+     , NVL(g.taiji_cause, '未知')                                                                   AS taiji_cause
+     , NVL(g.taiji_interest, '未知')                                                                AS taiji_interest
+     , NVL(g.taiji_influence, '未知')                                                               AS taiji_influence
      , hmk.d4_all_homework
      , hmk.d7_all_homework
      , hmk.D0_homework
@@ -700,22 +699,30 @@ SELECT a.place_order_id
      , hmk.D5_homework
      , hmk.D6_homework
      , hmk.D7_homework
-     , NVL(pp.process_type, 0)                                                                AS process_type   --是否AI全流程
-     , IF(pd.special_id IS NOT NULL AND pd.member_id IS NOT NULL, 1, 0)                       AS is_sales_assign_order
+     , NVL(pp.process_type, 0)                                                                      AS process_type   --是否AI全流程
+     , IF(pd.special_id IS NOT NULL AND pd.member_id IS NOT NULL, 1, 0)                             AS is_sales_assign_order
      , a.ip_province
      , a.ip_city
      , a.ip_os
-     , IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, 1, 0) AS is_effective_user
-     , NULL                                                                                   AS province_iso_code
+     , IF(a.member_status = 1 AND a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) AS is_effective_user
+     , iso.iso_code                                                                                 AS province_iso_code
 FROM (SELECT aa.*
-           , b.*
-           , xs.goods_name
+           , b.conversion_stage
+           , xs.is_abroad
+           , b.user_id
+           , b.pay_num
+           , b.pay_sum
+           , b.refund_money
+           , b.first_pay_time
+           , b.first_pay_num
+           , b.first_pay_sum
+           , b.first_order_state
+           , b.first_refund_money
+           , b.first_refund_created_at
            , xs.goods_start_date
            , xs.goods_date
            , xs.period_goods_date
            , xs.d4_end_time
-           , xs.cat
-           , xs.is_abroad
            , (TO_UNIX_TIMESTAMP(b.first_pay_time) -
               TO_UNIX_TIMESTAMP(TO_DATE(xs.goods_date))) AS first_pay_time_diff
       FROM (SELECT *
@@ -829,4 +836,7 @@ FROM (SELECT aa.*
          GROUP BY special_id, member_id) pd
      ON a.special_id = pd.special_id
          AND a.member_id = pd.member_id
+         LEFT JOIN
+     dim.dim_province_iso_codes iso
+     ON a.ip_province = iso.province_name
 ;
