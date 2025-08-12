@@ -456,7 +456,6 @@ CREATE TABLE result_adid AS
           , CASE
                 WHEN GROUPING__ID = 3 THEN '0_H5ID'
                 WHEN GROUPING__ID = 0 THEN '1_账户'
-
             END                                                      grouptype
           , cat
           , ad_department
@@ -546,7 +545,7 @@ CREATE TABLE result_adid AS
 
 
 
-INSERT OVERWRITE TABLE app.c_app_course_daily_livecost_dashboard PARTITION (dt = '2025-08-07')
+INSERT OVERWRITE TABLE app.c_app_course_daily_livecost_dashboard PARTITION (dt = '${datebuf}')
 SELECT d_date
      , grouptype
      , cat
