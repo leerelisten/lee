@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_daily_livecost_dashboard';
 
-
+SET hive.execution.engine=mapreduce;
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
@@ -69,7 +69,7 @@ SET mapreduce.map.java.opts=-Xmx3276m;
 SET mapreduce.reduce.java.opts=-Xmx3276m;
 -- SET hive.execution.engine=tez;
 
-SET hive.execution.engine;
+
 
 --  api抓取的消耗数据
 DROP TABLE cost_api;
