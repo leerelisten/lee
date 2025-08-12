@@ -118,7 +118,7 @@ SELECT a.d_date
      , a.roi_D8
       , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
      , a.d_date                               AS dt
-FROM app.c_app_course_daily_live_dashboard a
+FROM app.c_app_course_daily_livecost_dashboard a
          LEFT JOIN (SELECT is_abroad
                          , cat
                          , platform_name
