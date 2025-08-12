@@ -89,8 +89,8 @@ CREATE TEMPORARY TABLE cost_api AS
           , cost_real       --  实际消耗
           , IF(cost_id = '直播一组-千川直播（虚拟）', '直播一部-千川直播（虚拟）录入', ad_department) ad_department
      FROM da.da_course_daily_cost_by_adid
-     WHERE dt = '2025-08-07'
-       AND d_date <= '2025-08-07'
+     WHERE dt = '${datebuf}'
+       AND d_date <= '${datebuf}'
        AND (pos NOT RLIKE '千川' OR d_date >= '2025-07-14' OR cost_id = '直播一组-千川直播（虚拟）'))
 ;
 
@@ -194,7 +194,7 @@ CREATE TEMPORARY TABLE mid AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D8,
                       0))                                                                         AS pay_sum_D8
 
-        FROM (SELECT * FROM dws.dws_sale_camping_user_day WHERE dt = '2025-08-07') user_info
+        FROM (SELECT * FROM dws.dws_sale_camping_user_day WHERE dt = '${datebuf}') user_info
         GROUP BY TO_DATE(created_at)
                , cat
                , ad_department
@@ -228,7 +228,7 @@ FROM (
               , end_date
               , SUM(CAST(compensate_amount AS FLOAT)) AS compensate_amount
          FROM dwd.dwd_douyin_adid_compensate_amount
-         WHERE dt = '2025-08-07'
+         WHERE dt = '${datebuf}'
          GROUP BY advertiser_id
                 , start_date
                 , end_date) a
