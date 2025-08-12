@@ -108,7 +108,7 @@ CREATE TEMPORARY TABLE mid AS
              , mobile
              , pos
              , h5_id                                                                                                    --  多了h5_id
-             , h5_owner_name
+             , nvl(h5_owner_name,'未知') as h5_owner_name
              , cost_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
@@ -206,7 +206,7 @@ CREATE TEMPORARY TABLE mid AS
                , mobile
                , pos
                , h5_id --  多了h5_id
-               , h5_owner_name
+               , nvl(h5_owner_name,'未知')
                , cost_id);
 --  这里用户的度量是按天、H5ID、adid的粒度算的
 
