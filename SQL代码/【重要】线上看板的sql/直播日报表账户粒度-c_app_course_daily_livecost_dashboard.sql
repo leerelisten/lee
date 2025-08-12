@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_daily_livecost_dashboard';
 
-SET hive.execution.engine=mapreduce;
+SET hive.execution.engine=mr;
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
