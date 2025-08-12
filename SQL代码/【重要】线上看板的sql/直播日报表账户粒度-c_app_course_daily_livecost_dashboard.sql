@@ -109,7 +109,7 @@ CREATE TEMPORARY TABLE mid AS
              , pos
              , h5_id                                                                                                    --  多了h5_id
              , nvl(h5_owner_name,'未知') as h5_owner_name
-             , cost_id
+             , cost_id2 as cost_id
              , COUNT(member_id)                                                                   AS submit_num
              , COUNT(IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id, NULL)) AS payment_num
              , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
@@ -173,7 +173,7 @@ CREATE TEMPORARY TABLE mid AS
 --                        , link_type_v2
 --                        , mobile
 --                        , pos
-                       ,cost_id)                                                             AS user_num_all       --  日+计划粒度的总用户 --  250117 增加维度，解决消耗和1416不一致问题
+                       ,cost_id2)                                                             AS user_num_all       --  日+计划粒度的总用户 --  250117 增加维度，解决消耗和1416不一致问题
              , SUM(COUNT(member_id))
                    OVER (PARTITION BY TO_DATE(created_at)
                        --                        , cat
@@ -184,7 +184,7 @@ CREATE TEMPORARY TABLE mid AS
 --                        , link_type_v2
 --                        , mobile
 --                        , pos
-                       , cost_id)                                                             AS submit_num_all     --  250120 日+计划粒度的总提交表单用户
+                       , cost_id2)                                                             AS submit_num_all     --  250120 日+计划粒度的总提交表单用户
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
                       0))                                                                         AS pay_num_D4         --  正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
@@ -207,7 +207,7 @@ CREATE TEMPORARY TABLE mid AS
                , pos
                , h5_id --  多了h5_id
                , nvl(h5_owner_name,'未知')
-               , cost_id);
+               , cost_id2);
 --  这里用户的度量是按天、H5ID、adid的粒度算的
 
 
