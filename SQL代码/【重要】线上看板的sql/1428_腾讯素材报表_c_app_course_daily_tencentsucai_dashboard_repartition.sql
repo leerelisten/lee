@@ -112,7 +112,9 @@ WHERE type ='video'
 GROUP BY material_id
 ;
 
-INSERT OVERWRITE TABLE app.c_app_course_daily_tencentsucai_dashboard_repartition PARTITION (dt)
+-- INSERT OVERWRITE TABLE app.c_app_course_daily_tencentsucai_dashboard_repartition PARTITION (dt)
+DROP TABLE IF EXISTS result_base;
+CREATE TEMPORARY TABLE result_base AS
 SELECT a.d_date
      , '日' as group_type
      , null as goods_name
@@ -467,4 +469,91 @@ GROUP BY a.d_date
        , a.ifcome5
        , a.ifok5
        , a.d_date
+;
 
+INSERT OVERWRITE TABLE app.c_app_course_daily_tencentsucai_dashboard_repartition PARTITION (dt)
+SELECT d_date
+     , group_type
+     , goods_name
+     , cat
+     , ad_department
+     , platform_name
+     , pos
+     , price
+     , link_type_v2
+     , mobile
+     , agent
+     , cost_id
+     , ad_id
+     , sucai_id
+     , sucai_name
+     , sucai_url
+     , sucai_type
+     , cost
+     , cost_real
+     , submit_num
+     , payment_num
+     , user_num
+     , wx_num
+     , collect_num
+     , pay_num_D4
+     , pay_sum_D4
+     , roi_D4
+     , pay_user_num
+     , pay_num
+     , pay_sum
+     , roi
+     , conv_rate
+     , cac
+     , wx_rate
+     , wx_active_rate
+     , collect_rate
+     , collect_active_rate
+     , ifcome0_rate
+     , ifok0_rate
+     , ifcome1_rate
+     , ifok1_rate
+     , ifcome2_rate
+     , ifok2_rate
+     , ifcome3_rate
+     , ifok3_rate
+     , ifcome4_rate
+     , ifok4_rate
+     , ifcome5_rate
+     , ifok5_rate
+     , wx_active_num
+     , collect_active_num
+     , ifcome0
+     , ifok0
+     , ifcome1
+     , ifok1
+     , ifcome2
+     , ifok2
+     , ifcome3
+     , ifok3
+     , ifcome4
+     , ifok4
+     , ifcome5
+     , ifok5
+     , view_count
+     , valid_click_count
+     , conversions_count
+     , conversions_rate
+     , conversions_cost
+     , video_outer_play_count
+     , video_outer_play_rate
+     , video_outer_play_cost
+     , video_outer_play_time_count
+     , video_outer_play10_count
+     , video_outer_play25_count
+     , video_outer_play50_count
+     , video_outer_play75_count
+     , video_outer_play90_count
+     , video_outer_play95_count
+     , video_outer_play100_count
+     , video_outer_play3s_count
+     , video_outer_play5s_count
+     , video_outer_play7s_count
+     , permission
+     , dt
+FROM result_base
