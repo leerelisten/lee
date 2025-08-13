@@ -92,6 +92,7 @@ SET hive.exec.dynamic.partition.mode = nonstrict;
 SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
+SET mapred.reduce.tasks = 1;  -- 强制只使用一个reducer
 
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_baidusucai_dashboard_repartition PARTITION (dt)

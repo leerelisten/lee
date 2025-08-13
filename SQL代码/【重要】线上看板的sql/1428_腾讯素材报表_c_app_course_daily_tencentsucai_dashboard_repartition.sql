@@ -97,6 +97,8 @@ SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
 
+SET mapred.reduce.tasks = 1; 
+
 
 -- 素材链接临时表
 DROP TABLE IF EXISTS sucai_link;
