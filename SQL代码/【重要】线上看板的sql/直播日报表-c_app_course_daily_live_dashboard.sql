@@ -166,24 +166,26 @@ CREATE TEMPORARY TABLE mid AS
              , SUM(COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, member_id,
                             NULL)))
                    OVER (PARTITION BY TO_DATE(created_at)
-                       , cat
-                       , platform
-                       , platform_name
-                       , price
-                       , link_type_v1
-                       , link_type_v2
-                       , mobile
-                       , pos,cost_id,ad_id)                                                       AS user_num_all       -- 日+计划粒度的总用户 -- 250117 增加维度，解决消耗和1416不一致问题
+--                        , cat
+--                        , platform
+--                        , platform_name
+--                        , price
+--                        , link_type_v1
+--                        , link_type_v2
+--                        , mobile
+--                        , pos
+                       ,cost_id,ad_id)                                                       AS user_num_all       -- 日+计划粒度的总用户 -- 250117 增加维度，解决消耗和1416不一致问题
              , SUM(COUNT(member_id))
                    OVER (PARTITION BY TO_DATE(created_at)
-                       , cat
-                       , platform
-                       , platform_name
-                       , price
-                       , link_type_v1
-                       , link_type_v2
-                       , mobile
-                       , pos,cost_id,ad_id)                                                       AS submit_num_all     -- 250120 日+计划粒度的总提交表单用户
+--                        , cat
+--                        , platform
+--                        , platform_name
+--                        , price
+--                        , link_type_v1
+--                        , link_type_v2
+--                        , mobile
+--                        , pos
+                       , cost_id,ad_id)                                                       AS submit_num_all     -- 250120 日+计划粒度的总提交表单用户
             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D4,
                       0))                                                                         AS pay_num_D4            -- 正价课订单数
             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D4,
@@ -411,13 +413,13 @@ CREATE TEMPORARY TABLE r1 AS
      FROM cost_api2 a
               FULL JOIN mid b
                         ON a.d_date = b.d_date
-                            AND a.cat = b.cat
-                            AND a.platform = b.platform_name
-                            AND a.price = b.price
---and a.link_type_v1 = b.link_type_v1
-                            AND a.link_type_v2 = b.link_type_v2
-                            AND a.mobile = b.mobile
-                            AND a.pos = b.pos
+--                             AND a.cat = b.cat
+--                             AND a.platform = b.platform_name
+--                             AND a.price = b.price
+-- --and a.link_type_v1 = b.link_type_v1
+--                             AND a.link_type_v2 = b.link_type_v2
+--                             AND a.mobile = b.mobile
+--                             AND a.pos = b.pos
                             AND a.cost_id = b.cost_id
                             AND a.ad_id = b.ad_id);
 

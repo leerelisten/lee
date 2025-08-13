@@ -5,12 +5,13 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     d_date              string COMMENT '日期',
     grouptype           string COMMENT '分组',
     cat                 string COMMENT '品类',
-    ad_department       string COMMENT '投放部门',
+    ad_department_h5    string COMMENT 'h5投放部门',
+    ad_department_cost  string COMMENT '账户投放部门',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
     h5_id               string COMMENT 'H5ID',
     h5_owner_name       string COMMENT 'H5归属人',
-    price               string COMMENT '价格',
+    price               string COMMENT '价格(元)',
     link_type_v2        string COMMENT '链路类型(新)',
     mobile              string COMMENT '收集手机号',
     agent               string COMMENT '代理',
@@ -22,9 +23,15 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     payment_num         INT COMMENT '支付成功例子数(个)',
     user_num            INT COMMENT '例子数(个)',
     wx_num              INT COMMENT '加微例子数(个)',
-    pay_num             INT COMMENT '正价课订单数(单)',
+    pay_num             float COMMENT '正价课订单数(单)',
     pay_sum             float COMMENT '正价课GMV(元)',
     roi                 float COMMENT 'ROI=正价课GMV/实际支出',
+    pay_num_D4          float COMMENT 'D4正价课订单数(单)',
+    pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
+    roi_D4              float COMMENT 'ROI_D4',
+    pay_num_D8          float COMMENT 'D8正价课订单数(单)',
+    pay_sum_D8          float COMMENT 'D8正价课GMV(元)',
+    roi_D8              float COMMENT 'ROI_D8',
     cac                 float COMMENT '账面CAC',
     cac_real            float COMMENT '实际CAC',
     conv_rate           float COMMENT '转化率=正价课订单数/例子数(%)',
@@ -32,22 +39,36 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     wx_active_rate      float COMMENT '主动加微率=主动加微例子数/例子数(%)',
     collect_rate        float COMMENT '问卷率=填问卷例子数/例子数(%)',
     collect_active_rate float COMMENT '主动问卷率=主动填问卷例子数/例子数(%)',
-    d0_come_rate        float COMMENT '导学课到课率',
-    d0_ok_rate          float COMMENT '导学课完课率',
-    d1_come_rate        float COMMENT 'D1到课率',
-    d1_ok_rate          float COMMENT 'D1完课率',
-    d2_come_rate        float COMMENT 'D2到课率',
-    d2_ok_rate          float COMMENT 'D2完课率',
-    d3_come_rate        float COMMENT 'D3到课率',
-    d3_ok_rate          float COMMENT 'D3完课率',
-    d4_come_rate        float COMMENT 'D4到课率',
-    d4_ok_rate          float COMMENT 'D4完课率',
-    d5_come_rate        float COMMENT 'D5到课率',
-    d5_ok_rate          float COMMENT 'D5完课率',
-    m_olduv_rate        float COMMENT '重复例子占比(%)',
+    d0_come_rate        float COMMENT '导学课到课率(%)',
+    d0_ok_rate          float COMMENT '导学课完课率(%)',
+    d1_come_rate        float COMMENT 'D1到课率(%)',
+    d1_ok_rate          float COMMENT 'D1完课率(%)',
+    d2_come_rate        float COMMENT 'D2到课率(%)',
+    d2_ok_rate          float COMMENT 'D2完课率(%)',
+    d3_come_rate        float COMMENT 'D3到课率(%)',
+    d3_ok_rate          float COMMENT 'D3完课率(%)',
+    d4_come_rate        float COMMENT 'D4到课率(%)',
+    d4_ok_rate          float COMMENT 'D4完课率(%)',
+    d5_come_rate        float COMMENT 'D5到课率(%)',
+    d5_ok_rate          float COMMENT 'D5完课率(%)',
+    m_olduv_rate        float COMMENT '重复例子占比(历史至今)(%)',
     m_olduv_rate30      float COMMENT '重复例子占比(30天)(%)',
-    roi_D4              float COMMENT 'ROI_D4',
-    roi_D8              float COMMENT 'ROI_D8'
+    wx_active_num       int COMMENT '主动加微例子数(个)',
+    collect_active_num  int COMMENT '主动填问卷例子数(个)',
+    ifcome0             int COMMENT '导学课到课例子数(个)',
+    ifok0               int COMMENT '导学课完课例子数(个)',
+    ifcome1             int COMMENT 'D1到课例子数(个)',
+    ifok1               int COMMENT 'D1完课例子数(个)',
+    ifcome2             int COMMENT 'D2到课例子数(个)',
+    ifok2               int COMMENT 'D2完课例子数(个)',
+    ifcome3             int COMMENT 'D3到课例子数(个)',
+    ifok3               int COMMENT 'D3完课例子数(个)',
+    ifcome4             int COMMENT 'D4到课例子数(个)',
+    ifok4               int COMMENT 'D4完课例子数(个)',
+    ifcome5             int COMMENT 'D5到课例子数(个)',
+    ifok5               int COMMENT 'D5完课例子数(个)',
+    olduser_num         int COMMENT '重复例子(历史至今)(个)',
+    olduser_num30       int COMMENT '重复例子(30天)(个)'
 )
     COMMENT '培训主题数仓-app层-直播账户粒度日报表'
     PARTITIONED BY (dt STRING)
@@ -90,7 +111,7 @@ CREATE TEMPORARY TABLE cost_api AS
        AND d_date <= '${datebuf}'
        AND (pos NOT RLIKE '千川' OR d_date >= '2025-07-14' OR cost_id rlike '直播一组-千川直播（虚拟）')
        AND !(d_date >= '2025-07-14' AND cost_id rlike '直播一组-千川直播（虚拟）')
-     )
+    )
 
 ;
 
@@ -394,9 +415,10 @@ GROUP BY a.d_date          --  投放日期
 -- 关联消耗和聚合的用户数
 DROP TABLE IF EXISTS r1;
 CREATE TEMPORARY TABLE r1 AS
-    (SELECT COALESCE(a.d_date, b.d_date)                           AS d_date
-          , COALESCE(b.cat, a.cat, '无')                           AS cat
-          , COALESCE(b.ad_department, a.ad_department)             AS ad_department
+    (SELECT COALESCE(a.d_date, b.d_date)                            AS d_date
+          , COALESCE(b.cat, a.cat, '无')                            AS cat
+          , COALESCE(a.ad_department,'无')                          AS ad_department_cost
+          , COALESCE(b.ad_department,'无')                          AS ad_department_h5
           , COALESCE(b.platform_name, a.platform, '无')            AS platform_name
           , COALESCE(b.price, a.price, '无')                       AS price
           --  , COALESCE(CONCAT(a.price, a.mobile), '无')           AS link_type_v1
@@ -458,7 +480,8 @@ CREATE TABLE result_adid AS
                 WHEN GROUPING__ID = 0 THEN '1_账户'
             END                                                      grouptype
           , cat
-          , ad_department
+          , ad_department_cost
+          , ad_department_h5
           , platform_name
           , pos
           , h5_id
@@ -513,6 +536,8 @@ CREATE TABLE result_adid AS
           , SUM(ifok4)                                            AS ifok4
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
+          , SUM(olduser_num)                                      AS olduser_num
+          , SUM(olduser_num30)                                    AS olduser_num30
           , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)        AS m_olduv_rate--  老用户例子占比
           , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)      AS m_olduv_rate30--  老用户例子占比30
           , SUM(pay_num_D4)                                       AS pay_num_D4
@@ -526,7 +551,8 @@ CREATE TABLE result_adid AS
 -- and cat <> '无'
      GROUP BY d_date
             , cat
-            , ad_department
+            , ad_department_cost
+            , ad_department_h5
             , platform_name
             , pos
             , h5_id -- add
@@ -537,19 +563,19 @@ CREATE TABLE result_adid AS
             , agent
             , cost_id
          GROUPING SETS (
-            (d_date, cat, ad_department, platform_name, pos, h5_id, h5_owner_name, price
+            (d_date, cat, ad_department_cost,ad_department_h5, platform_name, pos, h5_id, h5_owner_name, price
             , link_type_v2, mobile)
-            , (d_date, cat, ad_department, platform_name, pos, h5_id, h5_owner_name, price
+            , (d_date, cat, ad_department_cost,ad_department_h5, platform_name, pos, h5_id, h5_owner_name, price
             , link_type_v2, mobile, agent, cost_id)
          ));
-
 
 
 INSERT OVERWRITE TABLE app.c_app_course_daily_livecost_dashboard PARTITION (dt = '${datebuf}')
 SELECT d_date
      , grouptype
      , cat
-     , NVL(ad_department, 'ALL-汇总') AS ad_department
+     , NVL(ad_department_cost, 'ALL-汇总') AS ad_department_cost
+     , NVL(ad_department_h5, 'ALL-汇总') AS ad_department_h5
      , platform_name
      , pos
      , h5_id
@@ -569,6 +595,12 @@ SELECT d_date
      , pay_num
      , pay_sum
      , roi
+     , pay_num_D4
+     , pay_sum_D4
+     , roi_D4
+     , pay_num_D8
+     , pay_sum_D8
+     , roi_D8
      , cac
      , cac_real
      , conv_rate
@@ -590,15 +622,30 @@ SELECT d_date
      , ifok5_rate
      , m_olduv_rate
      , m_olduv_rate30
-     , roi_D4
-     , roi_D8
+     , wx_active_num
+     , collect_active_num
+     , ifcome0
+     , ifok0
+     , ifcome1
+     , ifok1
+     , ifcome2
+     , ifok2
+     , ifcome3
+     , ifok3
+     , ifcome4
+     , ifok4
+     , ifcome5
+     , ifok5
+     , olduser_num
+     , olduser_num30
 FROM result_adid
 WHERE platform_name = '抖音'
   AND pos LIKE '%直播%'
   AND pos <> '千川直播'
 ORDER BY grouptype
        , cat
-       , ad_department
+       , ad_department_cost
+       , ad_department_h5
        , platform_name
        , pos
        , h5_id
