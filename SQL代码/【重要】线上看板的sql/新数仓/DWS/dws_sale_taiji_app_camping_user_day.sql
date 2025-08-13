@@ -156,8 +156,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_taiji_app_camping_user_day
     D4_homework                     int COMMENT 'D4是否交作业',
     D5_homework                     int COMMENT 'D5是否交作业',
     D6_homework                     int COMMENT 'D6是否交作业',
-    D7_homework                     int COMMENT 'D7是否交作业'
-
+    D7_homework                     int COMMENT 'D7是否交作业',
+    process_type                     int COMMENT '是否AI全流程 1 是 0 否'
 ) COMMENT '太极APP_训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
@@ -578,6 +578,7 @@ SELECT a.place_order_id
      , hmk.D5_homework
      , hmk.D6_homework
      , hmk.D7_homework
+     , NVL(pp.process_type, 0)                                                                      AS process_type
 FROM (SELECT *
            -- 新增过年期间几个期次起始日期为25年2月1日
            , IF(goods_name IN (
@@ -674,4 +675,18 @@ FROM (SELECT *
          LEFT JOIN
      (SELECT * FROM dws.dws_sale_buy_course_day_norefund WHERE dt = '${datebuf}') h
      ON a.xe_id = h.user_id
-         AND a.special_id = h.owner_class;
+         AND a.special_id = h.owner_class
+    LEFT JOIN
+     (
+         --判断是否AI全流程
+         SELECT sales_id
+              , speical_id
+              , process_type
+         FROM dws.dws_ai_sales_dt
+         WHERE dt = '${datebuf}'
+         GROUP BY sales_id
+                , speical_id
+                , process_type) pp
+     ON a.special_id = pp.speical_id
+         AND a.sales_id = pp.sales_id
+;
