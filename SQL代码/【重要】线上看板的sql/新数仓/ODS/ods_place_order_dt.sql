@@ -29,7 +29,10 @@ CREATE EXTERNAL TABLE IF NOT EXISTS `ods.ods_place_order_dt`
     `member_status`   int COMMENT '例子订单是否有效=1有效 =0无效',
     `source_order_id` bigint COMMENT '来源订单ID',
     `wx_rel_type`     int,
-    `ip_region`       string
+    `ip_region`       string,
+   `group_sales_id`     int COMMENT '归属集团账号销售',
+   `group_sales_department` int COMMENT '归属集团账号销售部门',
+   `group_sales_user_group` int COMMENT '归属集团账号销售用户组'
 )
     COMMENT '直播舞蹈大单课训练营支付数据'
     PARTITIONED BY (
@@ -45,7 +48,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS `ods.ods_place_order_dt`
             'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat';
 
 -- 执行定板插入语句
-INSERT INTO ods.ods_place_order_dt PARTITION (dt = '${datebuf}')
+INSERT overwrite table ods.ods_place_order_dt PARTITION (dt = '${datebuf}')
 SELECT id,
        member_id,
        out_trade_no,
@@ -73,5 +76,8 @@ SELECT id,
        member_status,
        source_order_id,
        wx_rel_type,
-       ip_region
+       ip_region,
+       group_sales_id,
+      group_sales_department,
+      group_sales_user_group
 FROM ods.ods_place_order

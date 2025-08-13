@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_place_order_ad_parse_dt
     ad_id          string COMMENT 'AD计划ID',
     sucai_id       string COMMENT 'AD素材ID',
     cost_id_fb     string COMMENT 'facebook账户',
-    country_code   string COMMENT '国家编码'
+    country_code   string COMMENT '国家编码',
+    cost_id_fromclick string COMMENT '账户id从点击表解析'
 
 ) COMMENT '训练营订单AD解析表'
     PARTITIONED BY (dt string);
@@ -31,6 +32,7 @@ SELECT click_id
      , GET_JSON_OBJECT(report_link_json, '$.impression_id') impression_id
      , GET_JSON_OBJECT(report_link_json, '$.request_id')    request_id
      , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')    tx_adid
+     , GET_JSON_OBJECT(report_link_json, '$.account_id')    tx_costid
      , dt
 FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
 WHERE dt BETWEEN DATE_SUB('${datebuf}', 30) AND '${datebuf}'
@@ -63,6 +65,7 @@ SELECT usr.place_order_id
      , bd.baidu_sucai_id
      , dy.dy_sucai_id
      , usr.dt
+     , COALESCE(tx2.tx_costid, tx1.tx_costid, tx3.tx_costid,dy.costid,bd.baidu_cost_id) cost_id_fromclick
 FROM (SELECT *
            , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
            , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt
@@ -75,6 +78,7 @@ FROM (SELECT *
      (SELECT click_id
            , GET_JSON_OBJECT(report_link_json, '$.pid') adid
            , GET_JSON_OBJECT(report_link_json, '$.aid') baidu_sucai_id
+           , GET_JSON_OBJECT(report_link_json, '$.userid') baidu_cost_id
            , dt
       FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
       WHERE click_id IS NOT NULL
@@ -105,6 +109,7 @@ FROM (SELECT *
            , GET_JSON_OBJECT(report_link_json, '$.promotion_id')      adid
            , GET_JSON_OBJECT(report_link_json, '$.creative_id')       creative_id
            , GET_JSON_OBJECT(report_link_json, '$.video_material_id') dy_sucai_id
+           , GET_JSON_OBJECT(report_link_json, '$.adv_id') costid
            , dt
       FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
       WHERE click_id IS NOT NULL
@@ -137,6 +142,7 @@ SELECT t0.place_order_id
      , t0.sucai_id
      , t0.cost_id_fb
      , t6.country_code
+     , t0.cost_id_fromclick
      , t0.dt
 FROM (SELECT t1.place_order_id
            , t1.member_id
@@ -316,6 +322,7 @@ FROM (SELECT t1.place_order_id
                      THEN REGEXP_EXTRACT(t1.report_link, '&zh_id=(\\d+)', 1)
         END                                                                                               cost_id_fb
            , REGEXP_EXTRACT(t1.report_link, '&loc_physical_ms=(\\d+)', 1)                                 loc_physical_ms
+           , COALESCE(t1.cost_id_fromclick,t4.costid,regexp_extract(t1.report_link, 'baidu_costid=([0-9]+)', 1)) cost_id_fromclick
            -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
            , ROW_NUMBER() OVER (PARTITION BY t1.place_order_id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
       FROM usr_dbt_parse t1
@@ -332,6 +339,7 @@ FROM (SELECT t1.place_order_id
                  , GET_JSON_OBJECT(report_link_json, '$.promotion_id')      adid
                  , GET_JSON_OBJECT(report_link_json, '$.creative_id')       creative_id
                  , GET_JSON_OBJECT(report_link_json, '$.video_material_id') dy_sucai_id
+                 , GET_JSON_OBJECT(report_link_json, '$.adv_id') costid
                  , dt
             FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
             WHERE click_id IS NOT NULL
