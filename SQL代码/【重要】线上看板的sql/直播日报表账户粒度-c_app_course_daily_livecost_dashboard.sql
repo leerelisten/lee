@@ -56,18 +56,13 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     STORED AS TEXTFILE
     LOCATION '/dw/app/c_app_course_daily_livecost_dashboard';
 
-SET hive.execution.engine=mr;
+
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=4096;
-SET mapreduce.reduce.memory.mb=4096;
--- 设置 Map 任务的 Java 堆内存
-SET mapreduce.map.java.opts=-Xmx3276m;
--- 设置 Reduce 任务的 Java 堆内存
-SET mapreduce.reduce.java.opts=-Xmx3276m;
--- SET hive.execution.engine=tez;
+SET mapreduce.map.memory.mb=8192;
+SET mapreduce.reduce.memory.mb=8192;
 
 
 
