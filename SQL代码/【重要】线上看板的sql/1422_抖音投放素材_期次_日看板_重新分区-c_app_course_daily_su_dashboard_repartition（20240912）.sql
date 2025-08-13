@@ -101,7 +101,7 @@ SET hive.exec.dynamic.partition.mode = nonstrict;
 SET hive.exec.max.dynamic.partitions=1000;
 SET hive.exec.max.dynamic.partitions.pernode=1000;
 SET hive.exec.max.created.files=1000000;
-
+SET mapred.reduce.tasks = 1;
 SET mapred.job.name="c_app_course_daily_sucai_dashboard_repartition#${datebuf}";
 
 -- 素材链接临时表
@@ -118,7 +118,9 @@ WHERE type ='video'
 GROUP BY material_id
 ;
 
-INSERT OVERWRITE TABLE app.c_app_course_daily_sucai_dashboard_repartition PARTITION (dt)
+-- INSERT OVERWRITE TABLE app.c_app_course_daily_sucai_dashboard_repartition PARTITION (dt)
+DROP TABLE IF EXISTS result_base;
+CREATE TEMPORARY TABLE result_base AS
 SELECT a.d_date
      , '日'                                AS group_type
      , ''                                     AS goods_name
@@ -485,3 +487,94 @@ GROUP BY b.d_date
        , b.ifok5
        , b.dt
 ;
+
+INSERT OVERWRITE TABLE app.c_app_course_daily_sucai_dashboard_repartition PARTITION (dt)
+SELECT d_date
+     , group_type
+     , goods_name
+     , cat
+     , ad_department
+     , platform_name
+     , pos
+     , price
+     , link_type_v2
+     , mobile
+     , agent
+     , cost_id
+     , ad_id
+     , sucai_id
+     , sucai_name
+     , sucai_url
+     , cost
+     , cost_real
+     , submit_num
+     , payment_num
+     , user_num
+     , wx_num
+     , collect_num
+     , pay_num_D4
+     , pay_sum_D4
+     , roi_D4
+     , pay_user_num
+     , pay_num
+     , pay_sum
+     , roi
+     , conv_rate
+     , cac
+     , wx_rate
+     , wx_active_rate
+     , collect_rate
+     , collect_active_rate
+     , ifcome0_rate
+     , ifok0_rate
+     , ifcome1_rate
+     , ifok1_rate
+     , ifcome2_rate
+     , ifok2_rate
+     , ifcome3_rate
+     , ifok3_rate
+     , ifcome4_rate
+     , ifok4_rate
+     , ifcome5_rate
+     , ifok5_rate
+     , wx_active_num
+     , collect_active_num
+     , ifcome0
+     , ifok0
+     , ifcome1
+     , ifok1
+     , ifcome2
+     , ifok2
+     , ifcome3
+     , ifok3
+     , ifcome4
+     , ifok4
+     , ifcome5
+     , ifok5
+     , show_cnt
+     , click_cnt
+     , cpc_platform
+     , ctr
+     , convert_cnt
+     , conversion_rate
+     , conversion_cost
+     , game_pay_count
+     , game_pay_cost
+     , customer_effective
+     , customer_effective_cost
+     , total_play
+     , valid_play
+     , valid_play_cost
+     , valid_play_rate
+     , play_duration_3s
+     , play_duration_3s_rate
+     , play_25_feed_break
+     , play_50_feed_break
+     , play_75_feed_break
+     , play_100_feed_break
+     , average_play_time_per_play
+     , completePlayCount
+     , play_over_rate
+     , permission
+     , dt
+FROM result_base
