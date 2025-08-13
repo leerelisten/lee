@@ -23,9 +23,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_livecost_dashboard
     payment_num         INT COMMENT '支付成功例子数(个)',
     user_num            INT COMMENT '例子数(个)',
     wx_num              INT COMMENT '加微例子数(个)',
-    pay_num             float COMMENT '正价课订单数(单)',
-    pay_sum             float COMMENT '正价课GMV(元)',
-    roi                 float COMMENT 'ROI=正价课GMV/实际支出',
+    collect_num         INT COMMENT '填问卷例子数(个)',
     pay_num_D4          float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
     roi_D4              float COMMENT 'ROI_D4',
@@ -498,7 +496,7 @@ CREATE TABLE result_adid AS
           , SUM(payment_num)                                      AS payment_num         -- 支付
           , SUM(user_num)                                         AS user_num            -- 例子数
           , SUM(wx_num)                                           AS wx_num              -- 加微数
-          -- ,sum(collect_num) as collect_num -- 问卷数
+          , sum(collect_num) as collect_num -- 问卷数
           --  ,sum(pay_user_num) as pay_user_num -- 购买正价课例子数
           , SUM(pay_num)                                          AS pay_num             -- 正价课订单数 ？？用哪个
           , SUM(pay_sum)                                          AS pay_sum             -- 正价课GMV
@@ -592,9 +590,7 @@ SELECT d_date
      , payment_num
      , user_num
      , wx_num
-     , pay_num
-     , pay_sum
-     , roi
+     , collect_num
      , pay_num_D4
      , pay_sum_D4
      , roi_D4
