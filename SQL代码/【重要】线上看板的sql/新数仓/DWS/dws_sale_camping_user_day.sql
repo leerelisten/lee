@@ -706,6 +706,9 @@ SELECT a.place_order_id
      , a.ip_os
      , IF(a.member_status = 1 AND a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) AS is_effective_user
      , iso.iso_code                                                                                 AS province_iso_code
+     , null
+     , null
+     , null
 FROM (SELECT aa.*
            , b.conversion_stage
            , xs.is_abroad
