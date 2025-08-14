@@ -61,17 +61,13 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_live_dashboard
     LOCATION '/dw/app/c_app_course_daily_live_dashboard';
 
 
+SET hive.execution.engine=mr;
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=4096;
-SET mapreduce.reduce.memory.mb=4096;
--- 设置 Map 任务的 Java 堆内存
-SET mapreduce.map.java.opts=-Xmx3276m;
--- 设置 Reduce 任务的 Java 堆内存
-SET mapreduce.reduce.java.opts=-Xmx3276m;
--- SET hive.execution.engine=tez;
+SET mapreduce.map.memory.mb=8192;
+SET mapreduce.reduce.memory.mb=8192;
 
 -- api抓取的消耗数据
 CREATE TEMPORARY TABLE cost_api AS
@@ -92,7 +88,9 @@ CREATE TEMPORARY TABLE cost_api AS
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}'
        AND d_date <= '${datebuf}'
-       and (pos not rlike '千川' or d_date>='2025-07-14' or cost_id ='直播一组-千川直播（虚拟）'));
+       AND (pos NOT RLIKE '千川' OR d_date >= '2025-07-14' OR cost_id rlike '直播一组-千川直播（虚拟）')
+       AND !(d_date >= '2025-07-14' AND cost_id rlike '直播一组-千川直播（虚拟）')
+     );
 
 
 CREATE TEMPORARY TABLE mid AS
