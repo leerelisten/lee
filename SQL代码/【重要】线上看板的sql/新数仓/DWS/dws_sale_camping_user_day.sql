@@ -179,10 +179,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     ip_city                         STRING COMMENT 'IP所在城市',
     ip_os                           STRING COMMENT '用户操作系统',
     is_effective_user               int COMMENT '是否有效用户 1:是 0：否',
-    province_iso_code               STRING COMMENT '省份ISO编码',
-    group_sales_id                  int COMMENT '归属集团账号销售id',
-    group_sales_name                int COMMENT '归属集团账号销售名称',
-    crm_sales_name                  int COMMENT '接量账号名称'
+    province_iso_code               STRING COMMENT '省份ISO编码'
 
 ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
@@ -709,9 +706,6 @@ SELECT a.place_order_id
      , a.ip_os
      , IF(a.member_status = 1 AND a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) AS is_effective_user
      , iso.iso_code                                                                                 AS province_iso_code
-     , a.group_sales_id
-     , a.group_sales_name
-     , a.crm_sales_name
 FROM (SELECT aa.*
            , b.conversion_stage
            , xs.is_abroad
@@ -731,8 +725,6 @@ FROM (SELECT aa.*
            , xs.d4_end_time
            , (TO_UNIX_TIMESTAMP(b.first_pay_time) -
               TO_UNIX_TIMESTAMP(TO_DATE(xs.goods_date))) AS first_pay_time_diff
-           , concat(ps1.name,'(',ps1.id,')')             AS crm_sales_name
-           , ps2.name                                    AS group_sales_name
       FROM (SELECT *
             FROM dw.dwd_xt_user
             WHERE dt = '${datebuf}'
@@ -743,13 +735,7 @@ FROM (SELECT aa.*
                    AND aa.special_id = b.owner_class
                LEFT JOIN
            dwd.dwd_xiaoe_special xs
-           ON aa.special_id = xs.special_id
-               LEFT JOIN
-           ods.ods_place_sales ps1
-           ON aa.sales_id=ps1.id
-               LEFT JOIN
-           ods.ods_place_sales ps2
-           ON aa.group_sales_id=ps2.id) a
+           ON aa.special_id = xs.special_id) a
          -- 25.4.18 新增逻辑：如果D4前下单未支付超过10分钟，则会通知销售追单，追到的单子，哪怕是D4前，也算作销售业绩
          LEFT JOIN dwd.dwd_crm_ai_notifications d
                    ON a.special_id = d.special_id AND a.member_id = d.member_id
