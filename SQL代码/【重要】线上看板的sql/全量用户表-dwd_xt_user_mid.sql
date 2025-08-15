@@ -62,8 +62,8 @@ CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
     extra               string COMMENT '问卷内容json',
     country_code        string COMMENT '国家编码',
     group_sales_id    int COMMENT '归属集团账号销售',
-    group_sales_department int COMMENT '归属集团账号销售部门',
-    group_sales_user_group int COMMENT '归属集团账号销售用户组',
+    group_sales_department string COMMENT '归属集团账号销售部门',
+    group_sales_user_group string COMMENT '归属集团账号销售用户组',
     group_sales_account     string COMMENT '归属集团账号销售账号',
     sales_account           string COMMENT '接量销售账号'
 )
@@ -193,13 +193,48 @@ SELECT t1.id
      , t5.xe_id
      , t2.corp_userid
       ,t1.group_sales_id
-      ,t1.group_sales_department
-      ,t1.group_sales_user_group
+     , CASE
+    -- 20250704切换销售架构 以下special_id 取自7月4号的有效例子
+           WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
+               ,'p_685e4153e4b0694ca0d105f3'
+               ,'co_2zHt5vOV8oX2lPY9VcWQY9yejHp'
+               ,'p_68651baae4b0694c5af8f957'
+               ,'co_2zHwTsqDuyzGJOtNehDgDd0o3rk'
+               ,'p_686549afe4b0694ca0d57678'
+               ,'p_6864da9ae4b0694ca0d4fa2b'
+               ,'p_6855197de4b0694ca0cbf1d3'
+               ,'p_685f8129e4b0694c5af53f77'
+               ,'p_67aaf4b7e4b0694c5a8f33a9'
+               ,'p_6857be8ce4b0694ca0ccfe48'
+               ,'p_68676d92e4b0694ca0d6eb36'
+               ,'p_68676d64e4b0694ca0d6eb0a')
+               THEN NVL(deptjt2.name, '其他')
+           ELSE NVL(deptjt.name, '其他')
+    END                                                    AS group_sales_department
+     , CASE
+           WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
+               ,'p_685e4153e4b0694ca0d105f3'
+               ,'co_2zHt5vOV8oX2lPY9VcWQY9yejHp'
+               ,'p_68651baae4b0694c5af8f957'
+               ,'co_2zHwTsqDuyzGJOtNehDgDd0o3rk'
+               ,'p_686549afe4b0694ca0d57678'
+               ,'p_6864da9ae4b0694ca0d4fa2b'
+               ,'p_6855197de4b0694ca0cbf1d3'
+               ,'p_685f8129e4b0694c5af53f77'
+               ,'p_67aaf4b7e4b0694c5a8f33a9'
+               ,'p_6857be8ce4b0694ca0ccfe48'
+               ,'p_68676d92e4b0694ca0d6eb36'
+               ,'p_68676d64e4b0694ca0d6eb0a')
+               THEN NVL(grpjt2.name, '其他')
+           ELSE NVL(grpjt.name, '其他')
+    END                                                    AS group_sales_user_group
       ,t7.name     AS group_sales_account
       ,concat(t2.name,'(',t2.id,')')     AS sales_account
 FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
          LEFT JOIN ods.ods_place_sales t2
                    ON t1.sales_id = t2.id
+         LEFT JOIN ods.ods_place_sales tjt2 --250815 关联集团销售 6月底上线集团账号接量 7月4号调整了销售架构，复刻department逻辑
+                   ON t1.group_sales_id = tjt2.id
          LEFT JOIN ods.ods_place_sales t7
                    ON t1.group_sales_id = t7.id
          INNER JOIN dwd.dwd_xiaoe_special t3
@@ -218,6 +253,14 @@ FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
                    ON t2.department = dept2.id
          LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp2
                    ON t2.user_group = grp2.id
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) deptjt
+                   ON t1.group_sales_department = deptjt.id
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grpjt
+                   ON t1.group_sales_user_group = grpjt.id
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) deptjt2
+                   ON tjt2.department = deptjt2.id
+         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grpjt2
+                   ON tjt2.user_group = grpjt2.id
          LEFT JOIN (select * from dwd.dwd_crm_order_rights_owner where rights_owner_h5_id<>0) t6
                    ON t5.xe_id = t6.user_id and t1.special_id=t6.owner_class
 ;

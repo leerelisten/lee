@@ -179,9 +179,13 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     ip_city                         STRING COMMENT 'IP所在城市',
     ip_os                           STRING COMMENT '用户操作系统',
     is_effective_user               int COMMENT '是否有效用户 1:是 0：否',
-    province_iso_code               STRING COMMENT '省份ISO编码'
-
-) COMMENT '训练营学员上课、购买正价课情况'
+    province_iso_code               STRING COMMENT '省份ISO编码',
+    group_sales_id     int COMMENT '归属集团账号销售',
+    group_sales_department string COMMENT '归属集团账号销售部门',
+    group_sales_user_group string COMMENT '归属集团账号销售用户组',
+    group_sales_account string COMMENT '归属集团账号销售账号',
+    sales_account       string COMMENT '接量销售账号'
+    ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
 
@@ -706,9 +710,11 @@ SELECT a.place_order_id
      , a.ip_os
      , IF(a.member_status = 1 AND a.trade_state IN ('SUCCESS', 'PREPARE') AND a.sales_id > 0, 1, 0) AS is_effective_user
      , iso.iso_code                                                                                 AS province_iso_code
-     , null
-     , null
-     , null
+     , a.group_sales_id
+     , a.group_sales_department
+     , a.group_sales_user_group
+     , a.group_sales_account
+     , a.sales_account
 FROM (SELECT aa.*
            , b.conversion_stage
            , xs.is_abroad
