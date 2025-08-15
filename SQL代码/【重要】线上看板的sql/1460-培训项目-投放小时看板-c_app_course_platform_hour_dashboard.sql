@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_platform_hour_dashboard
 (
     d_date string COMMENT '日期'
     , hh string comment '小时'
+    , group_type string comment '分组类型'
     , goods_name string comment '期次'
     , is_abroad string comment '国内海外'
     , cat string comment '品类'
@@ -22,7 +23,6 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_platform_hour_dashboard
     , platform string comment '渠道'
     , platform_name string comment '渠道名称'
     , pos string comment '版位'
-    , group_type string comment '分组类型'
     , user_num   bigint comment '例子数'
     , pay_num_D4          double comment 'D4正价课订单数'
     , pay_num_D5          double comment 'D5正价课订单数'
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_platform_hour_dashboard
     , pay_num_D8          double comment 'D8正价课订单数'
     , pay_num_D9          double comment 'D9正价课订单数'
     , pay_num_D10          double comment 'D10正价课订单数'
-    , pay_sum_D4          double comment 'D4正价课GMV'
+    , pay_sum_D4          double comment 'D4正价课GMV' 
     , pay_sum_D5          double comment 'D5正价课GMV'
     , pay_sum_D6          double comment 'D6正价课GMV'
     , pay_sum_D7          DOUBLE comment 'D7正价课GMV'
@@ -163,7 +163,8 @@ INSERT
     PARTITION
     (dt = '${datebuf}')
 SELECT a.d_date
-    , a.hh
+    , concat_ws("~",concat(a.hh,"点"),concat(a.hh+1,"点")) as hh
+    , a.group_type
     , a.goods_name
     , a.is_abroad
     , a.cat
@@ -173,7 +174,6 @@ SELECT a.d_date
     , a.platform
     , a.platform_name
     , a.pos
-    , a.group_type
     , a.user_num  
     , a.pay_num_D4         
     , a.pay_num_D5         
