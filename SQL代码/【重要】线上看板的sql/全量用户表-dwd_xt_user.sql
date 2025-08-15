@@ -66,7 +66,9 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     ip_os                 STRING COMMENT '用户操作系统',
     `group_sales_id`     int COMMENT '归属集团账号销售',
    `group_sales_department` int COMMENT '归属集团账号销售部门',
-   `group_sales_user_group` int COMMENT '归属集团账号销售用户组'
+   `group_sales_user_group` int COMMENT '归属集团账号销售用户组',
+    group_sales_account string COMMENT '归属集团账号销售账号',
+    sales_account       string COMMENT '接量销售账号'
 
 )
     COMMENT '培训业务-期次用户明细'
@@ -320,6 +322,8 @@ select
       ,a.group_sales_id
       ,a.group_sales_department
       ,a.group_sales_user_group
+      ,a.group_sales_account
+      ,a.sales_account
 from add_costid a
 left join dim.dim_place_h5_zip b
 on a.h5_id = b.h5_id and to_date(a.created_at) between b.start_date and b.end_date
@@ -392,6 +396,8 @@ SELECT place_order_id
       ,group_sales_id
       ,group_sales_department
       ,group_sales_user_group
+     ,group_sales_account
+     ,sales_account
 FROM result_v1
 ;
 DFS -touchz /olap/db/dwd_xt_user/dt=${datebuf}/_SUCCESS;

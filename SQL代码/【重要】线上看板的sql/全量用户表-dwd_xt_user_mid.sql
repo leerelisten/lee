@@ -61,9 +61,11 @@ CREATE TABLE IF NOT EXISTS dw.dwd_xt_user_mid
     collect_time        string COMMENT '问卷采集时间',
     extra               string COMMENT '问卷内容json',
     country_code        string COMMENT '国家编码',
-    `group_sales_id`     int COMMENT '归属集团账号销售',
-   `group_sales_department` int COMMENT '归属集团账号销售部门',
-   `group_sales_user_group` int COMMENT '归属集团账号销售用户组'
+    group_sales_id    int COMMENT '归属集团账号销售',
+    group_sales_department int COMMENT '归属集团账号销售部门',
+    group_sales_user_group int COMMENT '归属集团账号销售用户组',
+    group_sales_account     string COMMENT '归属集团账号销售账号',
+    sales_account           string COMMENT '接量销售账号'
 )
     COMMENT '培训业务-期次用户明细-中间表'
     STORED AS ORC;
@@ -193,9 +195,13 @@ SELECT t1.id
       ,t1.group_sales_id
       ,t1.group_sales_department
       ,t1.group_sales_user_group
+      ,t7.name     AS group_sales_account
+      ,concat(t2.name,'(',t2.id,')')     AS sales_account
 FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
          LEFT JOIN ods.ods_place_sales t2
                    ON t1.sales_id = t2.id
+         LEFT JOIN ods.ods_place_sales t7
+                   ON t1.group_sales_id = t7.id
          INNER JOIN dwd.dwd_xiaoe_special t3
                     ON t1.special_id = t3.special_id
          LEFT JOIN dwd.dwd_place_sales ps
@@ -273,6 +279,8 @@ SELECT t1.id
       ,t1.group_sales_id
       ,t1.group_sales_department
       ,t1.group_sales_user_group
+      ,t1.group_sales_account
+      ,t1.sales_account
 FROM base_user_row_data t1
          LEFT JOIN (SELECT * FROM dws.dws_ai_sales_dt WHERE dt = '${datebuf}') ai -- 20250311增加AI销售清单
                    ON t1.sales_id = ai.sales_id
@@ -330,6 +338,8 @@ SELECT t1.id
       ,t1.group_sales_id
       ,t1.group_sales_department
       ,t1.group_sales_user_group
+      ,t1.group_sales_account
+      ,t1.sales_account
 FROM base_user t1
          LEFT JOIN
      dws.dws_place_order_ad_parse_dt t2
@@ -390,6 +400,8 @@ SELECT t1.id
      ,t1.group_sales_id
       ,t1.group_sales_department
       ,t1.group_sales_user_group
+      ,t1.group_sales_account
+      ,t1.sales_account
 FROM base_user_add_adid t1
          LEFT JOIN
      (SELECT h5_id
@@ -529,4 +541,6 @@ SELECT id                                                                     AS
       ,group_sales_id
       ,group_sales_department
       ,group_sales_user_group
+      ,group_sales_account
+      ,sales_account
 FROM mid_v4;
