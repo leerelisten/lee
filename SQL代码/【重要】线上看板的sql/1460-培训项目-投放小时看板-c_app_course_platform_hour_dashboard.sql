@@ -11,7 +11,7 @@ SET mapred.job.name="c_app_course_platform_hour_dashboard#${datebuf}";
 USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_platform_hour_dashboard
 (
-    d_date               string COMMENT '日期'
+    d_date string COMMENT '日期'
     , hh string comment '小时'
     , goods_name string comment '期次'
     , is_abroad string comment '国内海外'
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_platform_hour_dashboard
     , pay_sum_D10          double comment 'D10正价课GMV'
     , permission           string COMMENT '权限用户'
 )
-    COMMENT '培训主题数仓-分小时渠道学员领课数据看板'
+    COMMENT '培训主题数仓-1460-培训项目-投放小时看板'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
