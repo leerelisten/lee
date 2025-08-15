@@ -210,7 +210,7 @@ SELECT t1.id
                ,'p_68676d64e4b0694ca0d6eb0a')
                THEN NVL(deptjt2.name, '其他')
            ELSE NVL(deptjt.name, '其他')
-    END                                                    AS department
+    END                                                    AS group_sales_department
      , CASE
            WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
                ,'p_685e4153e4b0694ca0d105f3'
@@ -227,7 +227,7 @@ SELECT t1.id
                ,'p_68676d64e4b0694ca0d6eb0a')
                THEN NVL(grpjt2.name, '其他')
            ELSE NVL(grpjt.name, '其他')
-    END                                                    AS user_group
+    END                                                    AS group_sales_user_group
       ,t7.name     AS group_sales_account
       ,concat(t2.name,'(',t2.id,')')     AS sales_account
 FROM (SELECT * FROM ods.ods_place_order_dt WHERE dt = '${datebuf}') t1
