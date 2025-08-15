@@ -189,7 +189,13 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
 
-set tez.task.resource.memory.mb=16384;
+SET hive.execution.engine=mr;
+SET hive.exec.compress.output=true;
+SET mapred.output.compress=true;
+SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
+SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+SET mapreduce.map.memory.mb=8192;
+SET mapreduce.reduce.memory.mb=8192;
 
 -- 25.05.14日新增，增加重复例子字段
 -- 25.04.14，新增重复用户选项，口径：太极和八段锦一起剃重。
