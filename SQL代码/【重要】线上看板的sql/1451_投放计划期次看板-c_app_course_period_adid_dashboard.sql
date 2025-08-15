@@ -509,7 +509,7 @@ CREATE TEMPORARY TABLE mid AS
                )
 ;
 
-
+set hive.execution.engine=mr;
 DROP TABLE IF EXISTS c_app_course_period_adid_dashboard_temp;
 CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
     (SELECT '${datebuf}'                                                AS d_date
