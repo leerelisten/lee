@@ -189,7 +189,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
 
-
+set tez.task.resource.memory.mb=8192;
+set tez.container.max.java.heap.fraction=0.8;
 -- 25.05.14日新增，增加重复例子字段
 -- 25.04.14，新增重复用户选项，口径：太极和八段锦一起剃重。
 DROP TABLE olduser;
