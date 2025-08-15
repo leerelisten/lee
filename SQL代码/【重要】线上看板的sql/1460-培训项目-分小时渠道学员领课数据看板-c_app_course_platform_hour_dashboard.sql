@@ -101,9 +101,41 @@ CREATE TEMPORARY TABLE c_app_course_platform_hour_dashboard_temp AS
         , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
                             0))                AS pay_sum_D10          -- D10正价课GMV
 
-        from 
-        dws.dws_sale_camping_user_day
+        from (
+        select 
+         created_at
+        ,goods_name
+        ,nvl(is_abroad,"未知") as is_abroad
+        ,nvl(cat,"未知") as cat
+        ,nvl(ad_department,"未知") as ad_department        
+        ,nvl(h5_id,"未知") as h5_id
+        ,nvl(h5_owner_name,"未知") as h5_owner_name
+        ,nvl(platform,"未知") as platform
+        ,nvl(platform_name,"未知") as platform_name
+        ,nvl(pos,"未知") as pos
+        ,member_status
+        ,trade_state 
+        ,sales_id 
+        ,member_id
+        ,place_order_id
+        ,pay_num_D4         
+        ,pay_num_D5         
+        ,pay_num_D6         
+        ,pay_num_D7         
+        ,pay_num_D8         
+        ,pay_num_D9         
+        ,pay_num_D10         
+        ,pay_sum_D4         
+        ,pay_sum_D5         
+        ,pay_sum_D6         
+        ,pay_sum_D7         
+        ,pay_sum_D8         
+        ,pay_sum_D9         
+        ,pay_sum_D10  
+
+        from dws.dws_sale_camping_user_day
         where dt =  '${datebuf}'
+        )t
         group by 
         to_date(created_at)
         ,hour(created_at)
@@ -116,12 +148,11 @@ CREATE TEMPORARY TABLE c_app_course_platform_hour_dashboard_temp AS
         ,platform
         ,platform_name
         ,pos
-        grouping sets(
-        (to_date(created_at),hour(created_at),goods_name,h5_id,h5_owner_name,platform,platform_name,pos)
-        ,(to_date(created_at),hour(created_at),goods_name,h5_id,h5_owner_name,platform,platform_name)
-        ,(to_date(created_at),hour(created_at),goods_name,platform,platform_name,pos)
-        ,(to_date(created_at),hour(created_at),goods_name,platform,platform_name)
-
+         grouping sets(
+         (to_date(created_at),hour(created_at),goods_name,goods_name,is_abroad,cat,ad_department  ,h5_id,h5_owner_name,platform,platform_name,pos)
+        ,(to_date(created_at),hour(created_at),goods_name,goods_name,is_abroad,cat,ad_department  ,h5_id,h5_owner_name,platform,platform_name)
+        ,(to_date(created_at),hour(created_at),goods_name,goods_name,is_abroad,cat,ad_department  ,platform,platform_name,pos)
+        ,(to_date(created_at),hour(created_at),goods_name,goods_name,is_abroad,cat,ad_department  ,platform,platform_name)
         )
     );
 
