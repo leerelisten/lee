@@ -219,7 +219,7 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.pay_sum_D10
           , a.is_old_user
           , a.is_old_user_30
-          ,`if`( a.process_type = 1,'AI','人工') AS process_type
+          ,`if`( a.department like '%AI%','AI','人工') AS process_type
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
