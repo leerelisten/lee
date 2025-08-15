@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_platform_hour_dashboard
     , ad_department string comment '投放部门'
     , h5_id string comment 'h5id'
     , h5_owner_name string comment 'h5归属人'
-    , platform string comment '渠道'
     , platform_name string comment '渠道名称'
     , pos string comment '版位'
     , user_num   bigint comment '例子数'
@@ -171,7 +170,6 @@ SELECT a.d_date
     , a.ad_department        
     , a.h5_id
     , a.h5_owner_name
-    , a.platform
     , a.platform_name
     , a.pos
     , a.user_num  
@@ -210,16 +208,15 @@ FROM c_app_course_platform_hour_dashboard_temp a
 
 GROUP BY a.d_date
     , a.hh
+    , a.group_type
     , a.goods_name
     , a.is_abroad
     , a.cat
     , a.ad_department        
     , a.h5_id
     , a.h5_owner_name
-    , a.platform
     , a.platform_name
     , a.pos
-    , a.group_type
     , a.user_num  
     , a.pay_num_D4         
     , a.pay_num_D5         
