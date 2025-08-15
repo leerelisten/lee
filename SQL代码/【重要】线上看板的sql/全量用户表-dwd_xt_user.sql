@@ -65,8 +65,8 @@ CREATE EXTERNAL TABLE IF NOT EXISTS dw.dwd_xt_user
     ip_city               STRING COMMENT 'IP所在城市',
     ip_os                 STRING COMMENT '用户操作系统',
     `group_sales_id`     int COMMENT '归属集团账号销售',
-   `group_sales_department` int COMMENT '归属集团账号销售部门',
-   `group_sales_user_group` int COMMENT '归属集团账号销售用户组',
+   `group_sales_department` string COMMENT '归属集团账号销售部门',
+   `group_sales_user_group` string COMMENT '归属集团账号销售用户组',
     group_sales_account string COMMENT '归属集团账号销售账号',
     sales_account       string COMMENT '接量销售账号'
 
