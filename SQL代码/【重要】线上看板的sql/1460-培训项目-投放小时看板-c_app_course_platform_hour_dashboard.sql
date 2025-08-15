@@ -162,7 +162,7 @@ INSERT
     PARTITION
     (dt = '${datebuf}')
 SELECT a.d_date
-    , concat_ws("~",concat(a.hh,"点"),concat(a.hh+1,"点")) as hh
+    , concat_ws("~",concat(lpad(a.hh,2,"0"),"点"),concat(lpad(a.hh+1,2,"0"),"点")) as hh
     , a.group_type
     , a.goods_name
     , a.is_abroad
