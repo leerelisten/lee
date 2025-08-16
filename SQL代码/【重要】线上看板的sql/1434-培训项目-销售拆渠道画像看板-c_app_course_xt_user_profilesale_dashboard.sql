@@ -100,12 +100,12 @@ CREATE TEMPORARY TABLE c_app_course_xt_user_profilesale_dashboard_tmp AS
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '性别'                                AS grouptype2
      , is_abroad
@@ -155,12 +155,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '年龄层'                              AS grouptype2
      , is_abroad
@@ -210,12 +210,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '城市等级'                            AS grouptype2
      , is_abroad
@@ -265,12 +265,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '职业'                                AS grouptype2
      , is_abroad
@@ -320,12 +320,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '报名历史'                            AS grouptype2
      , is_abroad
@@ -375,12 +375,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '太极基础'                            AS grouptype2
      , is_abroad
@@ -430,12 +430,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '核心问题'                            AS grouptype2
      , is_abroad
@@ -485,12 +485,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '学习原因'                            AS grouptype2
      , is_abroad
@@ -540,12 +540,12 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 126 THEN '2_海内外x品类x期次'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '兴趣度'                              AS grouptype2
      , is_abroad
@@ -596,7 +596,7 @@ UNION ALL
 SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
-           WHEN 126 THEN '2_海内外x品类_期次'
+           WHEN 126 THEN '2_海内外x品类x期次'
            WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
            WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
            WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
