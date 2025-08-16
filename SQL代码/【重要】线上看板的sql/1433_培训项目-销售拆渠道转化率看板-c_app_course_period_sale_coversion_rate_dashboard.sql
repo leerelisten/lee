@@ -476,13 +476,13 @@ create temporary table r1 AS
                 WHEN GROUPING__ID = 2047 THEN '1_海内外x期次x品类'
                 WHEN GROUPING__ID = 511 THEN '2_海内外x期次x品类x投放部门x渠道'
                 WHEN GROUPING__ID = 255 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
-                WHEN GROUPING__ID = 1919 THEN '4_海内外x期次x品类x部门'
-                WHEN GROUPING__ID = 1855 THEN '5_海内外x期次x品类x部门x组'
-                WHEN GROUPING__ID = 1807 THEN '6_海内外x期次x品类x部门x组x销售xSOP'
-                WHEN GROUPING__ID = 127 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 63 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 15 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
-                WHEN GROUPING__ID = 231 THEN '10_海内外x期次x品类x投放部门x渠道x版位x集团部门x集团组x集团账号'
+                WHEN GROUPING__ID = 2031 THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID = 2023 THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID = 2018 THEN '6_海内外x期次x品类x部门x组x销售xSOP'
+                WHEN GROUPING__ID = 239 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 231 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 226 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
+                WHEN GROUPING__ID = 31 THEN '10_海内外x期次x品类x投放部门x渠道x版位x集团部门x集团组x集团账号'
                 WHEN GROUPING__ID = 196 THEN '11_海内外x期次x品类x投放部门x渠道x版位x部门x组x集团账号x销售账号xSOP'
             END                                                   AS grouptype
           -- ,GROUPING__ID
@@ -573,20 +573,21 @@ create temporary table r1 AS
             , sales_account
             , sales_sop_type
          GROUPING SETS (
-            (is_abroad, goods_name, cat)                                                              -- 0001111111
-            , (is_abroad, goods_name, cat, ad_department, platform_name)                              -- 0000011111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                         -- 0000001111
-            , (is_abroad, goods_name, cat, department)                                                -- 0001110111
-            , (is_abroad, goods_name, cat, department, user_group)                                    -- 0001110011
-            , (is_abroad, goods_name, cat, department, user_group, sales_name, sales_sop_type)        -- 0001110000
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)             -- 0000000111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 0000000011
+            (is_abroad, goods_name, cat)                                                              -- 00011111111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name)                              -- 00000111111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                         -- 00000011111111
+            , (is_abroad, goods_name, cat, department)                                                -- 00011111101111
+            , (is_abroad, goods_name, cat, department, user_group)                                    -- 00011111100111
+            , (is_abroad, goods_name, cat, department, user_group, sales_name, sales_sop_type)        -- 00011111100010
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)             -- 00000011101111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 00000011100111
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
-            , sales_sop_type)                                                                         --0000000000
+            , sales_sop_type)                                                                         -- 00000011100010
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, group_sales_department, group_sales_user_group, group_sales_account)
+                                                                                                      -- 00000000011111
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group,group_sales_account,sales_account,sales_sop_type)
-
-         ))--00000011000100
+                                                                                                      -- 00000011000100
+         ))
 ;
 
 

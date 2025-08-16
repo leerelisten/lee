@@ -452,10 +452,10 @@ WITH cost AS
           , cat
           , goods_name
           , CASE GROUPING__ID
-                WHEN 127 THEN '1_海内外x品类x期次'
-                WHEN 111 THEN '2_海内外x品类x期次x部门'
-                WHEN 103 THEN '3_海内外x品类x期次x部门x组'
-                WHEN 99 THEN '4_海内外x品类x期次x部门x组x销售xSOP'
+                WHEN 255 THEN '1_海内外x品类x期次'
+                WHEN 239 THEN '2_海内外x品类x期次x部门'
+                WHEN 231 THEN '3_海内外x品类x期次x部门x组'
+                WHEN 226 THEN '4_海内外x品类x期次x部门x组x销售xSOP'
                 WHEN 31 THEN '5_海内外x品类x期次x集团部门x集团组x集团账号'
                 WHEN 196 THEN '6_海内外x品类x期次x部门x组x集团账号x销售账号xSOP'
             END                                                   AS grouptype

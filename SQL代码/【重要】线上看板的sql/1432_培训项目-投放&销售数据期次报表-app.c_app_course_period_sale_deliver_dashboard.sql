@@ -548,16 +548,16 @@ CREATE TEMPORARY TABLE r1 AS
           , goods_name
           , CASE
                 WHEN GROUPING__ID = 4095 THEN '1_海内外x期次x品类'
-                WHEN GROUPING__ID = 1023 THEN '2_海内外x期次x品类x投放部门x渠道'
-                WHEN GROUPING__ID = 511 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
-                WHEN GROUPING__ID = 3583 THEN '4_海内外x期次x品类x部门'
-                WHEN GROUPING__ID = 3071 THEN '5_海内外x期次x品类x部门x组'
-                WHEN GROUPING__ID = 2433 THEN '6_海内外x期次x品类x部门x组x销售'
-                WHEN GROUPING__ID = 255 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 127 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 17 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
-                WHEN GROUPING__ID = 16 THEN '10_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售X账户'
-                WHEN GROUPING__ID = 455 THEN '11_海内外x期次x品类x投放部门x渠道x版位x集团部门x集团组x集团账号'
+                WHEN GROUPING__ID =1023  THEN '2_海内外x期次x品类x投放部门x渠道'
+                WHEN GROUPING__ID =511  THEN '3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN GROUPING__ID =4063  THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID =4047  THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID =4037  THEN '6_海内外x期次x品类x部门x组x销售'
+                WHEN GROUPING__ID =479  THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID =463  THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID =453  THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售'
+                WHEN GROUPING__ID =452  THEN '10_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售X账户'
+                WHEN GROUPING__ID =63  THEN '11_海内外x期次x品类x投放部门x渠道x版位x集团部门x集团组x集团账号'
                 WHEN GROUPING__ID = 393 THEN '12_海内外x期次x品类x投放部门x渠道x版位x部门x组x集团账号x销售账号'
             END                                                   AS grouptype
           -- ,GROUPING__ID
@@ -669,23 +669,23 @@ CREATE TEMPORARY TABLE r1 AS
             , sales_sop_type
             , cost_id
          GROUPING SETS (
-            (is_abroad, goods_name, cat)                                                              -- 00011111111
-            , (is_abroad, goods_name, cat, ad_department, platform_name)                              -- 00000111111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                         -- 00000011111
-            , (is_abroad, goods_name, cat, department)                                                -- 00011101111
-            , (is_abroad, goods_name, cat, department, user_group)                                    -- 00011100111
-            , (is_abroad, goods_name, cat, department, user_group, sales_name, sales_sop_type)        -- 00011100001
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)             -- 00000001111
-            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 00000000111
+            (is_abroad, goods_name, cat)                                                              -- 000111111111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name)                              -- 000001111111111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos)                         -- 000000111111111
+            , (is_abroad, goods_name, cat, department)                                                -- 000111111011111
+            , (is_abroad, goods_name, cat, department, user_group)                                    -- 000111111001111
+            , (is_abroad, goods_name, cat, department, user_group, sales_name, sales_sop_type)        -- 000111111000101
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department)             -- 000000111011111
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 000000111001111
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
-            , sales_sop_type)                                                                         -- 00000000001
+            , sales_sop_type)                                                                         -- 000000111000101
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
             , sales_sop_type
-            , cost_id)                                                                                -- 00000000000
+            , cost_id)                                                                                -- 000000111000100
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, group_sales_department
-            , group_sales_user_group, group_sales_account)
+            , group_sales_user_group, group_sales_account)                                            -- 000000000111111
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, group_sales_account,sales_account, sales_sop_type)
-         )) --000000110001001
+         )) -- 000000110001001
 ;
 
 INSERT OVERWRITE TABLE app.c_app_course_period_sale_deliver_dashboard PARTITION (dt = '${datebuf}')
