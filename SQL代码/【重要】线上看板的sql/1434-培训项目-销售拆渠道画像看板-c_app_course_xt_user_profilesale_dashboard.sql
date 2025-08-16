@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profilesale_dashboard
     pos           string COMMENT '版位',
     department    string COMMENT '部门',
     user_group    string COMMENT '组',
-    sales_name    string COMMENT '销售姓名',
+    sales_account STRING COMMENT '销售账号',
+--     sales_name    string COMMENT '销售姓名',
     --price         string COMMENT '价格',
     --mobile        string COMMENT '手机号',
     --link_type_v2  string COMMENT '链路',
@@ -51,7 +52,7 @@ SELECT
      ,goods_name
      ,department
      ,user_group
-     ,sales_name
+     ,sales_account
      ,cost_id
      ,wx_rel_status
      ,is_get_ticket
@@ -115,7 +116,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -134,7 +135,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -147,7 +148,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, sex)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, sex)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sex)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, sex)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, sex)
     )
 UNION ALL
 --2.年龄层
@@ -170,7 +171,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -189,7 +190,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -202,7 +203,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, age_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, age_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, age_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, age_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, age_level)
     )
 UNION ALL
 --3.城市等级
@@ -225,7 +226,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -244,7 +245,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -257,7 +258,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, city_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, city_level)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, city_level)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, city_level)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, city_level)
     )
 UNION ALL
 -- 4.职业
@@ -280,7 +281,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -299,7 +300,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -312,7 +313,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, work)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, work)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, work)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, work)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, work)
     )
 UNION ALL
 -- 5.太极报名历史
@@ -335,7 +336,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -354,7 +355,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -367,7 +368,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_exp)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, taiji_exp)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, taiji_exp)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, taiji_exp)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, taiji_exp)
     )
 UNION ALL
 -- 6.太极基础
@@ -390,7 +391,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -409,7 +410,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -422,7 +423,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_basic)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, taiji_basic)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, taiji_basic)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, taiji_basic)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, taiji_basic)
     )
 UNION ALL
 -- 7.太极核心问题
@@ -445,7 +446,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -464,7 +465,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -477,7 +478,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_hope)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, taiji_hope)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, taiji_hope)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, taiji_hope)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, taiji_hope)
     )
 UNION ALL
 -- 8.太极学习原因
@@ -500,7 +501,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -519,7 +520,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -532,7 +533,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_cause)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, taiji_cause)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, taiji_cause)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name, taiji_cause)
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account, taiji_cause)
     )
 UNION ALL
 -- 9.太极的兴趣度
@@ -555,7 +556,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -574,7 +575,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -587,7 +588,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_interest)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, taiji_interest)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, taiji_interest)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account
        , taiji_interest)
     )
 UNION ALL
@@ -611,7 +612,7 @@ SELECT '${datebuf}'                          AS d_date
      , pos
      , department
      , user_group
-     , sales_name
+     , sales_account
      --, price
      --, mobile
      --, link_type_v2
@@ -630,7 +631,7 @@ GROUP BY is_abroad
        , pos
        , department
        , user_group
-       , sales_name
+       , sales_account
 --, price
 --, mobile
 --, link_type_v2
@@ -643,7 +644,7 @@ GROUP BY is_abroad
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, taiji_influence)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, taiji_influence)
        , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, taiji_influence)
-       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_name
+       , (is_abroad, cat, goods_name, ad_department, platform_name, pos, department, user_group, sales_account
        , taiji_influence)
     )
 ;
@@ -659,7 +660,7 @@ SELECT a.d_date
      , a.pos
      , a.department
      , a.user_group
-     , a.sales_name
+     , a.sales_account
      , a.portrait
      , a.user_nem
      , a.pay_num
@@ -694,7 +695,7 @@ GROUP BY a.d_date
        , a.pos
        , a.department
        , a.user_group
-       , a.sales_name
+       , a.sales_account
        , a.portrait
        , a.user_nem
        , a.pay_num

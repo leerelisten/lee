@@ -34,9 +34,13 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_coversion_rate_dashboard
     ad_department       string COMMENT '投放部门',
     platform_name       string COMMENT '渠道',
     pos                 string COMMENT '版位',
+    group_sales_department string COMMENT '集团账号部门',
+    group_sales_user_group string COMMENT '集团账号组',
+    group_sales_account     string COMMENT '集团账号',
     department          STRING COMMENT '部门',
     user_group          STRING COMMENT '组',
     sales_name          STRING COMMENT '销售',
+    sales_account       STRING COMMENT '销售账号',
     sales_sop_type      STRING COMMENT 'AI销售SOP类型',
     user_num            int COMMENT '例子数(个)',
     wx_num              int COMMENT '加微例子数(个)',
@@ -181,6 +185,11 @@ create temporary table  users AS -- 20240914 本地推直播:直播一组,腾讯
           , a.dt
           , a.is_abroad
           , a.ad_department
+          , a.group_sales_id
+          , a.group_sales_department
+          , a.group_sales_user_group
+          , a.group_sales_account
+          , a.sales_account
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -273,6 +282,11 @@ create temporary table user_info AS
              , a.pay_num_D14
              , a.pay_sum_D14
              , a.is_abroad
+             , a.group_sales_id
+             , a.group_sales_department
+             , a.group_sales_user_group
+             , a.group_sales_account
+             , a.sales_account
         FROM users a
 
                  LEFT JOIN cac d -- 消耗数据
@@ -326,12 +340,16 @@ create temporary table mid AS
              , user_info.is_abroad
              , user_info.goods_name
              , user_info.cat
+             , user_info.group_sales_department
+             , user_info.group_sales_user_group
+             , NVL(user_info.group_sales_account,'无')                         AS group_sales_account
              , user_info.department
              , user_info.user_group
              , user_info.ad_department
              , user_info.platform_name
              , user_info.pos
              , user_info.sales_name
+             , user_info.sales_account
              , NVL(user_info.sales_sop_type, '无')                                                          AS sales_sop_type
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac,
                       0))                                                                         AS cost
@@ -438,12 +456,16 @@ create temporary table mid AS
                , user_info.is_abroad
                , user_info.goods_name
                , user_info.cat
+               , user_info.group_sales_department
+               , user_info.group_sales_user_group
+               , user_info.group_sales_account
                , user_info.department
                , user_info.user_group
                , user_info.ad_department
                , user_info.platform_name
                , user_info.pos
                , user_info.sales_name
+               , user_info.sales_account
                , user_info.sales_sop_type)
 ;
 create temporary table r1 AS
@@ -451,24 +473,30 @@ create temporary table r1 AS
           , is_abroad
           , goods_name
           , CASE
-                WHEN GROUPING__ID = 127 THEN '1_海内外x期次x品类'
-                WHEN GROUPING__ID = 31 THEN '2_海内外x期次x品类x投放部门x渠道'
-                WHEN GROUPING__ID = 15 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
-                WHEN GROUPING__ID = 119 THEN '4_海内外x期次x品类x部门'
-                WHEN GROUPING__ID = 115 THEN '5_海内外x期次x品类x部门x组'
-                WHEN GROUPING__ID = 112 THEN '6_海内外x期次x品类x部门x组x销售xSOP'
-                WHEN GROUPING__ID = 7 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
-                WHEN GROUPING__ID = 3 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
-                WHEN GROUPING__ID = 0 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
+                WHEN GROUPING__ID = 2047 THEN '1_海内外x期次x品类'
+                WHEN GROUPING__ID = 511 THEN '2_海内外x期次x品类x投放部门x渠道'
+                WHEN GROUPING__ID = 255 THEN '3_海内外x期次x品类x投放部门x渠道x版位'
+                WHEN GROUPING__ID = 1919 THEN '4_海内外x期次x品类x部门'
+                WHEN GROUPING__ID = 1855 THEN '5_海内外x期次x品类x部门x组'
+                WHEN GROUPING__ID = 1807 THEN '6_海内外x期次x品类x部门x组x销售xSOP'
+                WHEN GROUPING__ID = 127 THEN '7_海内外x期次x品类x投放部门x渠道x版位X部门'
+                WHEN GROUPING__ID = 63 THEN '8_海内外x期次x品类x投放部门x渠道x版位X部门X组'
+                WHEN GROUPING__ID = 15 THEN '9_海内外x期次x品类x投放部门x渠道x版位X部门X组X销售xSOP'
+                WHEN GROUPING__ID = 231 THEN '10_海内外x期次x品类x投放部门x渠道x版位x集团部门x集团组x集团账号'
+                WHEN GROUPING__ID = 196 THEN '11_海内外x期次x品类x投放部门x渠道x版位x部门x组x集团账号x销售账号xSOP'
             END                                                   AS grouptype
           -- ,GROUPING__ID
           , NVL(cat, '全部')                                      AS cat --20241125新增品类
           , NVL(ad_department, '全部')                            AS ad_department
           , NVL(platform_name, '全部')                            AS platform_name
           , NVL(pos, '全部')                                      AS pos
+          , NVL(group_sales_department, 'ALL-汇总')               AS group_sales_department
+          , NVL(group_sales_user_group, 'ALL-汇总')               AS group_sales_user_group
+          , NVL(group_sales_account, 'ALL-汇总')                  AS group_sales_account
           , NVL(department, '全部')                               AS department
           , NVL(user_group, '全部')                               AS user_group
           , NVL(sales_name, '全部')                               AS sales_name
+          , NVL(sales_account, 'ALL-汇总')                        AS sales_account
           , NVL(sales_sop_type, '全部')                           AS sales_sop_type
           , SUM(user_num)                                         AS user_num
           , SUM(wx_num)                                           AS wx_num
@@ -536,9 +564,13 @@ create temporary table r1 AS
             , ad_department
             , platform_name
             , pos
+            , group_sales_department
+            , group_sales_user_group
+            , group_sales_account
             , department
             , user_group
             , sales_name
+            , sales_account
             , sales_sop_type
          GROUPING SETS (
             (is_abroad, goods_name, cat)                                                              -- 0001111111
@@ -551,7 +583,10 @@ create temporary table r1 AS
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group) -- 0000000011
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group, sales_name
             , sales_sop_type)                                                                         --0000000000
-         ))
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, group_sales_department, group_sales_user_group, group_sales_account)
+            , (is_abroad, goods_name, cat, ad_department, platform_name, pos, department, user_group,group_sales_account,sales_account,sales_sop_type)
+
+         ))--00000011000100
 ;
 
 
@@ -571,9 +606,13 @@ SELECT a.d_date
      , a.ad_department
      , a.platform_name
      , a.pos
+     , a.group_sales_department
+     , a.group_sales_user_group
+     , a.group_sales_account
      , a.department
      , a.user_group
      , a.sales_name
+     , a.sales_account
      , a.sales_sop_type
      , a.user_num
      , a.wx_num
@@ -644,7 +683,7 @@ FROM r1 a
          AND (pm.sop_type = '全部' OR a.sales_sop_type = pm.sop_type)
          AND (pm.platform_name = '全部' OR a.platform_name = pm.platform_name)
          AND (pm.pos = '全部' OR a.pos = pm.pos)
-         AND (pm.sale_department = '全部' OR a.department = pm.sale_department)
+         AND (pm.sale_department = '全部' OR a.department = pm.sale_department OR a.group_sales_department=pm.sale_department)
          AND (pm.ad_department = '全部' OR a.ad_department = pm.ad_department)
          AND (pm.sop_type = '全部' OR a.sales_sop_type = pm.sop_type)
 GROUP BY a.d_date
@@ -655,9 +694,13 @@ GROUP BY a.d_date
        , a.ad_department
        , a.platform_name
        , a.pos
+       , a.group_sales_department
+       , a.group_sales_user_group
+       , a.group_sales_account
        , a.department
        , a.user_group
        , a.sales_name
+       , a.sales_account
        , a.sales_sop_type
        , a.user_num
        , a.wx_num
