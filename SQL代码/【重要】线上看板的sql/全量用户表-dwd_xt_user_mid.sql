@@ -193,7 +193,10 @@ SELECT t1.id
      , t5.xe_id
      , t2.corp_userid
       ,t1.group_sales_id
+     -- 单独处理250309 ~ 250311 期次销售对应的部门 取其最新的部门 组。4月25日再次调整，口径为0424、0426期次按照最新架构处理
      , CASE
+           WHEN SUBSTR(t3.goods_name, 2, 6) IN ('250309', '250311', '250313', '250424', '250426')
+               THEN NVL(deptjt2.name, '其他')
     -- 20250704切换销售架构 以下special_id 取自7月4号的有效例子
            WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
                ,'p_685e4153e4b0694ca0d105f3'
@@ -212,6 +215,8 @@ SELECT t1.id
            ELSE NVL(deptjt.name, '其他')
     END                                                    AS group_sales_department
      , CASE
+           WHEN SUBSTR(t3.goods_name, 2, 6) IN ('250309', '250311', '250313', '250424', '250426')
+               THEN NVL(grpjt2.name, '其他')
            WHEN t1.special_id IN (  'p_68552013e4b0694ca0cbfb36'
                ,'p_685e4153e4b0694ca0d105f3'
                ,'co_2zHt5vOV8oX2lPY9VcWQY9yejHp'
@@ -320,7 +325,21 @@ SELECT t1.id
      , t1.xe_id
      , t1.corp_userid
       ,t1.group_sales_id
-      ,t1.group_sales_department
+     , CASE
+    -- 3月20日更改：更改AI的打标逻辑，0309期-0321期按照陈雪萍提供的维表进行打标。3月21日之后按照系统配置进行打标。
+           WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250301' AND '250321' AND tmp.is_ai = 1
+               THEN CONCAT('AI-', t1.group_sales_department)
+           WHEN SUBSTR(t1.goods_name, 2, 6) BETWEEN '250301' AND '250321' AND
+                (tmp.is_ai = 0 OR tmp.goods_name IS NULL)
+               THEN CONCAT('人工-', t1.group_sales_department)
+           WHEN SUBSTR(t1.goods_name, 2, 6) > '250321' AND (ai.goods_name IS NOT NULL) AND
+                (ai.sales_id IS NOT NULL) THEN CONCAT('AI-', t1.group_sales_department)
+
+           WHEN SUBSTR(t1.goods_name, 2, 6) > '250321'
+               AND ai.sales_id IS NULL
+               AND t1.sales_id > 0 THEN CONCAT('人工-', t1.group_sales_department)
+           ELSE t1.group_sales_department
+    END                                                       AS group_sales_department
       ,t1.group_sales_user_group
       ,t1.group_sales_account
       ,t1.sales_account
