@@ -597,11 +597,11 @@ SELECT '${datebuf}'                          AS d_date
      , CASE GROUPING__ID
            WHEN 254 THEN '1_海内外x品类'
            WHEN 126 THEN '2_海内外x品类_期次'
-           WHEN 30 THEN '3_海内外x品类_期次x投放部门x渠道'
-           WHEN 14 THEN '4_海内外x品类_期次x投放部门x渠道x版位'
-           WHEN 6 THEN '5_海内外x品类_期次x投放部门x渠道x版位x部门'
-           WHEN 2 THEN '6_海内外x品类_期次x投放部门x渠道x版位x部门x组'
-           WHEN 0 THEN '7_海内外x品类_期次x投放部门x渠道x版位x部门x组x销售'
+           WHEN 30 THEN '3_海内外x品类x期次x投放部门x渠道'
+           WHEN 14 THEN '4_海内外x品类x期次x投放部门x渠道x版位'
+           WHEN 6 THEN '5_海内外x品类x期次x投放部门x渠道x版位x部门'
+           WHEN 2 THEN '6_海内外x品类x期次x投放部门x渠道x版位x部门x组'
+           WHEN 0 THEN '7_海内外x品类x期次x投放部门x渠道x版位x部门x组x销售账号'
     END                                      AS grouptype
      , '紧迫度'                              AS grouptype2
      , is_abroad
