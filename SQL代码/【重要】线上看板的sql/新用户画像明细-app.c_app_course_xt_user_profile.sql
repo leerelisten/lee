@@ -42,7 +42,12 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_xt_user_profile
     taiji_cause         string COMMENT '太极-学习原因',   -- 20240626新增维度
     taiji_interest      string COMMENT '太极-了解和兴趣', -- 20240919新增维度
     taiji_influence     string COMMENT '太极-健康问题的影响',
-    is_abroad           string COMMENT '海外/国内'
+    is_abroad           string COMMENT '海外/国内',
+    group_sales_id    int COMMENT '归属集团账号销售',
+    group_sales_department string COMMENT '归属集团账号销售部门',
+    group_sales_user_group string COMMENT '归属集团账号销售用户组',
+    group_sales_account     string COMMENT '归属集团账号销售账号',
+    sales_account           string COMMENT '接量销售账号'
 )
     COMMENT '培训主题数仓-app层-用户画像'
     PARTITIONED BY (dt STRING)
@@ -77,6 +82,11 @@ SELECT TO_DATE(created_at)                                          AS d_date
      , link_type_v2
      , wx_add_time
      , special_id
+     , group_sales_id
+     , group_sales_department
+     , group_sales_user_group
+     , group_sales_account
+     , sales_account
 FROM dw.dwd_xt_user
 WHERE dt = '${datebuf}'
   -- -- 25.03.10 由于数据量过大，取最近30天的数据进行展示。
@@ -150,6 +160,11 @@ SELECT t1.d_date
      , NVL(t2.taiji_interest, '未填写')        taiji_interest
      , NVL(t2.taiji_influence, '未填写')       taiji_influence
      , IF(t4.is_abroad = 1, '海外', '国内') AS is_abroad
+     , t1.group_sales_id
+     , t1.group_sales_department
+     , t1.group_sales_user_group
+     , t1.group_sales_account
+     , t1.sales_account
 FROM base_user t1
          -- 25.03.10 由于数据量过大，取每个品类最近10期数据进行展示。
 --          INNER JOIN
