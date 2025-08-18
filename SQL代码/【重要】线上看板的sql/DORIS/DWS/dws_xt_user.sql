@@ -1,4 +1,5 @@
 
+
 CREATE TABLE IF NOT EXISTS dws.dws_xt_user
 (
     place_order_id bigint COMMENT '继承place_order id',
@@ -21,7 +22,9 @@ CREATE TABLE IF NOT EXISTS dws.dws_xt_user
     member_status  INT COMMENT '用户状态',
     special_id STRING COMMENT '专栏id',
     goods_name STRING COMMENT '期次名称',
-    cat         STRING COMMENT '品类'
+    cat         STRING COMMENT '品类',
+    process_type   string COMMENT 'AI/人工',
+     ai_version    int COMMENT 'AI版本'
 )
     COMMENT '培训业务-期次用户明细-中间表';
 
@@ -84,6 +87,8 @@ SELECT t1.id                                               AS place_order_id
      , REGEXP_REPLACE(TRIM(t3.goods_name), '【2024', '【24') AS goods_name
      , t1.mch_id
      , t5.xe_id
+     , if(t6.training_camp_id is not null and t6.sales_id is not null,'AI','人工') as process_type
+     , t6.ai_version
 FROM (SELECT * FROM mysql_tdlive.tdlive.place_order WHERE DATE(created_at) = '${datebuf}') t1
          INNER JOIN mysql_tdlive.tdlive.xiaoe_special t3
                     ON t1.special_id = t3.xe_id
@@ -91,6 +96,9 @@ FROM (SELECT * FROM mysql_tdlive.tdlive.place_order WHERE DATE(created_at) = '${
                    ON t1.member_id = t4.id
          LEFT JOIN mysql_tdlive.tdlive.xiaoe_member t5
                    ON t1.member_id = t5.id
+         LEFT JOIN dwd.dwd_crm_projects t6
+                   ON t1.special_id = t6.training_camp_id
+                     and t1.sales_id = t6.sales_id
 ;
 
 
@@ -117,6 +125,8 @@ SELECT t1.place_order_id
      , t1.special_id
      , sp.goods_name
      , sp.cat
+     , t1.process_type
+     , t1.ai_version
 
 FROM base_user_row_data t1
          LEFT JOIN dws.dws_place_order_ad_parse t3
@@ -164,4 +174,5 @@ FROM base_user_row_data t1
                LEFT JOIN (SELECT id, clean_name FROM wuhan_hive.dwd.dwd_place_sales) sa
                          ON h5.owner_uid = sa.id) t2
 
-     ON t1.h5_id = t2.h5_id AND DATE(t1.created_at) BETWEEN t2.start_date AND t2.end_date;
+     ON t1.h5_id = t2.h5_id AND DATE(t1.created_at) BETWEEN t2.start_date AND t2.end_date
+;
