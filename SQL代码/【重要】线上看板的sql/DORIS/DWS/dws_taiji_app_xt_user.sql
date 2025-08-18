@@ -2,6 +2,7 @@
 -- 2、通过device_id，关联 taji_device（太极APP设备信息），获取OAID
 -- 3、MD5(OAID) 加密后关联ocpc_taiji_feedback  广告点击记录，获取点击记录，取成为例子时间最近的一条点击记录为末次归因,取计划ID、素材ID。PS:成为例子后用户还是会有点击广告的操作
 -- eg:用户A在，今天有10次点击记录，其成为例子时间为  12：00 ，那么会归因于成为例子最近的一条点击记录 11：59 分，解析其计划ID、素材ID
+
 CREATE TABLE IF NOT EXISTS dws.dws_taji_app_xt_user
 (
     id bigint NOT NULL  AUTO_INCREMENT ,
@@ -18,18 +19,14 @@ CREATE TABLE IF NOT EXISTS dws.dws_taji_app_xt_user
     ad_id               string COMMENT '投放计划id',
     sucai_id            string COMMENT '投放素材id',
     report_link         string COMMENT '回传链接',
-
     sales_id            int COMMENT '销售ID',
 
     created_at          string COMMENT '创建时间',
     click_date          string COMMENT '点击时间',
     active_date         string COMMENT '点击时间',
-
     trade_state         string COMMENT '交易状态',
     member_status       int COMMENT '用户状态',
-
     special_id          string COMMENT '专栏ID',
-
     device_id           string COMMENT '设备ID',
     oaid                string COMMENT '设备OAID',
     cost_id2            string COMMENT '解析后的costid',
@@ -37,13 +34,15 @@ CREATE TABLE IF NOT EXISTS dws.dws_taji_app_xt_user
     sucai_id2           string COMMENT '解析后素材ID',
     cost_ad_department  string COMMENT '账号-投放部门',
     goods_name          string COMMENT '期次',
-    cat                 string COMMENT '品类'
+    cat                 string COMMENT '品类',
+    process_type        STRING COMMENT  'AI/人工',
+    ai_version          STRING  COMMENT 'AI版本'
 )
 COMMENT '太极APP当天例子解析'
 ;
 
 
--- 太极APP所有例子，再此解析leads
+-- 太极APP所有例子，以此解析leads
 DROP TABLE IF EXISTS tmp.taiji_app_leads;
 CREATE TABLE IF NOT EXISTS tmp.taiji_app_leads AS
 select place_order_id,
@@ -60,6 +59,8 @@ select place_order_id,
        sucai_id,
        vsucai_id,
        sales_id,
+       ai_version,
+       process_type,
        created_at,
        trade_state,
        member_status,
@@ -104,6 +105,8 @@ SELECT place_order_id,
        b.real_active_cac              AS cac,
        report_link,
        sales_id,
+       ai_version,
+       process_type,
        a.created_at,
 
        b.cdate                        AS click_date,
@@ -136,6 +139,8 @@ SELECT a.place_order_id
      , a.sucai_id
      , a.report_link
      , a.sales_id
+     , a.ai_version
+     , a.process_type
      , a.click_date
      , a.active_date
      , a.cac
@@ -282,7 +287,7 @@ INSERT INTO dws.dws_taji_app_xt_user ( place_order_id, member_id, ad_department,
                                      pos, price,
                                      cost_id, ad_id, sucai_id, report_link, sales_id, created_at, click_date
                                     , active_date, trade_state, member_status, special_id,   device_id, oaid, cost_id2, ad_id2, sucai_id2,
-                                      cost_ad_department,goods_name,cat)
+                                      cost_ad_department,goods_name,cat,process_type,ai_version)
 SELECT a.place_order_id,
        a.member_id,
        a.ad_department,
@@ -297,6 +302,7 @@ SELECT a.place_order_id,
        a.sucai_id,
        a.report_link,
        a.sales_id,
+
        a.created_at,
        a.click_date,
        a.active_date,
@@ -310,7 +316,9 @@ SELECT a.place_order_id,
        a.sucai_id2,
        NVL(b.ad_department,a.ad_department) as cost_ad_department,
        sp.goods_name,
-       sp.cat
+       sp.cat,
+       a.process_type,
+       a.ai_version
 FROm tmp.dwd_taji_app_xt_user_parse a
     LEFT JOIN (SELECT * FROM wuhan_hive.dwd.dwd_xiaoe_special) sp
                          ON a.special_id = sp.special_id
