@@ -113,6 +113,8 @@ PROPERTIES (
 );
 
 
+TRUNCATE TABLE app.app_course_period_ad_dashboard;
+
 INSERT INTO app.app_course_period_ad_dashboard
 SELECT SUBSTRING_INDEX(grouptype, '_', 1) AS grouptype
      , DATE_FORMAT(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-', SUBSTR(goods_name, 6, 2)),
