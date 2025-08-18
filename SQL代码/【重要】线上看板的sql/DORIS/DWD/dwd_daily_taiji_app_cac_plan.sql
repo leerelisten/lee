@@ -108,6 +108,7 @@ from dw.dws_taji_app_xt_user
 where dt ='${datebuf}'
 and trade_state in ('PREPARE','SUCCESS')
 and member_status = 1
+and process_type = 'AI'
 and sales_id > 0
 and ad_id2 is not null
 group by goods_name

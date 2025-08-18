@@ -114,6 +114,7 @@ where dt ='${datebuf}'
 and trade_state in ('PREPARE','SUCCESS')
 and member_status = 1
 and sales_id > 0
+and process_type = 'AI'
 and ad_id is not null
 group by goods_name
         ,cat
