@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
     roi_d10              decimal(10, 6) COMMENT 'D10ROI',
+    process_type         STRING COMMENT 'AI/人工',
     permission           STRING  COMMENT '权限字段'
 )
     COMMENT '培训主题数仓-太极APP_投放计划期次报表'
@@ -227,6 +228,7 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.pay_sum_D10
           , a.is_old_user
           , a.is_old_user_30
+          ,`if`( a.department like '%AI%','AI','人工') AS process_type
      FROM dws.dws_sale_taiji_app_camping_user_day  a
      WHERE  TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
@@ -394,6 +396,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.pay_sum_D10
              , a.is_old_user
              , a.is_old_user_30
+             , a.process_type
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -414,6 +417,7 @@ CREATE TEMPORARY TABLE mid AS
              , user_info.link_type_v2
              , user_info.mobile
              , user_info.pos
+             , user_info.process_type
              , user_info.h5_id
              , user_info.h5_owner_name
              , CONCAT('id_', active_cost_id)                                                      AS cost_id
@@ -544,6 +548,7 @@ CREATE TEMPORARY TABLE mid AS
                , user_info.h5_id
                , user_info.h5_owner_name
                , user_info.active_cost_id
+               , user_info.process_type
                , CONCAT('id_', ad_id));
 
 
@@ -553,8 +558,10 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , is_abroad
           , goods_name
           , CASE GROUPING__ID
-                WHEN 96 THEN '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划' -- Binary: 000000110000
-                WHEN 0   THEN '2_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划xh5_idx归属人' -- Binary: 000000000000
+                WHEN 193 THEN '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划' -- Binary: 000000110000
+                WHEN 192 THEN '2_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划xAI/人工' -- Binary: 000000110000
+                WHEN 1   THEN '3_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划xh5_idx归属人' -- Binary: 000000000000
+                WHEN 0   THEN '4_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划xh5_idx归属人xAI/人工' -- Binary: 000000000000
             END                                                        AS grouptype
           , NVL(cat, 'ALL-汇总')                                        AS h5_cat               --20241125新增品类
           , NVL(ad_department, 'ALL-汇总')                              AS h5_ad_department
@@ -567,6 +574,7 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , NVL(mobile, 'ALL-汇总')                                     AS mobile
           , NVL(cost_id, 'ALL-汇总')                                    AS cost_id
           , NVL(ad_id, 'ALL-汇总')                                      AS ad_id
+          , NVL(process_type, 'ALL-汇总')                               AS process_type
           , SUM(COST)                                                   AS COST
           , SUM(cost_real)                                              AS cost_real
           , SUM(cost_real_weighted)                                     AS cost_real_weghted
@@ -666,13 +674,17 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
             , mobile
             , cost_id
             , ad_id
+            , process_type
          GROUPING SETS (
              (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            , cost_id, ad_id) --0000001100000                                                                          -- 00000010000
+            , cost_id,ad_id)                                                         -- 0000011000001
+            ,(is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
+            , cost_id,ad_id,process_type)                                            -- 0000011000000
             , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
-            ,cost_id,ad_id,h5_id, h5_owner_name)                                                        -- 00000000000
+            , cost_id,ad_id,h5_id, h5_owner_name)                -- 000000000001
+           , (is_abroad, goods_name, cat, ad_department, platform_name, pos, price, link_type_v2, mobile
+            , cost_id,ad_id,h5_id, h5_owner_name,process_type)   -- 000000000000
          ));
-
 DROP TABLE IF EXISTS result_base;
 CREATE TEMPORARY TABLE IF NOT EXISTS result_base AS
 SELECT a.d_date
@@ -777,6 +789,7 @@ SELECT a.d_date
      , a.pay_num_d10
      , a.pay_sum_d10
      , a.roi_d10
+     , a.process_type
 FROM c_app_course_period_adid_dashboard_temp a
          LEFT JOIN (SELECT
       concat('id_',cost_id)            as cost_id                                                  -- 账户id
@@ -898,6 +911,7 @@ SELECT   a.d_date
        , a.pay_num_d10
        , a.pay_sum_d10
        , a.roi_d10
+       , a.process_type
        , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM result_base a
          LEFT JOIN (SELECT is_abroad
@@ -1019,3 +1033,4 @@ GROUP BY
        , a.pay_num_d10
        , a.pay_sum_d10
        , a.roi_d10
+       , a.process_type
