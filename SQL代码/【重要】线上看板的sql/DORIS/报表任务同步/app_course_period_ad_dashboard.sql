@@ -116,7 +116,7 @@ PROPERTIES (
 INSERT INTO app.app_course_period_ad_dashboard
 SELECT SUBSTRING_INDEX(grouptype, '_', 1) AS grouptype
      , DATE_FORMAT(CONCAT('20', SUBSTR(goods_name, 2, 2), '-', SUBSTR(goods_name, 4, 2), '-', SUBSTR(goods_name, 6, 2)),
-                   'yyyy-MM-dd')          AS goods_date
+                   'yyyy-MM-dd')          AS period_date
      , IF(is_abroad = '海外', 1, 0)       AS is_abroad
      , cat
      , d_date
