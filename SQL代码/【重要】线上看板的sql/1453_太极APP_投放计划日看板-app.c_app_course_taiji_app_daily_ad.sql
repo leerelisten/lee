@@ -77,6 +77,11 @@ SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
 SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
 SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
+SET hive.exec.dynamic.partition = true;
+SET hive.exec.dynamic.partition.mode = nonstrict;
+SET hive.exec.max.dynamic.partitions=1000;
+SET hive.exec.max.dynamic.partitions.pernode=1000;
+SET hive.exec.max.created.files=1000000;
 
 
 -- api抓取的消耗数据
@@ -583,7 +588,9 @@ GROUP BY d_date
        , r1.h5_id
 ;
 
-INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${datebuf}')
+-- INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt = '${datebuf}')
+DROP TABLE IF EXISTS final_base_result;
+CREATE TEMPORARY TABLE final_base_result AS
 SELECT   a.d_date
        , a.cost_cat
        , a.cost_ad_department
@@ -645,6 +652,7 @@ SELECT   a.d_date
        , a.ifcome5
        , a.ifok5
        , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+       , a.d_date AS dt
 FROM taiji_app_daily_ad_base_result a
          LEFT JOIN (SELECT is_abroad
                          , cat
@@ -721,4 +729,70 @@ GROUP BY
   , a.ifcome4
   , a.ifok4
   , a.ifcome5
-  , a.ifok5
+  , a.ifok5;
+
+-- 增加重分区
+INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad PARTITION (dt)
+SELECT d_date
+     , cost_cat
+     , cost_ad_department
+     , cost_platform_name
+     , cost_pos
+     , h5_id
+     , h5_owner_name
+     , h5_cat
+     , h5_ad_department
+     , h5_platform_name
+     , h5_pos
+     , cost_id
+     , ad_id
+     , cost
+     , cost_real
+     , cost_real_weighted
+     , compensation_cost
+     , submit_num
+     , payment_num
+     , user_num
+     , wx_num
+     , collect_num
+     , pay_user_num
+     , pay_num
+     , pay_sum
+     , roi
+     , roi_weighted
+     , conv_rate
+     , cac
+     , cac_weighted
+     , wx_rate
+     , wx_active_rate
+     , collect_rate
+     , collect_active_rate
+     , ifcome0_rate
+     , ifok0_rate
+     , ifcome1_rate
+     , ifok1_rate
+     , ifcome2_rate
+     , ifok2_rate
+     , ifcome3_rate
+     , ifok3_rate
+     , ifcome4_rate
+     , ifok4_rate
+     , ifcome5_rate
+     , ifok5_rate
+     , wx_active_num
+     , collect_active_num
+     , ifcome0
+     , ifok0
+     , ifcome1
+     , ifok1
+     , ifcome2
+     , ifok2
+     , ifcome3
+     , ifok3
+     , ifcome4
+     , ifok4
+     , ifcome5
+     , ifok5
+     , permission
+     , dt
+FROM final_base_result;
