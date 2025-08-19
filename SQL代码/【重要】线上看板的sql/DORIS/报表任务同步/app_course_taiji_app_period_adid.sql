@@ -136,7 +136,7 @@ SELECT
     h5_ad_department,
     h5_platform_name,
     h5_pos,
-    CAST(h5_id AS int) h5_id,
+    h5_id ,
     h5_owner_name,
     cost_cat,
     cost_ad_department,
