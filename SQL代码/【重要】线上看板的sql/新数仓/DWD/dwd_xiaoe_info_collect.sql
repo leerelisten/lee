@@ -1,5 +1,5 @@
 DROP TEMPORARY FUNCTION IF EXISTS unicode2string;
-CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2String' USING JAR 'hdfs:///wuhan_hive/udf_jars/udf-2.0-SNAPSHOT-jar-with-dependencies.jar';
+CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2String' USING JAR 'hdfs:///wuhan_hive/udf_jars/unicode2String-1.0-SNAPSHOT.jar';
 
 
 CREATE TABLE IF NOT EXISTS dwd.dwd_xiaoe_info_collect
