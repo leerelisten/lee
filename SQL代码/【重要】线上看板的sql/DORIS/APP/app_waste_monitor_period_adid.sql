@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS app.app_waste_monitor_period_adid
 DROP TABLE IF EXISTS date_dim;
 CREATE TEMPORARY TABLE date_dim AS
 
-SELECT CONCAT(SUBSTR(REGEXP_REPLACE(goods_period, '-', ''), 5, 4), '期') AS period
+SELECT CONCAT(SUBSTR(REGEXP_REPLACE(goods_period, '-', ''), 3, 8), '期') AS period
      , DATE_ADD(goods_period, -2)                                       AS start_date
      , DATE_ADD(goods_period, -1)                                       AS end_date
 
