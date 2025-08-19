@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid (
     h5_ad_department varchar(19) NULL COMMENT 'h5_投放部门',
     h5_platform_name varchar(21) NULL COMMENT 'h5_渠道',
     h5_pos varchar(45) NULL COMMENT 'h5_版位',
-    h5_id int NULL COMMENT 'h5id',
+    h5_id VARCHAR(100) NULL COMMENT 'h5id',
     h5_owner_name varchar(9) NULL COMMENT 'h5归属人',
     cost_cat varchar(200) NULL COMMENT '投放_品类',
     cost_ad_department varchar(19) NULL COMMENT '投放_投放部门',
