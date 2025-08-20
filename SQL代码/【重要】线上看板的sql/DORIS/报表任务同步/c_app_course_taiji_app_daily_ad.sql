@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
     "compression" = "zstd"
 );
 
-delete from app.c_app_course_taiji_app_daily_ad where d_date >='${dateduf}';
+TRUNCATE TABLE  app.c_app_course_taiji_app_daily_ad ;
 
 INSERT INTO
     app.c_app_course_taiji_app_daily_ad
@@ -142,7 +142,5 @@ SELECT
 
 FROM
     wuhan_hive.app.c_app_course_taiji_app_daily_ad
-WHERE
--- dt <='2025-08-19'
-    dt = '${datebuf}'
+
     ;
