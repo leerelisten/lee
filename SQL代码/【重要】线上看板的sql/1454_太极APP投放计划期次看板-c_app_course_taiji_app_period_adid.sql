@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     cac_price_weighted         float COMMENT '账户链路价格_加权CAC(元/个）',
     roi_D4_price_weighted      float COMMENT '账户链路价格_加权D4ROI',
     roi_D8_price_weighted      float COMMENT '账户链路价格_加权D8ROI',
-    roi_price_weighted         float COMMENT '账户链路价格_加权D8ROI',
+    roi_price_weighted         float COMMENT '账户链路价格_加权ROI',
     permission           STRING  COMMENT '权限字段'
 )
     COMMENT '培训主题数仓-太极APP_投放计划期次报表'
