@@ -70,8 +70,7 @@ SELECT    d_date
         , SUM(user_num)                                       AS user_num
         , IF(SUM(cost_real) > 0 AND SUM(user_num)  = 0, 1, 0) AS is_wasted -- 判断是否为空耗计划                                              AS is_waste
  FROM app.c_app_course_taiji_app_daily_ad
- WHERE dt = '${datebuf}'
-    AND cost > 0
+ WHERE  cost > 0
     AND cost_id not in ( 'id_非标-太极APP（抖音）','id_非标-太极APP（快手）')
  GROUP BY d_date
         , cost_id
