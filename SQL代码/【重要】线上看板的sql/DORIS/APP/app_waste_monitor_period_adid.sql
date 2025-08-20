@@ -153,21 +153,23 @@ from (select flag
                             AND dt = '${datebuf}') tmp
                     WHERE rn = 1) t2
                    ON split(t1.cost_id, '&')[0] = concat('id_', t2.cost_id)
-                  LEFT JOIN sz_cost_info t3 --排除掉深转账户
-                                    on t3.account_id is null
 where t1.is_waste = 1
 ;
 
 insert overwrite table app.app_waste_monitor_period_adid partition (dt = '${datebuf}')
-select period
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , agent
-     , cost_id
-     , ad_id
-     , adid_waste_cost
-from result
+select
+    t1.period
+     , t1.cat
+     , t1.ad_department
+     , t1.platform_name
+     , t1.pos
+     , t1.agent
+     , t1.cost_id
+     , t1.ad_id
+     , t1.adid_waste_cost
+from result t1
+ LEFT JOIN sz_cost_info t3 --排除掉深转账户
+                                    on t1.cost_id = t3.account_id
+where t3.account_id is null
 ;
 
