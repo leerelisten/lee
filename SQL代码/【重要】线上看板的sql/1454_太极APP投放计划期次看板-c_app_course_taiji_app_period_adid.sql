@@ -1092,5 +1092,9 @@ GROUP BY
        , a.pay_sum_d10
        , a.roi_d10
        , a.process_type
-       , a.cac_real_price_weighted
+       , a.cost_real_price_weighted
+       , a.cac_price_weighted
+       , a.roi_D4_price_weighted
+       , a.roi_D8_price_weighted
+       , a.roi_price_weighted
 ;
