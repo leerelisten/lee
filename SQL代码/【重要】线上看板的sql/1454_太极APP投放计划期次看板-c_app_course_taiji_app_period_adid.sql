@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     ad_id                string COMMENT '计划',
     cost                 float COMMENT '账面消耗(元)',
     cost_real            float COMMENT '实际消耗(元)',
-    cost_real_weghted    float COMMENT '加权实际消耗(元）',
+    cost_real_weghted    float COMMENT '天_加权实际消耗(元）',
     compensation_cost    float COMMENT '赔付金额(元)',
     submit_num           int COMMENT '表单填写例子数(个)',
     payment_num          int COMMENT '支付成功例子数(个)',
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     pay_num_D4           float COMMENT 'D4正价课订单数(单)',
     pay_sum_D4           float COMMENT 'D4正价课GMV(元)',
     roi_D4               float COMMENT 'D4ROI',
-    roi_D4_weighted      float COMMENT '加权D4ROI',
+    roi_D4_weighted      float COMMENT '天_加权D4ROI',
     pay_num_D5           float COMMENT 'D5正价课订单数(单)',
     pay_sum_D5           float COMMENT 'D5正价课GMV(元)',
     pay_num_D7           float COMMENT 'D7正价课订单数(单)',
@@ -53,14 +53,14 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     roi_D5               float COMMENT 'D5ROI',
     roi_D7               float COMMENT 'D7ROI',
     roi_D8               float COMMENT 'D8ROI',
-    roi_D8_weighted      float COMMENT '加权D8ROI',
+    roi_D8_weighted      float COMMENT '天_加权D8ROI',
     roi_D9               float COMMENT 'D9ROI',
     roi_D14              float COMMENT 'D14ROI',
     roi                  float COMMENT 'ROI',
     roi_weighted         float COMMENT '加权ROI',
     conv_rate            float COMMENT '转化率(%)',
     cac                  float COMMENT 'CAC(元/个)',
-    cac_weighted         float COMMENT '加权CAC(元/个)',
+    cac_weighted         float COMMENT '天_加权CAC(元/个)',
     wx_rate              float COMMENT '加微率(%)',
     wx_active_rate       float COMMENT '主动加微率(%)',
     collect_rate         float COMMENT '问卷率(%)',
@@ -105,6 +105,11 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
     roi_d10              decimal(10, 6) COMMENT 'D10ROI',
     process_type         STRING COMMENT 'AI/人工',
+    cost_real_price_weighted    float COMMENT '账户链路价格_加权实际消耗(元）',
+    cac_price_weighted         float COMMENT '账户链路价格_加权CAC(元/个）',
+    roi_D4_price_weighted      float COMMENT '账户链路价格_加权D4ROI',
+    roi_D8_price_weighted      float COMMENT '账户链路价格_加权D8ROI',
+    roi_price_weighted         float COMMENT '账户链路价格_加权D8ROI',
     permission           STRING  COMMENT '权限字段'
 )
     COMMENT '培训主题数仓-太极APP_投放计划期次报表'
@@ -324,8 +329,8 @@ on t.d_date = day_parse_rate.d_date
 ;
 
 
-DROP TABLE IF EXISTS user_info;
-CREATE TEMPORARY TABLE user_info AS
+DROP TABLE IF EXISTS user_info_v1;
+CREATE TEMPORARY TABLE user_info_v1 AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
              , a.cat
@@ -345,7 +350,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.trade_state
              , a.member_status
              , a.sales_id
-             , a.cost_id2                                                                    AS cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
+             , a.cost_id2                                                                    AS cost_id        -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
              , a.active_cost_id                                                              AS active_cost_id -- 20240828新增账户粒度 20240914 使用转译后账户id避免误解
              , a.ad_id
              , a.ifbuy
@@ -365,10 +370,10 @@ CREATE TEMPORARY TABLE user_info AS
              , a.ifok5
              , a.wx_active
              , a.collect_active
-             -- 人为定义非标等渠道的消耗
+            -- 人为定义非标等渠道的消耗
              , COALESCE(a.cac, d.cac, 0)                                                     AS cac
              , COALESCE(a.cac_real, d.cac_real, 0)                                           AS cac_real
-             , COALESCE( d.cac_real_weighted, 0)                                             AS cac_real_weighted
+             , COALESCE(d.cac_real_weighted, 0)                                              AS cac_real_weighted
              , COALESCE(p.compensation_cac, 0)                                               AS compensation_cac
              , a.pay_num_D4
              , a.pay_sum_D4
@@ -397,12 +402,48 @@ CREATE TEMPORARY TABLE user_info AS
              , a.is_old_user
              , a.is_old_user_30
              , a.process_type
+             , a.d_date
+             ,NVL(cost_zip.price,a.price )  AS cost_price
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
-                               AND d.ad_id=a.ad_id
+                               AND d.ad_id = a.ad_id
                                AND d.d_date = a.d_date
-                 LEFT JOIN peifu2 p ON a.d_date = p.d_date AND a.cost_id2 = p.cost_id AND a.ad_id=p.ad_id);
+                 LEFT JOIN peifu2 p ON a.d_date = p.d_date AND a.cost_id2 = p.cost_id AND a.ad_id = p.ad_id
+                 LEFT JOIN dim.dim_place_costname_zip cost_zip
+                           ON cost_zip.cost_id = a.cost_id
+                               AND a.d_date BETWEEN cost_zip.start_date AND cost_zip.end_date);
+
+
+
+-- 按价格计算关联率
+DROP TABLE day_price_parse_rate;
+CREATE TEMPORARY TABLE
+    day_price_parse_rate AS
+SELECT d_date,
+       cost_price,
+       total_num,
+       parse_nums,
+       parse_nums / total_num AS parse_rate
+FROM (SELECT d_date
+           , cost_price
+           , COUNT(*)                              total_num
+           , SUM(`if`(cost_id ='99999', 0, 1)) AS parse_nums -- 前置已处理为 99999
+      FROM user_info_v1
+      WHERE member_status = 1
+        AND trade_state IN ('SUCCESS', 'PREPARE')
+        AND sales_id > 0
+      -- and to_date(created_at) >= '2024-07-01'
+      GROUP BY d_date
+           ,cost_price) T;
+
+DROP TABLE IF EXISTS user_info;
+CREATE TABLE user_info AS
+SELECT
+    a.*,NVL(a.cac_real * b.parse_rate,0) AS cac_real_price_weighted
+FROM user_info_v1 a
+LEFT JOIN day_price_parse_rate b
+ON a.d_date = b.d_date AND a.cost_price =b.cost_price;
 
 DROP TABLE IF EXISTS mid;
 CREATE TEMPORARY TABLE mid AS
@@ -428,6 +469,8 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS cost_real
             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, cac_real_weighted,
                       0))                                                                         AS cost_real_weighted
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, user_info.cac_real_price_weighted,
+                      0))                                                                         AS cost_real_price_weighted
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, compensation_cac,
                       0))                                                                         AS compensation_cac  --赔付
              , COUNT(member_id)                                                                   AS submit_num
@@ -578,6 +621,7 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , SUM(COST)                                                   AS COST
           , SUM(cost_real)                                              AS cost_real
           , SUM(cost_real_weighted)                                     AS cost_real_weghted
+          , SUM(cost_real_price_weighted)                               AS cost_real_price_weighted   -- 按账户链路价格关联率的CAC
           , SUM(compensation_cac)                                       AS compensation_cost --赔付金额
           , SUM(submit_num)                                             AS submit_num
           , SUM(payment_num)                                            AS payment_num
@@ -591,6 +635,7 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , SUM(pay_sum_D4)                                             AS pay_sum_D4
           , NVL(SUM(pay_sum_D4) / SUM(cost_real), 0)                    AS roi_D4
           , NVL(SUM(pay_sum_D4) / SUM(cost_real_weighted), 0)           AS roi_D4_weighted
+          , NVL(SUM(pay_sum_D4) / SUM(cost_real_price_weighted), 0)     AS roi_D4_price_weighted
           , SUM(pay_num_D5)                                             AS pay_num_D5
           , SUM(pay_sum_D5)                                             AS pay_sum_D5
           , SUM(pay_num_D6)                                             AS pay_num_D6
@@ -617,15 +662,18 @@ CREATE TEMPORARY TABLE c_app_course_period_adid_dashboard_temp AS
           , NVL(SUM(pay_sum_D7) / SUM(cost_real), 0)                    AS roi_D7
           , NVL(SUM(pay_sum_D8) / SUM(cost_real), 0)                    AS roi_D8
           , NVL(SUM(pay_sum_D8) / SUM(cost_real_weighted), 0)           AS roi_D8_weighted
+          , NVL(SUM(pay_sum_D8) / SUM(cost_real_price_weighted), 0)     AS roi_D8_price_weighted
           , NVL(SUM(pay_sum_D9) / SUM(cost_real), 0)                    AS roi_D9
 
           , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                   AS roi_D10
           , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)                   AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
           , NVL(SUM(pay_sum) / SUM(cost_real_weighted), 0)              AS roi_weighted
+          , NVL(SUM(pay_sum) / SUM(cost_real_price_weighted), 0)        AS roi_price_weighted
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
           , NVL(SUM(cost_real) / SUM(user_num), 0)                      AS cac
           , NVL(SUM(cost_real_weighted) / SUM(user_num), 0)             AS cac_weighted
+          , NVL(SUM(cost_real_price_weighted) / SUM(user_num), 0)       AS cac_price_weighted
           , NVL(SUM(wx_num) / SUM(payment_num) * 100, 0)                AS wx_rate
           , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)         AS wx_active_rate
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)              AS collect_rate
@@ -720,6 +768,7 @@ SELECT a.d_date
      , a.pay_sum_D4
      , a.roi_D4
      , a.roi_D4_weighted
+     , a.roi_D4_price_weighted
      , a.pay_num_D5
      , a.pay_sum_D5
      , a.pay_num_D7
@@ -739,13 +788,16 @@ SELECT a.d_date
      , a.roi_D7
      , a.roi_D8
      , a.roi_D8_weighted
+     , a.roi_D8_price_weighted
      , a.roi_D9
      , a.roi_D14
      , a.roi
      , a.roi_weighted
+     , a.roi_price_weighted
      , a.conv_rate
      , a.cac
      , a.cac_weighted
+     , a.cac_price_weighted
      , a.wx_rate
      , a.wx_active_rate
      , a.collect_rate
@@ -790,6 +842,7 @@ SELECT a.d_date
      , a.pay_sum_d10
      , a.roi_d10
      , a.process_type
+     , a.cost_real_price_weighted
 FROM c_app_course_period_adid_dashboard_temp a
          LEFT JOIN (SELECT
       concat('id_',cost_id)            as cost_id                                                  -- 账户id
@@ -912,6 +965,11 @@ SELECT   a.d_date
        , a.pay_sum_d10
        , a.roi_d10
        , a.process_type
+       , a.cost_real_price_weighted
+       , a.cac_price_weighted
+       , a.roi_D4_price_weighted
+       , a.roi_D8_price_weighted
+       , a.roi_price_weighted
        , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM result_base a
          LEFT JOIN (SELECT is_abroad
@@ -1034,3 +1092,5 @@ GROUP BY
        , a.pay_sum_d10
        , a.roi_d10
        , a.process_type
+       , a.cac_real_price_weighted
+;
