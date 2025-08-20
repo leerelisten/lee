@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid
     ad_id                string COMMENT '计划',
     cost                 float COMMENT '账面消耗(元)',
     cost_real            float COMMENT '实际消耗(元)',
-    cost_real_weghted    float COMMENT '天_加权实际消耗(元）',
+    cost_real_weighted   float COMMENT '天_加权实际消耗(元）',
     compensation_cost    float COMMENT '赔付金额(元)',
     submit_num           int COMMENT '表单填写例子数(个)',
     payment_num          int COMMENT '支付成功例子数(个)',
@@ -319,9 +319,9 @@ CREATE TEMPORARY TABLE cac AS
           , NVL(a.cost_real / b.num, 0) AS cac_real
      FROM cost a
               LEFT JOIN user_num b
-                        ON a.cost_id = b.cost_id2
-                            AND a.ad_id=b.ad_id
-                            AND a.d_date = b.d_date
+               ON a.cost_id = b.cost_id2
+               AND a.ad_id=b.ad_id
+               AND a.d_date = b.d_date
 
      )T
 left join day_parse_rate
@@ -411,7 +411,7 @@ CREATE TEMPORARY TABLE user_info_v1 AS
                                AND d.d_date = a.d_date
                  LEFT JOIN peifu2 p ON a.d_date = p.d_date AND a.cost_id2 = p.cost_id AND a.ad_id = p.ad_id
                  LEFT JOIN dim.dim_place_costname_zip cost_zip
-                           ON cost_zip.cost_id = a.cost_id
+                           ON cost_zip.cost_id = a.cost_id2
                                AND a.d_date BETWEEN cost_zip.start_date AND cost_zip.end_date);
 
 
