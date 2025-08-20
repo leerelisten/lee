@@ -21,6 +21,27 @@ CREATE TABLE IF NOT EXISTS app.app_waste_monitor_period_adid
     LOCATION '/dw/app/app_waste_monitor_period_adid';
 
 
+
+--直播一部深转账户信息
+
+DROP TABLE IF EXISTS sz_cost_info;
+CREATE TEMPORARY TABLE sz_cost_info AS
+SELECT account_id
+     , DATE_ADD(CONCAT(SUBSTR(CONCAT('20', start_date), 1, 4), '-', SUBSTR(CONCAT('20', start_date), 5, 2), '-',
+                       SUBSTR(CONCAT('20', start_date), 7, 2)), -3) AS start_date
+     , ad_department
+FROM (
+         SELECT CONCAT('id_', account_id) AS account_id,
+                MAX(period_start_date)    AS start_date,
+                '直播一部'                    AS ad_department
+         FROM ods.ods_douyin_live_cost_id
+         WHERE dt = DATE_SUB(CURRENT_DATE, 1)
+           AND is_dp_transfer = '是'
+           AND period_start_date <> ''
+         GROUP BY CONCAT('id_', account_id)
+     ) a
+;
+
 --日期维表
 DROP TABLE IF EXISTS date_dim;
 CREATE TEMPORARY TABLE date_dim AS
@@ -132,6 +153,8 @@ from (select flag
                             AND dt = '${datebuf}') tmp
                     WHERE rn = 1) t2
                    ON split(t1.cost_id, '&')[0] = concat('id_', t2.cost_id)
+                  LEFT JOIN sz_cost_info t3 --排除掉深转账户
+                                    on t3.account_id is null
 where t1.is_waste = 1
 ;
 
