@@ -120,6 +120,9 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_ad_dashboard
     pay_num_d10          int COMMENT 'D10正价课订单数(单)',
     pay_sum_d10          int COMMENT 'D10正价课GMV(元)',
     roi_d10              decimal(10, 6) COMMENT 'D10ROI',
+    pay_num_d11          int COMMENT 'D11正价课订单数(单)',
+    pay_sum_d11          int COMMENT 'D11正价课GMV(元)',
+    roi_d11              decimal(10, 6) COMMENT 'D11ROI',--0820新增
     r_value_d4           decimal(10, 6) COMMENT 'D4R值',
     r_value_d8           decimal(10, 6) COMMENT 'D8R值',
     r_value              decimal(10, 6) COMMENT 'R值',
@@ -241,6 +244,8 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
           , a.pay_sum_D3
           , a.pay_num_D10
           , a.pay_sum_D10
+          , a.pay_num_D11
+          , a.pay_sum_D11
           , a.is_old_user
           , a.is_old_user_30
           , a.process_type --是否全流程
@@ -374,6 +379,8 @@ CREATE TEMPORARY TABLE user_info AS
              , a.pay_sum_D6
              , a.pay_num_D10
              , a.pay_sum_D10
+             , a.pay_num_D11
+             , a.pay_sum_D11
              , a.is_old_user
              , a.is_old_user_30
              , a.process_type --是否全流程
@@ -524,6 +531,10 @@ CREATE TEMPORARY TABLE mid AS
                       0))                                                                         AS pay_num_D10        -- D10正价课订单数
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D10,
                       0))                                                                         AS pay_sum_D10        -- D10正价课GMV
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_num_D11,
+                      0))                                                                         AS pay_num_D11        -- D11正价课订单数
+             , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, pay_sum_D11,
+                      0))                                                                         AS pay_sum_D11        -- D11正价课GMV
         FROM user_info
         GROUP BY TO_DATE(user_info.created_at)
                , user_info.is_abroad
@@ -595,6 +606,8 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , SUM(pay_sum_D9)                                             AS pay_sum_D9
           , SUM(pay_num_D10)                                            AS pay_num_D10
           , SUM(pay_sum_D10)                                            AS pay_sum_D10
+          , SUM(pay_num_D11)                                            AS pay_num_D11
+          , SUM(pay_sum_D11)                                            AS pay_sum_D11
           , SUM(pay_num_D14)                                            AS pay_num_D14
           , SUM(pay_sum_D14)                                            AS pay_sum_D14
           , SUM(pay_user_num)                                           AS pay_user_num
@@ -611,6 +624,7 @@ CREATE TEMPORARY TABLE c_app_course_period_ad_dashboard_temp AS
           , NVL(SUM(pay_sum_D9) / SUM(cost_real), 0)                    AS roi_D9
 
           , NVL(SUM(pay_sum_D10) / SUM(cost_real), 0)                   AS roi_D10
+          , NVL(SUM(pay_sum_D11) / SUM(cost_real), 0)                   AS roi_D11
           , NVL(SUM(pay_sum_D14) / SUM(cost_real), 0)                   AS roi_D14
           , NVL(SUM(pay_sum) / SUM(cost_real), 0)                       AS roi
           , NVL(SUM(pay_num) / SUM(user_num) * 100, 0)                  AS conv_rate
@@ -790,6 +804,9 @@ SELECT a.d_date
      , a.pay_num_d10
      , a.pay_sum_d10
      , a.roi_d10
+     , a.pay_num_d11
+     , a.pay_sum_d11
+     , a.roi_d11
      , a.r_value_d4
      , a.r_value_d8
      , a.r_value
@@ -909,6 +926,9 @@ GROUP BY a.d_date
        , a.pay_num_d10
        , a.pay_sum_d10
        , a.roi_d10
+       , a.pay_num_d11
+       , a.pay_sum_d11
+       , a.roi_d11
        , a.r_value_d4
        , a.r_value_d8
        , a.r_value
