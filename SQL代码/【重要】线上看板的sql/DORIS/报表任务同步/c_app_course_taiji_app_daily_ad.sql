@@ -1,6 +1,6 @@
 --  同步1453
 
-CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_daily_ad
+CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
 (
 
 
@@ -74,10 +74,10 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_daily_ad
     "compression" = "zstd"
 );
 
-delete from app.app_course_taiji_app_daily_ad where d_date >='${dateduf}';
+delete from app.c_app_course_taiji_app_daily_ad where d_date >='${dateduf}';
 
 INSERT INTO
-    app.app_course_taiji_app_daily_ad
+    app.c_app_course_taiji_app_daily_ad
 SELECT
     cast(d_date as date) as d_date
     , cost_cat
