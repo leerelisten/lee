@@ -149,7 +149,7 @@ SELECT
     ad_id,
     cost,
     cost_real,
-    cost_real_weghted,
+    cost_real_weighted,
     compensation_cost,
     submit_num,
     payment_num,
