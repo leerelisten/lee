@@ -40,7 +40,7 @@ SELECT od.user_id
      , SUM(if(od.order_state in (1),pg.unit_pay_num,0)) AS pay_num_noallrefund
      , SUM(if(od.order_state in (1),if(od.type in (106,107),od.price,pg.unit_pay_sum),0)) AS pay_sum_noallrefund
      , SUM(if(od.order_state in (10,11),pg.unit_pay_num,0)) AS pay_num_allrefund
-     , SUM(if(od.order_state in (10,11),if(od.type in (106,107),od.price,pg.unit_pay_sum))) AS pay_sum_allrefund
+     , SUM(if(od.order_state in (10,11),if(od.type in (106,107),od.price,pg.unit_pay_sum),0)) AS pay_sum_allrefund
 FROM dw.dws_xiaoe_periods_goods_day pg
          INNER JOIN
      effective_order od
