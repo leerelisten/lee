@@ -6,7 +6,7 @@ CREATE TEMPORARY FUNCTION parse_url2 AS 'com.td.bigdata.udf.UrlToJsonUDF' USING 
 
 
 
-CREATE TABLE dwd.dwd_ngx_h5_access_record_dt
+CREATE TABLE IF NOT EXISTS dwd.dwd_ngx_h5_access_record_dt
 (
     `request_decode` string COMMENT '请求体',
     `query_link`     string COMMENT '链路链接',
