@@ -197,8 +197,11 @@ from (select t1.period
       where t3.account_id is null
       )a
 where ad_department not in (
-    '直播一部'
-    ,'直播二部'
+    '直播二部'
+,'直播一部-1组'
+,'直播一部-2组'
+,'直播一部-3组'
+,'直播一部-5组'
     )
 ;
 
