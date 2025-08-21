@@ -250,7 +250,7 @@ FROM dw.dwd_xt_user_mid a
                     GROUP BY advertiser_id
                            , promotion_id) b
                    ON a.ad_id = b.ad_id
-         LEFT JOIN ods.ods_place_order_detail c
+         LEFT JOIN dwd.dwd_place_order_detail c
                    ON a.place_order_id = c.place_order_id;
 
 

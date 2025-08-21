@@ -144,6 +144,8 @@ WITH base AS
                          THEN CONCAT(t1.advertiser_id, '&', t3.country_code)
                      WHEN t2.d_platform = 'TikTok' AND cdate >= '2025-06-12'
                          THEN CONCAT(t1.advertiser_id, '&', t1.country_id)
+                     WHEN t2.d_platform = '脸书' AND cdate >= '2025-08-22'
+                         THEN CONCAT(t1.advertiser_id, '&', t1.country_id)
                      ELSE t1.advertiser_id END AS costid
                , t1.advertiser_id              AS row_cost_id
                , t1.promotion_id               AS adid
@@ -226,6 +228,7 @@ WITH base AS
                , CASE
                      WHEN t2.d_platform = '谷歌' THEN t3.country_code
                      WHEN t2.d_platform = 'TikTok' THEN t1.country_id
+                     WHEN t2.d_platform = '脸书' THEN t1.country_id
                  END                           AS country_code
           FROM (SELECT cdate                      --抓取日期
                      , platform                   --渠道
