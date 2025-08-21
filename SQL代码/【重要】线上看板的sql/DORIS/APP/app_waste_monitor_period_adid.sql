@@ -58,7 +58,7 @@ FROM (SELECT DISTINCT CONCAT_WS(
       FROM dws.dws_sale_camping_user_day
       WHERE dt = DATE_SUB(CURRENT_DATE, 1)
         AND d_date >= '2025-06-03'
-        AND goods_name RLIKE '太极养生功•5天训练营') a
+        AND goods_name RLIKE '太极养生功•5天训练营$') a
 ;
 
 
