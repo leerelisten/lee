@@ -112,48 +112,62 @@ group by flag, b.period, ad_department, cost_id, ad_id
 
 drop table if exists result;
 create temporary table result as
-select t1.period
-     , t2.d_cat           as cat
-     , t1.ad_department
-     , t2.d_platform      as platform_name
-     , t2.d_pos           as pos
-     , t2.operation_agent as agent
-     , t1.cost_id
-     , t1.ad_id
-     , t1.cost_real       as adid_waste_cost
-from (select flag
-           , period
-           , ad_department
-           , cost_id
-           , ad_id
-           , cost_real
-           , user_num
-           , if(cost_real > 0 and user_num = 0, 1, 0) as is_waste
-      from waste_row_data
-      where ad_department <> '' --投放部门为空的数据需剔除
-     ) t1
-         LEFT JOIN (select *
-                    FROM (SELECT ad_department                                                             -- 25.03.11 新增投放部门
-                               , cost_id                                                                   -- 账户id
-                               , d_cat                                                                     -- 品类
-                               , d_platform                                                                -- 渠道
-                               , price                                                                     -- 价格
-                               , collect_phone_type                                                        -- 手机手机号类型
-                               , CONCAT(NVL(price, ''), NVL(collect_phone_type, ''))       AS link_type_v1 -- 链路类型(旧)
-                               , d_linktype                                                AS link_type_v2
-                               , d_pos                                                                     -- 版位
-                               , open_agent                                                                -- 开户代理
-                               , operation_agent                                                           -- 运营代理
-                               , material_agent                                                            -- 素材代理
-                               , ad_method                                                                 -- 自投/代投
-                               , full_version_name                                                         -- 完整名称
-                               , row_number() over (partition by cost_id order by id desc) AS rn
-                          FROM ods.ods_dim_place_costname_dt
-                          WHERE cost_id <> ''
-                            AND dt = '${datebuf}') tmp
-                    WHERE rn = 1) t2
-                   ON split(t1.cost_id, '&')[0] = concat('id_', t2.cost_id)
-where t1.is_waste = 1
+select
+       period
+       ,cat
+       ,ad_department
+       ,platform_name
+       ,pos
+       ,agent
+       ,link_type_v2
+       ,cost_id
+       ,ad_id
+       ,adid_waste_cost
+from (select t1.period
+           , t2.d_cat           as cat
+           , t1.ad_department
+           , t2.d_platform      as platform_name
+           , t2.d_pos           as pos
+           , t2.operation_agent as agent
+           , t2.link_type_v2
+           , t1.cost_id
+           , t1.ad_id
+           , t1.cost_real       as adid_waste_cost
+      from (select flag
+                 , period
+                 , ad_department
+                 , cost_id
+                 , ad_id
+                 , cost_real
+                 , user_num
+                 , if(cost_real > 0 and user_num = 0, 1, 0) as is_waste
+            from waste_row_data
+            where ad_department <> '' --投放部门为空的数据需剔除
+           ) t1
+               LEFT JOIN (select *
+                          FROM (SELECT ad_department                                                             -- 25.03.11 新增投放部门
+                                     , cost_id                                                                   -- 账户id
+                                     , d_cat                                                                     -- 品类
+                                     , d_platform                                                                -- 渠道
+                                     , price                                                                     -- 价格
+                                     , collect_phone_type                                                        -- 手机手机号类型
+                                     , CONCAT(NVL(price, ''), NVL(collect_phone_type, ''))       AS link_type_v1 -- 链路类型(旧)
+                                     , d_linktype                                                AS link_type_v2
+                                     , d_pos                                                                     -- 版位
+                                     , open_agent                                                                -- 开户代理
+                                     , operation_agent                                                           -- 运营代理
+                                     , material_agent                                                            -- 素材代理
+                                     , ad_method                                                                 -- 自投/代投
+                                     , full_version_name                                                         -- 完整名称
+                                     , row_number() over (partition by cost_id order by id desc) AS rn
+                                FROM ods.ods_dim_place_costname_dt
+                                WHERE cost_id <> ''
+                                  AND dt = '${datebuf}') tmp
+                          WHERE rn = 1) t2
+                         ON split(t1.cost_id, '&')[0] = concat('id_', t2.cost_id)
+      where t1.is_waste = 1
+      )a
+where link_type_v2 <> '企微活码'
 ;
 
 insert overwrite table app.app_waste_monitor_period_adid partition (dt = '${datebuf}')
