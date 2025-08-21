@@ -171,19 +171,34 @@ where link_type_v2 <> '企微活码'
 ;
 
 insert overwrite table app.app_waste_monitor_period_adid partition (dt = '${datebuf}')
+
 select
-    t1.period
-     , t1.cat
-     , t1.ad_department
-     , t1.platform_name
-     , t1.pos
-     , t1.agent
-     , t1.cost_id
-     , t1.ad_id
-     , t1.adid_waste_cost
-from result t1
- LEFT JOIN sz_cost_info t3 --排除掉深转账户
-                                    on t1.cost_id = t3.account_id
-where t3.account_id is null
+ period
+ ,cat
+ ,ad_department
+ ,platform_name
+ ,pos
+ ,agent
+ ,cost_id
+ ,ad_id
+ ,adid_waste_cost
+from (select t1.period
+           , t1.cat
+           , t1.ad_department
+           , t1.platform_name
+           , t1.pos
+           , t1.agent
+           , t1.cost_id
+           , t1.ad_id
+           , t1.adid_waste_cost
+      from result t1
+               LEFT JOIN sz_cost_info t3 --排除掉深转账户
+                         on t1.cost_id = t3.account_id
+      where t3.account_id is null
+      )a
+where ad_department not in (
+    '直播一部'
+    ,'直播二部'
+    )
 ;
 
