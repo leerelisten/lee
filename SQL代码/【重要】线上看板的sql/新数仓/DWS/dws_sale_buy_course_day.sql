@@ -41,7 +41,7 @@ SELECT od.user_id
      , MAX(xs.conversion_stage)   AS conversion_stage
      , SUM(od.refund_money / 100) AS refund_money
      , SUM(pg.unit_pay_num)       AS pay_num
-     , if(od.type in (106,107),od.price,SUM(pg.unit_pay_sum))       AS pay_sum --250821如果是海外北美筑基课，取实付金额，其他取系数
+     , SUM(if(od.type in (106,107),od.price,pg.unit_pay_sum))       AS pay_sum --250821如果是海外北美筑基课，取实付金额，其他取系数
 FROM dw.dws_xiaoe_periods_goods_day pg
          INNER JOIN
      effective_order od
@@ -60,7 +60,7 @@ SELECT user_id
      , owner_class
      , pay_time                 AS first_pay_time
      , unit_pay_num             AS first_pay_num
-     , if(a.type in (106,107),a.price,SUM(unit_pay_sum))       AS first_pay_sum
+     , if(a.type in (106,107),a.price,unit_pay_sum)       AS first_pay_sum
      , CASE order_state
            WHEN 0 THEN '未支付'
            WHEN 1 THEN '支付成功'
