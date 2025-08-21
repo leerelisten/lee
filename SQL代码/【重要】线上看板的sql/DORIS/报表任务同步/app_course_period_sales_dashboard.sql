@@ -1,3 +1,5 @@
+-- Active: 1753167484944@@10.42.72.152@9030@app
+
 CREATE TABLE IF NOT EXISTS app.app_course_period_sales_dashboard
 (
     grouptype              int COMMENT '分组类型',
@@ -80,7 +82,9 @@ CREATE TABLE IF NOT EXISTS app.app_course_period_sales_dashboard
     ifcome4                int COMMENT 'D4到课例子数(个)',
     ifok4                  int COMMENT 'D4完课例子数(个)',
     ifcome5                int COMMENT 'D5到课例子数(个)',
-    ifok5                  int COMMENT 'D5完课例子数(个)'
+    ifok5                  int COMMENT 'D5完课例子数(个)',
+    m_olduv_rate         float COMMENT '重复例子占比(%)',
+    m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)'
 )
     ENGINE = OLAP DUPLICATE KEY(grouptype, period_date, is_abroad, cat)
 COMMENT '培训主题数仓-销售数据期次报表'
@@ -178,5 +182,7 @@ SELECT SUBSTRING_INDEX(grouptype, '_', 1) AS grouptype
      , ifok4
      , ifcome5
      , ifok5
+     , m_olduv_rate
+     , m_olduv_rate30
 FROM wuhan_hive.app.c_app_course_period_sales_dashboard
 WHERE dt = '${datebuf}'
