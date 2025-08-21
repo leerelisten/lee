@@ -101,6 +101,8 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
                                                                ifok4               int COMMENT 'D4完课例子数(个)',
                                                                ifcome5             int COMMENT 'D5到课例子数(个)',
                                                                ifok5               int COMMENT 'D5完课例子数(个)',
+                                                               m_olduv_rate         float COMMENT '重复例子占比(%)',
+                                                               m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
                                                                permission          STRING COMMENT '权限用户'
                                                            )
     COMMENT '培训主题数仓-销售数据期次报表'
@@ -231,6 +233,40 @@ WITH cost AS
               LEFT JOIN user_num b
                         ON a.cost_id = b.cost_id2
                             AND a.d_date = b.d_date)
+    , olduser AS
+    (SELECT member_id AS oldid
+          , goods_name
+     FROM (SELECT member_id
+                , goods_name
+                , created_at
+                , cat
+                , LAG(created_at) OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC) AS lasttime
+           FROM dw.dwd_xt_user
+           WHERE dt = '${datebuf}'
+             AND TO_DATE(created_at) <= '${datebuf}'
+             AND member_status = 1
+             AND trade_state IN ('SUCCESS', 'PREPARE')
+             AND sales_id > 0) t
+     WHERE lasttime IS NOT NULL
+     GROUP BY member_id, goods_name)
+    , olduser30 AS
+    (SELECT member_id AS oldid
+          , goods_name
+     FROM (SELECT member_id
+                , goods_name
+                , created_at
+                , cat
+                , UNIX_TIMESTAMP(created_at) -
+                  UNIX_TIMESTAMP(LAG(created_at)
+                                     OVER (PARTITION BY member_id,IF(cat = '道门八段锦', '太极', cat) ORDER BY created_at ASC)) AS timediff
+           FROM dw.dwd_xt_user
+           WHERE dt = '${datebuf}'
+             AND TO_DATE(created_at) <= '${datebuf}'
+             AND member_status = 1
+             AND trade_state IN ('SUCCESS', 'PREPARE')
+             AND sales_id > 0) t
+     WHERE timediff <= 30 * 24 * 3600
+     GROUP BY member_id, goods_name)
    , user_info AS
     ( -- 所有例子的投放属性&加微、问卷状态&购买正价课状态
         SELECT a.member_id
@@ -307,7 +343,7 @@ WITH cost AS
         SELECT TO_DATE(created_at)                                                                AS d_date
              , is_abroad
              , cat
-             , goods_name
+             , user_info.goods_name
              , group_sales_department
              , group_sales_user_group
              , NVL(group_sales_account,'无')                         AS group_sales_account
@@ -431,12 +467,21 @@ WITH cost AS
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifcome5,
                       0))                                                                         AS ifcome5
              , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, ifok5,
-                      0))                                                                         AS ifok5
+                      0))                                                                        AS ifok5                  
+            
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser.oldid,
+                        NULL))                                                                    AS olduser_num        -- 老用户例子数
+             , COUNT(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, olduser30.oldid,
+                        NULL))                                                                    AS olduser_num30
         FROM user_info
+        LEFT JOIN olduser
+            ON user_info.member_id = olduser.oldid AND user_info.goods_name = olduser.goods_name
+        LEFT JOIN olduser30
+            ON user_info.member_id = olduser30.oldid AND user_info.goods_name = olduser30.goods_name
         GROUP BY TO_DATE(created_at)
                , is_abroad
                , cat
-               , goods_name
+               , user_info.goods_name
                , group_sales_department
                , group_sales_user_group
                , group_sales_account
@@ -546,6 +591,8 @@ WITH cost AS
           , SUM(ifok4)                                            AS ifok4
           , SUM(ifcome5)                                          AS ifcome5
           , SUM(ifok5)                                            AS ifok5
+          , NVL(SUM(olduser_num) / SUM(user_num) * 100, 0)              AS m_olduv_rate-- 老用户例子占比
+          , NVL(SUM(olduser_num30) / SUM(user_num) * 100, 0)            AS m_olduv_rate30-- 老用户例子占比30
      FROM mid
      GROUP BY is_abroad
             , cat
@@ -658,6 +705,8 @@ SELECT a.d_date
      , a.ifok4
      , a.ifcome5
      , a.ifok5
+     , a.m_olduv_rate
+     , a.m_olduv_rate30
      , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
 FROM r1 a
          LEFT JOIN (SELECT is_abroad
@@ -754,7 +803,10 @@ GROUP BY a.d_date
        , a.ifcome4
        , a.ifok4
        , a.ifcome5
-       , a.ifok5;
+       , a.ifok5
+       , a.m_olduv_rate
+       , a.m_olduv_rate30
+       ;
 
 
 DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;
