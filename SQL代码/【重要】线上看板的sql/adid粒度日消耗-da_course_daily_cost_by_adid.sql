@@ -144,7 +144,7 @@ WITH base AS
                          THEN CONCAT(t1.advertiser_id, '&', t3.country_code)
                      WHEN t2.d_platform = 'TikTok' AND cdate >= '2025-06-12'
                          THEN CONCAT(t1.advertiser_id, '&', t1.country_id)
-                     WHEN t2.d_platform = '脸书' AND cdate >= '2025-08-22'
+                     WHEN t2.d_platform = '脸书' AND cdate >= '2025-08-21'
                          THEN CONCAT(t1.advertiser_id, '&', t1.country_id)
                      ELSE t1.advertiser_id END AS costid
                , t1.advertiser_id              AS row_cost_id

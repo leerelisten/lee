@@ -379,9 +379,9 @@ SELECT a.place_order_id
 
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
-           WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) >= '2025-08-22'
+           WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) >= '2025-08-21'
                THEN CONCAT(a.cost_id, '&', a.country_code)
-           WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) >= '2025-08-22'
+           WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) >= '2025-08-21'
                THEN CONCAT(a.cost_id, '&', a.country_code)
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（东南亚）'
            WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（北美）'
