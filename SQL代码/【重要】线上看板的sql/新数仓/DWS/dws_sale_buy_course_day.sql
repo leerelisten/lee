@@ -21,14 +21,17 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_buy_course_day
 
 DROP TABLE IF EXISTS effective_order;
 CREATE TEMPORARY TABLE effective_order AS
-SELECT *
-FROM ods.ods_xiaoe_order_dt
-WHERE dt = '${datebuf}'
-  AND TO_DATE(pay_time) <= '${datebuf}'
-  AND resource_type IN (8, 100008)
-  AND order_state IN (1, 10, 11)
-  AND xiaoe_order_type != '开放API导入订单'
-  AND price > 0;
+SELECT a.*
+      ,b.type  --获取订单类型
+FROM ods.ods_xiaoe_order_dt a
+LEFT JOIN ods.ods_xiaoe_class b
+ON a.resource_id = b.resource_id
+WHERE a.dt = '${datebuf}'
+  AND TO_DATE(a.pay_time) <= '${datebuf}'
+  AND a.resource_type IN (8, 100008)
+  AND a.order_state IN (1, 10, 11)
+  AND a.xiaoe_order_type != '开放API导入订单'
+  AND a.price > 0;
 
 
 DROP TABLE IF EXISTS total_buy;
@@ -38,7 +41,7 @@ SELECT od.user_id
      , MAX(xs.conversion_stage)   AS conversion_stage
      , SUM(od.refund_money / 100) AS refund_money
      , SUM(pg.unit_pay_num)       AS pay_num
-     , SUM(pg.unit_pay_sum)       AS pay_sum
+     , if(od.type in (106,107),od.price,SUM(pg.unit_pay_sum))       AS pay_sum --250821如果是海外北美筑基课，取实付金额，其他取系数
 FROM dw.dws_xiaoe_periods_goods_day pg
          INNER JOIN
      effective_order od
@@ -57,7 +60,7 @@ SELECT user_id
      , owner_class
      , pay_time                 AS first_pay_time
      , unit_pay_num             AS first_pay_num
-     , unit_pay_sum             AS first_pay_sum
+     , if(a.type in (106,107),a.price,SUM(unit_pay_sum))       AS first_pay_sum
      , CASE order_state
            WHEN 0 THEN '未支付'
            WHEN 1 THEN '支付成功'
@@ -75,6 +78,8 @@ FROM (SELECT od.user_id
            , od.refund_created_at
            , pg.unit_pay_num
            , pg.unit_pay_sum
+           , od.type
+           , od.price
            , ROW_NUMBER() OVER (PARTITION BY od.user_id,od.owner_class ORDER BY od.pay_time ASC) AS rnum -- 如果同一期支付多次 只取首次支付成功时间
       FROM dw.dws_xiaoe_periods_goods_day pg
                INNER JOIN
