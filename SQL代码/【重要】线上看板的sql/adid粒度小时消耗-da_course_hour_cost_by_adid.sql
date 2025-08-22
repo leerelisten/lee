@@ -1,5 +1,5 @@
 
-SET mapred.job.name="da_course_hour_cost_by_adid#2025-08-21";
+SET mapred.job.name="da_course_hour_cost_by_adid#${datebuf}";
 USE da;
 CREATE TABLE IF NOT EXISTS da.da_course_hour_cost_by_adid
 (
@@ -223,7 +223,7 @@ TABLE
 da.da_course_hour_cost_by_adid
 PARTITION
 (
-dt = '2025-08-21'
+dt = '${datebuf}'
 )
 SELECT dt
      ,hour
