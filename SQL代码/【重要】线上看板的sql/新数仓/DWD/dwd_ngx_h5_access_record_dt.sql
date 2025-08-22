@@ -4,7 +4,6 @@ CREATE TEMPORARY FUNCTION unicode2string AS 'com.td.bigdata.udf.unicode.Unicode2
 DROP TEMPORARY FUNCTION IF EXISTS parse_url_to_json;
 CREATE TEMPORARY FUNCTION parse_url_to_json AS 'com.td.bigdata.udf.UrlToJsonUDF' USING JAR 'hdfs:///wuhan_hive/udf_jars/parse_url-3.0-SNAPSHOT.jar';
 
-DROP TABLE dwd.dwd_ngx_h5_access_record_dt;
 
 CREATE TABLE IF NOT EXISTS dwd.dwd_ngx_h5_access_record_dt
 (
