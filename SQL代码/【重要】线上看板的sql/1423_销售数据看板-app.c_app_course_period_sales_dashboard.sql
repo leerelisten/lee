@@ -809,4 +809,4 @@ GROUP BY a.d_date
        ;
 
 
-DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;
+-- DFS -touchz /dw/app/c_app_course_period_sales_dashboard/dt=${datebuf}/_SUCCESS;
