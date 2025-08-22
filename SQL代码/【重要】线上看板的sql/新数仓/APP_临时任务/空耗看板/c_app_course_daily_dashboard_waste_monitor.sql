@@ -23,7 +23,7 @@ DROP TABLE IF EXISTS cost_api;
 CREATE TEMPORARY TABLE cost_api AS
     (SELECT d_date                                               -- 投放日期                                              -- 品类
           ,CASE
-               WHEN cost_id IN ( '直播二组-视频号直播八段锦', '直播二组-千川直播八段锦','直播一组-千川直播（虚拟）八段锦') THEN '道门八段锦'
+               WHEN cost_id IN ( '直播二组-视频号直播八段锦', '直播二组-千川直播八段锦','直播一组-千川直播（虚拟）八段锦','直播一组-视频号直播八段锦') THEN '道门八段锦'
                WHEN cost_id IN ('信息流一部-新浪粉丝通','直播一组-千川直播（虚拟）', '海外投放组-TikTok（北美）','直播一组-千川直播（虚拟）八段锦','直播二组-千川直播','直播二组-视频号直播测试','直播二组-视频号直播') THEN '太极'
                else cat
             end as cat
@@ -40,7 +40,7 @@ CREATE TEMPORARY TABLE cost_api AS
           , cost_real                                            -- 实际消耗
           , CASE
                 WHEN cost_id IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦') THEN '直播二部'
-                WHEN cost_id IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦') THEN '直播一部'
+                WHEN cost_id IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦','直播一组-视频号直播八段锦') THEN '直播一部'
                 WHEN cost_id IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
                 WHEN cost_id IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
                 ELSE ad_department END                  AS ad_department
@@ -121,7 +121,7 @@ CREATE TEMPORARY TABLE mid AS
              , CASE
                    WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                        THEN '直播二部'
-                   WHEN cost_id2 IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦') THEN '直播一部'
+                   WHEN cost_id2 IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦','直播一组-视频号直播八段锦') THEN '直播一部'
                    WHEN cost_id2 IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
                    WHEN cost_id2 IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
                    ELSE ad_department END                                                         AS ad_department
@@ -144,7 +144,7 @@ CREATE TEMPORARY TABLE mid AS
                , CASE
                      WHEN cost_id2 IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦')
                          THEN '直播二部'
-                     WHEN cost_id2 IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦') THEN '直播一部'
+                     WHEN cost_id2 IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦','直播一组-视频号直播八段锦') THEN '直播一部'
                      WHEN cost_id2 IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
                      WHEN cost_id2 IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
                      ELSE ad_department END
