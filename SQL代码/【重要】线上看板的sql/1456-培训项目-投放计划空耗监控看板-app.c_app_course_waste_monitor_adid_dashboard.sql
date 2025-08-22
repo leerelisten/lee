@@ -128,7 +128,16 @@ FROM (
                   FROM app.c_app_course_daily_dashboard_waste_adid_monitor
                   WHERE dt = '${datebuf}'
                     AND ad_department <> ''
-
+                    and  cost_id not in
+                             (
+                              --排除掉ADQ账户
+                         'id_65759143'
+                        ,'id_65759160'
+                        ,'id_65759178'
+                        ,'id_65759194'
+                        ,'id_65759211'
+                        ,'id_65722741'
+                                 )
                   GROUP BY d_date
                          , cost_id
                          , ad_id
