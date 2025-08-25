@@ -437,15 +437,15 @@ dt = '${datebuf}'
 )
 SELECT d_date
      , CASE GROUPING__ID
-           WHEN 1023 THEN '1_海内外'
-           WHEN 511 THEN '2_海内外x品类'
-           WHEN 127 THEN '3_海内外x品类x投放部门x渠道'
-           WHEN 63 THEN '4_海内外x品类x投放部门x渠道x版位'
-           WHEN 479 THEN '5_海内外x品类x价格'
-           WHEN 31 THEN '6_海内外x品类x投放部门x渠道x版位x价格'
-           WHEN 15 THEN '7_海内外x品类x投放部门x渠道x版位x价格x新链路'
-           WHEN 7 THEN '8_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号'
-           WHEN 3 THEN '9_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理'
+           WHEN 2047 THEN '1_海内外'
+           WHEN 1023 THEN '2_海内外x品类'
+           WHEN 255 THEN '3_海内外x品类x投放部门x渠道'
+           WHEN 127 THEN '4_海内外x品类x投放部门x渠道x版位'
+           WHEN 959 THEN '5_海内外x品类x价格'
+           WHEN 63 THEN '6_海内外x品类x投放部门x渠道x版位x价格'
+           WHEN 31 THEN '7_海内外x品类x投放部门x渠道x版位x价格x新链路'
+           WHEN 15 THEN '8_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号'
+           WHEN 7 THEN '9_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理'
            WHEN 1 THEN '10_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户'
            WHEN 0 THEN '11_海内外x品类x投放部门x渠道x版位x价格x新链路x手机号x代理x账户x计划'
     END                                                      AS grouptype
@@ -522,20 +522,21 @@ GROUP BY d_date
        , mobile
        , agent
        , cost_id
+       , cost_owner_name
        , ad_id
     GROUPING SETS (
-       (d_date, is_abroad)                                                                               -- 110000000000
-       , (d_date, is_abroad, cat)                                                                        -- 111000000000
-       , (d_date, is_abroad, cat, ad_department, platform_name)                                          -- 111110000000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos)                                     -- 111111000000
-       , (d_date, is_abroad, cat, price)                                                                 -- 111000100000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price)                              -- 111111100000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2)                -- 111111110000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile)        -- 111111111000
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent) -- 111111111100
+       (d_date, is_abroad)                                                                               -- 0011111111111
+       , (d_date, is_abroad, cat)                                                                        -- 0001111111111
+       , (d_date, is_abroad, cat, ad_department, platform_name)                                          -- 0000011111111
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos)                                     -- 0000001111111
+       , (d_date, is_abroad, cat, price)                                                                 -- 0001110111111
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price)                              -- 0000000111111
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2)                -- 0000000011111
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile)        -- 0000000001111
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent) -- 0000000000111
        , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent
-       , cost_id)                                                                                        -- 111111111110
-       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent, cost_id
-       , ad_id)                                                                                          -- 111111111111
+       , cost_id,cost_owner_name)                                                                        -- 0000000000001
+       , (d_date, is_abroad, cat, ad_department, platform_name, pos, price, link_type_v2, mobile, agent, cost_id,cost_owner_name
+       , ad_id)                                                                                          -- 0000000000000
     )
 ;
