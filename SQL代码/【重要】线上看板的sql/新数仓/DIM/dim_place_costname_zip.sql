@@ -54,6 +54,7 @@ FROM (SELECT id
            , IF(operator_man = '', NULL, operator_man)                    AS operator_man
            , area
            , IF(ad_department = '', NULL, ad_department)                  AS ad_department
+           , owner_uid
            , dt
            , ROW_NUMBER() OVER (PARTITION BY dt,cost_id ORDER BY id DESC) AS rnk
       -- 切片开始计算时间：2025-07-16，之前只有直播一部切片
@@ -84,6 +85,7 @@ SELECT b.id
      , operator_man
      , area
      , c.name                                                  AS ad_department
+     , concat(d.name,'(',d.id,')')                             AS cost_owner_name
      , IF(last_dt IS NULL, '2000-01-01', dt)                   AS start_date
      , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
 FROM (SELECT *
@@ -111,6 +113,7 @@ FROM (SELECT *
                  , operator_man
                  , area
                  , ad_department
+                 , owner_uid
                  , MIN(dt) AS dt
             FROM place_costname
             GROUP BY id
@@ -135,6 +138,7 @@ FROM (SELECT *
                    , operator_man
                    , area
                    , ad_department
+                   , owner_uid
             UNION ALL
             SELECT id
                  , name_type
@@ -158,7 +162,10 @@ FROM (SELECT *
                  , operator_man
                  , area
                  , ad_department
+                 , owner_uid
                  , CAST(dt AS string)
             FROM dim.dim_live1_place_costname_in) a) b
          LEFT JOIN (SELECT id, name FROM ods.ods_crm_department_group WHERE parentid = 700) c
-                   ON b.ad_department = c.id;
+                   ON b.ad_department = c.id
+         LEFT JOIN ods.ods_place_sales d
+                   ON b.owner_uid = d.id;
