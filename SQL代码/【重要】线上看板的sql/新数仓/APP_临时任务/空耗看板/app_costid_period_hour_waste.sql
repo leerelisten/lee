@@ -65,7 +65,7 @@ select d_date
      , if(platform = '太极APP',row_cost_id,cost_id) as cost_id
      , sum(cost_real)                                          as cost_real
 from da.da_course_hour_cost_by_adid
-where dt = '2025-08-24'
+where dt = '${datebuf}'
   and d_date >= '2025-06-01'
 group by d_date
        , hour
@@ -82,7 +82,7 @@ select substr(created_at, 1, 13)    as ctime
      , cost_id
      , count(member_id)             as user_num
 from dws.dws_sale_camping_user_day
-where dt = '2025-08-24'
+where dt = '${datebuf}'
   AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
   AND member_status = 1
   AND trade_state IN ('SUCCESS', 'PREPARE')
@@ -97,7 +97,7 @@ select substr(created_at, 1, 13)    as ctime
      , cost_id2 as cost_id
      , count(member_id)             as user_num
 FROM dws.dws_sale_taiji_app_camping_user_day
-WHERE dt = '2025-08-24'
+WHERE dt = '${datebuf}'
   AND (platform_name != '小糖私域' OR pos != '私域群活码') -- 20241113 剔除私域群活码
   AND d_date >= '2025-03-18'                               -- 点击只有到3月18号的 历史的解析不出来 暂时不解析
   and cost_id2 not in ('id_非标-太极APP（抖音）', 'id_非标-太极APP（快手）')
@@ -180,6 +180,11 @@ from cost_period a
 ;
 
 
+select
+    *
+from  result_v1
+where cost_id rlike '舞蹈'
+
 
 drop table if exists result_v2;
 create temporary table result_v2 as
@@ -214,7 +219,7 @@ select t1.period
                                      , row_number() over (partition by cost_id order by id desc) AS rn
                                 FROM ods.ods_dim_place_costname_dt
                                 WHERE cost_id <> ''
-                                  AND dt = '2025-08-24') tmp
+                                  AND dt = '${datebuf}') tmp
                           WHERE rn = 1) t2
                          ON t1.cost_id = t2.cost_id
       where t1.is_waste = 1 -- 筛选出空耗
@@ -224,7 +229,7 @@ select t1.period
 ;
 
 
-insert overwrite table app.app_costid_period_hour_waste partition (dt = '2025-08-24')
+insert overwrite table app.app_costid_period_hour_waste partition (dt = '${datebuf}')
 select
  period
  ,cat
