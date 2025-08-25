@@ -180,11 +180,6 @@ from cost_period a
 ;
 
 
-select
-    *
-from  result_v1
-where cost_id rlike '舞蹈'
-
 
 drop table if exists result_v2;
 create temporary table result_v2 as
@@ -224,7 +219,6 @@ select t1.period
                          ON t1.cost_id = t2.cost_id
       where t1.is_waste = 1 -- 筛选出空耗
     and link_type_v2 <> '企微活码'
-
 
 ;
 
