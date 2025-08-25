@@ -36,6 +36,7 @@ CREATE EXTERNAL TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard
     mobile              string COMMENT '收集手机号',
     agent               string COMMENT '代理',
     cost_id             string COMMENT '账户id',
+    cost_owner_name     string COMMENT '账户归属人',
     ad_id               string COMMENT '计划id',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
@@ -116,6 +117,7 @@ CREATE TEMPORARY TABLE cost_api AS
           , cost            -- 账面消耗
           , cost_real       -- 实际消耗
           , ad_department
+          , cost_owner_name
      FROM da.da_course_daily_cost_by_adid
      WHERE dt = '${datebuf}' -- 20240821改为单pt记录所有数据
 --     and dt >= '2024-07-06'
@@ -356,6 +358,7 @@ SELECT
      , a.cost_real       -- 实际消耗
      , nvl(b.peifu_amount,0) as peifu_amount
      , a.ad_department
+     , a.cost_owner_name
 from  cost_api a
           left join  waste_all_data b
                      on a.d_date = b.d_date
@@ -378,6 +381,7 @@ CREATE TEMPORARY TABLE r1 AS
           , COALESCE(b.pos, a.pos, '无')                                                                    AS pos
           , COALESCE(a.agent, '无')                                                                         AS agent
           , CONCAT('id_', COALESCE(a.cost_id, b.cost_id, 'other'))                                          AS cost_id
+          , COALESCE(a.cost_owner_name, '未知')                                                              AS cost_owner_name
           , COALESCE(a.advertiser_name, '')                                                                 AS cost_name
           , CONCAT('id_', COALESCE(a.ad_id, b.ad_id, 'other'))                                              AS ad_id
           , CASE WHEN b.platform_name IN ('非标', '小糖私域') THEN b.cost ELSE NVL(a.cost, 0) END             AS cost
@@ -455,6 +459,7 @@ SELECT d_date
      , NVL(mobile, 'ALL-汇总')                               AS mobile
      , NVL(agent, 'ALL-汇总')                                AS agent
      , NVL(cost_id, 'ALL-汇总')                              AS cost_id
+     , NVL(cost_owner_name, 'ALL-汇总')                      AS cost_owner_name
      , NVL(ad_id, 'ALL-汇总')                                AS ad_id
      , SUM(cost)                                             AS cost
      , SUM(cost_real)                                        AS cost_real
