@@ -56,7 +56,16 @@ create temporary table base AS
                , t2.open_agent                 AS open_agent
                , t2.operation_agent            AS operation_agent
                , t2.material_agent             AS material_agent
-               ,  t1.advertiser_id  AS costid
+--                ,  t1.advertiser_id  AS costid
+                ,CASE
+                 -- 25.07.14 太极APP、千川，区分品类+投放部门
+                     WHEN t2.d_pos IN
+                          ('千川直播', '千川直播（虚拟）', '抖音信息流下载', '腾讯信息流下载', '百度信息流下载',
+                           '百度搜索下载', 'oppo商店下载', 'oppo信息流下载', 'vivo商店下载', 'vivo信息流下载',
+                           '华为商店下载', '华为ads下载')
+                         AND cdate >= '2025-07-14'
+                         THEN CONCAT(t2.d_platform, '-', t2.d_pos, '-', t2.d_cat, '-', t2.ad_department)
+                         ELSE t1.advertiser_id END AS costid
                , t1.advertiser_id              AS row_cost_id
                , t1.promotion_id               AS adid
                , t1.cost
