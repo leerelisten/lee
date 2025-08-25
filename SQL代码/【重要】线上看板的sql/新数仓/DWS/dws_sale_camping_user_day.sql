@@ -378,6 +378,8 @@ SELECT a.place_order_id
                THEN '直播二组-视频号直播（瑜伽）'
            WHEN a.cat IN ('古典舞', '中国舞') AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
                THEN '直播二组-视频号直播（古典舞）' --20250630增加古典舞
+           WHEN a.cat ='中医变美' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
+               THEN '直播二组-视频号直播（中医变美）' --20250825增加中医变美
 
            WHEN a.pos = '脸书（东南亚）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（东南亚）'
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) < '2025-03-16' THEN '海外投放组-脸书（北美）'
