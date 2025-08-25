@@ -50,7 +50,7 @@ select d_date
      , hour
      , CONCAT(d_date, ' ', LPAD(CAST(hour AS STRING), 2, '0')) AS ctime
      , split(ad_department, '-')[0]                            as ad_department
-     , cost_id
+     , if(platform = '太极APP',row_cost_id,cost_id) as cost_id
      , ad_id
      , sum(cost_real)                                          as cost_real
 from da.da_course_hour_cost_by_adid
@@ -60,7 +60,7 @@ group by d_date
        , hour
        , CONCAT(d_date, ' ', LPAD(CAST(hour AS STRING), 2, '0'))
        , split(ad_department, '-')[0]
-       , cost_id
+       , if(platform = '太极APP',row_cost_id,cost_id)
        , ad_id
 ;
 
