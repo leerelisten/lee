@@ -225,8 +225,8 @@ select
  ,platform_name
  ,pos
  ,agent
- ,cost_id
- ,ad_id
+ ,concat('id_',cost_id) as cost_id
+ ,concat('id_',ad_id) as ad_id
  ,adid_waste_cost
 from (select t1.period
            , t1.cat
