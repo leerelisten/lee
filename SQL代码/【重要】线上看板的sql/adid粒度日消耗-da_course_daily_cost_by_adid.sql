@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS da.da_course_daily_cost_by_adid
     click_cnt       int COMMENT '点击量pv',
     pay_cnt         int COMMENT '付费(支付1元)量pv',
     convert_cnt     int COMMENT '转化(加微)量pv',
-    country_code    string COMMENT '国家编码'
+    country_code    string COMMENT '国家编码',
+    cost_owner_name string COMMENT '账户归属人'
 )
     COMMENT '培训主题数仓-投放属性-计划id粒度消耗数据'
     PARTITIONED BY (dt STRING)
@@ -242,6 +243,7 @@ WITH base AS
                      WHEN t2.d_platform = 'TikTok' THEN t1.country_id
                      WHEN t2.d_platform = '脸书' THEN t1.country_id
                  END                           AS country_code
+               , t2.cost_owner_name
           FROM (SELECT cdate                      --抓取日期
                      , platform                   --渠道
                      , advertiser_id              --账户id
@@ -308,6 +310,7 @@ WITH base AS
                      , material_agent                                                      -- 素材代理
                      , ad_method                                                           -- 自投/代投
                      , full_version_name                                                   -- 完整名称
+                     , cost_owner_name
                      , start_date
                      , end_date
                 FROM dim.dim_place_costname_zip
@@ -807,5 +810,6 @@ SELECT dt
      , pay_count
      , convert_cnt
      , country_code
+     , cost_owner_name
 FROM base
 ;

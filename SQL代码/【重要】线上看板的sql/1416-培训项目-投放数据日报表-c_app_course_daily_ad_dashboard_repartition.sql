@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_daily_ad_dashboard_repartition
     mobile              string COMMENT '收集手机号',
     agent               string COMMENT '代理',
     cost_id             string COMMENT '账户id',
+    cost_owner_name     string COMMENT '账户归属人',
     ad_id               string COMMENT '计划id',
     cost                float COMMENT '账面消耗(元)',
     cost_real           float COMMENT '实际消耗(元)',
@@ -89,6 +90,7 @@ SELECT a.d_date
      , a.mobile
      , a.agent
      , a.cost_id
+     , a.cost_owner_name
      , a.ad_id
      , a.cost
      , a.cost_real
@@ -164,7 +166,7 @@ FROM (SELECT *
 
 
 GROUP BY a.d_date, a.grouptype, a.is_abroad, a.cat, a.ad_department, a.platform_name, a.pos, a.price, a.link_type_v2
-       , a.mobile, a.agent, a.cost_id, a.ad_id, a.cost, a.cost_real,a.compensation_cost, a.submit_num, a.payment_num, a.user_num, a.wx_num
+       , a.mobile, a.agent, a.cost_id,a.cost_owner_name, a.ad_id, a.cost, a.cost_real,a.compensation_cost, a.submit_num, a.payment_num, a.user_num, a.wx_num
        , a.collect_num, a.pay_user_num, a.pay_num, a.pay_sum, a.roi, a.conv_rate, a.cac, a.wx_rate, a.wx_active_rate
        , a.collect_rate, a.collect_active_rate, a.ifcome0_rate, a.ifok0_rate, a.ifcome1_rate, a.ifok1_rate
        , a.ifcome2_rate, a.ifok2_rate, a.ifcome3_rate, a.ifok3_rate, a.ifcome4_rate, a.ifok4_rate, a.ifcome5_rate
