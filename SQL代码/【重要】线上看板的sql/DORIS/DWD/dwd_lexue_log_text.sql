@@ -1,12 +1,12 @@
 INSERT INTO wuhan_hive.dw.dwd_lexue_log_text
 SELECT json_str
      , request
-     , '${datebuf}' AS dt
+     , (concat('20','${hdfs_file_dt}')) AS dt
 FROM (SELECT json_str
            , request
            , EXTRACT_URL_PARAMETER(parse_url(request, 'QUERY'), 'event_id') AS event_id
-      FROM (SELECT JSON_EXTRACT(c1, '$.request') AS request
-                 , c1                            AS json_str
+      FROM (SELECT JSON_EXTRACT(`c1`, '$.request') AS request
+                 , `c1`                            AS json_str
             FROM hdfs(
                     "uri" = "hdfs://uhadoop-op3raf-master1:8020/flume/${hdfs_flie_dt}/*/*",
                     "fs.defaultFS" = "hdfs://uhadoop-op3raf-master1:8020",
