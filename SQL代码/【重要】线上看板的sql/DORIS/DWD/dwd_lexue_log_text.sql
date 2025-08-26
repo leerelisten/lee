@@ -13,7 +13,7 @@ FROM (SELECT JSON_EXTRACT(json_str, '$.request')                                
               "fs.defaultFS" = "hdfs://uhadoop-op3raf-master1:8020",
               "hadoop.username" = "hadoop",
               "format" = "csv",
-             "csv_schema" = "json_str:string"
+             "csv_schema" = "json_str:string",
               "dfs.nameservices" = "Ucluster",
               "dfs.ha.namenodes.my_hdfs" = "nn1,nn2",
               "dfs.namenode.rpc-address.my_hdfs.nn1" = "uhadoop-op3raf-master1:8020",
