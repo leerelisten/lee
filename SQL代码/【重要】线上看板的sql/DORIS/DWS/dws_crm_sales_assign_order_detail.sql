@@ -87,6 +87,7 @@ with  t_dim_ai_version_config as (
      , t1.member_status
      , t1.special_id
      , t3.goods_name
+     ,t1.created_at
 
 FROM (
     SELECT id 
@@ -94,13 +95,13 @@ FROM (
      , special_id
      , member_status
      , IF(sales_id = 0, NULL, sales_id)              AS sales_id
-     , IF(trade_state = '', NULL, trade_state)       AS trade_state     
+     , IF(trade_state = '', NULL, trade_state)       AS trade_state
+     ,created_at
     FROM mysql_tdlive.tdlive.place_order
-    WHERE DATE(created_at)=  CURRENT_DATE()
+    WHERE DATE(created_at)>=  date_sub(CURRENT_DATE(),15)
       ) t1
     INNER JOIN mysql_tdlive.tdlive.xiaoe_special t3
             ON t1.special_id = t3.xe_id
-
 )
 ,t_raw as (
 SELECT a.place_order_id
@@ -111,6 +112,7 @@ SELECT a.place_order_id
      ,a.trade_state 
      , if(length(pp.process_type)=0, 0,pp.process_type)                              AS process_type   --是否AI全流程
      , IF(pd.special_id IS NOT NULL AND pd.member_id IS NOT NULL, 1, 0)              AS is_sales_assign_order  
+     ,a.created_at
 FROM t_place_user_hour a
 LEFT JOIN
     (
@@ -150,7 +152,7 @@ select
         AND process_type = 1
         and is_sales_assign_order = 1 then 1
         else 0
-    end as is_assign_order -- 是否派单    
-    ,CURRENT_TIMESTAMP() as etl_time
+    end as is_assign_order -- 是否派单
+    ,from_unixtime(unix_timestamp(date(created_at),"yyyy-MM-dd"),'yyyy-MM-dd HH:mm:ss') as etl_time     
 from t_raw
 ;
