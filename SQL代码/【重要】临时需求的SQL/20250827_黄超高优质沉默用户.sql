@@ -185,3 +185,128 @@ create table tmp.result_v1_250827 as
                    concat('D', datediff(substr(b.timestamp, 1, 10), a.start_date) + 1))a
 ;
 
+
+
+
+
+
+
+--已派单
+drop table if exists major_data1;
+create temporary table major_data1 AS
+  select member_id
+          , goods_name
+          , special_id
+          , created_at
+          , substr(created_at, 1, 10) as d_date
+          , first_pay_time -- 首次购买时间
+          , pay_num -- 订单
+          , is_sales_assign_order -- 是否销售派单
+          ,SUBSTR(TRIM(goods_name), 2, 6)               AS goods_period
+          FROM dws.dws_sale_camping_user_day
+      WHERE dt = '2025-08-26'
+        AND member_status = 1
+        AND trade_state IN ('SUCCESS', 'PREPARE')
+        AND sales_id > 0
+        AND goods_name rlike '太极' -- 只要太极
+        AND process_type = 1        -- 全流程
+        and substr(goods_name, 2, 6) between '250701' and '250824'
+        and is_sales_assign_order = 1  --派单
+    ;
+
+--派单首次时间对应的分值
+  --是否销售派单
+
+drop table if exists sale_takeover_data;
+create temporary table sale_takeover_data as
+select special_id
+     , member_id
+     , updated_at
+from (SELECT special_id
+           , member_id
+           , updated_at
+           , row_number() over (partition by special_id,member_id order by updated_at) as rn
+      FROM ods.ods_crm_ai_notifications
+      WHERE notify_type = 'sale_takeover'
+        AND deleted_at = 0
+      and updated_at >= '2025-06-30'
+      ) a
+where rn = 1
+;
+
+
+drop table if exists score_result;
+create temporary table score_result as
+select special_id,
+       member_id,
+       user_level,
+       score,
+       updated_at,
+       substr(updated_at,1,10) as d_date,
+       rn
+from (select special_id
+           , member_id
+           , user_level
+           , (score * 100)                                                                                         as score
+           , updated_at
+           , row_number() over (partition by special_id,member_id,user_level,score,updated_at order by updated_at) as rn
+      from ods.ods_crm_user_level_records
+      where is_deleted = 0
+        and substr(updated_at, 1, 10) >= '2025-06-30'
+      )a where rn = 1
+;
+
+
+drop table if exists result_v1;
+create temporary table  result_v1 as
+select
+        special_id
+       ,member_id
+       ,sale_takeover_time
+       ,score
+       ,score_time
+
+from (select a.special_id
+           , a.member_id
+           , a.updated_at as sale_takeover_time
+           , b.score
+           , b.updated_at as score_time
+           , row_number() over (partition by a.special_id,a.member_id order by b.updated_at desc) as rn
+      from sale_takeover_data a
+               left join score_result b on a.member_id = b.member_id
+          and a.special_id = b.special_id
+          and a.updated_at >= b.updated_at
+      )t where rn = 1;
+
+
+select member_id,
+       goods_name,
+       special_id,
+       created_at,
+       first_pay_time,
+       pay_num,
+       is_sales_assign_order,
+       score,
+       is_order,
+       concat('D', datediff(substr(first_pay_time, 1, 10), start_date) + 1,'成单') as day,
+       if(member_num= 1 ,'非重复例子','重复例子') as is_repeat
+from (select a.member_id,
+             a.goods_name,
+             a.special_id,
+             a.created_at,
+             a.d_date,
+             a.first_pay_time,
+             a.pay_num,
+             a.is_sales_assign_order,
+             a.goods_period,
+              DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(CONCAT('20', goods_period), 'yyyyMMdd')),
+                         'yyyy-MM-dd') AS start_date,
+             b.score,
+             if(a.first_pay_time <> '', '成单', '未成单')                  as is_order,
+             count(distinct a.special_id) over ( partition by a.member_id) as member_num
+      from major_data1 a
+               left join result_v1 b on a.member_id = b.member_id
+          and a.special_id = b.special_id
+      )t
+;
+
