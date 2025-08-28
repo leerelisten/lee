@@ -1,395 +1,511 @@
--- 例子：正常订单+换号（产生新price=0订单，无法剔除老号）+延期（不会产生新订单，但延期后的课程需要从delay表取数据）
--- 购买：正常购买
--- 延期：xiaoe_order会有延期前、延期后两条记录；vip_member为一条，信息仍是延期前记录；信息从delay表获取。
--- 异常换号：xiaoe_order有一条新号记录,vip_member里面没有，将该信息加入。班主任信息从哪里获得？
--- 代码逻辑：拿筑基用户(xiaoe_order)关联炼气订单(xiaoe_order)，其中筑基用户中包含延期(延期的订单信息从delay表获取)，获取二转转化率等指标。
-
--- TODO 1.延期前退款无法统计
---  2.换号场景无法剔除换号前的号码
---  3.异常换号(导入)场景，由于未分班，无法统计班主任
+-- 续费数据统计取有效学员数和换号数
+-- 退费，判断退费提交时间在加微时间之后
 
 
-SET mapred.job.name="c_app_erzhuan_period_sale_dashboard#${datebuf}";
+-- /uhadoop-164r0197qkdo/hive/warehouse/app.db/app_erzhuan_period_sale_dashboard
+
+SET mapred.job.name = "app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
-CREATE TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
+CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
 (
-    goods_name         string COMMENT '期次名称',
-    cat                string COMMENT '品类',
-    department         STRING COMMENT '部门',
-    user_group         STRING COMMENT '组',
-    sale_name          STRING COMMENT '班主任',
-    v1_all_user_num    INT COMMENT '筑基营所有学员数(个)',
-    v1_order_num       INT COMMENT '筑基营订单数(个)',
-    v1_delay_user_num  INT COMMENT '筑基营延期学员数(个)',
-    v1_refund_user_num INT COMMENT '筑基营退款学员数(个)',
-    v1_refund_rate     FLOAT COMMENT '筑基营退费率(%)',
-    v1_normal_user_num INT COMMENT '筑基营上课学员数(个)',
+    goods_start_date    date COMMENT '期次日期',
+    sale_end_date       date COMMENT '期次结束日期',
+    department_name     string COMMENT '部门名称',
+    1980_efficient_num  decimal(6, 2) COMMENT '1980有效学员数',
+    999_efficient_num   decimal(6, 2) COMMENT '999有效学员数',
+    1980_change_acc_num decimal(6, 2) COMMENT '1980换号人数',
+    999_change_acc_num  decimal(6, 2) COMMENT '999换号人数',
+    1980_refund_num     decimal(6, 2) COMMENT '1980退费订单数',
+    999_refund_num      decimal(6, 2) COMMENT '999退费订单数',
+    1980_pay_num        decimal(6, 2) COMMENT '1980续费订单数',
+    999_pay_num         decimal(6, 2) COMMENT '999续费订单数',
+    1980_delay_num      decimal(6, 2) COMMENT '1980延期人数',
+    999_delay_num       decimal(6, 2) COMMENT '999延期人数',
+    1980_restart_num    decimal(6, 2) COMMENT '1980复课人数',
+    999_restart_num     decimal(6, 2) COMMENT '999复课人数',
+    always_delay_num    decimal(6, 2) COMMENT '持续延期人数（不区分1980/999）',
 
-    v2_pay_num         INT COMMENT '二转订单个数(含退款)',
-    v2_pay_sum         INT COMMENT '二转总GMV(元)(含退款)',
-    v2_refund_num      INT COMMENT '二转退款订单个数',
-    v2_refund_sum      INT COMMENT '二转退款GMV(元)',
-    toatal_pay_num     INT COMMENT '二转订单数',
-    toatal_pay_sum     INT COMMENT '二转GMV(元)',
-    conv_rate          FLOAT COMMENT '转化率(%)',
-
-    permission         STRING COMMENT '权限用户'
+    permission          STRING COMMENT '权限用户'
 )
     COMMENT '二转期次销售结果报表'
     PARTITIONED BY (dt STRING)
-    ROW FORMAT DELIMITED
-        FIELDS TERMINATED BY '\001'
-    STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_erzhuan_period_sale_dashboard';
-
-SET hive.exec.compress.output=true;
-SET mapred.output.compress=true;
-SET mapred.output.compression.codec=org.apache.hadoop.io.compress.GzipCodec;
-SET io.compression.codecs=org.apache.hadoop.io.compress.GzipCodec;
-SET mapreduce.map.memory.mb=8192;
-SET mapreduce.reduce.memory.mb=8192;
+    STORED AS ORC;
 
 
---20250110  添加处理换号后数据
-DROP TABLE IF EXISTS different_phase;
-CREATE TEMPORARY TABLE different_phase AS
---把换号号对应的期次不同的数据拿出来
-SELECT a.relate_member_id -- 新会员ID
-     , a.from_xiaoe_user_id
-     , a.special_id
-     , b.xiaoe_order_resource_id
-FROM (SELECT relate_member_id             -- 新会员ID
-           , member_id AS xiaoe_member_id -- 老会员ID
-           , from_xiaoe_user_id
-           , special_id
-      FROM dwd.dwd_crm_vip_change_account_record -- 换号表
-      WHERE dt = '${datebuf}'
-        AND reason NOT LIKE '%测试%') a
+-- 确定课程维表
+DROP TABLE IF EXISTS class_id;
+CREATE TEMPORARY TABLE class_id AS
+SELECT a.id                             AS class_id
+     , a.resource_id                    AS special_id
+     , a.title                          AS goods_name
+     , a.type                           AS goods_type
+     , b.goods_start_date
+     , DATE_ADD(b.goods_start_date, 36) AS sale_end_date
+     , c.order_coefficient
+FROM ods.ods_xiaoe_class a
          LEFT JOIN
-     (SELECT class_sales_id  -- 班主任id
-           , xiaoe_member_id -- 用户id
-           , xiaoe_order_resource_id
-           , class_id        -- 班级id
-      FROM ods.ods_xiaoe_vip_member) b
-     ON a.relate_member_id = b.xiaoe_member_id
-WHERE a.special_id <> b.xiaoe_order_resource_id --拿出换号后期次 换号后期次要与换号中对应的期次不同
-;
-
-
---拼接上换号前后都相同的期次 找出换号后对应的期次
-DROP TABLE IF EXISTS change_account_data;
-CREATE TEMPORARY TABLE change_account_data AS
-SELECT relate_member_id
-     , from_xiaoe_user_id
-     , xiaoe_order_resource_id AS special_id
-FROM different_phase
-
-UNION ALL
-SELECT a.relate_member_id -- 新会员ID
-     , a.from_xiaoe_user_id
-     , a.special_id
-FROM (SELECT relate_member_id             -- 新会员ID
-           , member_id AS xiaoe_member_id -- 老会员ID
-           , from_xiaoe_user_id
-           , special_id
-      FROM dwd.dwd_crm_vip_change_account_record -- 换号表
-      WHERE dt = '${datebuf}'
-        AND reason NOT LIKE '%测试%') a
-         LEFT JOIN different_phase b
-                   ON a.relate_member_id = b.relate_member_id
-WHERE b.relate_member_id IS NULL
-;
-
-
--- 例子1
--- 正常+延期+正常换号:vip_member里不会生成新纪录
-DROP TABLE IF EXISTS normal_member;
-CREATE TEMPORARY TABLE normal_member AS
-SELECT normal_user.user_id
-     , normal_user.resource_id                       AS special_id
-     , normal_user.member_id
-     , NVL(dl2.new_class_sale_id, vm.class_sales_id) AS class_sales_id
-     , normal_user.created_at
-     , normal_user.refund_created_at
-     , normal_user.refund_money
-     , normal_user.order_state
-     , normal_user.is_delay
-FROM (SELECT od.user_id
-           , xm.id AS                       member_id
-           , od.resource_id
-           , od.created_at
-           , od.refund_created_at
-           , od.refund_money
-           , od.order_state
-           , IF(dl.member_id IS NULL, 0, 1) is_delay
-      -- 先关联delay表，获取学院是否延期信息。
-      FROM (SELECT *
-            FROM ods.ods_xiaoe_order_dt
-            WHERE dt = '${datebuf}'
-              AND resource_type IN (8, 100008)
-              AND order_state IN (1, 10, 11)
-              AND xiaoe_order_type != '开放API导入订单'
-              AND price > 0) od
-               LEFT JOIN ods.ods_xiaoe_member xm
-                         ON od.user_id = xm.xe_id
-          -- 关联出延期前订单
-               LEFT JOIN
-           ods.ods_crm_vip_apply_delay dl
-           ON od.resource_id = dl.curr_class
-               AND xm.id = dl.member_id
-         -- 需要计算延期率，故原本那条要保留
---       WHERE dl.member_id IS NULL
-     ) normal_user
-         -- 再关联一次delay表，如果od表的resource_id是被延期之后的，则以delay表的延期班主任信息为主。
+     dwd.dwd_xiaoe_special b
+     ON a.resource_id = b.special_id
          LEFT JOIN
-     ods.ods_crm_vip_apply_delay dl2
-     ON normal_user.resource_id = dl2.new_class
-         AND normal_user.member_id = dl2.member_id
-         -- 正常订单关联vip_member，获取班主任信息。
-         LEFT JOIN ods.ods_xiaoe_vip_member vm
-                   ON normal_user.member_id = vm.xiaoe_member_id AND
-                      normal_user.resource_id = vm.xiaoe_order_resource_id
---     排除掉换号后member_id  例子跟订单逻辑保持一致保留换号前做关联
-         LEFT JOIN change_account_data hh
-                   ON normal_user.member_id = hh.relate_member_id
-                       AND normal_user.resource_id = hh.special_id
-WHERE hh.relate_member_id IS NULL
-  AND hh.special_id IS NULL
-;
+     ods.ods_crm_product_types c
+     ON a.type = c.id
+-- 筛选21天、28天筑基营
+WHERE c.id IN (12, 18);
 
 
-
--- 例子2
--- -- 异常换号（直接导入的）:异常换号场景，vip_member里没有记录。取不到班主任，舍弃？
--- DROP TABLE  IF EXISTS  hh_member;
--- CREATE TEMPORARY TABLE hh_member AS
--- SELECT od.*
--- --     od.user_id
--- --      , od.resource_id AS special_id
--- --      , mb.id          AS member_id
--- --      , od.created_at
--- --      ,od.refund_created_at
--- --      ,od.refund_money
--- --      , od.order_state
--- --      , od.owner_id    AS class_sales_id
--- FROM (SELECT *
---       FROM ods.ods_xiaoe_order_dt
---       WHERE dt = '${datebuf}'
---         AND resource_type IN (8, 100008)
---         AND order_state IN (1, 10, 11)
---         -- 江哥确认换号场景，price=0
---         AND price = 0) od
---          LEFT JOIN
---      ods.ods_xiaoe_member mb
---      ON od.user_id = mb.xe_id
---          --TODO 换号+延期场景暂时无法统计
---          --去掉od里延期的数据:将xiaoe_order里面延期前的课程匹配上的，与延期后的课程匹配上的都剔除
---          LEFT JOIN ods.ods_crm_vip_apply_delay dl
---                    ON mb.id = dl.member_id
---                        AND od.resource_id = dl.curr_class
---          LEFT JOIN ods.ods_crm_vip_apply_delay dl2
---                    ON mb.id = dl2.member_id
---                        AND od.resource_id = dl2.new_class
---     -- 在vip_member里面没有记录的，才是没有走认领的异常换号
---          LEFT JOIN
---      ods.ods_xiaoe_vip_member vm
---      ON od.owner_class = vm.xiaoe_order_resource_id AND vm.xiaoe_member_id = mb.id
--- WHERE dl.member_id IS NULL
---   AND dl2.member_id IS NULL
---   AND vm.xiaoe_member_id IS NULL;
+-- 续费数据统计-学员数
+DROP TABLE IF EXISTS vip;
+CREATE TEMPORARY TABLE vip AS
+SELECT xvm.class_sales_id
+     , b.goods_start_date
+     , xvm.order_state
+     , xvm.class_wx_created_at
+     , xvm.member_id
+     , b.goods_name
+     , b.special_id
+     , b.goods_type
+FROM dwd.dwd_xiaoe_vip_member xvm
+         LEFT JOIN
+     class_id b
+     ON xvm.class_id = b.class_id
+WHERE b.goods_name IS NOT NULL;
 
 
--- 例子关联购买，获得二转用户表
-DROP TABLE IF EXISTS erzhuan_order;
-CREATE TEMPORARY TABLE erzhuan_order AS
-SELECT xc.type
-     , xc.resource_id                    AS special_id
-     , xc.title                          AS goods_name
-     , xs.cat
-     , nm.member_id
-     , nm.user_id
-     , nm.is_delay
-     , nm.class_sales_id
-     , ps.name                           AS sale_name
-     , dept.name                         AS department
-     , grp.name                          AS user_group
-     , nm.created_at
-     , nm.order_state
-     , IF(od.pay_time IS NOT NULL, 1, 0) AS ifbuy
-     , od.pay_time
-     , od.price
-     , od.resource_id
-     , od.refund_created_at
-     , od.refund_money
--- 1 取二筑基999-18 和1980-12例子
+-- 续费数据统计-换号学员（按专栏/期次 resource_id 过滤），审批通过且已关联
+DROP TABLE IF EXISTS change_acc;
+CREATE TEMPORARY TABLE change_acc AS
+SELECT r.member_id AS member_id
+     , b.goods_name
+     , b.goods_type
+FROM dwd.dwd_crm_vip_change_account_record r
+         LEFT JOIN
+     class_id b
+     ON r.special_id = b.special_id
+WHERE r.qw_sp_status = 2
+  AND r.relate_member_id > 0
+  AND b.goods_name IS NOT NULL
+GROUP BY r.member_id, b.goods_name, b.goods_type;
+
+
+-- 续费数据统计-正价课订单数
+DROP TABLE IF EXISTS orders;
+CREATE TEMPORARY TABLE orders AS
+SELECT xo.id, b.goods_name
+FROM dwd.dwd_xiaoe_order_dt xo
+         LEFT JOIN
+     class_id b
+     ON xo.special_id = b.special_id
+WHERE xo.dt = '${datebuf}'
+  AND xo.order_state IN (1, 10, 11)
+  AND b.goods_name IS NOT NULL;
+
+
+-- 续费数据统计-使用学员当前延期状态口径：来自 xiaoe_vip_member.delay_status=1
+DROP TABLE IF EXISTS delay;
+CREATE TEMPORARY TABLE delay AS
+SELECT v.class_sales_id
+     , v.member_id
+     , b.goods_name
+FROM dwd.dwd_xiaoe_vip_member v
+         LEFT JOIN
+     class_id b
+     ON v.class_id = b.class_id
+WHERE v.delay_status = 1;
+
+
+-- 续费数据统计-已支付订单
+DROP TABLE IF EXISTS rep_paid;
+CREATE TEMPORARY TABLE rep_paid AS
+SELECT b.goods_name
+     , o.id AS order_id
+     , o.user_id
+     , o.special_id
+FROM dwd.dwd_xiaoe_order_dt o
+         LEFT JOIN
+     class_id b
+     ON o.owner_class = b.special_id
+WHERE o.xiaoe_order_type <> '开放API导入订单'
+  AND o.price > 0
+  AND o.order_state = 1;
+
+-- 续费数据统计-部分退款但为退差价成功的订单
+DROP TABLE IF EXISTS rep_partial_ok;
+CREATE TEMPORARY TABLE rep_partial_ok AS
+SELECT b.goods_name
+     , o.id AS order_id
+     , o.user_id
+     , o.special_id
+FROM dwd.dwd_xiaoe_order_dt o
+         JOIN
+     ods.ods_xiaoe_order_refund_apply ra
+     ON ra.xiaoe_order_xe_id = o.xe_id
+         LEFT JOIN
+     class_id b
+     ON o.owner_class = b.special_id
+WHERE o.xiaoe_order_type <> '开放API导入订单'
+  AND o.price > 0
+  AND o.order_state = 11
+  AND ra.refund_type = 2
+  AND ra.state = 'SUCCESS';
+
+
+-- 续费相关订单集合（含已支付、退差价成功）并计算归属学员
+DROP TABLE IF EXISTS rep_orders;
+CREATE TEMPORARY TABLE rep_orders AS
+SELECT gd.goods_name
+     , x.order_id
+     , COALESCE(oro.rights_owner, m.id) AS right_owner_member_id
+     , x.special_id
 FROM (SELECT *
-      FROM ods.ods_xiaoe_class
-      WHERE type IN (12, 18)
-        AND title NOT RLIKE '测试|定金|占座|老学员|回放|已下架') xc
+      FROM rep_paid
+      UNION ALL
+      SELECT *
+      FROM rep_partial_ok) x
          LEFT JOIN
-     dwd.dwd_xiaoe_special xs
-     ON xc.resource_id = xs.special_id
+     dwd.dwd_xiaoe_member m
+     ON m.user_id = x.user_id
          LEFT JOIN
-     normal_member nm
-     ON xc.resource_id = nm.special_id
+     ods.ods_crm_order_rights_owner oro
+     ON oro.order_id = x.order_id
+         LEFT JOIN
+     class_id gd
+     ON x.special_id = gd.special_id
+WHERE gd.goods_name IS NOT NULL
+GROUP BY gd.goods_name
+       , x.order_id
+       , COALESCE(oro.rights_owner, m.id)
+       , x.special_id;
+
+
+-- 续费数据统计
+DROP TABLE IF EXISTS repay_statistics;
+CREATE TEMPORARY TABLE repay_statistics AS
+SELECT aa.goods_name
+     , aa.goods_start_date
+     , aa.goods_type
+     , aa.class_sales_id
+     , aa.class_sale_name
+     , aa.department_id
+     , aa.department_name
+     , aa.group_name
+     , aa.vip_num
+     , aa.refund_num
+     , aa.change_acc_num
+     , NVL(bb.delay_num, 0)                                                    AS delay_num
+     , (aa.vip_num - aa.refund_num - aa.change_acc_num - NVL(bb.delay_num, 0)) AS efficient_num
+     , aa.order_num
+     , aa.repay_num
+FROM (SELECT vip.goods_name
+           , vip.goods_start_date
+           , vip.goods_type
+           , vip.class_sales_id
+           , COALESCE(ps.name, '未分配')                          AS class_sale_name
+           , dep.id                                               AS department_id
+           , COALESCE(dep.name, '-')                              AS department_name
+           , COALESCE(gp.name, '-')                               AS group_name
+           , COUNT(vip.member_id)                                 AS vip_num
+           , COUNT(DISTINCT CASE
+                                WHEN vip.order_state IN (10, 11, 2, 5)
+                                    THEN vip.member_id END)       AS refund_num
+           , COUNT(DISTINCT change_acc.member_id)                 AS change_acc_num
+           , COUNT(DISTINCT CASE
+                                WHEN rep_orders.right_owner_member_id = vip.member_id
+                                    THEN rep_orders.order_id END) AS order_num
+           , SUM(CASE
+                     WHEN rep_orders.right_owner_member_id = vip.member_id THEN COALESCE(pt.order_coefficient, 1)
+                     ELSE 0 END)                                  AS repay_num
+      FROM vip
+               LEFT JOIN dwd.dwd_place_sales ps ON ps.id = vip.class_sales_id
+               LEFT JOIN ods.ods_crm_department_group dep ON dep.id = ps.department AND dep.deleted_at = 0
+               LEFT JOIN ods.ods_crm_department_group gp ON gp.id = ps.user_group AND gp.deleted_at = 0
+               LEFT JOIN change_acc ON change_acc.member_id = vip.member_id AND change_acc.goods_name = vip.goods_name
+               LEFT JOIN rep_orders
+                         ON rep_orders.right_owner_member_id = vip.member_id AND rep_orders.goods_name = vip.goods_name
+               LEFT JOIN ods.ods_xiaoe_class gc ON gc.resource_id = rep_orders.special_id
+               LEFT JOIN ods.ods_crm_product_types pt ON pt.id = gc.type AND pt.deleted_at = 0
+      GROUP BY vip.goods_name, vip.goods_start_date, vip.goods_type, vip.class_sales_id, dep.id, ps.name, dep.name
+             , gp.name
+      ORDER BY vip.class_sales_id) aa
+         LEFT JOIN
+     (SELECT goods_name, class_sales_id, COUNT(DISTINCT member_id) AS delay_num
+      FROM delay
+      GROUP BY goods_name, class_sales_id) bb
+     ON aa.class_sales_id = bb.class_sales_id
+         AND aa.goods_name = bb.goods_name;
+
+
+-- 填表-正价课订单
+DROP TABLE IF EXISTS buy_user;
+CREATE TEMPORARY TABLE buy_user AS
+SELECT b.goods_name
+     , b.special_id
+     , b.goods_type
+     , c.name                       AS department_name
+     , SPLIT(ps.clean_name, '_')[0] AS sales_name
+     , b.class_id
+     , b.class_sales_id
+     , COUNT(d.id)                  AS pay_user_num
+     , SUM(pd.order_coefficient)    AS pay_num
+FROM (SELECT b.class_id, b.special_id, a.class_sales_id, b.sale_end_date, b.goods_name, b.goods_type
+      FROM ods.ods_xiaoe_vip_member a
+               INNER JOIN
+           class_id b
+           ON a.class_id = b.class_id
+               AND a.xiaoe_order_resource_id = b.special_id
+      GROUP BY b.class_id, b.special_id, a.class_sales_id, b.sale_end_date, b.goods_name, b.goods_type) b
+         LEFT JOIN
+     (SELECT *
+      FROM ods.ods_xiaoe_order_dt
+      WHERE dt = '${datebuf}'
+        AND order_state IN (1, 10, 11)
+        AND xiaoe_order_type <> '开放API导入订单') d
+     ON b.class_sales_id = d.owner_id
+         AND b.special_id = d.owner_class
+         LEFT JOIN
+     dwd.dwd_place_sales ps
+     ON d.owner_id = ps.id
+         LEFT JOIN
+     ods.ods_crm_department_group c
+     ON ps.department = c.id
+         INNER JOIN
+     (SELECT * FROM ods.ods_xiaoe_class WHERE type IN ('13', '108', '109') AND resource_id != '') e
+     ON d.resource_id = e.resource_id
+         LEFT JOIN
+     ods.ods_crm_product_types pd
+     ON e.type = pd.id
+WHERE DATE(d.pay_time) <= b.sale_end_date
+GROUP BY b.goods_name, b.special_id, b.goods_type, c.name, SPLIT(ps.clean_name, '_')[0], b.class_id, b.class_sales_id;
+
+
+-- 延期, 延期申请人和班主任不是一人，只能对应到部门上
+DROP TABLE IF EXISTS delay_nums;
+CREATE TEMPORARY TABLE delay_nums AS
+SELECT a.curr_class                                       AS special_id
+     , cur_class.goods_type
+     , a.create_uid                                       AS delay_sale_id
+     , ps.name                                            AS delay_sale_name
+     , ps.department                                      AS department_id
+     , ps.user_group
+     , SUM(IF(a.curr_class = cur_class.special_id, 1, 0)) AS delay_num
+FROM dwd.dwd_crm_vip_apply_delay a
+         LEFT JOIN
+     ods.ods_xiaoe_order od
+     ON a.order_Id = od.id
+         LEFT JOIN
+     class_id cur_class
+     ON a.curr_class = cur_class.special_id
          LEFT JOIN
      ods.ods_place_sales ps
-     ON ps.id = nm.class_sales_id
-         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid = 0) dept
-                   ON ps.department = dept.id
-         LEFT JOIN (SELECT * FROM ods.ods_crm_department_group WHERE parentid != 0) grp
-                   ON ps.user_group = grp.id
-    -- 2 购买炼气学员
+     ON a.create_uid = ps.id
+WHERE od.order_state = 1
+GROUP BY a.curr_class
+       , cur_class.goods_type
+       , a.create_uid
+       , ps.name
+       , ps.department
+       , ps.user_group;
+
+
+-- 复课, 复课申请人和班主任不是一人，只能对应到部门上
+DROP TABLE IF EXISTS restart_nums;
+CREATE TEMPORARY TABLE restart_nums AS
+SELECT a.new_class                                       AS special_id
+     , new_class.goods_type
+     , a.new_class_sale_id                               AS restart_sale_id
+     , ps.name                                           AS restart_sale_name
+     , ps.department                                     AS department_id
+     , ps.user_group
+     , SUM(IF(a.new_class = new_class.special_id, 1, 0)) AS restart_num
+FROM dwd.dwd_crm_vip_apply_delay a
          LEFT JOIN
-     (SELECT DISTINCT CASE
-                          WHEN hh.relate_member_id IS NOT NULL THEN hh.special_id
-                          ELSE a.owner_class END AS owner_class
-                    , CASE
-                          WHEN hh.relate_member_id IS NOT NULL THEN hh.from_xiaoe_user_id
-                          ELSE a.user_id
-             END                                 AS user_id
-                    , a.pay_time
-                    , a.price
-                    , a.resource_id
-                    , a.refund_created_at
-                    , a.refund_money
-      FROM (SELECT *
-            FROM ods.ods_xiaoe_order_dt -- 订单表
+     ods.ods_xiaoe_order od
+     ON a.order_Id = od.id
+         LEFT JOIN
+     class_id new_class
+     ON a.new_class = new_class.special_id
+         LEFT JOIN
+     ods.ods_place_sales ps
+     ON a.new_class_sale_id = ps.id
+WHERE od.order_state = 1
+GROUP BY a.new_class
+       , new_class.goods_type
+       , a.new_class_sale_id
+       , ps.name
+       , ps.department
+       , ps.user_group;
+
+
+-- 持续延期指标,笛卡尔积，每一条延期记录与所有期次进行比对，如果延期记录中发起延期时间小于当前比对的期次，并且延期记录中new_class开始日期大于当前比对期次开始日期，则记为持续延期
+DROP TABLE IF EXISTS always_delay;
+CREATE TEMPORARY TABLE always_delay AS
+SELECT b.goods_start_date
+     , a.create_uid  AS delay_sale_id
+     , ps.name       AS delay_sale_name
+     , ps.department AS department_id
+     , ps.user_group
+     , SUM(IF(a.created_at <= b.sale_end_date AND b.sale_end_date <= new_class.goods_start_date, 1,
+              0))    AS always_delay_num
+FROM dwd.dwd_crm_vip_apply_delay a
+         LEFT JOIN
+     ods.ods_xiaoe_order od
+     ON a.order_Id = od.id
+         LEFT JOIN
+     class_id new_class
+     ON a.new_class = new_class.special_id
+         LEFT JOIN
+     (SELECT goods_start_date, sale_end_date FROM class_id GROUP BY goods_start_date, sale_end_date) b
+     ON 1 = 1
+         LEFT JOIN
+     ods.ods_place_sales ps
+     ON a.create_uid = ps.id
+WHERE od.order_state = 1
+GROUP BY b.goods_start_date
+       , a.create_uid
+       , ps.name
+       , ps.department
+       , ps.user_group;
+
+
+-- 退款指标
+DROP TABLE IF EXISTS refund_nums;
+CREATE TEMPORARY TABLE refund_nums AS
+SELECT special_id
+     , goods_type
+     , class_sales_id
+     , SUM(IF(DATE(refund_created_at) > 0 AND DATE(class_wx_created_at) > 0 AND
+              DATE(refund_created_at) > DATE(class_wx_created_at), 1, 0))                     AS refund_user_num
+     , SUM(IF(DATE(refund_created_at) > 0 AND DATE(class_wx_created_at) > 0 AND
+              DATE(refund_created_at) > DATE(class_wx_created_at), 1, 0) * order_coefficient) AS refund_num
+FROM (SELECT vip.class_sales_id
+           , a.special_id
+           , vip.goods_type
+           , a.owner_class
+           , a.user_id
+           , a.refund_created_at
+           , xm.id AS member_id
+           , vip.class_wx_created_at
+           , pt.order_coefficient
+      FROM (SELECT resource_id AS special_id
+                 , owner_class
+                 , user_id
+                 , refund_created_at
+            FROM ods.ods_xiaoe_order_dt
             WHERE dt = '${datebuf}'
-              AND resource_type IN (8, 100008)
-              AND order_state IN (1, 10, 11)
-              AND xiaoe_order_type != '开放API导入订单'
-              AND price > 0) a
-               LEFT JOIN ods.ods_xiaoe_member b
-                         ON a.user_id = b.xe_id
-               LEFT JOIN (SELECT relate_member_id -- 新会员ID
-                               , from_xiaoe_user_id
-                               , special_id
-                          FROM change_account_data --换号数据
-      ) hh
-                         ON b.id = hh.relate_member_id
-                             AND a.owner_class = hh.special_id) od
-     ON nm.special_id = od.owner_class
-         AND nm.user_id = od.user_id
-WHERE nm.user_id IS NOT NULL;
+              AND order_state IN (10, 11)
+              AND xiaoe_order_type <> '开放API导入订单') a
+               LEFT JOIN
+           dwd.dwd_xiaoe_member xm
+           ON a.user_id = xm.user_id
+               LEFT JOIN
+           vip
+           ON xm.id = vip.member_id
+               AND a.special_id = vip.special_id
+               LEFT JOIN ods.ods_xiaoe_class gc ON gc.resource_id = a.special_id
+               LEFT JOIN ods.ods_crm_product_types pt ON pt.id = gc.type AND pt.deleted_at = 0) a
+GROUP BY special_id, goods_type, class_sales_id;
 
 
--- 汇总出报表   lv1-筑基   lv2-炼气
 DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
-SELECT goods_name
-     , cat
-     , department                                                              AS raw_department
-     , user_group                                                              AS raw_user_group
-     , SPLIT(user_group, '_')[0]                                               AS department
-     , SPLIT(user_group, '_')[1]                                               AS user_group
-     , sale_name
-     , COUNT(user_id)                                                          AS lv1_all_user_num
-     , SUM(IF(type = 12, 1, 0.5))                                              AS lv1_order_num
-     , SUM(is_delay)                                                           AS lv1_delay_user_num
-     , SUM(IF(order_state IN (10, 11), 1, 0))                                  AS lv1_refund_user_num
-     , ROUND(SUM(IF(order_state IN (10, 11), 1, 0)) / COUNT(user_id), 4) * 100 AS lv1_refund_rate
-     , COUNT(user_id) - SUM(is_delay) -
-       SUM(IF(order_state IN (10, 11), 1, 0))                                  AS lv1_normal_user_num
-
-     -- 二转订单
-     , SUM(ifbuy)                                                              AS lv2_pay_num
-     , SUM(ifbuy) * 3980                                                       AS lv2_pay_sum
-
--- 二转退款 ,把优惠券退款剔除
-     , SUM(IF(refund_money > 0 AND (price != 8980 OR refund_money != 500000), 1,
-              0))                                                              AS lv2_refund_num
-     , SUM(IF(refund_money > 0 AND (price != 8980 OR refund_money != 500000), refund_money / 100,
-              0))                                                              AS lv2_refund_sum
-
-FROM erzhuan_order
-GROUP BY goods_name
-       , cat
-       , department
-       , user_group
-       , SPLIT(user_group, '_')[0]
-       , SPLIT(user_group, '_')[1]
-       , sale_name;
-
-DROP TABLE IF EXISTS result_final;
-CREATE TEMPORARY TABLE result_final AS
-SELECT goods_name
-     , cat
-     , IF(raw_department = '教学服务部', department, raw_department)        AS department
-     , IF(raw_department = '教学服务部', user_group, raw_user_group)        AS user_group
-     , sale_name
-     , lv1_all_user_num
-     , lv1_order_num
-     , lv1_delay_user_num
-     , lv1_refund_user_num
-     , lv1_refund_rate
-     , lv1_normal_user_num
-     , lv2_pay_num
-     , lv2_pay_sum
-     , lv2_refund_num
-     , lv2_refund_sum
-     , lv2_pay_num - lv2_refund_num                                         AS toatal_pay_num
-     , lv2_pay_sum - lv2_refund_sum                                         AS toatal_pay_sum
-     , ROUND((lv2_pay_num - lv2_refund_num) / lv1_normal_user_num, 4) * 100 AS conv_rate
-FROM result;
-
-
-
-INSERT
-    OVERWRITE
-    TABLE app.c_app_erzhuan_period_sale_dashboard
-    PARTITION
-    (dt = '${datebuf}')
-
-SELECT a.goods_name
-     , a.cat
-     , a.department
-     , a.user_group
-     , a.sale_name
-     , a.lv1_all_user_num
-     , a.lv1_order_num
-     , a.lv1_delay_user_num
-     , a.lv1_refund_user_num
-     , a.lv1_refund_rate
-     , a.lv1_normal_user_num
-     , a.lv2_pay_num
-     , a.lv2_pay_sum
-     , a.lv2_refund_num
-     , a.lv2_refund_sum
-     , a.toatal_pay_num
-     , a.toatal_pay_sum
-     , a.conv_rate
-     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
-FROM result_final a
+SELECT a.goods_name                                   -- 期次
+     , rs.goods_start_date
+     , a.goods_type
+     , a.special_id
+     , rs.department_id
+     , rs.department_name                             -- 部门
+     , a.class_sales_id                               -- 班主任
+     , a.sales_name                                   -- 班主任姓名
+     , rs.vip_num                                     -- 学员数
+     , rs.efficient_num                               -- 有效学员数
+     , rs.change_acc_num                              -- 换号数
+     , NVL(rnm.refund_user_num, 0) AS refund_user_num -- 退款人数
+     , NVL(rnm.refund_num, 0)      AS refund_num      -- 退款数
+     , a.pay_num                                      -- 订单数
+     , a.pay_user_num                                 -- 订单用户数
+FROM repay_statistics rs
          LEFT JOIN
-     (SELECT is_abroad
-           , cat
-           , platform_name
-           , pos
-           , ad_department
-           , sale_department
-           , sop_type
-           , emails
-      FROM dws.dws_report_permission_day
-      WHERE dt = '${datebuf}'
-        AND report_id = '1435') pm
-     ON (pm.sale_department = '全部' OR a.department = pm.sale_department)
-         AND (pm.cat = '全部' OR a.cat = pm.cat)
-GROUP BY a.cat
-       , a.goods_name
-       , a.department
-       , a.user_group
-       , a.sale_name
-       , a.lv1_all_user_num
-       , a.lv1_order_num
-       , a.lv1_delay_user_num
-       , a.lv1_refund_user_num
-       , a.lv1_refund_rate
-       , a.lv1_normal_user_num
-       , a.lv2_pay_num
-       , a.lv2_pay_sum
-       , a.lv2_refund_num
-       , a.lv2_refund_sum
-       , a.toatal_pay_num
-       , a.toatal_pay_sum
-       , a.conv_rate
+     -- 有效学员数
+         buy_user a
+     ON a.class_sales_id = rs.class_sales_id
+         AND a.goods_name = rs.goods_name
+         AND a.goods_type = rs.goods_type
+         -- 退费
+         LEFT JOIN
+     refund_nums rnm
+     ON a.class_sales_id = rnm.class_sales_id
+         AND a.special_id = rnm.special_id
+         AND a.goods_type = rnm.goods_type;
+
+
+INSERT OVERWRITE TABLE app.app_erzhuan_period_sale_dashboard PARTITION (dt = '${datebuf}')
+SELECT aa.goods_start_date
+     , aa.sale_end_date
+     , aa.department_name
+     , aa.1980_efficient_num
+     , aa.999_efficient_num
+     , aa.1980_change_acc_num
+     , aa.999_change_acc_num
+     , aa.1980_refund_num
+     , aa.999_refund_num
+     , aa.1980_pay_num
+     , aa.999_pay_num
+     , aa.1980_delay_num
+     , aa.999_delay_num
+     , aa.1980_restart_num
+     , aa.999_restart_num
+     , aly_dl.always_delay_num
+FROM (SELECT a.goods_start_date
+           , a.sale_end_date
+           , b.department_id
+           , b.department_name
+           , SUM(IF(a.goods_type = 12, b.efficient_num, 0))  AS 1980_efficient_num
+           , SUM(IF(a.goods_type = 18, b.efficient_num, 0))  AS 999_efficient_num
+           , SUM(IF(a.goods_type = 12, b.change_acc_num, 0)) AS 1980_change_acc_num
+           , SUM(IF(a.goods_type = 18, b.change_acc_num, 0)) AS 999_change_acc_num
+           , SUM(IF(a.goods_type = 12, b.refund_num, 0))     AS 1980_refund_num
+           , SUM(IF(a.goods_type = 18, b.refund_num, 0))     AS 999_refund_num
+           , SUM(IF(a.goods_type = 12, b.pay_num, 0))        AS 1980_pay_num
+           , SUM(IF(a.goods_type = 18, b.pay_num, 0))        AS 999_pay_num
+           , SUM(IF(a.goods_type = 12, dns.delay_num, 0))    AS 1980_delay_num
+           , SUM(IF(a.goods_type = 18, dns.delay_num, 0))    AS 999_delay_num
+           , SUM(IF(a.goods_type = 12, rns.restart_num, 0))  AS 1980_restart_num
+           , SUM(IF(a.goods_type = 18, rns.restart_num, 0))  AS 999_restart_num
+      FROM class_id a
+               LEFT JOIN
+           (SELECT special_id
+                 , department_id
+                 , department_name
+                 , SUM(NVL(efficient_num, 0))  AS efficient_num
+                 , SUM(NVL(change_acc_num, 0)) AS change_acc_num
+                 , SUM(NVL(pay_num, 0))        AS pay_num
+                 , SUM(NVL(pay_user_num, 0))   AS pay_user_num
+                 , SUM(NVL(refund_num, 0))     AS refund_num
+            FROM result
+            GROUP BY special_id, department_id, department_name) b
+           ON a.special_id = b.special_id
+               LEFT JOIN
+           (SELECT special_id, department_id, SUM(delay_num) AS delay_num
+            FROM delay_nums
+            GROUP BY special_id, department_id) dns
+           ON b.special_id = dns.special_id
+               AND b.department_id = dns.department_id
+               LEFT JOIN
+           (SELECT special_id, department_id, SUM(restart_num) AS restart_num
+            FROM restart_nums
+            GROUP BY special_id, department_id) rns
+           ON b.special_id = rns.special_id
+               AND b.department_id = rns.department_id
+      GROUP BY a.goods_start_date
+             , a.sale_end_date
+             , b.department_id
+             , b.department_name) aa
+         LEFT JOIN
+     (SELECT goods_start_date
+           , department_id
+           , SUM(always_delay_num) AS always_delay_num
+      FROM always_delay
+      GROUP BY goods_start_date
+             , department_id) aly_dl
+     ON aa.goods_start_date = aly_dl.goods_start_date
+         AND aa.department_id = aly_dl.department_id
+;
