@@ -59,7 +59,7 @@ FROM (SELECT *
       --  AND goods_name RLIKE '正位塑形瑜伽|柔骨活血|筑基|焕活养生|舒筋养血·道门八段锦|瑜伽|变美|形韵课|气韵|古典舞|舞蹈|三维驻颜|(系统课|试学课)$'
         AND is_deleted = 0
         -- 2025.5.23 跟贾雷霆沟通，使用螳螂课堂ID匹配螳螂创建的课程
-        --AND (price_high > 19900 OR xe_id RLIKE '81136')
+        AND (price_high > 19900 OR xe_id RLIKE '81136')
       UNION
       -- 添加道门八段锦课程正价课
       SELECT a.*
