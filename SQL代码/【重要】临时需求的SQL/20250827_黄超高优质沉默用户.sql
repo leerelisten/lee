@@ -4,10 +4,9 @@ refresh catalog mysql_tdlive;
 refresh catalog wuhan_hive;
 refresh catalog beijing_hive;
 
-
 -- 客户聊天信息表
-drop table tmp.hive_message_detail_0827;
-create table tmp.hive_message_detail_0827 as
+drop table internal.tmp.hive_message_detail_0827;
+create table internal.tmp.hive_message_detail_0827 as
 select
        message_type
        ,goods_name
@@ -16,9 +15,10 @@ select
        ,messageid
        ,timestamp
 from (SELECT CASE
-                 WHEN a.externaluserid = a.botuserid THEN '销售发送'
-                 WHEN a.externaluserid = a.customerexternaluserid THEN '客户发送'
-                 ELSE NULL END AS message_type
+                 WHEN a.externaluserid = a.customerexternaluserid
+                     and json_extract(a.ext, '$.td_role')='"user"'
+                     and a.isself<>'true'   THEN '客户发送'
+                 ELSE '销售发送' END AS message_type
            , d.goods_name
            , d.special_id
            , d.member_id
@@ -50,9 +50,10 @@ from (SELECT CASE
        AND d.member_id IS NOT NULL
 
       GROUP BY CASE
-                   WHEN a.externaluserid = a.botuserid THEN '销售发送'
-                   WHEN a.externaluserid = a.customerexternaluserid THEN '客户发送'
-                   ELSE NULL END
+                   WHEN a.externaluserid = a.customerexternaluserid
+                       and json_extract(a.ext, '$.td_role')='"user"'
+                       and a.isself<>'true'   THEN '客户发送'
+                   ELSE '销售发送' END
              , d.goods_name
              , d.special_id
              , d.member_id
@@ -64,8 +65,8 @@ where message_type = '客户发送'
 
 
 -- 未派单成单
-drop table if exists tmp.weid_order;
-create table tmp.weid_order as
+drop table if exists internal.tmp.weid_order;
+create table internal.tmp.weid_order as
 select member_id
      , goods_name
      , special_id
@@ -135,8 +136,8 @@ where rn = 1
 
 
 
-drop  table if exists tmp.result_v1_250827;
-create table tmp.result_v1_250827 as
+drop  table if exists internal.tmp.result_v1_250827;
+create table internal.tmp.result_v1_250827 as
     select member_id,
            goods_name,
            special_id,
@@ -150,7 +151,7 @@ create table tmp.result_v1_250827 as
            time_date,
            day,
            message_cnt,
-           if(trim(time_date)='' or time_date is null,"沉默用户","间歇性沉默用户") as flag_type
+           if(trim(time_date)='' or time_date is null,"沉默用户","非沉默用户") as flag_type
     from (select a.member_id,
                  a.goods_name,
                  a.special_id,
@@ -164,8 +165,8 @@ create table tmp.result_v1_250827 as
                  substr(b.timestamp, 1, 10)                                          as time_date,
                  concat('D', datediff(substr(b.timestamp, 1, 10), a.start_date) + 1) as day,
                  count(messageid)                                                    as message_cnt
-          from tmp.weid_order a
-                   left join tmp.hive_message_detail_0827 b
+          from internal.tmp.weid_order a
+                   left join internal.tmp.hive_message_detail_0827 b
                              on a.member_id = b.member_id
                                  and a.special_id = b.special_id
                                  and b.timestamp <= a.first_pay_time
