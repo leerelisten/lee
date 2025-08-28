@@ -6,8 +6,10 @@
 
 SET mapred.job.name = "app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
+
 CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
 (
+    cat                 string COMMENT '品类',
     goods_start_date    date COMMENT '期次日期',
     sale_end_date       date COMMENT '期次结束日期',
     department_name     string COMMENT '部门名称',
@@ -36,6 +38,7 @@ CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
 DROP TABLE IF EXISTS class_id;
 CREATE TEMPORARY TABLE class_id AS
 SELECT a.id                             AS class_id
+     , b.cat
      , a.resource_id                    AS special_id
      , a.title                          AS goods_name
      , a.type                           AS goods_type
@@ -338,7 +341,8 @@ GROUP BY a.new_class
 -- 持续延期指标,笛卡尔积，每一条延期记录与所有期次进行比对，如果延期记录中发起延期时间小于当前比对的期次，并且延期记录中new_class开始日期大于当前比对期次开始日期，则记为持续延期
 DROP TABLE IF EXISTS always_delay;
 CREATE TEMPORARY TABLE always_delay AS
-SELECT b.goods_start_date
+SELECT new_class.cat
+     , b.goods_start_date
      , a.create_uid  AS delay_sale_id
      , ps.name       AS delay_sale_name
      , ps.department AS department_id
@@ -359,7 +363,8 @@ FROM dwd.dwd_crm_vip_apply_delay a
      ods.ods_place_sales ps
      ON a.create_uid = ps.id
 WHERE od.order_state = 1
-GROUP BY b.goods_start_date
+GROUP BY new_class.cat
+       , b.goods_start_date
        , a.create_uid
        , ps.name
        , ps.department
@@ -436,76 +441,130 @@ FROM repay_statistics rs
          AND a.special_id = rnm.special_id
          AND a.goods_type = rnm.goods_type;
 
-
 INSERT OVERWRITE TABLE app.app_erzhuan_period_sale_dashboard PARTITION (dt = '${datebuf}')
-SELECT aa.goods_start_date
-     , aa.sale_end_date
-     , aa.department_name
-     , aa.1980_efficient_num
-     , aa.999_efficient_num
-     , aa.1980_change_acc_num
-     , aa.999_change_acc_num
-     , aa.1980_refund_num
-     , aa.999_refund_num
-     , aa.1980_pay_num
-     , aa.999_pay_num
-     , aa.1980_delay_num
-     , aa.999_delay_num
-     , aa.1980_restart_num
-     , aa.999_restart_num
-     , aly_dl.always_delay_num
-FROM (SELECT a.goods_start_date
-           , a.sale_end_date
-           , b.department_id
-           , b.department_name
-           , SUM(IF(a.goods_type = 12, b.efficient_num, 0))  AS 1980_efficient_num
-           , SUM(IF(a.goods_type = 18, b.efficient_num, 0))  AS 999_efficient_num
-           , SUM(IF(a.goods_type = 12, b.change_acc_num, 0)) AS 1980_change_acc_num
-           , SUM(IF(a.goods_type = 18, b.change_acc_num, 0)) AS 999_change_acc_num
-           , SUM(IF(a.goods_type = 12, b.refund_num, 0))     AS 1980_refund_num
-           , SUM(IF(a.goods_type = 18, b.refund_num, 0))     AS 999_refund_num
-           , SUM(IF(a.goods_type = 12, b.pay_num, 0))        AS 1980_pay_num
-           , SUM(IF(a.goods_type = 18, b.pay_num, 0))        AS 999_pay_num
-           , SUM(IF(a.goods_type = 12, dns.delay_num, 0))    AS 1980_delay_num
-           , SUM(IF(a.goods_type = 18, dns.delay_num, 0))    AS 999_delay_num
-           , SUM(IF(a.goods_type = 12, rns.restart_num, 0))  AS 1980_restart_num
-           , SUM(IF(a.goods_type = 18, rns.restart_num, 0))  AS 999_restart_num
-      FROM class_id a
+SELECT aaa.cat
+     , aaa.goods_start_date
+     , aaa.sale_end_date
+     , aaa.department_name
+     , aaa.1980_efficient_num
+     , aaa.999_efficient_num
+     , aaa.1980_change_acc_num
+     , aaa.999_change_acc_num
+     , aaa.1980_refund_num
+     , aaa.999_refund_num
+     , aaa.1980_pay_num
+     , aaa.999_pay_num
+     , aaa.1980_delay_num
+     , aaa.999_delay_num
+     , aaa.1980_restart_num
+     , aaa.999_restart_num
+     , aaa.always_delay_num
+     , CONCAT_WS(',', COLLECT_SET(pm.emails)) AS permission
+FROM (SELECT aa.cat
+           , aa.goods_start_date
+           , aa.sale_end_date
+           , aa.department_name
+           , aa.1980_efficient_num
+           , aa.999_efficient_num
+           , aa.1980_change_acc_num
+           , aa.999_change_acc_num
+           , aa.1980_refund_num
+           , aa.999_refund_num
+           , aa.1980_pay_num
+           , aa.999_pay_num
+           , aa.1980_delay_num
+           , aa.999_delay_num
+           , aa.1980_restart_num
+           , aa.999_restart_num
+           , aly_dl.always_delay_num
+      FROM (SELECT a.cat
+                 , a.goods_start_date
+                 , a.sale_end_date
+                 , b.department_id
+                 , b.department_name
+                 , SUM(IF(a.goods_type = 12, b.efficient_num, 0))  AS 1980_efficient_num
+                 , SUM(IF(a.goods_type = 18, b.efficient_num, 0))  AS 999_efficient_num
+                 , SUM(IF(a.goods_type = 12, b.change_acc_num, 0)) AS 1980_change_acc_num
+                 , SUM(IF(a.goods_type = 18, b.change_acc_num, 0)) AS 999_change_acc_num
+                 , SUM(IF(a.goods_type = 12, b.refund_num, 0))     AS 1980_refund_num
+                 , SUM(IF(a.goods_type = 18, b.refund_num, 0))     AS 999_refund_num
+                 , SUM(IF(a.goods_type = 12, b.pay_num, 0))        AS 1980_pay_num
+                 , SUM(IF(a.goods_type = 18, b.pay_num, 0))        AS 999_pay_num
+                 , SUM(IF(a.goods_type = 12, dns.delay_num, 0))    AS 1980_delay_num
+                 , SUM(IF(a.goods_type = 18, dns.delay_num, 0))    AS 999_delay_num
+                 , SUM(IF(a.goods_type = 12, rns.restart_num, 0))  AS 1980_restart_num
+                 , SUM(IF(a.goods_type = 18, rns.restart_num, 0))  AS 999_restart_num
+            FROM class_id a
+                     LEFT JOIN
+                 (SELECT special_id
+                       , department_id
+                       , department_name
+                       , SUM(NVL(efficient_num, 0))  AS efficient_num
+                       , SUM(NVL(change_acc_num, 0)) AS change_acc_num
+                       , SUM(NVL(pay_num, 0))        AS pay_num
+                       , SUM(NVL(pay_user_num, 0))   AS pay_user_num
+                       , SUM(NVL(refund_num, 0))     AS refund_num
+                  FROM result
+                  GROUP BY special_id, department_id, department_name) b
+                 ON a.special_id = b.special_id
+                     LEFT JOIN
+                 (SELECT special_id, department_id, SUM(delay_num) AS delay_num
+                  FROM delay_nums
+                  GROUP BY special_id, department_id) dns
+                 ON b.special_id = dns.special_id
+                     AND b.department_id = dns.department_id
+                     LEFT JOIN
+                 (SELECT special_id, department_id, SUM(restart_num) AS restart_num
+                  FROM restart_nums
+                  GROUP BY special_id, department_id) rns
+                 ON b.special_id = rns.special_id
+                     AND b.department_id = rns.department_id
+            GROUP BY a.cat
+                   , a.goods_start_date
+                   , a.sale_end_date
+                   , b.department_id
+                   , b.department_name) aa
                LEFT JOIN
-           (SELECT special_id
+           (SELECT cat
+                 , goods_start_date
                  , department_id
-                 , department_name
-                 , SUM(NVL(efficient_num, 0))  AS efficient_num
-                 , SUM(NVL(change_acc_num, 0)) AS change_acc_num
-                 , SUM(NVL(pay_num, 0))        AS pay_num
-                 , SUM(NVL(pay_user_num, 0))   AS pay_user_num
-                 , SUM(NVL(refund_num, 0))     AS refund_num
-            FROM result
-            GROUP BY special_id, department_id, department_name) b
-           ON a.special_id = b.special_id
-               LEFT JOIN
-           (SELECT special_id, department_id, SUM(delay_num) AS delay_num
-            FROM delay_nums
-            GROUP BY special_id, department_id) dns
-           ON b.special_id = dns.special_id
-               AND b.department_id = dns.department_id
-               LEFT JOIN
-           (SELECT special_id, department_id, SUM(restart_num) AS restart_num
-            FROM restart_nums
-            GROUP BY special_id, department_id) rns
-           ON b.special_id = rns.special_id
-               AND b.department_id = rns.department_id
-      GROUP BY a.goods_start_date
-             , a.sale_end_date
-             , b.department_id
-             , b.department_name) aa
+                 , SUM(always_delay_num) AS always_delay_num
+            FROM always_delay
+            GROUP BY cat
+                   , goods_start_date
+                   , department_id) aly_dl
+           ON aa.goods_start_date = aly_dl.goods_start_date
+               AND aa.department_id = aly_dl.department_id
+               AND aa.cat = aly_dl.cat) aaa
          LEFT JOIN
-     (SELECT goods_start_date
-           , department_id
-           , SUM(always_delay_num) AS always_delay_num
-      FROM always_delay
-      GROUP BY goods_start_date
-             , department_id) aly_dl
-     ON aa.goods_start_date = aly_dl.goods_start_date
-         AND aa.department_id = aly_dl.department_id
+     (SELECT is_abroad
+           , cat
+           , platform_name
+           , pos
+           , ad_department
+           , sale_department
+           , sop_type
+           , emails
+      FROM dws.dws_report_permission_day
+      WHERE dt = '${datebuf}'
+        AND report_id = '1435') pm
+     ON (pm.sale_department = '全部' OR aaa.department_name = pm.sale_department)
+         AND (pm.cat = '全部' OR aaa.cat = pm.cat)
+GROUP BY aaa.cat
+       , aaa.goods_start_date
+       , aaa.sale_end_date
+       , aaa.department_name
+       , aaa.1980_efficient_num
+       , aaa.999_efficient_num
+       , aaa.1980_change_acc_num
+       , aaa.999_change_acc_num
+       , aaa.1980_refund_num
+       , aaa.999_refund_num
+       , aaa.1980_pay_num
+       , aaa.999_pay_num
+       , aaa.1980_delay_num
+       , aaa.999_delay_num
+       , aaa.1980_restart_num
+       , aaa.999_restart_num
+       , aaa.always_delay_num
 ;
