@@ -1,15 +1,15 @@
 #!/usr/bin/expect
 
-
 ## 用于 10.10.30.91 主机的 message_all_platform 数据备份脚本
 set timeout 300
-set pwd="hadoop@wuhan@2024"
-set datebuf [lindex $argv 1]
+set pwd "hadoop@wuhan@2024"
+datebuf=$1
 
-hdfs_path="/lexue/message_all_platform/${datebuf}"
-local_path="/data/message_bak/${datebuf}"
+set hdfs_path "/lexue/message_all_platform/${datebuf}"
+set local_path "/data/message_bak/${datebuf}"
+
 # 登录远程服务器
-spawn ssh -P 12306 hadoop@10.10.30.91
+spawn ssh -p 12306 hadoop@10.10.30.91
 expect "password:"
 send "$pwd\r"
 
