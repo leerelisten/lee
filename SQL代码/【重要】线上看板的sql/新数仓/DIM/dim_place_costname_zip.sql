@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_costname_zip
     `area`                string COMMENT '地区：武汉、广州',
     `ad_department`       string COMMENT '投放部门',
     start_date            date COMMENT '开始时间',
-    end_date              date COMMENT '结束时间'
+    end_date              date COMMENT '结束时间',
     account_type          string COMMENT '账户类型/流转目标' 
 ) COMMENT 'DIM层投放账户拉链表'
     STORED AS ORC;
