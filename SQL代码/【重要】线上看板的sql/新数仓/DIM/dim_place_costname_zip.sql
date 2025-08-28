@@ -24,8 +24,12 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_costname_zip
     `ad_department`       string COMMENT '投放部门',
     start_date            date COMMENT '开始时间',
     end_date              date COMMENT '结束时间'
+    account_type          string COMMENT '账户类型/流转目标' 
 ) COMMENT 'DIM层投放账户拉链表'
     STORED AS ORC;
+
+
+-- alter table dim.dim_place_costname_zip add COLUMNs (account_type string comment "账户类型/流转目标");
 
 
 -- 每个分区中取一个最新纪录，
@@ -55,6 +59,7 @@ FROM (SELECT id
            , area
            , IF(ad_department = '', NULL, ad_department)                  AS ad_department
            , owner_uid
+           ,account_type
            , dt
            , ROW_NUMBER() OVER (PARTITION BY dt,cost_id ORDER BY id DESC) AS rnk
       -- 切片开始计算时间：2025-07-16，之前只有直播一部切片
@@ -88,6 +93,7 @@ SELECT b.id
      , concat(d.name,'(',d.id,')')                             AS cost_owner_name
      , IF(last_dt IS NULL, '2000-01-01', dt)                   AS start_date
      , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
+     ,account_type
 FROM (SELECT *
            , LAG(dt, 1) OVER (PARTITION BY cost_id ORDER BY dt ASC)  AS last_dt
            , LEAD(dt, 1) OVER (PARTITION BY cost_id ORDER BY dt ASC) AS next_dt
@@ -115,6 +121,7 @@ FROM (SELECT *
                  , ad_department
                  , owner_uid
                  , MIN(dt) AS dt
+                 ,account_type
             FROM place_costname
             GROUP BY id
                    , name_type
@@ -139,6 +146,7 @@ FROM (SELECT *
                    , area
                    , ad_department
                    , owner_uid
+                   , account_type
             UNION ALL
             SELECT id
                  , name_type
@@ -164,6 +172,7 @@ FROM (SELECT *
                  , ad_department
                  , owner_uid
                  , CAST(dt AS string)
+                 , account_type
             FROM dim.dim_live1_place_costname_in) a) b
          LEFT JOIN (SELECT id, name FROM ods.ods_crm_department_group WHERE parentid = 700) c
                    ON b.ad_department = c.id
