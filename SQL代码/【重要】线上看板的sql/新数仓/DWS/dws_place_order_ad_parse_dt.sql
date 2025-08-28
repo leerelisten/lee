@@ -28,11 +28,12 @@ DROP TABLE IF EXISTS tencent_click;
 CREATE TEMPORARY TABLE tencent_click AS
 SELECT click_id
      , REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
-                      '')                                   tx_sucai_id
-     , GET_JSON_OBJECT(report_link_json, '$.impression_id') impression_id
-     , GET_JSON_OBJECT(report_link_json, '$.request_id')    request_id
-     , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')    tx_adid
-     , GET_JSON_OBJECT(report_link_json, '$.account_id')    tx_costid
+                      '')                                        AS tx_sucai_id
+     , GET_JSON_OBJECT(report_link_json, '$.impression_id')      AS impression_id
+     , GET_JSON_OBJECT(report_link_json, '$.request_id')         AS request_id
+     , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')         AS tx_adid
+     , GET_JSON_OBJECT(report_link_json, '$.account_id')         AS tx_costid
+     , GET_JSON_OBJECT(report_link_json, '$.advertiser_id')      AS adq_costid
      , dt
 FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
 WHERE dt BETWEEN DATE_SUB('${datebuf}', 30) AND '${datebuf}'
@@ -54,7 +55,7 @@ SELECT usr.place_order_id
      , usr.wx_add_time
      , CASE
            WHEN usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-               THEN COALESCE(tx2.tx_adid, tx1.tx_adid, tx3.tx_adid)
+               THEN COALESCE(tx2.tx_adid, tx1.tx_adid, tx3.tx_adid,tx4.tx_adid)
            WHEN usr.platform = 'douyin'
                THEN dy.adid
            WHEN usr.platform = 'baidu'
@@ -65,12 +66,13 @@ SELECT usr.place_order_id
      , bd.baidu_sucai_id
      , dy.dy_sucai_id
      , usr.dt
-     , COALESCE(tx2.tx_costid, tx1.tx_costid, tx3.tx_costid,dy.costid,bd.baidu_cost_id) cost_id_fromclick
+     , COALESCE(tx2.tx_costid, tx1.tx_costid, tx3.tx_costid,tx4.adq_costid,dy.costid,bd.baidu_cost_id) cost_id_fromclick
 FROM (SELECT *
-           , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           bd_vid
-           , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   qz_gdt
-           , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) clickid
-           , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  gdt_vid
+           , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           AS bd_vid
+           , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   AS qz_gdt
+           , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) AS clickid
+           , get_json_object(report_link, '$.adq_order_id')            AS adq_clickid
+           , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  AS gdt_vid
       FROM dwd.dwd_place_order_ad_parse_dt
       WHERE dt BETWEEN DATE_SUB('${datebuf}', 10) AND '${datebuf}') usr
 -- 百度
@@ -103,6 +105,10 @@ FROM (SELECT *
      ON usr.gdt_vid = tx3.request_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
          AND tx3.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
+    LEFT JOIN tencent_click tx4
+     ON usr.adq_clickid = tx4.click_id
+         AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
+         AND tx4.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
 -- 抖音
          LEFT JOIN
      (SELECT click_id
