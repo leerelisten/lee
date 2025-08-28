@@ -7,8 +7,10 @@
 SET mapred.job.name = "app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
 
+
 CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
 (
+    d_date              date COMMENT '数据刷新日期',
     cat                 string COMMENT '品类',
     goods_start_date    date COMMENT '期次日期',
     sale_end_date       date COMMENT '期次结束日期',
@@ -442,7 +444,8 @@ FROM repay_statistics rs
          AND a.goods_type = rnm.goods_type;
 
 INSERT OVERWRITE TABLE app.app_erzhuan_period_sale_dashboard PARTITION (dt = '${datebuf}')
-SELECT aaa.cat
+SELECT '${datebuf}'
+     , aaa.cat
      , aaa.goods_start_date
      , aaa.sale_end_date
      , aaa.department_name
