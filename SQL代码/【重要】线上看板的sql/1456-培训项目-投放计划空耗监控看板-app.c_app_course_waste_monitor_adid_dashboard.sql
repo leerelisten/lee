@@ -40,40 +40,11 @@ SELECT
      , d_cat
      , d_platform
      , d_pos
+     ,account_type
      , start_date
      , end_date
 FROM dim.dim_place_costname_zip
 WHERE cost_id <> ''
-;
-
-
---深转账户信息
-
-DROP TABLE IF EXISTS sz_cost_info;
-CREATE TEMPORARY TABLE sz_cost_info AS
-SELECT account_id
-     , DATE_ADD(CONCAT(SUBSTR(CONCAT('20', start_date), 1, 4), '-', SUBSTR(CONCAT('20', start_date), 5, 2), '-',
-                       SUBSTR(CONCAT('20', start_date), 7, 2)), -3) AS start_date
-     , ad_department
-FROM (
-         SELECT account_id
-              , start_date
-              , '信息流四部' AS ad_department
-         FROM ods.ods_ad_account_convert_info
-         WHERE dt = DATE_SUB(CURRENT_DATE, 1)
-           AND conversion_goal = '深转'
-         GROUP BY account_id
-                , start_date
-         UNION ALL
-         SELECT CONCAT('id_', account_id) AS account_id,
-                MAX(period_start_date)    AS start_date,
-                '直播一部'                    AS ad_department
-         FROM ods.ods_douyin_live_cost_id
-         WHERE dt = DATE_SUB(CURRENT_DATE, 1)
-           AND is_dp_transfer = '是'
-           AND period_start_date <> ''
-         GROUP BY CONCAT('id_', account_id)
-     ) a
 ;
 
 
@@ -115,7 +86,7 @@ FROM (
               , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
-              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t3.account_type = '深转', '深转', '非深转'), 'all') AS if_sz
               , IF(t1.cost_real > 0 AND t1.user_num = 0, 1, 0)                                                AS is_waste --判断是否空耗
 
          FROM (
@@ -143,8 +114,6 @@ FROM (
                          , ad_id
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
-                  LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
-             AND split(t1.ad_department,'-')[0] = t2.ad_department
                   LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id and t1.d_date between t3.start_date and t3.end_date
      ) a
 
