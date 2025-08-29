@@ -177,7 +177,7 @@ FROM (
               , t3.d_pos      as pos
               , t1.cost_real
               , t1.ad_department
-              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t1.d_date >= t2.start_date, '深转', '非深转'), 'all') AS if_sz
+              , IF(split(t1.ad_department,'-')[0] IN ('直播一部', '信息流四部'), IF(t3.account_type = '深转', '深转', '非深转'), 'all') AS if_sz
               , IF(t1.cost_real > 0 AND t1.user_num = 0, 1, 0)                                                AS is_waste --判断是否空耗
 
          FROM (
@@ -196,8 +196,7 @@ FROM (
                          , ad_id
                          , IF(ad_department = 'ALL-汇总', '其他', ad_department)
               ) t1
-                  LEFT JOIN sz_cost_info t2 ON t1.cost_id = t2.account_id
-             AND split(t1.ad_department,'-')[0] = t2.ad_department
+
                   LEFT JOIN cost_agent t3 ON t1.cost_id = t3.cost_id and t1.d_date between t3.start_date and t3.end_date
      ) a
 
