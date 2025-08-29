@@ -145,8 +145,8 @@ SELECT
      , SUBSTR(a.pay_time, 1, 10)                                        AS pay_date                         --支付时间
      , a.sales_name_2                                                                                       --订单归属人 清洗后
      , IF(c.period_sales IS NOT NULL, 1, 0)                             AS is_current_month_classer         --是否当月班主任
-     , IF(d.teacher IS NOT NULL and d.performance_period is not null, d.start_date, '9999-01-01')            AS current_month_classer_start_date --班主任开始日期
-     , IF(d.teacher IS NOT NULL and d.performance_period is not null, d.end_date, '0000-01-01')              AS current_month_classer_end_date   --班主任结束日期
+     , IF(d.teacher IS NOT NULL, d.start_date, '9999-01-01')            AS current_month_classer_start_date --班主任开始日期
+     , IF(d.teacher IS NOT NULL, d.end_date, '0000-01-01')              AS current_month_classer_end_date   --班主任结束日期
      , IF(SUBSTR(a.pay_time, 1, 10) >= IF(d.teacher IS NOT NULL, d.start_date, '9999-01-01') AND
           SUBSTR(a.pay_time, 1, 10) <= IF(d.teacher IS NOT NULL, d.end_date, '0000-01-01'), 1,
           0)                                                            AS pay_date_compare_current_month   --支付时间比较本月
@@ -178,11 +178,10 @@ FROM base_data a
              WHERE performance_month = '2025-07' --本月 注：每个月需调整
          ) d
      ON a.sales_name_2 = d.teacher
-     and a.order_period_name = d.performance_period
          --班主任是否上个月统计过
          LEFT JOIN
      (
-         SELECT  teacher
+         SELECT teacher
          FROM teacher_schedule_dim
          WHERE performance_month = '2025-06' --上个月 注：每个月需调整
          group by teacher
@@ -197,7 +196,6 @@ left join
                ,department
         )h
         on a.sales_name_2 = h.teacher
-where  gap <> 0
 ;
 
 --数据插入底表
