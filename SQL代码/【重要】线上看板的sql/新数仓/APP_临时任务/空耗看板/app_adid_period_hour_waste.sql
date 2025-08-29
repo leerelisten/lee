@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS app.app_adid_period_hour_waste
     STORED AS TEXTFILE
     LOCATION '/dw/app/app_adid_period_hour_waste';
 
-
+--这个数据不需要直播一部的数据 深转暂时没切换
 --直播一部深转账户信息
 DROP TABLE IF EXISTS sz_cost_info;
 CREATE TEMPORARY TABLE sz_cost_info AS
