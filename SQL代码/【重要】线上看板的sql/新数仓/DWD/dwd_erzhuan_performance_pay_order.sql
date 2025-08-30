@@ -322,7 +322,13 @@ FROM (
                     WHEN order_period_name RLIKE '21天' AND price = '2580.0' THEN 0.65 --999转2580
                     WHEN order_period_name RLIKE '21天' AND price = '2180.0' THEN 0.55 --1980转2180
 
-                    when  price = '3980.0' or price /3980 >=0.9 then 1 --3980
+                    when  price = '3980.0' or price /3980 between 0.9 and 1.2  then 1 --3980
+                    when   price /2580 between 0.9 and 1.2  then 0.65
+                    when   price /3580 between 0.45 and 0.65  then 0.5
+                    when   price /10867 between 0.9 and 1.2  then 1
+
+
+
 
 
 

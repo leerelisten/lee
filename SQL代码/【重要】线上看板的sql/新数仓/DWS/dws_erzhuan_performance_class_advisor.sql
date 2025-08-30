@@ -147,6 +147,7 @@ GROUP BY title
 --插入表
 INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-08')
 SELECT
+    distinct
      goods_name
     ,sales_name
     ,student_all_cnt
@@ -156,4 +157,6 @@ SELECT
     ,vaild_cnt
 from   erzhuan_result
 
+
+;
 
