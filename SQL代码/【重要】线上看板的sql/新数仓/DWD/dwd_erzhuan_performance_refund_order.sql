@@ -86,8 +86,8 @@ SELECT
      ,concat(SUBSTR(order_period_name, 4, 5),REGEXP_REPLACE(sales_name_2,'（新）','')) as goods_period_sales_name
      , (price-refund_money) as gap
 from  dwd.dwd_edu_service_refund_orders
-where   substr(refund_created_at,1,10) between '2025-06-05'  and '2025-07-31'
-  and  goods_name rlike '炼气营|养正营'
+where   substr(refund_created_at,1,10) between '2025-07-13'  and '2025-08-31'
+  and  goods_name  rlike '炼气营|养正营|引正归元·养生太极' --添加道门八段锦
   and  goods_name not rlike '测试|会员'
   AND order_status_description <> '交易关闭'
 ;
@@ -158,23 +158,27 @@ FROM base_data a
     --本月统计周期最大期次
     SELECT MAX(goods_period) AS goods_period
     FROM teacher_schedule_dim
-    WHERE performance_month = '2025-07' --本月 注：每个月需调整
+    WHERE performance_month = '2025-08' --本月 注：每个月需调整
 
 ) b ON 1 = 1
          LEFT JOIN
      --获取期次销售信息
          (
-             SELECT *
+             SELECT
+                 period_sales,department
              FROM teacher_schedule_dim
-             WHERE performance_month = '2025-07' --本月 注：每个月需调整
+             WHERE performance_month = '2025-08' --本月 注：每个月需调整
+             group by period_sales, department
          ) c
      ON a.goods_period_sales_name = c.period_sales
          LEFT JOIN
      --获取期次开始日期和期次结束日期
          (
-             SELECT *
+              SELECT
+                  teacher,start_date,end_date
              FROM teacher_schedule_dim
-             WHERE performance_month = '2025-07' --本月 注：每个月需调整
+             WHERE performance_month = '2025-08' --本月 注：每个月需调整
+             group by teacher,start_date,end_date
          ) d
      ON a.sales_name_2 = d.teacher
          --班主任是否上个月统计过
@@ -182,7 +186,7 @@ FROM base_data a
      (
          SELECT teacher
          FROM teacher_schedule_dim
-         WHERE performance_month = '2025-06' --上个月 注：每个月需调整
+         WHERE performance_month = '2025-07' --上个月 注：每个月需调整
          group by teacher
      ) e
      ON a.sales_name_2 = e.teacher
@@ -199,7 +203,7 @@ WHERE  a.gap not in (3980,2580,2189)
 ;
 
 --数据插入底表
-INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (date_month = '2025-07')
+INSERT OVERWRITE TABLE dwd.dwd_erzhuan_performance_refund_order PARTITION (date_month = '2025-08')
 SELECT
        DISTINCT
        order_period_name
@@ -228,7 +232,7 @@ SELECT
      , refund_created_at
      , order_status_description
      , order_type
-     , order_period                                                                                                               --筑基营期次
+     ,  case when  SUBSTR(a.order_period_name, 2, 7)  rlike '^0' then SUBSTR(a.order_period_name, 3, 7)  else SUBSTR(a.order_period_name, 2, 7) end as order_period --筑基营期次                                                                                                               --筑基营期次
      , is_surpass_current_month                                                                                                   --期次是否超过本月
      , refund_date                                                                                                                --支付时间
      , sales_name_2                                                                                                               --订单归属人 清洗后
@@ -245,7 +249,8 @@ SELECT
      , goods_category                                                                                                             --商品名称分类
      , order_cnt                                                                                                                  --订单数量
      , order_amount                                                                                                               --退款金额
-     , IF(is_surpass_current_month = 'N' AND if_tongji = 1 AND goods_name RLIKE '炼气营|精选炼气营',
+     , IF(is_surpass_current_month = 'N' AND if_tongji = 1 ,
+--               AND goods_name RLIKE '炼气营|精选炼气营',  这段逻辑应该注释
           IF(is_current_month_classer <> 0, '当期', '往期'),
           0)                                                                                  AS is_current_period                --当期往期标签
      , department_comment
@@ -295,13 +300,16 @@ FROM (
                     WHEN goods_name RLIKE '国际版' AND goods_name RLIKE '炼气营' AND goods_name RLIKE '精选' THEN '国际版-精选炼气营'
                     WHEN goods_name RLIKE '国际版' AND goods_name RLIKE '炼气营' THEN '国际版-炼气营'
                     WHEN goods_name RLIKE '炼气营' AND goods_name RLIKE '精选' THEN '精选炼气营'
-                    WHEN goods_name RLIKE '炼气营' THEN '炼气营' END AS goods_category --商品名称分类
+                    WHEN goods_name RLIKE '炼气营' THEN '炼气营'
+                   when goods_name rlike '引正归元·养生太极' then '道门八段锦'
+                  END AS goods_category --商品名称分类
               , CASE
 
                  --私域
                     WHEN order_period_name RLIKE '私域' AND price = '3980.0' THEN 1.5 --999转3980
                     WHEN order_period_name RLIKE '私域' AND price = '2580.0' THEN 1 --999转2580
                     WHEN order_period_name RLIKE '私域' AND price = '1980.0' THEN 0.8 --1980转2180
+                     when order_period_name rlike '武当八式太极•4天训练营' and  price ='880.0' then 1
              --1980转化情况
                     WHEN order_period_name RLIKE '28天' AND price = '3980.0' THEN 1 --1980转3980
                     WHEN order_period_name RLIKE '28天' AND price = '2580.0' THEN 0.65 --1980转2580
@@ -313,6 +321,7 @@ FROM (
                     WHEN order_period_name RLIKE '21天' AND price = '2580.0' THEN 0.65 --999转2580
                     WHEN order_period_name RLIKE '21天' AND price = '2180.0' THEN 0.55 --1980转2180
 
+                    when  price = '3980.0' or price /3980 >=0.9 then 1 --3980
 
              END                                               AS order_cnt      --订单数量
 
@@ -322,6 +331,7 @@ FROM (
          FROM process_data
      ) a
 ;
+
 
 
 
