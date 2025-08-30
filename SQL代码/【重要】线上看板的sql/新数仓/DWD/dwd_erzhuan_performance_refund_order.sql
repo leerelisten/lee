@@ -144,8 +144,8 @@ SELECT a.order_period_name
      , SUBSTR(a.refund_created_at, 1, 10)                                        AS refund_date              --退款时间
      , a.sales_name_2                                                                                       --订单归属人 清洗后
      , IF(c.period_sales IS NOT NULL, 1, 0)                             AS is_current_month_classer         --是否当月班主任
-     , IF(d.teacher IS NOT NULL and d.performance_period is not null, d.start_date, '9999-01-01')            AS current_month_classer_start_date --班主任开始日期
-     , IF(d.teacher IS NOT NULL and d.performance_period is not null, d.end_date, '0000-01-01')              AS current_month_classer_end_date   --班主任结束日期
+     , IF(d.teacher IS NOT NULL, d.start_date, '9999-01-01')            AS current_month_classer_start_date --班主任开始日期
+     , IF(d.teacher IS NOT NULL, d.end_date, '0000-01-01')              AS current_month_classer_end_date   --班主任结束日期
      , IF(SUBSTR(a.refund_created_at, 1, 10) >= IF(d.teacher IS NOT NULL, d.start_date, '9999-01-01') AND
           SUBSTR(a.refund_created_at, 1, 10) <= IF(d.teacher IS NOT NULL, d.end_date, '0000-01-01'), 1,
           0)                                                            AS refund_date_compare_current_month   --退款时间比较本月
@@ -177,7 +177,6 @@ FROM base_data a
              WHERE performance_month = '2025-07' --本月 注：每个月需调整
          ) d
      ON a.sales_name_2 = d.teacher
-     and a.order_period_name = d.performance_period
          --班主任是否上个月统计过
          LEFT JOIN
      (
@@ -187,7 +186,6 @@ FROM base_data a
          group by teacher
      ) e
      ON a.sales_name_2 = e.teacher
-
          left join
      (--关联部门
          SELECT  teacher
