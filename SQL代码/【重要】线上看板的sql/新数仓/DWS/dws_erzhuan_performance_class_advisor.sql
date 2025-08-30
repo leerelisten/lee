@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_erzhuan_performance_class_advisor
 
 
 
-CREATE TEMPORARY TABLE student_info AS
+--二转太极
+CREATE TEMPORARY TABLE student_info1 AS
 SELECT a.xiaoe_member_id
      , a.xiaoe_order_resource_id
      , d.goods_name
@@ -55,9 +56,67 @@ FROM ods.ods_xiaoe_vip_member a
            , relate_member_id
 ) f
                    ON a.xiaoe_member_id = f.xiaoe_member_id
-WHERE b.title RLIKE '250603|250617|250628' --每个月需调整
+WHERE b.title RLIKE '250713|250727' --每个月需调整
   AND b.title LIKE '%筑基%'
-  AND b.title NOT RLIKE '国际版|精修|同修'
+--   AND b.title NOT RLIKE '国际版|精修|同修'
+;
+
+
+--二转八段锦
+CREATE TEMPORARY TABLE student_info2 AS
+SELECT a.xiaoe_member_id
+     , a.xiaoe_order_resource_id
+     , d.goods_name
+     , b.title
+     , c.mobile
+     , c.contact_ex_nickname
+     , REGEXP_REPLACE(REGEXP_REPLACE(e.name, '[a-zA-Z0-9]', ''), '（新）', '') AS sales_name
+     , CASE
+           WHEN a.class_wx_relation_status = '1' THEN '未添加微信'
+           WHEN a.class_wx_relation_status = '2' THEN '已添加微信'
+           WHEN a.class_wx_relation_status = '3' THEN '用户单删'
+           WHEN a.class_wx_relation_status = '4' THEN '内部单删'
+           ELSE '未知' END                                                    AS class_wx_relation_raltion
+     , order_state  --订单状态
+     , delay_status --延期状态
+     , IF(f.xiaoe_member_id IS NOT NULL, 1, 0)                              AS if_change_id
+FROM ods.ods_xiaoe_vip_member a
+         JOIN ods.ods_xiaoe_class b
+              ON a.class_id = b.id
+         LEFT JOIN ods.ods_xiaoe_member c
+                   ON a.xiaoe_member_id = c.id
+         LEFT JOIN ods.ods_xiaoe_special d
+                   ON a.xiaoe_order_resource_id = d.xe_id
+         LEFT JOIN ods.ods_place_sales e
+                   ON a.class_sales_id = e.id
+         LEFT JOIN (
+    --换号学员信息
+    SELECT xiaoe_member_id
+         , relate_member_id
+    FROM ods.ods_crm_vip_change_account_record
+    WHERE qw_sp_status = '2'
+      AND relate_member_id > 0
+      AND reason NOT LIKE '%测试%'
+    GROUP BY xiaoe_member_id
+           , relate_member_id
+) f
+                   ON a.xiaoe_member_id = f.xiaoe_member_id
+WHERE b.title RLIKE '250713|250728' --每个月需调整
+  AND b.title LIKE '%道门八段锦%'
+--   AND b.title NOT RLIKE '国际版|精修|同修'
+;
+
+
+
+
+--合并学员信息
+create temporary table student_info AS
+
+select *
+from student_info1
+union all
+select *
+from student_info2
 ;
 
 --计算聚合数据
@@ -83,8 +142,10 @@ GROUP BY title
 ;
 
 
+
+
 --插入表
-INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-07')
+INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-08')
 SELECT
      goods_name
     ,sales_name
@@ -94,3 +155,5 @@ SELECT
     ,delay_cnt
     ,vaild_cnt
 from   erzhuan_result
+
+
