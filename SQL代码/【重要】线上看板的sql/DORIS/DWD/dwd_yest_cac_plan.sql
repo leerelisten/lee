@@ -1,15 +1,17 @@
 
 CREATE TABLE if not exists dwd.dwd_yest_cac_plan
 (
-    d_date            string COMMENT '日期',
-    cost_id           string COMMENT '账户ID',
-    ad_id             string COMMENT '计划ID',
-    cost_real         DECIMAL(10, 2) COMMENT '实际消耗(元)',
-    user_num          INT COMMENT '例子数(个)',
-    cac               DECIMAL(10, 2) COMMENT 'cac',
-    cac_weighted       DECIMAL(10, 2) COMMENT 'cac_加权',
-    ad_department      INT COMMENT '账号_投放部门ID',
-    cat                string        COMMENT '账号_品类'
+    d_date              string           COMMENT '日期',
+    cost_id             string           COMMENT '账户ID',
+    ad_id               string           COMMENT '计划ID',
+    cost_real           DECIMAL(10, 2)   COMMENT '实际消耗(元)',
+    user_num            INT              COMMENT '例子数(个)',
+    cac                 DECIMAL(10, 2)   COMMENT 'cac',
+    cac_weighted        DECIMAL(10, 2)   COMMENT 'cac_加权',
+    ad_department       INT              COMMENT '账号_投放部门ID',
+    cat                 string           COMMENT '账号_品类',
+    cac_price_weighted  string           COMMENT 'cac_账户链路价格加权',
+    price               STRING           COMMENT '账户链路价格'
 ) COMMENT '日计划CAC'
 partitioned by (
     dt string comment '日期分区'
@@ -54,7 +56,7 @@ group by cost_id, ad_id,d_date
 
 DROP TABLE IF EXISTS temp.day_parse_rate;
 CREATE  TABLE IF NOT EXISTS temp.day_parse_rate AS
-SELECT d_date
+SELECT  d_date
       , sum(parse_nums) / sum(total_num) AS parse_rate
 FROM (
      SELECT d_date
@@ -74,6 +76,45 @@ GROUP BY d_date
 ;
 
 
+
+DROP TABLE IF EXISTS user_info_v1;
+CREATE TEMPORARY TABLE user_info_v1 AS
+SELECT a.d_date
+     , a.cost_id
+     , a.cost_id2
+     , a.price
+
+     , NVL(cost_zip.price, a.price) AS cost_price
+FROM dws.dws_sale_taiji_app_camping_user_day a
+--
+         LEFT JOIN dim.dim_place_costname_zip cost_zip
+                   ON cost_zip.cost_id = a.cost_id2
+                       AND a.d_date BETWEEN cost_zip.start_date AND cost_zip.end_date
+WHERE a.dt = '${datebuf}'
+  AND a.member_status = 1
+  AND a.trade_state IN ('SUCCESS', 'PREPARE')
+  AND sales_id > 0;
+
+
+
+DROP TABLE day_price_parse_rate;
+CREATE TEMPORARY TABLE
+    day_price_parse_rate AS
+SELECT d_date,
+       cost_price,
+       total_num,
+       parse_nums,
+       parse_nums / total_num AS parse_rate
+FROM (SELECT d_date
+           , cost_price
+           , COUNT(*)                              total_num
+           , SUM(`if`(cost_id2 ='99999', 0, 1)) AS parse_nums -- 前置已处理为 99999
+      FROM user_info_v1
+      -- and to_date(created_at) >= '2024-07-01'
+      GROUP BY d_date
+           ,cost_price) T;
+
+
 drop table cost_api;
 create temporary table cost_api AS
 select
@@ -83,19 +124,20 @@ select
      , sum(cost_real)       AS cost_real
      , sum(cost)            AS cost
      , MAX(ad_department)   AS ad_department   -- 投放部门
+     , MAX(price)           AS price           -- 账号链路价格
 FROM (SELECT d_date                                  -- 投放日期
            , row_cost_id                             -- 原始账户id
            , ad_id                                   -- 计划id
            , MAX(cost)            AS cost            -- 账面消耗
            , MAX(cost_real)       AS cost_real       -- 实际消耗
            , MAX(ad_department)   AS ad_department   -- 投放部门
+           , MAX(price)           AS price           -- 账号链路价格
       FROM da.da_course_daily_cost_by_adid
       WHERE dt = '${datebuf}'                  -- 20240821改为单pt记录所有数据
        -- AND d_date >= '2025-07-01' -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
          AND d_date = '${datebuf}'
         AND cost_id RLIKE '太极APP'        --  注销存在没有强转的账号
       GROUP BY d_date
-             , cost_id
              , row_cost_id
              , ad_id) T
 GROUP by   d_date
@@ -134,6 +176,7 @@ select a.d_date
      , NVL(b.cnt,0)                               AS user_num
      , nvl(a.cost_real / b.cnt, 0)                AS cac
      , nvl(a.cost_real / b.cnt, 0) * c.parse_rate AS cac_weighted
+     , nvl(a.cost_real / b.cnt, 0) * d.parse_rate AS cac_price_weighted
 FROM cost_api a
          left join user_cnt b
                    on a.ad_id = b.ad_id
@@ -141,6 +184,9 @@ FROM cost_api a
                        and a.d_date = b.d_date
          left join temp.day_parse_rate c
                    on c.d_date = a.d_date
+         left join day_price_parse_rate d
+                   on d.d_date = a.d_date
+                   and  d.cost_price = a.price
 ;
 
 
@@ -155,6 +201,8 @@ SELECT   t1.d_date
        , t1.cac_weighted
        , t2.ad_department AS ad_department
        , t2.d_cat as cat
+       , t1.cac_price_weighted
+       , t2.price as price
        , t1.dt
 FROM (
 select
@@ -165,6 +213,7 @@ select
     , user_num
     , cac
     , cac         AS cac_weighted
+    , cac         AS cac_price_weighted
     , ad_department
     , d_date      AS dt
 from flag_data
@@ -176,6 +225,7 @@ select   d_date
        , user_num
        , cac
        , cac_weighted
+       , cac_price_weighted
        , ad_department
        , d_date AS dt
 FROM result_base ) t1
@@ -201,4 +251,3 @@ FROM result_base ) t1
                WHERE rn = 1) t2
                ON split(t1.cost_id,'&')[0] = concat('id_',t2.cost_id)
 ;
-
