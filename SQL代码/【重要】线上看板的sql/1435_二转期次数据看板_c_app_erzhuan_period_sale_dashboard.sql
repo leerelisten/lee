@@ -7,7 +7,6 @@
 SET mapred.job.name = "app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
 
-
 CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
 (
     d_date              date COMMENT '数据刷新日期',
@@ -57,6 +56,26 @@ FROM ods.ods_xiaoe_class a
 -- 筛选21天、28天筑基营
 WHERE c.id IN (12, 18);
 
+
+-- 补充department维表，防止有些部门某些期次没有有效学员数
+DROP TABLE IF EXISTS tmp_department;
+CREATE TEMPORARY TABLE tmp_department AS
+SELECT c.department AS department_id
+     , dep.name     AS department_name
+FROM dwd.dwd_xiaoe_vip_member xvm
+         INNER JOIN
+     class_id b
+     ON xvm.class_id = b.class_id
+         LEFT JOIN
+     dwd.dwd_place_sales c
+     ON xvm.class_sales_id = c.id
+         LEFT JOIN
+     ods.ods_crm_department_group dep
+     ON dep.id = c.department AND dep.deleted_at = 0
+WHERE c.department IN (1039,
+                       1040
+    )
+GROUP BY c.department, dep.name;
 
 -- 续费数据统计-学员数
 DROP TABLE IF EXISTS vip;
@@ -244,11 +263,12 @@ DROP TABLE IF EXISTS buy_user;
 CREATE TEMPORARY TABLE buy_user AS
 SELECT b.goods_name
      , b.special_id
-     , b.goods_type
+     , b.goods_type -- 成单期次
      , c.name                       AS department_name
      , SPLIT(ps.clean_name, '_')[0] AS sales_name
      , b.class_id
      , b.class_sales_id
+     , e.type
      , COUNT(d.id)                  AS pay_user_num
      , SUM(pd.order_coefficient)    AS pay_num
 FROM (SELECT b.class_id, b.special_id, a.class_sales_id, b.sale_end_date, b.goods_name, b.goods_type
@@ -279,7 +299,9 @@ FROM (SELECT b.class_id, b.special_id, a.class_sales_id, b.sale_end_date, b.good
      ods.ods_crm_product_types pd
      ON e.type = pd.id
 WHERE DATE(d.pay_time) <= b.sale_end_date
-GROUP BY b.goods_name, b.special_id, b.goods_type, c.name, SPLIT(ps.clean_name, '_')[0], b.class_id, b.class_sales_id;
+GROUP BY b.goods_name, b.special_id, b.goods_type, c.name, SPLIT(ps.clean_name, '_')[0], b.class_id, b.class_sales_id
+       , e.type;
+
 
 
 -- 延期, 延期申请人和班主任不是一人，只能对应到部门上
@@ -412,6 +434,7 @@ FROM (SELECT vip.class_sales_id
 GROUP BY special_id, goods_type, class_sales_id;
 
 
+select * From result;
 DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
 SELECT a.goods_name                                   -- 期次
@@ -442,6 +465,8 @@ FROM repay_statistics rs
      ON a.class_sales_id = rnm.class_sales_id
          AND a.special_id = rnm.special_id
          AND a.goods_type = rnm.goods_type;
+
+
 
 INSERT OVERWRITE TABLE app.app_erzhuan_period_sale_dashboard PARTITION (dt = '${datebuf}')
 SELECT '${datebuf}'
@@ -483,8 +508,8 @@ FROM (SELECT aa.cat
       FROM (SELECT a.cat
                  , a.goods_start_date
                  , a.sale_end_date
-                 , b.department_id
-                 , b.department_name
+                 , dpt.department_id
+                 , dpt.department_name
                  , SUM(IF(a.goods_type = 12, b.efficient_num, 0))  AS 1980_efficient_num
                  , SUM(IF(a.goods_type = 18, b.efficient_num, 0))  AS 999_efficient_num
                  , SUM(IF(a.goods_type = 12, b.change_acc_num, 0)) AS 1980_change_acc_num
@@ -498,6 +523,8 @@ FROM (SELECT aa.cat
                  , SUM(IF(a.goods_type = 12, rns.restart_num, 0))  AS 1980_restart_num
                  , SUM(IF(a.goods_type = 18, rns.restart_num, 0))  AS 999_restart_num
             FROM class_id a
+                     LEFT JOIN tmp_department dpt
+                               ON 1 = 1
                      LEFT JOIN
                  (SELECT special_id
                        , department_id
@@ -510,23 +537,24 @@ FROM (SELECT aa.cat
                   FROM result
                   GROUP BY special_id, department_id, department_name) b
                  ON a.special_id = b.special_id
+                     AND b.department_id = dpt.department_id
                      LEFT JOIN
                  (SELECT special_id, department_id, SUM(delay_num) AS delay_num
                   FROM delay_nums
                   GROUP BY special_id, department_id) dns
-                 ON b.special_id = dns.special_id
-                     AND b.department_id = dns.department_id
+                 ON a.special_id = dns.special_id
+                     AND dpt.department_id = dns.department_id
                      LEFT JOIN
                  (SELECT special_id, department_id, SUM(restart_num) AS restart_num
                   FROM restart_nums
                   GROUP BY special_id, department_id) rns
-                 ON b.special_id = rns.special_id
-                     AND b.department_id = rns.department_id
+                 ON a.special_id = rns.special_id
+                     AND dpt.department_id = rns.department_id
             GROUP BY a.cat
                    , a.goods_start_date
                    , a.sale_end_date
-                   , b.department_id
-                   , b.department_name) aa
+                   , dpt.department_id
+                   , dpt.department_name) aa
                LEFT JOIN
            (SELECT cat
                  , goods_start_date
