@@ -59,7 +59,7 @@ SELECT
                     CAST(get_json_object(contents, '$.pid') AS STRING)
                         )
         END  AS promotionid
-     ,get_json_object(contents, '$.material_id') AS material_id
+     ,`if`(platform like '%baidu%',get_json_object(contents, '$.aid'),get_json_object(contents, '$.material_id')) AS material_id
      ,created_at
      ,dt
 FROM ods.ods_ocpc_taiji_feedback
