@@ -487,3 +487,20 @@ SELECT NVL(final_data.platform, latest_data.platform)                 AS platfor
 FROM latest_data
          FULL JOIN temp.taiji_app_active_click_final_day final_data
                    ON latest_data.oaid_md5 = final_data.oaid_md5;
+
+-- 删除所有临时表
+DROP TABLE IF EXISTS temp.base_data_taiji_app;
+DROP TABLE IF EXISTS temp.taiji_app_toutiao_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_kuaishou_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_huawei_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_baidu_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_vivo_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_oppo_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_tencent_active_parse;
+DROP TABLE IF EXISTS temp.taiji_app_device_click;
+DROP TABLE IF EXISTS temp.taiji_app_active_click_relation;
+DROP TABLE IF EXISTS temp.taiji_app_active_click_recent;
+DROP TABLE IF EXISTS temp.taiji_app_active_click_relation_result;
+DROP TABLE IF EXISTS temp.taiji_app_active_click_recent_result;
+DROP TABLE IF EXISTS temp.taiji_app_active_click_final_result;
+DROP TABLE IF EXISTS temp.taiji_app_active_click_final_day;
