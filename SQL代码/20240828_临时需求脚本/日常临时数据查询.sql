@@ -1196,3 +1196,367 @@ from (select a.member_id
                AND a.special_id = h.owner_class) aa
 
 group by goods_name, sales_name
+;
+
+
+--添加昵称
+
+select goods_name
+     , sales_name
+
+     , count(case when department rlike 'AI' then member_id else null end)                         as ai_all_num
+     , count(case when process_type = 1 then member_id else null end)                              as ai_zong_liuycheng_num
+     , sum(pay_num_final)                                                                          as pay_num
+     -- , sum(if(department rlike 'AI',pay_num_final,0) )      as ai_pay_num                                                                    as pay_num
+     , sum(case when process_type = 1 and is_sales_assign_order = 1 then pay_num_final else 0 end) as pai_dan_pay_num
+     , sum(case when is_sales_assign_order = 1 then pay_num_final else 0 end)                      as pai_dan_pay_num2
+    , sum(if(department rlike 'AI',pay_num_final,0) )      as ai_pay_num
+from (select a.member_id
+           , a.cat
+           , a.ad_department
+           , a.platform_name
+           , a.department
+           , a.user_group
+           , a.h5_id
+           , a.cost_id2
+           , a.ad_id
+           , a.pos
+           , a.price
+           , a.mobile
+           , a.link_type_v2
+           , a.unionid
+           , a.created_at
+           , a.wx_add_time
+           , a.wx_rel_status
+           , a.special_id
+           , a.goods_name
+           , a.xe_id
+           , a.trade_state
+           , a.member_status
+           , a.sales_id
+           , a.sales_name
+           , a.sales_sop_type
+           , a.pay_num
+           , a.pay_sum
+           , a.is_abroad
+           , a.process_type
+           , a.is_sales_assign_order
+           , nvl(h.pay_num_allrefund, 0)                       as pay_num_allrefund
+           , (nvl(a.pay_num, 0) - nvl(h.pay_num_allrefund, 0)) as pay_num_final
+           , d.contact_ex_nickname
+      from (select *
+            from wuhan_hive.dws.dws_sale_camping_user_day
+            where dt = '2025-08-04'
+              and substr(goods_name, 2, 6) between '250625' and '250723'
+              and trade_state IN ('SUCCESS', 'PREPARE')
+              AND sales_id > 0
+              and member_status = 1
+              and goods_name rlike '道门八段锦'
+           ) a
+               left join
+           (SELECT * FROM wuhan_hive.dws.dws_sale_buy_course_day_norefund WHERE dt = '2025-08-04') h
+           ON a.xe_id = h.user_id
+               AND a.special_id = h.owner_class
+               left join (select *
+                          from wuhan_hive.ods.ods_xiaoe_member) d
+                         on a.member_id = d.id) aa
+group by goods_name
+       , sales_name
+;
+
+
+
+-- 例子明细取数
+select *
+from (select member_id
+           , cat
+           , ad_department
+           , platform_name
+           , department
+           , user_group
+           , h5_id
+           , h5_owner_name
+           , pos
+           , price
+           , link_type_v2
+           , cost_id2
+           , created_at
+           , special_id
+           , goods_name
+           , sales_id
+           , member_status
+           , trade_state
+           , pay_num
+           , pay_sum
+           , IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, regexp_replace(price, '元', ''), 0) as pay_price
+           , if(h5_id in (1428, 1597, 1431, 1454), '均分', '非均分')                                        as if_fenpei_falg
+           , if(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, 1, 0)                               as is_pay_user
+           , if(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and member_status = 1, 1,
+                0)                                                                                          as is_vaild_user
+      FROM dws.dws_sale_camping_user_day
+      WHERE dt = '2025-08-07'
+        and substr(created_at, 1, 10) between '2025-07-01' and '2025-07-18'
+        and h5_id in
+            (
+             2461, 1997, 2436, 2440, 2000, 2300, 2001, 2468, 2016, 2179, 2016, 2464, 2001, 1995, 2437, 2019, 2295, 2006,
+             2017, 2014, 2430, 2435, 2441, 1993, 2442, 2294, 2460, 2462, 2463, 2469, 2211, 2013, 2131, 2018, 2018, 2010,
+             2010, 2446, 2446, 2465, 2432, 2433, 2453, 2466, 2168, 2169, 2757, 2726, 2937, 2938, 2569, 2567, 2293, 2454,
+             2212, 2630, 2629, 2621, 2622, 2629, 2909, 2910, 2620, 3026, 3024, 3025,1428, 1597, 1431, 1454
+                )) a
+;
+
+-- 消耗数据
+select d_date
+     , cat
+     , platform
+     , price
+     , mobile
+     , link_type_v1
+     , link_type_v2
+     , pos
+     , ad_department
+     , name
+     , advertiser_name
+     , cost_id
+     , row_cost_id
+     , agent
+     , ad_id
+     , type
+     , cost
+     , cost_real
+from da.da_course_daily_cost_by_adid
+where dt = '2025-08-07'
+  and d_date between '2025-07-01' and '2025-07-18'
+  and row_cost_id in
+      (
+       '1835868017054729', '1833420357436745', '1834437789201610', '1835868016561355', '1837612413988932',
+       '1836595353998552', '1835064562937098', '1835868017617994', '1836595351020548', '1836595353302088',
+       '1835064561391627', '1835868015562890', '1835064560842123', '1834437787159817', '1834003095053641',
+       '1826912751326747', '1828378881232075', '1828918260427785', '1822004339751241', '1828378882266122',
+       '1832801175379079', '1834058461163850', '1834797029486601', '1826912750738633', '1834797030038601',
+       '1828378883398156', '1834797027570699', '1832801177384324', '1834797032019081', '1834797028043849',
+       '1665969342585595776', '1000575820', '617539cf8ab48e3f749e', '1833420355507673', '1834003029343433',
+       '1831893509915658', '1837701497173450', '1831893508992203', '1837701496554954', '1837701498556425',
+       '1834003027879049', '1834003028362250', '1834003029854346', '1838337648980171', '70359630', '70359629',
+       '67205965', '69026971', '70356551', '70356550', '69026969', '69026972', '67700864', '69026970', '67043405',
+       '1834003028857482', '1836595352476679', '1835064562445641', '1837612414815555', '1836595351760899',
+       '1832801178158215', '1832801178837192', '1834797030480907', '1838337647857675', '1838418276279562',
+       '1834797027068425'
+          )
+;
+
+select is_abroad
+     , substr(goods_name, 4, 5)                         as period
+     , grouptype
+     , cost_cat
+     , cost_ad_department
+     , cost_platform_name
+     , cost_pos
+     , cost_id
+     , ad_id
+     , sum(cost)                                        as cost
+     , sum(cost_real)                                   as cost_real
+     , sum(cost_real_weghted)                           as cost_real_weghted
+     , sum(pay_sum_d8)                                  as pay_sum_d8
+     , nvl(sum(pay_sum_d8) / sum(cost_real_weghted), 0) as roi_d8_weighted
+     , nvl(sum(pay_sum_d8) / sum(cost_real), 0)         as roi_d8
+from app.app_course_taiji_app_period_adid
+where dt = '2025-08-07'
+  and grouptype = '1_海内外x期次x品类x投放部门x渠道x版位x价格x新链路x手机号x激活账户x激活计划'
+  and substr(goods_name, 2, 6) between '250721' and '250731'
+--    and h5_cat = '太极'
+  and cost_real > 0
+group by is_abroad, substr(goods_name, 4, 5), grouptype, cost_cat, cost_ad_department, cost_platform_name, cost_pos,
+         cost_id, ad_id
+;
+
+
+-- 例子明细取数
+select *
+from (select member_id
+           , cat
+           , ad_department
+           , platform_name
+           , department
+           , user_group
+           , h5_id
+           , h5_owner_name
+           , pos
+           , price
+           , link_type_v2
+           , cost_id2
+           , created_at
+           , special_id
+           , goods_name
+           , sales_id
+           , member_status
+           , trade_state
+           , pay_num
+           , pay_sum
+           , IF(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, regexp_replace(price, '元', ''), 0) as pay_price
+           , if(h5_id in (1428, 1597, 1431, 1454), '均分', '非均分')                                        as if_fenpei_falg
+           , if(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0, 1, 0)                               as is_pay_user
+           , if(trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 and member_status = 1, 1,
+                0)                                                                                          as is_vaild_user
+      FROM dws.dws_sale_camping_user_day
+      WHERE dt = '2025-08-07'
+        and substr(created_at, 1, 10) between '2025-07-19' and '2025-07-31'
+        and ad_department = '信息流三部'
+        and cat  in ('中国舞','道门八段锦','古典舞')
+        and h5_id in
+            (
+             2630, 2629, 2621, 2622, 2629, 2909, 2910, 2620, 3026, 3024, 3025, 1428, 1597, 1431, 1454
+                )) a
+;
+
+
+
+-- 消耗数据 非太极品类
+select d_date
+     , cat
+     , platform
+     , price
+     , mobile
+     , link_type_v1
+     , link_type_v2
+     , pos
+     , ad_department
+     , name
+     , advertiser_name
+     , cost_id
+     , row_cost_id
+     , agent
+     , ad_id
+     , type
+     , cost
+     , cost_real
+from da.da_course_daily_cost_by_adid
+where dt = '2025-08-07'
+  and d_date between '2025-07-19' and '2025-07-31'
+  and row_cost_id in
+      (
+'1834003028857482'
+,'1836595352476679'
+,'1835064562445641'
+,'1837612414815555'
+,'1836595351760899'
+,'1832801178158215'
+,'1832801178837192'
+,'1834797030480907'
+,'1838337647857675'
+,'1838418276279562'
+,'1834797027068425'
+          )
+;
+
+
+
+
+-- 国内AI派单
+select if(process_type = 1, 'AI', '人工')                                                          as ai_type
+     , goods_name
+     , substr(goods_name, 4, 5)                                                                    as goods_period
+     , sales_name
+     , count(case when process_type = 1 then member_id else null end)                              as ai_zong_liuycheng_num
+     , sum(pay_num_final)                                                                          as pay_num
+     , sum(case when process_type = 1 then pay_num_final else 0 end)                               as pai_dan_pay_num2
+     , sum(case when process_type = 1 and is_sales_assign_order = 1 then pay_num_final else 0 end) as pai_dan_pay_num
+
+from (select a.member_id
+           , a.cat
+           , a.platform_name
+           , a.h5_id
+           , a.unionid
+           , d.contact_ex_nickname
+           , a.created_at
+           , a.special_id
+           , a.goods_name
+           , a.xe_id
+           , a.sales_id
+           , a.sales_name
+           , a.sales_sop_type
+           , a.pay_num
+           , a.pay_sum
+           , a.process_type
+           , a.is_sales_assign_order
+           , h.pay_num_allrefund
+           , (nvl(a.pay_num, 0) - nvl(h.pay_num_allrefund, 0)) as pay_num_final
+
+      from (select *
+            from wuhan_hive.dws.dws_sale_camping_user_day
+            where dt = '2025-08-31'
+              and substr(goods_name, 2, 6) between '250725' and '250824'
+              and trade_state IN ('SUCCESS', 'PREPARE')
+              AND sales_id > 0
+              and member_status = 1
+              and goods_name rlike '道门八段锦·5天训练营$') a
+               left join
+           (SELECT * FROM wuhan_hive.dws.dws_sale_buy_course_day_norefund WHERE dt = '2025-08-31') h
+           ON a.xe_id = h.user_id
+               AND a.special_id = h.owner_class
+               left join (select *
+                          from wuhan_hive.ods.ods_xiaoe_member) d
+                         on a.member_id = d.id) aa
+group by if(process_type = 1, 'AI', '人工')
+       , goods_name
+       , substr(goods_name, 4, 5)
+       , sales_name
+
+;
+
+
+
+
+-- 海外AI派单
+select if(process_type = 1, 'AI', '人工')                                                          as ai_type
+     , goods_name
+     , substr(goods_name, 4, 5)                                                                    as goods_period
+     , sales_name
+     , count(case when process_type = 1 then member_id else null end)                              as ai_zong_liuycheng_num
+     , sum(pay_num_final)                                                                          as pay_num
+     , sum(case when process_type = 1 then pay_num_final else 0 end)                               as pai_dan_pay_num2
+     , sum(case when process_type = 1 and is_sales_assign_order = 1 then pay_num_final else 0 end) as pai_dan_pay_num
+
+from (select a.member_id
+           , a.cat
+           , a.platform_name
+           , a.h5_id
+           , a.unionid
+           , d.contact_ex_nickname
+           , a.created_at
+           , a.special_id
+           , a.goods_name
+           , a.xe_id
+           , a.sales_id
+           , a.sales_name
+           , a.sales_sop_type
+           , a.pay_num
+           , a.pay_sum
+           , a.process_type
+           , a.is_sales_assign_order
+           , h.pay_num_allrefund
+           , (nvl(a.pay_num, 0) - nvl(h.pay_num_allrefund, 0)) as pay_num_final
+
+      from (select *
+            from wuhan_hive.dws.dws_sale_camping_user_day
+            where dt = '2025-08-31'
+              and substr(goods_name, 2, 6) between '250725' and '250824'
+              and trade_state IN ('SUCCESS', 'PREPARE')
+              AND sales_id > 0
+              and member_status = 1
+              and goods_name rlike '道门八段锦·5天精修训练营') a
+               left join
+           (SELECT * FROM wuhan_hive.dws.dws_sale_buy_course_day_norefund WHERE dt = '2025-08-31') h
+           ON a.xe_id = h.user_id
+               AND a.special_id = h.owner_class
+               left join (select *
+                          from wuhan_hive.ods.ods_xiaoe_member) d
+                         on a.member_id = d.id) aa
+group by if(process_type = 1, 'AI', '人工')
+       , goods_name
+       , substr(goods_name, 4, 5)
+       , sales_name
+
+
+;
+

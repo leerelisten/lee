@@ -200,7 +200,7 @@ left join
                ,department
         )h
         on a.sales_name_2 = h.teacher
-where a.gap <> 0
+-- where a.gap <> 0
 ;
 
 --数据插入底表
