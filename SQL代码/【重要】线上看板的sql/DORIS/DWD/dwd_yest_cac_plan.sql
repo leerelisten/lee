@@ -173,10 +173,10 @@ select a.d_date
      , a.ad_department
      , a.ad_id
      , a.cost_real
-     , NVL(b.cnt,0)                               AS user_num
-     , nvl(a.cost_real / b.cnt, 0)                AS cac
-     , nvl(a.cost_real / b.cnt, 0) * c.parse_rate AS cac_weighted
-     , nvl(a.cost_real / b.cnt, 0) * d.parse_rate AS cac_price_weighted
+     , NVL(b.cnt,0)                                      AS user_num
+     , nvl(a.cost_real / b.cnt, 0)                       AS cac
+     , NVL(nvl(a.cost_real / b.cnt, 0) * c.parse_rate,0) AS cac_weighted
+     , NVL(nvl(a.cost_real / b.cnt, 0) * d.parse_rate,0) AS cac_price_weighted
 FROM cost_api a
          left join user_cnt b
                    on a.ad_id = b.ad_id
