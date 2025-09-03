@@ -434,7 +434,7 @@ FROM (SELECT vip.class_sales_id
 GROUP BY special_id, goods_type, class_sales_id;
 
 
-select * From result;
+-- select * From result;
 DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
 SELECT a.goods_name                                   -- 期次
