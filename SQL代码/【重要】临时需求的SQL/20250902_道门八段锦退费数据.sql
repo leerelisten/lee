@@ -44,6 +44,8 @@ SELECT h5_id
 drop table if exists xiaoe_order_Data;
 create temporary table xiaoe_order_Data as
 select a.*
+     , f.refund_reason_1
+     , f.refund_reason_2
      , f.remark
      , d.ad_department
      , d.platform_name
@@ -73,10 +75,12 @@ on a.h5_id = d.h5_id
 left join
   (SELECT *
                   FROM ods.ods_crm_approval_refund_order
-                  WHERE approval_id
-                            IN
-                        (SELECT id
-                         FROM ods.ods_crm_approval_record
-                         WHERE qw_sp_status = '2'))f
+--                   WHERE approval_id
+--                             IN
+--                         (SELECT id
+--                          FROM ods.ods_crm_approval_record
+--                          WHERE qw_sp_status = '2')
+                  )f
 on a.xiao_order_id = f.order_id
 ;
+

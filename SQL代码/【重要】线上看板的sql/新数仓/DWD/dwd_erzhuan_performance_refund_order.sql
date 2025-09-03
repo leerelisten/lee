@@ -87,7 +87,7 @@ SELECT
      , (price-refund_money) as gap
 from  dwd.dwd_edu_service_refund_orders
 where   substr(refund_created_at,1,10) between '2025-07-13'  and '2025-08-31'
-  and  goods_name  rlike '炼气营|养正营|引正归元·养生太极|坐功八段锦' --添加道门八段锦
+  and  goods_name  rlike '炼气营|养正营|引正归元·养生太极|坐功八段锦|32天精选·养生太极营' --添加道门八段锦
   and  goods_name not rlike '测试|会员'
   AND order_status_description <> '交易关闭'
 ;
