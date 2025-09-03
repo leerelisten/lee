@@ -250,4 +250,5 @@ FROM result_base ) t1
                        AND dt = '${datebuf}') tmp
                WHERE rn = 1) t2
                ON split(t1.cost_id,'&')[0] = concat('id_',t2.cost_id)
+order by t1.d_date
 ;
