@@ -1,6 +1,8 @@
+
 DROP TABLE IF EXISTS dwd.dwd_edu_service_refund_orders;
 CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_refund_orders
 (
+    xiao_order_id           STRING COMMENT 'xiao_order_id',
     order_period_name        STRING COMMENT '订单期次名称',
     member_id                STRING COMMENT '会员ID',
     h5_id                    STRING COMMENT 'H5 ID',
@@ -48,7 +50,8 @@ WITH department_cte AS (
                   LEFT JOIN ods.ods_crm_department_group grp ON ps.user_group = grp.id
                   LEFT JOIN ods.ods_crm_wxwork_corps corp ON ps.corpid = corp.corpid)
 SELECT
-    c.goods_name as order_period_name
+     a.id as xiao_order_id
+     ,c.goods_name as order_period_name
      , d.id  as member_id
      , a.h5_id
      , a.user_id
@@ -115,8 +118,8 @@ SELECT
      ,  REGEXP_REPLACE(department_cte.sales_name, '[a-zA-Z0-9]', '') as sales_name_2
 FROM (
          SELECT
-
-             a.user_id
+                a.id
+              ,  a.user_id
               , a.xe_order_id
               , a.out_order_id
               , a.resource_id
@@ -142,7 +145,8 @@ FROM (
               , a.owner_id
          FROM (
                   SELECT
-                      user_id
+                         id
+                       , user_id
                        , xe_id as xe_order_id
                        , out_order_id
                        , resource_id
@@ -190,7 +194,8 @@ FROM (
 ;
 INSERT OVERWRITE TABLE dwd.dwd_edu_service_refund_orders
 SELECT
-    trim(order_period_name) as order_period_name
+     xiao_order_id
+     , trim(order_period_name) as order_period_name
      ,member_id
      ,h5_id
      ,user_id
