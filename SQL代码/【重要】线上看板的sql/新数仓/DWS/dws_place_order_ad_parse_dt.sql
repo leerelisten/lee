@@ -5,41 +5,67 @@
 
 CREATE TABLE IF NOT EXISTS dws.dws_place_order_ad_parse_dt
 (
-    place_order_id bigint COMMENT 'place_order_id',
-    member_id      bigint COMMENT 'member_id',
-    special_id     string COMMENT '期次ID',
-    platform       string COMMENT '平台',
-    report_link    string COMMENT 'report_link',
-    created_at     timestamp COMMENT '创建时间',
-    wx_rel_status  int COMMENT '微信状态',
-    wx_add_time    timestamp COMMENT '加微时间',
-    ad_id          string COMMENT 'AD计划ID',
-    sucai_id       string COMMENT 'AD素材ID',
-    cost_id_fb     string COMMENT 'facebook账户',
-    country_code   string COMMENT '国家编码',
+    place_order_id    bigint COMMENT 'place_order_id',
+    member_id         bigint COMMENT 'member_id',
+    special_id        string COMMENT '期次ID',
+    platform          string COMMENT '平台',
+    report_link       string COMMENT 'report_link',
+    created_at        timestamp COMMENT '创建时间',
+    wx_rel_status     int COMMENT '微信状态',
+    wx_add_time       timestamp COMMENT '加微时间',
+    ad_id             string COMMENT 'AD计划ID',
+    sucai_id          string COMMENT 'AD素材ID',
+    cost_id_fb        string COMMENT 'facebook账户',
+    country_code      string COMMENT '国家编码',
     cost_id_fromclick string COMMENT '账户id从点击表解析'
 
 ) COMMENT '训练营订单AD解析表'
     PARTITIONED BY (dt string);
 
 
-
-DROP TABLE IF EXISTS tencent_click;
-CREATE TEMPORARY TABLE tencent_click AS
+DROP TABLE IF EXISTS row_tencent_click;
+CREATE TEMPORARY TABLE row_tencent_click AS
 SELECT click_id
-     , REGEXP_REPLACE(GET_JSON_OBJECT(report_link_json, '$.element_info'), '[^0-9,]',
-                      '')                                        AS tx_sucai_id
-     , GET_JSON_OBJECT(report_link_json, '$.impression_id')      AS impression_id
-     , GET_JSON_OBJECT(report_link_json, '$.request_id')         AS request_id
-     , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')         AS tx_adid
-     , GET_JSON_OBJECT(report_link_json, '$.account_id')         AS tx_costid
-     , GET_JSON_OBJECT(report_link_json, '$.advertiser_id')      AS adq_costid
+     , GET_JSON_OBJECT(report_link_json, '$.element_info')  AS tx_sucai_json
+     , GET_JSON_OBJECT(report_link_json, '$.impression_id') AS impression_id
+     , GET_JSON_OBJECT(report_link_json, '$.request_id')    AS request_id
+     , GET_JSON_OBJECT(report_link_json, '$.adgroup_id')    AS tx_adid
+     , GET_JSON_OBJECT(report_link_json, '$.account_id')    AS tx_costid
+     , GET_JSON_OBJECT(report_link_json, '$.advertiser_id') AS adq_costid
      , dt
 FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
 WHERE dt BETWEEN DATE_SUB('${datebuf}', 30) AND '${datebuf}'
   AND click_id IS NOT NULL
   AND GET_JSON_OBJECT(report_link_json, '$.adgroup_id') IS NOT NULL
   AND platform = 'tencent';
+
+-- 添加处理，腾讯只取视频素材ID
+DROP TABLE IF EXISTS tencent_click;
+CREATE TEMPORARY TABLE tencent_click AS
+WITH exploded AS
+         (SELECT click_id
+               , impression_id
+               , request_id
+               , tx_adid
+               , tx_costid
+               , adq_costid
+               , e.item AS obj
+               , dt
+          FROM row_tencent_click
+                   LATERAL VIEW EXPLODE(SPLIT(
+                      REGEXP_REPLACE(REGEXP_REPLACE(tx_sucai_json, '^\\[|\\]$', ''), '\\},\\{', '}~{'), '~')) e AS item)
+SELECT click_id
+     , id AS tx_sucai_id
+     , impression_id
+     , request_id
+     , tx_adid
+     , tx_costid
+     , adq_costid
+     , dt
+FROM exploded
+         LATERAL VIEW JSON_TUPLE(obj, 'id', 'type') jt AS id, type
+WHERE LOWER(type) = 'video';
+
 
 
 -- 抖音、百度、腾讯解析
@@ -55,7 +81,7 @@ SELECT usr.place_order_id
      , usr.wx_add_time
      , CASE
            WHEN usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-               THEN COALESCE(tx2.tx_adid, tx1.tx_adid, tx3.tx_adid,tx4.tx_adid)
+               THEN COALESCE(tx2.tx_adid, tx1.tx_adid, tx3.tx_adid, tx4.tx_adid)
            WHEN usr.platform = 'douyin'
                THEN dy.adid
            WHEN usr.platform = 'baidu'
@@ -66,20 +92,21 @@ SELECT usr.place_order_id
      , bd.baidu_sucai_id
      , dy.dy_sucai_id
      , usr.dt
-     , COALESCE(tx2.tx_costid, tx1.tx_costid, tx3.tx_costid,tx4.adq_costid,dy.costid,bd.baidu_cost_id) cost_id_fromclick
+     , COALESCE(tx2.tx_costid, tx1.tx_costid, tx3.tx_costid, tx4.adq_costid, dy.costid,
+                bd.baidu_cost_id)                                  cost_id_fromclick
 FROM (SELECT *
            , SPLIT(SPLIT(report_link, 'bd_vid=')[1], '&')[0]           AS bd_vid
            , REGEXP_EXTRACT(report_link, 'qz_gdt=([a-zA-Z0-9]+)', 1)   AS qz_gdt
            , REGEXP_EXTRACT(report_link, 'clickid=([a-zA-Z0-9.]+)', 1) AS clickid
-           , get_json_object(report_link, '$.adq_order_id')            AS adq_clickid
+           , GET_JSON_OBJECT(report_link, '$.adq_order_id')            AS adq_clickid
            , REGEXP_EXTRACT(report_link, 'gdt_vid=([a-zA-Z0-9]+)', 1)  AS gdt_vid
       FROM dwd.dwd_place_order_ad_parse_dt
       WHERE dt BETWEEN DATE_SUB('${datebuf}', 10) AND '${datebuf}') usr
 -- 百度
          LEFT JOIN
      (SELECT click_id
-           , GET_JSON_OBJECT(report_link_json, '$.pid') adid
-           , GET_JSON_OBJECT(report_link_json, '$.aid') baidu_sucai_id
+           , GET_JSON_OBJECT(report_link_json, '$.pid')    adid
+           , GET_JSON_OBJECT(report_link_json, '$.aid')    baidu_sucai_id
            , GET_JSON_OBJECT(report_link_json, '$.userid') baidu_cost_id
            , dt
       FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
@@ -105,17 +132,17 @@ FROM (SELECT *
      ON usr.gdt_vid = tx3.request_id
          AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
          AND tx3.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
-    LEFT JOIN tencent_click tx4
-     ON usr.adq_clickid = tx4.click_id
-         AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
-         AND tx4.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
+         LEFT JOIN tencent_click tx4
+                   ON usr.adq_clickid = tx4.click_id
+                       AND usr.platform IN ('wx', 'wxmini', 'wxpcad', 'wxyoulianghui', 'wxyoulianhui')
+                       AND tx4.dt BETWEEN DATE_SUB(usr.dt, 15) AND DATE_ADD(usr.dt, 15)
 -- 抖音
          LEFT JOIN
      (SELECT click_id
            , GET_JSON_OBJECT(report_link_json, '$.promotion_id')      adid
            , GET_JSON_OBJECT(report_link_json, '$.creative_id')       creative_id
            , GET_JSON_OBJECT(report_link_json, '$.video_material_id') dy_sucai_id
-           , GET_JSON_OBJECT(report_link_json, '$.adv_id') costid
+           , GET_JSON_OBJECT(report_link_json, '$.adv_id')            costid
            , dt
       FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
       WHERE click_id IS NOT NULL
@@ -328,7 +355,8 @@ FROM (SELECT t1.place_order_id
                      THEN REGEXP_EXTRACT(t1.report_link, '&zh_id=(\\d+)', 1)
         END                                                                                               cost_id_fb
            , REGEXP_EXTRACT(t1.report_link, '&loc_physical_ms=(\\d+)', 1)                                 loc_physical_ms
-           , COALESCE(t1.cost_id_fromclick,t4.costid,regexp_extract(t1.report_link, 'baidu_costid=([0-9]+)', 1)) cost_id_fromclick
+           , COALESCE(t1.cost_id_fromclick, t4.costid,
+                      REGEXP_EXTRACT(t1.report_link, 'baidu_costid=([0-9]+)', 1))                         cost_id_fromclick
            -- 20250312 汤文奇 解析facebook账户 如果计划解析不出来，直接从取zh_id
            , ROW_NUMBER() OVER (PARTITION BY t1.place_order_id,t1.wx_add_time ORDER BY t3.created_at ASC) rn -- 20240912 汤文奇 防止report表有重复数据去重
       FROM usr_dbt_parse t1
@@ -345,7 +373,7 @@ FROM (SELECT t1.place_order_id
                  , GET_JSON_OBJECT(report_link_json, '$.promotion_id')      adid
                  , GET_JSON_OBJECT(report_link_json, '$.creative_id')       creative_id
                  , GET_JSON_OBJECT(report_link_json, '$.video_material_id') dy_sucai_id
-                 , GET_JSON_OBJECT(report_link_json, '$.adv_id') costid
+                 , GET_JSON_OBJECT(report_link_json, '$.adv_id')            costid
                  , dt
             FROM ods.ods_marketing_ad_click_dt --一个click_id仅对应一条记录，防止存在脏数据取最新记录
             WHERE click_id IS NOT NULL
