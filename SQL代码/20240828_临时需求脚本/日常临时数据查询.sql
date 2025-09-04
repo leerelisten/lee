@@ -1560,3 +1560,60 @@ group by if(process_type = 1, 'AI', '人工')
 
 ;
 
+
+
+---太极派单
+
+select if(process_type = 1, 'AI', '人工')                                                          as ai_type
+     , goods_name
+     , substr(goods_name, 4, 5)                                                                    as goods_period
+     , sales_name
+     , count(case when process_type = 1 then member_id else null end)                              as ai_zong_liuycheng_num
+     , count(case when process_type = 1 and is_sales_assign_order = 1 then member_id else null end) as paidan_num
+
+     , sum(case when process_type = 1 then pay_num else 0 end)                               as pai_dan_pay_num2
+     , sum(case when process_type = 1 and is_sales_assign_order = 1 then pay_num else 0 end) as pai_dan_pay_num
+     , sum(case when process_type = 1 and is_sales_assign_order = 1 then pay_num_allrefund else 0 end) as pay_num_allrefund
+
+from (select a.member_id
+           , a.cat
+           , a.platform_name
+           , a.h5_id
+           , a.unionid
+           , d.contact_ex_nickname
+           , a.created_at
+           , a.special_id
+           , a.goods_name
+           , a.xe_id
+           , a.sales_id
+           , a.sales_name
+           , a.sales_sop_type
+           , a.first_pay_time
+           , a.pay_num
+           , a.pay_sum
+           , a.process_type
+           , a.is_sales_assign_order
+           , h.pay_num_allrefund
+      from (select *
+              ,DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(CONCAT('20', SUBSTR(goods_name, 2, 6)), '%Y%m%d')), '%Y-%m-%d') as period_date
+            from wuhan_hive.dws.dws_sale_camping_user_day
+            where dt = '2025-09-01'
+              and substr(goods_name, 2, 6) between '250818' and '250824'
+              and trade_state IN ('SUCCESS', 'PREPARE')
+              AND sales_id > 0
+              and member_status = 1
+              and goods_name rlike '太极养生功•5天训练营|太极养生功•5天专属训练营') a
+               left join
+           (SELECT * FROM wuhan_hive.dws.dws_sale_buy_course_day_norefund WHERE dt = '2025-08-31') h
+           ON a.xe_id = h.user_id
+               AND a.special_id = h.owner_class
+               left join (select *
+                          from wuhan_hive.ods.ods_xiaoe_member) d
+                         on a.member_id = d.id) aa
+group by if(process_type = 1, 'AI', '人工')
+       , goods_name
+       , substr(goods_name, 4, 5)
+       , sales_name
+
+
+;
