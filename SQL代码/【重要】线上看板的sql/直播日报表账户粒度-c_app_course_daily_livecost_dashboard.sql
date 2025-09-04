@@ -572,8 +572,8 @@ INSERT OVERWRITE TABLE app.c_app_course_daily_livecost_dashboard PARTITION (dt =
 SELECT d_date
      , grouptype
      , cat
-     , NVL(ad_department_cost, 'ALL-汇总') AS ad_department_cost
      , NVL(ad_department_h5, 'ALL-汇总') AS ad_department_h5
+     , NVL(ad_department_cost, 'ALL-汇总') AS ad_department_cost
      , platform_name
      , pos
      , h5_id
@@ -640,8 +640,8 @@ WHERE platform_name = '抖音'
   AND pos <> '千川直播'
 ORDER BY grouptype
        , cat
-       , ad_department_cost
        , ad_department_h5
+       , ad_department_cost
        , platform_name
        , pos
        , h5_id
