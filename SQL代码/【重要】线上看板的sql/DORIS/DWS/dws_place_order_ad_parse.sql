@@ -40,7 +40,7 @@ FROM mysql_tdlive.tdlive.place_order od
 WHERE DATE(od.created_at) = '${datebuf}';
 
 -- 第一步：拉取 MySQL 数据
-drop TABLE IF EXISTS tmp.tmp_raw_click;
+DROP TABLE IF EXISTS tmp.tmp_raw_click;
 CREATE TABLE tmp.tmp_raw_click AS
 SELECT *
 FROM mysql_2016hd.2016hd.marketing_ad_click
@@ -48,6 +48,24 @@ WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
   AND click_id IS NOT NULL;
 
 
+DROP TABLE IF EXISTS tmp.tencent_click;
+CREATE TABLE tmp.tencent_click AS
+SELECT click_id
+     -- 只取视频ID
+     , REGEXP_EXTRACT(REGEXP_REPLACE(
+                              REGEXP_REPLACE(REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'),
+                                                                  '$.element_info'), '\\"',
+                                                     '"'), '^"', ''), '"$', ''), '"id":"(\\d+)","type":"VIDEO"',
+                      1)                                                                                 tx_sucai_id
+     , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.impression_id'), '"',
+               '')                                                                                       impression_id
+     , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.request_id'), '"', '') request_id
+     , REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.adgroup_id'), '"', '') tx_adid
+FROM tmp.tmp_raw_click
+WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
+  AND click_id IS NOT NULL
+  AND JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}'), '$.adgroup_id') IS NOT NULL
+  AND platform = 'tencent';
 
 DROP TABLE IF EXISTS tmp.tencent_click;
 CREATE TABLE tmp.tencent_click AS
@@ -97,13 +115,13 @@ FROM (SELECT *
 -- 百度
          LEFT JOIN
      (SELECT click_id
-           , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.pid'),'"','')  adid
-           , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.aid'),'"','')  baidu_sucai_id
+           , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.pid'), '"', '') adid
+           , REGEXP_REPLACE(JSON_EXTRACT(report_link_json, '$.aid'), '"', '') baidu_sucai_id
       FROM tmp.tmp_raw_click
       WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
         AND click_id IS NOT NULL
         AND REGEXP_REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
-          , '$.pid') ,'"','') IS NOT NULL
+                               , '$.pid'), '"', '') IS NOT NULL
         AND platform = 'baidu') bd
      ON usr.bd_vid = bd.click_id
          AND usr.platform = 'baidu'
@@ -132,7 +150,7 @@ FROM (SELECT *
       WHERE DATE(created_at) BETWEEN DATE_SUB('${datebuf}', 7) AND '${datebuf}'
         AND click_id IS NOT NULL
         AND REPLACE(JSON_EXTRACT(json_parse_error_to_value(report_link_json, '{}')
-          , '$.promotion_id') ,'"','')IS NOT NULL
+                        , '$.promotion_id'), '"', '') IS NOT NULL
         AND platform = 'douyin') dy
      ON usr.clickid = dy.click_id
          AND usr.platform = 'douyin';
