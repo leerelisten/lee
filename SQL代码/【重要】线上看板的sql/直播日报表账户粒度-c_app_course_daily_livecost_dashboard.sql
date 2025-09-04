@@ -91,14 +91,14 @@ CREATE TEMPORARY TABLE cost_api AS
     (SELECT d_date          --  投放日期
           , cat             --  品类
           , platform--  渠道
-          , price           --  价格
-          , mobile--  收集手机号
-          , link_type_v2    --  链路类型(新),获客助手等
+          , if(cost_id rlike '抖音-千川直播（虚拟）-',cost_id,price) as price      --  价格
+          , if(cost_id rlike '抖音-千川直播（虚拟）-',cost_id,mobile) as mobile--  收集手机号
+          , if(cost_id rlike '抖音-千川直播（虚拟）-',cost_id,link_type_v2) as link_type_v2  --  链路类型(新),获客助手等
           , pos             --  版位
           , cost_id         --  账户id
-          , advertiser_name --  账户名称
-          , agent
-          , ad_id           --  计划id
+          , if(cost_id rlike '抖音-千川直播（虚拟）-',cost_id,advertiser_name) as advertiser_name --  账户名称
+          , if(cost_id rlike '抖音-千川直播（虚拟）-',cost_id,agent) as agent
+          , if(cost_id rlike '抖音-千川直播（虚拟）-',cost_id,ad_id) as ad_id   --  计划id
           , cost            --  账面消耗
           , cost_real       --  实际消耗
           , case when cost_id = '直播一组-千川直播（虚拟）' then '直播一部-千川直播（虚拟）录入'
