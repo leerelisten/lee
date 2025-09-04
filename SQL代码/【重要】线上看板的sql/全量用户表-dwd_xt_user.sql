@@ -316,7 +316,7 @@ select
      , a.ip_province
      , a.ip_city
      , a.ip_os
-     , if((trim(a.cost_id2) = '' or a.cost_id2 is null) and a.created_at >= '2025-07-10 00:00:00' and a.link_type_v2 = '企微活码',trim(b.remark),a.cost_id2 ) as cost_id2
+     , if((trim(a.cost_id2) = '' or a.cost_id2 is null) and a.created_at >= '2025-07-10 00:00:00' and a.link_type_v2 = '企微活码',b.advertiser_id,a.cost_id2 ) as cost_id2
      , a.sucai_id2
      , a.ad_id2
       ,a.group_sales_id

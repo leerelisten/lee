@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS dim.dim_place_h5_zip
 (
     h5_id            bigint,
@@ -20,6 +21,7 @@ CREATE TABLE IF NOT EXISTS dim.dim_place_h5_zip
     email_show       int COMMENT '是否收集email',
     ad_department    string COMMENT '投放部门',
     owner_uid        int COMMENT '归属人',
+    advertiser_id        int COMMENT '账户ID',
     start_date       date COMMENT '开始时间',
     end_date         date COMMENT '结束时间'
 ) COMMENT '历史H5维表'
@@ -110,6 +112,7 @@ SELECT h5_id
      , email_show
      , c.name                                                  AS ad_department
      , owner_uid
+     , advertiser_id
      , IF(last_dt IS NULL, '2000-01-01 ', dt)                  AS start_date
      , IF(next_dt IS NULL, '9999-01-01', DATE_SUB(next_dt, 1)) AS end_date
 FROM (SELECT *
@@ -135,6 +138,7 @@ FROM (SELECT *
                  , email_show
                  , ad_department
                  , owner_uid
+                 ,advertiser_id
                  , MIN(dt) AS dt
             FROM place_h5
             GROUP BY h5_id
@@ -157,6 +161,7 @@ FROM (SELECT *
                    , email_show
                    , ad_department
                    , owner_uid
+                   ,advertiser_id
             UNION ALL
             SELECT h5_id
                  , title
@@ -178,6 +183,7 @@ FROM (SELECT *
                  , email_show
                  , ad_department
                  , owner_uid
+                 , null as advertiser_id
                  , CAST(dt AS string) AS dt
             FROM dim.dim_live1_place_h5_in) a) b
          LEFT JOIN (SELECT id, name FROM ods.ods_crm_department_group WHERE parentid = 700) c
