@@ -1,6 +1,6 @@
-SET mapred.job.name="太极APP期次账号计划素材cac#${datebuf}";
+SET mapred.job.name="太极APP期次账号计划素材#${datebuf}";
 USE app;
-CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid_material
+CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_material
 (
     d_date                  STRING COMMENT '日期',
     is_abroad               STRING COMMENT '海外/国内',
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_period_adid_material
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/app_course_taiji_app_period_adid_material'
+    LOCATION '/dw/app/app_course_taiji_app_period_material'
 ;
 
 SET hive.exec.compress.output=true;
@@ -876,7 +876,7 @@ on a.cost_id = b.cost_id and a.d_date between b.start_date and b.end_date
 ;
 
 -- 关联权限字段 ：太极APP，部门权限控制，使用账户 所属部门做权限控制
-INSERT OVERWRITE TABLE app.app_course_taiji_app_period_adid_material PARTITION (dt ='${datebuf}')
+INSERT OVERWRITE TABLE app.app_course_taiji_app_period_material PARTITION (dt ='${datebuf}')
 SELECT   a.d_date
        , a.is_abroad
        , a.goods_name
