@@ -26,7 +26,7 @@ CREATE TEMPORARY TABLE day_parse_rate AS
 SELECT sum(parse_nums) / sum(total_num) AS parse_rate
 FROM (SELECT d_date
            , COUNT(*)                          AS total_num
-           , SUM(if(cost_id2 = '99999', 0, 1)) AS parse_nums -- 前置已处理为 99999
+           , SUM(if(sucai_id is null, 0, 1)) AS parse_nums -- 前置已处理为 99999
       FROM dws.dws_sale_taiji_app_camping_user_day
       WHERE member_status = 1
         AND dt = date_sub('${datebuf}',1)
