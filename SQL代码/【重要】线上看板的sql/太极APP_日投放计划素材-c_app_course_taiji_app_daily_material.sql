@@ -1,8 +1,9 @@
 
 -- 主表是消耗表 到天、账号、计划，其他都是他的属性，已主表的属性为主，例子段以同样的维度聚合。
-SET mapred.job.name="c_app_course_taiji_app_daily_ad_#${datebuf}";
+SET mapred.job.name="c_app_course_taiji_app_daily_material#${datebuf}";
 USE app;
-CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad_material
+
+CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_material
 (
       d_date               STRING COMMENT '日期'
     , cost_cat             STRING COMMENT '投放端_品类'
@@ -71,7 +72,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad_material
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_course_taiji_app_daily_ad_material';
+    LOCATION '/dw/app/c_app_course_taiji_app_daily_material';
 
 SET hive.exec.compress.output=true;
 SET mapred.output.compress=true;
@@ -470,7 +471,7 @@ GROUP BY d_date
        , r1.h5_id
 ;
 
-INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_ad_material PARTITION (dt)
+INSERT OVERWRITE TABLE app.c_app_course_taiji_app_daily_material PARTITION (dt)
 SELECT d_date
      , cost_cat
      , cost_ad_department
