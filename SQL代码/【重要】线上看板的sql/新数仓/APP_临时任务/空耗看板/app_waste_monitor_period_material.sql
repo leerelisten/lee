@@ -85,7 +85,7 @@ FROM (
               , SUM(cost_real) AS cost_real
               , SUM(user_num)  AS user_num
          FROM dws.dws_sucai_daily_cac_dt
-         WHERE dt = '2025-09-04'
+         WHERE dt = '${datebuf}'
            AND cost_id NOT RLIKE '太极APP|舞蹈APP|视频号直播|千川直播'
            AND d_date >= '2025-06-03'
          GROUP BY d_date
@@ -107,7 +107,7 @@ FROM (
          FROM app.c_app_course_taiji_app_daily_material
          WHERE cost_pos RLIKE  '抖音信息流下载|腾讯信息流下载' -- 暂时只拿投放账户为 抖下、腾讯信息流下载的
            AND cost_platform_name ='太极APP'
-           AND h5_cat = '太极'
+           AND cost_cat = '太极'
            AND d_date >= '2025-06-03'
          GROUP BY d_date, cost_ad_department, cost_id, ad_id, sucai_id
          ) a
@@ -178,7 +178,7 @@ from (select t1.period
                                      , row_number() over (partition by cost_id order by id desc) AS rn
                                 FROM ods.ods_dim_place_costname_dt
                                 WHERE cost_id <> ''
-                                  AND dt = '2025-09-04') tmp
+                                  AND dt = '${datebuf}') tmp
                           WHERE rn = 1) t2
                          ON split(t1.cost_id, '&')[0] = concat('id_', t2.cost_id)
       where t1.is_waste = 1
@@ -186,7 +186,7 @@ from (select t1.period
 where link_type_v2 <> '企微活码'
 ;
 
-insert overwrite table app.app_waste_monitor_period_material partition (dt = '2025-09-04')
+insert overwrite table app.app_waste_monitor_period_material partition (dt = '${datebuf}')
 
 select
  period
