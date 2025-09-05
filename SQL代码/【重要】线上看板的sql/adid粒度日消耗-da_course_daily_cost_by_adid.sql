@@ -48,7 +48,7 @@ WITH base AS
          (SELECT t1.cdate                      AS dt
                , CASE
                      WHEN t1.advertiser_id IN ('直播二组-视频号直播八段锦', '直播二组-千川直播八段锦','直播一组-千川直播（虚拟）八段锦','直播一组-视频号直播八段锦') THEN '道门八段锦'
-                     WHEN t1.advertiser_id IN ('信息流一部-新浪粉丝通','直播一组-千川直播（虚拟）', '海外投放组-TikTok（北美）','直播二组-千川直播','直播二组-视频号直播测试','直播二组-视频号直播') THEN '太极'
+                     WHEN t1.advertiser_id IN ('信息流一部-新浪粉丝通','直播一组-千川直播（虚拟）', '海外投放组-TikTok（北美）','直播二组-千川直播','直播二组-视频号直播测试','直播二组-视频号直播','海外投放二部-脸书（北美）') THEN '太极'
                      WHEN t1.advertiser_id='直播二组-视频号直播（古典舞）' and t1.cdate<='2025-07-24' THEN '古典舞'
                      WHEN t1.advertiser_id='直播二组-视频号直播（古典舞）' and t1.cdate>'2025-07-24' THEN '中国舞'
                      WHEN t1.advertiser_id='直播二组-视频号直播（瑜伽）' THEN '瑜伽'
@@ -60,6 +60,7 @@ WITH base AS
                      WHEN t1.advertiser_id RLIKE '千川直播' THEN '抖音'
                      WHEN t1.advertiser_id RLIKE 'TikTok' THEN 'TikTok'
                      WHEN t1.advertiser_id RLIKE '新浪粉丝通' THEN '新浪'
+                     WHEN t1.advertiser_id RLIKE '脸书' THEN '脸书'
                      ELSE t2.d_platform END    AS platform
                , t2.price                      AS price
                , t2.collect_phone_type         AS mobile
@@ -91,6 +92,7 @@ WITH base AS
                      WHEN t1.advertiser_id = '海外投放组-谷歌（北美）' THEN '谷歌（北美）'
                      WHEN t1.advertiser_id = '海外投放组-脸书（东南亚）' THEN '脸书（东南亚）'
                      WHEN t1.advertiser_id = '海外投放组-脸书（北美）' THEN '脸书（北美）'
+                     WHEN t1.advertiser_id = '海外投放二部-脸书（北美）' THEN '脸书（北美）'
                      WHEN t1.advertiser_id = '海外投放组-TikTok（东南亚）' THEN '海外投放组-TikTok（东南亚）'
                      WHEN t1.advertiser_id = '海外投放组-TikTok（北美）' THEN '海外投放组-TikTok（北美）'
                      WHEN t1.advertiser_id = '信息流一部-新浪粉丝通' THEN '信息流一部-新浪粉丝通'
@@ -105,8 +107,9 @@ WITH base AS
                , CASE
                      WHEN t1.advertiser_id IN ('直播二组-千川直播', '直播二组-视频号直播八段锦', '直播二组-视频号直播', '直播二组-视频号直播测试', '直播二组-千川直播八段锦','直播二组-视频号直播（古典舞）','直播二组-视频号直播（瑜伽）','直播二组-视频号直播（中医变美）') THEN '直播二部'
                      WHEN t1.advertiser_id IN ('直播一组-千川直播（虚拟）', '直播一组-千川直播（虚拟）八段锦','直播一组-视频号直播八段锦') THEN '直播一部'
-                     WHEN t1.advertiser_id IN ('海外投放组-TikTok（北美）') THEN '海外投放部'
+                     WHEN t1.advertiser_id IN ('海外投放组-TikTok（北美）') THEN '海外投放一部'
                      WHEN t1.advertiser_id IN ('信息流一部-新浪粉丝通') THEN '信息流一部'
+                     WHEN t1.advertiser_id IN ('海外投放二部-脸书（北美）') THEN '海外投放二部'
                      ELSE t2.ad_department END                  AS ad_department
                , t2.open_agent                 AS open_agent
                , t2.operation_agent            AS operation_agent
@@ -270,6 +273,7 @@ WITH base AS
                                                            '直播一组-本地推直播',
                                                            '海外投放组-脸书（东南亚）',
                                                            '海外投放组-脸书（北美）',
+                                                           '海外投放二部-脸书（北美）',
                                                            '海外投放组-谷歌（北美）',
                                                            '海外投放组-谷歌（东南亚）',
                                                            '非标-太极APP（腾讯）',

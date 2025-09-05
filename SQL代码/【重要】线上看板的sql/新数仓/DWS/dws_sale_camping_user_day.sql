@@ -387,6 +387,8 @@ SELECT a.place_order_id
                THEN CONCAT(a.cost_id, '&', a.country_code)
            WHEN a.pos = '脸书（北美）' AND TO_DATE(a.created_at) >= '2025-08-21'
                THEN CONCAT(a.cost_id, '&', a.country_code)
+           -- 20250905 海外投放二部开始投脸书北美
+           WHEN a.pos = '脸书（北美）' AND ad_department='海外投放二部' THEN '海外投放二部-脸书（北美）'
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（东南亚）'
            WHEN a.pos = '谷歌（北美）' AND TO_DATE(a.created_at) < '2025-04-19' THEN '海外投放组-谷歌（北美）'
            WHEN a.pos = '谷歌（东南亚）' AND TO_DATE(a.created_at) >= '2025-04-19'
@@ -651,6 +653,8 @@ SELECT a.place_order_id
                           '谷歌（东南亚）下载')
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
+               OR
+                (a.pos = '脸书（北美）' AND a.ad_department='海外投放二部')
                OR
                 (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-19')
                OR
