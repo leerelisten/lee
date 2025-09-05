@@ -35,7 +35,7 @@ FROM (SELECT *
                  , sucai_id
                  , SUM(cost_real) AS cost_real
                  , SUM(user_num)  AS user_num
-            FROM dws.dws_sucai_waste_cost_dt
+            FROM dws.dws_sucai_daily_cac_dt
             WHERE dt = DATE_SUB('${datebuf}', 1)
               AND cost_id NOT RLIKE '太极APP|视频号直播|千川直播'
             GROUP BY d_date, cost_id, ad_id, sucai_id) a
