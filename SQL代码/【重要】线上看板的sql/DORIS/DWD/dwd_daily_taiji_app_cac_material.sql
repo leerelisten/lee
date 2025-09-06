@@ -1,4 +1,5 @@
-CREATE TABLE IF NOT EXISTS dwd.dwd_daily_taiji_app_cac_plan_material
+
+CREATE TABLE IF NOT EXISTS dwd.dwd_daily_taiji_app_cac_material
 (
     d_date             string COMMENT '日期',
     cost_id            string COMMENT '账户ID',
@@ -172,7 +173,7 @@ group by goods_name
 ;
 
 
-INSERT OVERWRITE table dwd.dwd_daily_taiji_app_cac_plan_material partition (dt = '${datebuf}')
+INSERT OVERWRITE table dwd.dwd_daily_taiji_app_cac_material partition (dt = '${datebuf}')
 select
         `current_date`() AS d_date
        , concat('id_',cost_id)       AS cost_id
