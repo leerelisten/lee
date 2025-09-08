@@ -447,7 +447,7 @@ FROM (SELECT d_date
            ,cost_price) T;
 
 DROP TABLE IF EXISTS user_info;
-CREATE TABLE user_info AS
+CREATE TEMPORARY TABLE user_info AS
 SELECT
     a.*,NVL(a.cac_real * b.parse_rate,0) AS cac_real_price_weighted
 FROM user_info_v1 a

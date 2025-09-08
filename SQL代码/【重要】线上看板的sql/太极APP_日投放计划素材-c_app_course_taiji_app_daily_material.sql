@@ -268,7 +268,7 @@ SELECT
      , a.platform               -- 渠道
      , a.pos                    -- 版位
      , a.cost_id                -- 账户id
-     , a.sucai_id                -- 原始账户id
+     , a.sucai_id               -- 原始账户id
      , a.advertiser_name        -- 账户名称
      , a.ad_id                  -- 计划id
      , a.cost                   -- 账面消耗
