@@ -651,7 +651,10 @@ SELECT a.place_order_id
     END                                                                                             AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
-           WHEN (a.pos IN ('本地推直播', '抖加', '小店随心推', '大屏',
+    -- 25.09.09 腾讯ADQ的账户先判断是否在2025-08-30之后 是否使用解析出来的账户
+          WHEN a.cost_id IN ('65759211','65759194','65759178','65759160','65759143') AND TO_DATE(a.created_at) >= '2025-08-30'
+                THEN TO_DATE(a.created_at)
+           WHEN (a.pos IN ('腾讯视频号直播付费流','本地推直播', '抖加', '小店随心推', '大屏',
                           '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚', '脸书（东南亚）下载',
                           '谷歌（东南亚）下载'))
                OR
@@ -662,15 +665,11 @@ SELECT a.place_order_id
                 (a.pos IN ('谷歌（东南亚）', '谷歌（北美）') AND TO_DATE(a.created_at) < '2025-04-19')
                OR
                 (a.pos IN ('抖音信息流下载', '腾讯信息流下载') AND TO_DATE(a.created_at) < '2025-03-30')
-               OR (a.pos = '腾讯视频号直播付费流' AND a.cat = '道门八段锦')
                OR
                 (a.pos IN ('TikTok（东南亚）', 'TikTok（北美）') AND TO_DATE(a.created_at) < '2025-06-12')
                OR
                 (a.pos IN ('千川直播', '千川直播（虚拟）') AND TO_DATE(a.created_at) < '2025-07-14')
-               OR
-                (a.pos IN ('腾讯视频号直播付费流')   AND a.cost_id IN ('65759211','65759194','65759178','65759160','65759143') AND TO_DATE(a.created_at) < '2025-08-30') --
-                OR
-                (a.pos IN ('腾讯视频号直播付费流')   AND a.cost_id NOT IN ('65759211','65759194','65759178','65759160','65759143')) -- 其他账号 依旧强转成 期次日期
+
                THEN a.goods_date
            ELSE TO_DATE(a.created_at) END                                                           AS d_date
      , IF(a.is_abroad = 1, '海外', '国内')                                                          AS is_abroad      --20250122添加国内外标签
