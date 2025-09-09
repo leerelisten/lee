@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS app.app_course_taiji_app_waste_monitor_adid_dashboard
     waste_ad_id_cnt          INT           null COMMENT '空耗计划数(个)',
     waste_ad_id_rate         FLOAT         null COMMENT '空耗计划数占比(%)'
 )ENGINE = OLAP DUPLICATE KEY(grouptype, date_id,date_month, cat)
-    COMMENT '培训主题数仓-投放数据日报表-重新分区'
+    COMMENT '培训项目-太极APP投放计划空耗监控看板'
 DISTRIBUTED BY HASH(date_id) BUCKETS 30
 PROPERTIES (
 "replication_allocation" = "tag.location.default: 3",
