@@ -56,10 +56,13 @@ group by if(process_type = 1, 'AI', '人工')
 
 ------------------------------------------------太极----------------------------------------------
 
---当期成单、退费
+
+
+
+-- 当期成单、退费
 select  goods_name
      , substr(goods_name, 4, 5)                                                                    as goods_period
-     , sales_name
+     , group_sales_account
      , count( member_id) as current_paidan_num
      , sum(current_paidan_pay_order_cnt) as current_paidan_pay_order_cnt  -- 当期派单成单
      , sum(current_paidan_refund_order_cnt) as current_paidan_refund_order_cnt  -- 当期派单退单
@@ -67,6 +70,7 @@ from (select a.member_id
            , a.cat
            , a.platform_name
            , a.h5_id
+           , a.pos
            , a.unionid
            , d.contact_ex_nickname
            , a.created_at
@@ -75,6 +79,10 @@ from (select a.member_id
            , a.xe_id
            , a.sales_id
            , a.sales_name
+           ,a.user_group
+           , a.group_sales_id
+           , regexp_replace(a.group_sales_account, '[a-zA-Z0-9]', '') as group_sales_account -- 集团账号为空的话取接量销售
+           , a.group_sales_user_group
            , a.sales_sop_type
            , a.first_pay_time
            -- , a.pay_num_d8
@@ -85,7 +93,7 @@ from (select a.member_id
            -- , h.pay_num_allrefund
            , nvl(e.order_cnt,0) as current_paidan_pay_order_cnt
            , nvl(f.order_cnt,0) as current_paidan_refund_order_cnt
-      from (select *
+      from (select *, if(group_sales_id = 0 and user_group rlike '兼职' ,1,0) as is_tichu  -- 是否需要剔除
             from wuhan_hive.dws.dws_sale_camping_user_day
             where dt = '2025-09-02'
               and substr(goods_name, 2, 6) between '250818' and '250824'
@@ -127,13 +135,12 @@ from (select a.member_id
             and substr(order_period_name, 2, 6) between '250818' and '250824') f
       on a.goods_name = f.order_period_name
       and a.xe_id = f.user_id
+      where a.is_tichu = 0
 
       )a
 
-group by goods_name, goods_name, sales_name
+group by goods_name, goods_name, group_sales_account
 ;
-
-
 
 
 
@@ -144,17 +151,19 @@ group by goods_name, goods_name, sales_name
 
 -- 往期派单成单数
 select
-    sales_name
+    group_sales_account
     ,sum(order_cnt) as period_order_cnt
 from (select a.order_period_name,
-             a.sales_name,
+             -- a.sales_name,
+             regexp_replace(b.group_sales_account, '[a-zA-Z0-9]', '') as group_sales_account ,
              a.user_id,
              a.order_cnt,
              a.goods_jiedian,
              a.pay_time,
              b.process_type,
              b.is_sales_assign_order,
-             b.user_group
+             b.group_sales_user_group,
+             b.is_tichu
       from (
 -- 往期成单数
                select order_period_name
@@ -170,7 +179,7 @@ from (select a.order_period_name,
                inner join
            (
 -- 必须派单
-               select *
+               select *,if(group_sales_id = 0 and user_group rlike '兼职' ,1,0) as is_tichu  -- 是否需要剔除
                from wuhan_hive.dws.dws_sale_camping_user_day
                where dt = '2025-09-02'
                  and substr(goods_name, 2, 6) >= '250701'
@@ -184,7 +193,8 @@ from (select a.order_period_name,
            on a.user_id = b.xe_id
                and a.order_period_name = b.goods_name
       )a
-group by sales_name
+where is_tichu = 0
+group by group_sales_account
 ;
 
 
@@ -192,17 +202,18 @@ group by sales_name
 
 -- 往期派单退费单数
 select
-    sales_name
+    group_sales_account
     ,sum(order_cnt) as period_order_cnt
 from (select a.order_period_name,
-             a.sales_name,
+             regexp_replace(b.group_sales_account, '[a-zA-Z0-9]', '') as group_sales_account ,
              a.user_id,
              a.order_cnt,
              a.goods_jiedian,
              a.refund_created_at,
              b.process_type,
              b.is_sales_assign_order,
-             b.user_group
+             b.group_sales_user_group,
+             b.is_tichu
       from (
 -- 往期退费单数
                select order_period_name
@@ -218,7 +229,7 @@ from (select a.order_period_name,
                inner join
            (
 -- 必须派单
-               select *
+               select *,if(group_sales_id = 0 and user_group rlike '兼职' ,1,0) as is_tichu  -- 是否需要剔除
                from wuhan_hive.dws.dws_sale_camping_user_day
                where dt = '2025-09-02'
                  and substr(goods_name, 2, 6) >= '250701'
@@ -232,7 +243,9 @@ from (select a.order_period_name,
            on a.user_id = b.xe_id
                and a.order_period_name = b.goods_name
       )a
-group by sales_name
+where is_tichu = 0
+group by group_sales_account
 ;
+
 
 
