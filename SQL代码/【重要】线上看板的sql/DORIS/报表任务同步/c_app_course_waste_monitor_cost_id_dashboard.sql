@@ -1,7 +1,7 @@
 
 -- 同步1457 培训项目-投放账户空耗监控看板
 
-CREATE TABLE app.c_app_course_waste_monitor_cost_id_dashboard(
+CREATE TABLE IF NOT EXISTS internal.app.c_app_course_waste_monitor_cost_id_dashboard(
   grouptype int null COMMENT '分组类型',
   date_month DATE NULL COMMENT '月份',   
   date_id varchar(10) COMMENT '日期',   
