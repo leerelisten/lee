@@ -578,7 +578,8 @@ FROM (SELECT aa.cat
                AND aa.department_id = aly_dl.department_id
                AND aa.cat = aly_dl.cat
       -- 筛选有效，避免乱七八糟的数字出现
-      WHERE aa.cat IN ('太极', '道门八段锦')
+      WHERE aa.goods_start_date >= '2024-05-01'
+        AND aa.cat IN ('太极', '道门八段锦')
         AND aa.goods_start_date IS NOT NULL) aaa
          LEFT JOIN
      (SELECT is_abroad
