@@ -571,7 +571,9 @@ FROM (SELECT aa.cat
                AND aa.cat = aly_dl.cat
       -- 筛选有效，避免乱七八糟的数字出现
       WHERE aa.1980_efficient_num > 0
-        AND aa.999_efficient_num > 0) aaa
+        AND aa.999_efficient_num > 0
+        AND aa.goods_start_date IS NOT NULL
+        AND aa.goods_start_date != '') aaa
          LEFT JOIN
      (SELECT is_abroad
            , cat
