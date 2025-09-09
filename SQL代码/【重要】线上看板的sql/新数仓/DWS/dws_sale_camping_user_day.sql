@@ -310,6 +310,9 @@ SELECT a.place_order_id
            WHEN a.pos = '360网盟' AND ad_department = '信息流一部' THEN '信息流一部-360网盟'
            WHEN a.pos = '新浪粉丝通' AND ad_department = '信息流一部' THEN '信息流一部-新浪粉丝通'
            WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
+                    AND (a.cost_id  IN('65759211','65759194','65759178','65759160','65759143') AND TO_DATE(a.created_at)  >='2025-08-30') -- 250909 ADQ账户不强转 直接用账户解析 9月6号开始 全是非智投计划
+               THEN a.cost_id
+           WHEN a.cat = '道门八段锦' AND a.pos = '腾讯视频号直播付费流' AND a.ad_department = '直播二部'
                THEN '直播二组-视频号直播八段锦'
            WHEN a.pos = '腾讯东南亚' THEN '海外投放组-腾讯东南亚'
            WHEN a.cat = '道门八段锦' AND a.pos = '千川直播' THEN '直播二组-千川直播八段锦' --2025-05-06 新增直播二组-千川直播八段锦
@@ -648,9 +651,9 @@ SELECT a.place_order_id
     END                                                                                             AS cac_real
      -- 24.11.26 lyf 合并部分录入消耗 d_date逻辑，250314添加信息流二部手工处理。25.4.30 添加五个渠道版位
      , CASE
-           WHEN a.pos IN ('腾讯视频号直播付费流', '本地推直播', '抖加', '小店随心推', '大屏',
+           WHEN (a.pos IN ('本地推直播', '抖加', '小店随心推', '大屏',
                           '快手信息流下载', '360网盟', '新浪粉丝通', '腾讯东南亚', '脸书（东南亚）下载',
-                          '谷歌（东南亚）下载')
+                          '谷歌（东南亚）下载'))
                OR
                 (a.pos IN ('脸书（东南亚）', '脸书（北美）') AND TO_DATE(a.created_at) < '2025-03-16')
                OR
@@ -664,6 +667,10 @@ SELECT a.place_order_id
                 (a.pos IN ('TikTok（东南亚）', 'TikTok（北美）') AND TO_DATE(a.created_at) < '2025-06-12')
                OR
                 (a.pos IN ('千川直播', '千川直播（虚拟）') AND TO_DATE(a.created_at) < '2025-07-14')
+               OR
+                (a.pos IN ('腾讯视频号直播付费流')   AND a.cost_id IN ('65759211','65759194','65759178','65759160','65759143') AND TO_DATE(a.created_at) < '2025-08-30') --
+                OR
+                (a.pos IN ('腾讯视频号直播付费流')   AND a.cost_id NOT IN ('65759211','65759194','65759178','65759160','65759143')) -- 其他账号 依旧强转成 期次日期
                THEN a.goods_date
            ELSE TO_DATE(a.created_at) END                                                           AS d_date
      , IF(a.is_abroad = 1, '海外', '国内')                                                          AS is_abroad      --20250122添加国内外标签
