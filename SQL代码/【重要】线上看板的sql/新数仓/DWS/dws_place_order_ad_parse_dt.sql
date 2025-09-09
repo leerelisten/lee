@@ -53,18 +53,19 @@ WITH exploded AS
                , dt
           FROM row_tencent_click
                    LATERAL VIEW EXPLODE(SPLIT(
-                      REGEXP_REPLACE(REGEXP_REPLACE(tx_sucai_json, '^\\[|\\]$', ''), '\\},\\{', '}~{'), '~')) e AS item)
-SELECT click_id
+                      REGEXP_REPLACE(REGEXP_REPLACE(COALESCE(tx_sucai_json, '[]'), '^\\[|\\]$', ''), '\\},\\{', '}~{'), '~')) e AS item)
+SELECT DISTINCT click_id
      , id AS tx_sucai_id
      , impression_id
      , request_id
      , tx_adid
      , tx_costid
      , adq_costid
+     , type
      , dt
 FROM exploded
          LATERAL VIEW JSON_TUPLE(obj, 'id', 'type') jt AS id, type
-WHERE LOWER(type) = 'video';
+WHERE LOWER(type) = 'video' OR type IS NULL ;
 
 
 
