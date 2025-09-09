@@ -55,9 +55,10 @@ FROM ods.ods_xiaoe_class a
      ON a.type = c.id
 -- 筛选21天、28天筑基营
 -- 太极
-WHERE c.id IN (12, 18)
-   -- 八段锦
-   OR c.id IN (112, 113);
+WHERE (c.id IN (12, 18)
+    -- 八段锦
+    OR c.id IN (112, 113))
+  AND b.cat IN ('太极', '道门八段锦');
 
 
 -- 补充department维表，防止有些部门某些期次没有有效学员数
@@ -79,6 +80,7 @@ WHERE c.department IN (1039,
                        1040
     )
 GROUP BY c.department, dep.name;
+
 
 -- 续费数据统计-学员数
 DROP TABLE IF EXISTS vip;
@@ -296,7 +298,13 @@ FROM (SELECT b.class_id, b.special_id, a.class_sales_id, b.sale_end_date, b.good
      ods.ods_crm_department_group c
      ON ps.department = c.id
          INNER JOIN
-     (SELECT * FROM ods.ods_xiaoe_class WHERE type IN ('13', '108', '109') AND resource_id != '') e
+     (SELECT *
+      FROM ods.ods_xiaoe_class
+      -- 太极
+      WHERE (type IN ('13', '108', '109')
+          -- 八段锦
+          OR type IN (138, 152))
+        AND resource_id != '') e
      ON d.resource_id = e.resource_id
          LEFT JOIN
      ods.ods_crm_product_types pd
@@ -512,18 +520,18 @@ FROM (SELECT aa.cat
                  , a.sale_end_date
                  , dpt.department_id
                  , dpt.department_name
-                 , SUM(IF(a.goods_type = 12, b.efficient_num, 0))  AS 1980_efficient_num
-                 , SUM(IF(a.goods_type = 18, b.efficient_num, 0))  AS 999_efficient_num
-                 , SUM(IF(a.goods_type = 12, b.change_acc_num, 0)) AS 1980_change_acc_num
-                 , SUM(IF(a.goods_type = 18, b.change_acc_num, 0)) AS 999_change_acc_num
-                 , SUM(IF(a.goods_type = 12, b.refund_num, 0))     AS 1980_refund_num
-                 , SUM(IF(a.goods_type = 18, b.refund_num, 0))     AS 999_refund_num
-                 , SUM(IF(a.goods_type = 12, b.pay_num, 0))        AS 1980_pay_num
-                 , SUM(IF(a.goods_type = 18, b.pay_num, 0))        AS 999_pay_num
-                 , SUM(IF(a.goods_type = 12, dns.delay_num, 0))    AS 1980_delay_num
-                 , SUM(IF(a.goods_type = 18, dns.delay_num, 0))    AS 999_delay_num
-                 , SUM(IF(a.goods_type = 12, rns.restart_num, 0))  AS 1980_restart_num
-                 , SUM(IF(a.goods_type = 18, rns.restart_num, 0))  AS 999_restart_num
+                 , SUM(IF(a.goods_type IN (12, 113), b.efficient_num, 0))  AS 1980_efficient_num
+                 , SUM(IF(a.goods_type IN (18, 112), b.efficient_num, 0))  AS 999_efficient_num
+                 , SUM(IF(a.goods_type IN (12, 113), b.change_acc_num, 0)) AS 1980_change_acc_num
+                 , SUM(IF(a.goods_type IN (18, 112), b.change_acc_num, 0)) AS 999_change_acc_num
+                 , SUM(IF(a.goods_type IN (12, 113), b.refund_num, 0))     AS 1980_refund_num
+                 , SUM(IF(a.goods_type IN (18, 112), b.refund_num, 0))     AS 999_refund_num
+                 , SUM(IF(a.goods_type IN (12, 113), b.pay_num, 0))        AS 1980_pay_num
+                 , SUM(IF(a.goods_type IN (18, 112), b.pay_num, 0))        AS 999_pay_num
+                 , SUM(IF(a.goods_type IN (12, 113), dns.delay_num, 0))    AS 1980_delay_num
+                 , SUM(IF(a.goods_type IN (18, 112), dns.delay_num, 0))    AS 999_delay_num
+                 , SUM(IF(a.goods_type IN (12, 113), rns.restart_num, 0))  AS 1980_restart_num
+                 , SUM(IF(a.goods_type IN (18, 112), rns.restart_num, 0))  AS 999_restart_num
             FROM class_id a
                      LEFT JOIN tmp_department dpt
                                ON 1 = 1
@@ -570,10 +578,9 @@ FROM (SELECT aa.cat
                AND aa.department_id = aly_dl.department_id
                AND aa.cat = aly_dl.cat
       -- 筛选有效，避免乱七八糟的数字出现
-      WHERE aa.1980_efficient_num > 0
-        AND aa.999_efficient_num > 0
-        AND aa.goods_start_date IS NOT NULL
-        AND aa.goods_start_date != '') aaa
+      WHERE aa.goods_start_date >= '2024-05-01'
+        AND aa.cat IN ('太极', '道门八段锦')
+        AND aa.goods_start_date IS NOT NULL) aaa
          LEFT JOIN
      (SELECT is_abroad
            , cat
