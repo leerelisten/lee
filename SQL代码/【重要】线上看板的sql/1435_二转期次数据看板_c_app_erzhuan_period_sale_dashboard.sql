@@ -54,7 +54,10 @@ FROM ods.ods_xiaoe_class a
      ods.ods_crm_product_types c
      ON a.type = c.id
 -- 筛选21天、28天筑基营
-WHERE c.id IN (12, 18);
+-- 太极
+WHERE c.id IN (12, 18)
+   -- 八段锦
+   OR c.id IN (112, 113);
 
 
 -- 补充department维表，防止有些部门某些期次没有有效学员数
@@ -301,7 +304,6 @@ FROM (SELECT b.class_id, b.special_id, a.class_sales_id, b.sale_end_date, b.good
 WHERE DATE(d.pay_time) <= b.sale_end_date
 GROUP BY b.goods_name, b.special_id, b.goods_type, c.name, SPLIT(ps.clean_name, '_')[0], b.class_id, b.class_sales_id
        , e.type;
-
 
 
 -- 延期, 延期申请人和班主任不是一人，只能对应到部门上
@@ -566,7 +568,10 @@ FROM (SELECT aa.cat
                    , department_id) aly_dl
            ON aa.goods_start_date = aly_dl.goods_start_date
                AND aa.department_id = aly_dl.department_id
-               AND aa.cat = aly_dl.cat) aaa
+               AND aa.cat = aly_dl.cat
+      -- 筛选有效，避免乱七八糟的数字出现
+      WHERE aa.1980_efficient_num > 0
+        AND aa.999_efficient_num > 0) aaa
          LEFT JOIN
      (SELECT is_abroad
            , cat
