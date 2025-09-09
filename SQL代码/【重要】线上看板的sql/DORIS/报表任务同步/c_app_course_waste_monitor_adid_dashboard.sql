@@ -58,6 +58,6 @@ SELECT
     ,a.waste_ad_id_rate
     ,a.d_date
 from wuhan_hive.app.c_app_course_waste_monitor_adid_dashboard a
--- where dt = '${datebuf}'
-where dt = '2025-09-08'
+where dt = '${datebuf}'
+-- where dt = '2025-09-08'
 ;
