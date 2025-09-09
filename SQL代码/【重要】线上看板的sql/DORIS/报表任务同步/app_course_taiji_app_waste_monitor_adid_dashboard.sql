@@ -31,9 +31,7 @@ PROPERTIES (
 );
 
 
-select
-    *
-from app.app_course_taiji_app_waste_monitor_adid_dashboard;
+
 
 TRUNCATE TABLE app.app_course_taiji_app_waste_monitor_adid_dashboard;
 
@@ -57,28 +55,14 @@ SELECT SUBSTRING_INDEX(grouptype, '_', 1) AS grouptype
      , waste_ad_id_cnt
      , waste_ad_id_rate
 FROM wuhan_hive.app.c_app_course_taiji_app_waste_monitor_adid_dashboard
-where dt = '2025-09-04'
+where dt = '${datebuf}'
 ;
 
 
-SELECT SUBSTRING_INDEX(grouptype, '_', 1) AS grouptype
-     , date_id
-     , date_month
-     , cat
-     , ad_department
-     , platform_name
-     , pos
-     , agent
-     , cost_id
-     , ad_id
-     , adid_cost_real
-     , adid_cost_real_weighted
-     , adid_waste_cost
-     , adid_waste_cost_weighted
-     , adid_waste_rate
-     , ad_id_cnt
-     , waste_ad_id_cnt
-     , waste_ad_id_rate
-FROM wuhan_hive.app.c_app_course_taiji_app_waste_monitor_adid_dashboard
-where dt = '2025-09-04'
-;
+
+
+
+
+
+
+
