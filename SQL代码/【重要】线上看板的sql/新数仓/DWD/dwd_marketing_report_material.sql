@@ -75,7 +75,6 @@ SELECT id
                    REPLACE(GET_JSON_OBJECT(json_data, '$.ideaInfo.ideaMaterial'), '\"', '"'), '$.video_url')
     END AS video_url
      , rate_to_cny
-     , cdate
 FROM (SELECT id
            , platform
            , cdate
