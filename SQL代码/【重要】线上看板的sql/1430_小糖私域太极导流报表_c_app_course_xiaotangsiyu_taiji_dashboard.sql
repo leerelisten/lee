@@ -164,7 +164,7 @@ WITH user_info AS
                     DATE_ADD(d_date, 7 - CASE WHEN DAYOFWEEK(d_date) = 1 THEN 7 ELSE DAYOFWEEK(d_date) - 1 END)))
                 )
                 )
--- INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_taiji_dashboard PARTITION( dt = '${datebuf}')
+INSERT OVERWRITE TABLE app.c_app_course_xiaotangsiyu_taiji_dashboard PARTITION( dt = '${datebuf}')
 select
       a.d_date1
      ,a.week
