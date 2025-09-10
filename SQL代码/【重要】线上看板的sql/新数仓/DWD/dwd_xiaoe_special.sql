@@ -67,7 +67,10 @@ SELECT a.id
 FROM (SELECT *
       FROM (SELECT id
                  , xe_id                                                   AS special_id
-                 , LTRIM(goods_name)                                       AS goods_name
+                 , regexp_replace(LTRIM(goods_name),
+                                  '\\[(\\d{2})/(\\d{2})/(\\d{2}) (PT)\\]',  -- 匹配[MM/DD/YY PT]格式
+                                  '[$3$1$2$4]'                              -- 替换为[YYMMDD PT]并去掉空格
+                   )                                       AS goods_name
                  , CASE -- 20250910 twq 兼容海外英文期次
                        WHEN goods_name REGEXP '\\[\\d{2}/\\d{2}/\\d{2} PT\\]' -- 匹配格式：[MM/DD/YY PT]（MM、DD为2位数字，YY为2位年份）
                            THEN CONCAT(
