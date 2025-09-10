@@ -55,7 +55,7 @@ SELECT a.id
      , a.page_url
      , a.period_type
      , a.period_value
-     , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营|美东|美西|海外|国际|精修|海内外' OR
+     , IF(a.goods_name RLIKE '5天精修训练营|5天同修训练营|美东|美西|海外|国际|精修|海内外|5-Day Wudang' OR
           c.id IN (106, 107, 116, 119, 123, 125, 126, 127, 132, 134, 135, 136), 1, 0) AS is_abroad
      , a.cat
      , a.sys_version
@@ -68,7 +68,14 @@ FROM (SELECT *
       FROM (SELECT id
                  , xe_id                                                   AS special_id
                  , LTRIM(goods_name)                                       AS goods_name
-                 , REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})')           AS goods_date
+                 , CASE -- 20250910 twq 兼容海外英文期次
+                       WHEN goods_name REGEXP '\\[\\d{2}/\\d{2}/\\d{2} PT\\]' -- 匹配格式：[MM/DD/YY PT]（MM、DD为2位数字，YY为2位年份）
+                           THEN CONCAT(
+                               SPLIT(REGEXP_EXTRACT(goods_name, '\\[(\\d{2}/\\d{2}/\\d{2})', 1), '/')[2], -- 取年份后两位（25）
+                               SPLIT(REGEXP_EXTRACT(goods_name, '\\[(\\d{2}/\\d{2}/\\d{2})', 1), '/')[0], -- 取月份（09）
+                               SPLIT(REGEXP_EXTRACT(goods_name, '\\[(\\d{2}/\\d{2}/\\d{2})', 1), '/')[1] -- 取日期（06）
+                                )
+                       ELSE REGEXP_EXTRACT(goods_name, '(\\d{8}|\\d{6})') END AS goods_date
                  , img_url_compressed
                  , IF(sync_time = 0, NULL, FROM_UNIXTIME(sync_time))       AS sync_time
                  , sale_status
@@ -86,7 +93,7 @@ FROM (SELECT *
                  , IF(period_value = '', NULL, period_value)               AS period_value
                  , CASE
                        WHEN TRIM(goods_name) RLIKE '道门八段锦' THEN '道门八段锦'
-                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|太极复学' THEN '太极'
+                       WHEN TRIM(goods_name) RLIKE '太极|筑基|炼气|炼神|柔骨活血|太极复学|Tai Chi' THEN '太极'
                        WHEN TRIM(goods_name) LIKE '%焕活养生%' THEN '养生'
                        WHEN TRIM(goods_name) RLIKE '正位塑形瑜伽' THEN '正位塑形瑜伽'
                        WHEN TRIM(goods_name) LIKE '%瑜伽%' THEN '瑜伽'
