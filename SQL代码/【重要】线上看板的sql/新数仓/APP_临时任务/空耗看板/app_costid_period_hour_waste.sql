@@ -209,7 +209,7 @@ select
  ,costid_waste_cost
 from (select t1.period
            , t1.cat
-           , t1.ad_department
+           , if(t1.cost_id in ( '65759143','65759160','65759178','65759194','65759211'),'信息流一部',t1.ad_department) as ad_department
            , t1.platform_name
            , t1.pos
            , t1.agent
@@ -217,17 +217,11 @@ from (select t1.period
            , t1.cost_id
            , t1.cost_real as costid_waste_cost
       from result_v2 t1
+      where cost_id not in ('65722741') --直播一部ADQ账户
       )a
-where  cost_id not in (
-                 '65759143'
-                ,'65759160'
-                ,'65759178'
-                ,'65759194'
-                ,'65759211'
-                ,'65722741'
-                      --暂时排除掉ADQ账户
-    )
+where (a.cost_id not  in  ( '65759143','65759160','65759178','65759194','65759211') or  period >= '250901') --排除掉0901 期之前的ADQ空耗
 ;
+
 
 
 
