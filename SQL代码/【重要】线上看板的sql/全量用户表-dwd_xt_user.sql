@@ -247,6 +247,7 @@ FROM dw.dwd_xt_user_mid a
                          , promotion_id  AS ad_id
                     FROM ods.ods_marketing_report --当前通过历史所有的api消耗数据聚合得出, 截止240722，聚合后有约20万条数据, 后续需要优化
                     WHERE cdate <= '${datebuf}'
+                    AND advertiser_id not rlike 'SUCCESS' --20250910 剔除SUCCESS标，避免扩容
                     GROUP BY advertiser_id
                            , promotion_id) b
                    ON a.ad_id = b.ad_id
