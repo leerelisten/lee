@@ -121,7 +121,7 @@ FROM (SELECT CONCAT(SUBSTR(REGEXP_REPLACE(goods_period, '-', ''), 3, 8), '期') 
 drop table if exists cost_period;
 create temporary table cost_period as
 select b.period
-     , a.ad_department
+     , if(a.cost_id in ( '65759143','65759160','65759178','65759194','65759211'),'信息流一部',a.ad_department) as ad_department
      , a.cost_id
      , sum(a.cost_real) as cost_real
 
@@ -129,7 +129,7 @@ from hour_cost a
          left join period_dim b
                    on a.ctime >= b.start_time
                        and a.ctime < b.end_time
-group by b.period, a.ad_department, a.cost_id
+group by b.period, if(a.cost_id in ( '65759143','65759160','65759178','65759194','65759211'),'信息流一部',a.ad_department), a.cost_id
 ;
 
 
@@ -137,7 +137,7 @@ group by b.period, a.ad_department, a.cost_id
 drop table if exists user_period;
 create temporary table user_period as
 select b.period
-     , a.ad_department
+     , if(a.cost_id in ( '65759143','65759160','65759178','65759194','65759211'),'信息流一部',a.ad_department) as ad_department
      , a.cost_id
      , nvl(sum(a.user_num),0) as user_num
 
@@ -145,8 +145,11 @@ from users_hours a
          left join period_dim b
                    on a.ctime >= b.start_time
                        and a.ctime < b.end_time
-group by b.period, a.ad_department, a.cost_id
+group by b.period, if(a.cost_id in ( '65759143','65759160','65759178','65759194','65759211'),'信息流一部',a.ad_department), a.cost_id
 ;
+
+
+
 
 
 --消耗关联例子
@@ -168,6 +171,7 @@ from cost_period a
              AND date_add(DATE_FORMAT(FROM_UNIXTIME(UNIX_TIMESTAMP(CONCAT('20', substr(a.period, 1, 6)), 'yyyyMMdd')),
                                   'yyyy-MM-dd'), -3) between c.start_date and c.end_date
 ;
+
 
 
 
@@ -217,7 +221,7 @@ from (select t1.period
            , t1.cost_id
            , t1.cost_real as costid_waste_cost
       from result_v2 t1
-      where cost_id not in ('65722741') --直播一部ADQ账户
+      where cost_id not in ('65722741','65722745') --直播一部ADQ账户
       )a
 where (a.cost_id not  in  ( '65759143','65759160','65759178','65759194','65759211') or  period >= '250901') --排除掉0901 期之前的ADQ空耗
 ;
