@@ -59,7 +59,10 @@ SELECT
                     CAST(get_json_object(contents, '$.pid') AS STRING)
                         )
         END  AS promotionid
-     ,`if`(platform like '%baidu%',get_json_object(contents, '$.aid'),get_json_object(contents, '$.material_id')) AS material_id
+    --  ,`if`(platform like '%baidu%',get_json_object(contents, '$.aid'),get_json_object(contents, '$.material_id')) AS material_id
+     ,CASE WHEN platform like '%baidu%' THEN get_json_object(contents, '$.aid')
+           WHEN  platform LIKE '%gdt%'THEN   regexp_extract( get_json_object(contents, '$.element_info'),'"id":"([^"]*)","type":"VIDEO"', 1) 
+       ELSE get_json_object(contents, '$.material_id') END  AS material_id
      ,created_at
      ,dt
 FROM ods.ods_ocpc_taiji_feedback
