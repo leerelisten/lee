@@ -67,16 +67,16 @@ SET mapreduce.map.memory.mb=8192;
 SET mapreduce.reduce.memory.mb=8192;
 
 
--- SET hive.execution.engine = tez;
+--  SET hive.execution.engine = tez;
 WITH tmp1 AS (SELECT m.member_id
               FROM ods.ods_xiaoe_special_member_relation m
-                       LEFT JOIN ods.ods_xiaoe_special xs
-                                 ON m.special_xe_id = xs.xe_id
+                       LEFT JOIN dwd.dwd_xiaoe_special xs
+                                 ON m.special_xe_id = xs.special_id
               WHERE xs.goods_name LIKE '%训练营%'
                 AND xs.goods_name NOT LIKE '%老学员%'
                 AND xs.goods_name LIKE '%太极%'
---                 AND xs.goods_name NOT LIKE '%测试%'
-                --  背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--                  AND xs.goods_name NOT LIKE '%测试%'
+                --   背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
                 AND (xs.goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (xs.goods_name NOT LIKE '%测试%'))
                 AND m.member_sales_id NOT IN (0, 303)
               GROUP BY m.member_id
@@ -93,13 +93,13 @@ WITH tmp1 AS (SELECT m.member_id
                ELSE d_date >= '2024-05-28' END
      GROUP BY cost_id
             , d_date)
-   , users_1 AS -- 20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
+   , users_1 AS --  20240914 本地推直播:直播一组,腾讯视频号直播付费流:直播二组,千川直播:直播三组
     (SELECT *
      FROM dws.dws_sale_camping_user_day
      WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
        AND is_abroad = '国内'
        AND (platform_name != '小糖私域'
-         OR pos != '私域群活码') -- 20241113 剔除私域群活码
+         OR pos != '私域群活码') --  20241113 剔除私域群活码
     )
    , user_num AS
     (SELECT cost_id2
@@ -162,7 +162,7 @@ WITH tmp1 AS (SELECT m.member_id
                    , IF(
                 a.wx_rel_status IN (2, 3, 4) AND UNIX_TIMESTAMP(a.wx_add_time) - UNIX_TIMESTAMP(a.created_at) <= 300, 1,
                 0)                                                                        wx_active_new
-                   , a.member_status -- 东雷20241024 23点注：重要，后面处理要用
+                   , a.member_status --  东雷20241024 23点注：重要，后面处理要用
 
 
                    , IF(a.wx_rel_status IN (2, 3), 1, 0)                                  wx_rel_status
@@ -199,32 +199,32 @@ WITH tmp1 AS (SELECT m.member_id
            FROM dws.dws_sale_camping_user_day
            WHERE dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
              AND is_abroad = '国内'
-             --这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
---              AND (goods_name NOT LIKE '%测试%')
+             -- 这里先注释掉 背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--               AND (goods_name NOT LIKE '%测试%')
              AND (platform_name != '小糖私域' OR pos != '私域群活码')) a
-              LEFT JOIN cac c -- 消耗数据
+              LEFT JOIN cac c --  消耗数据
                         ON c.cost_id = a.cost_id2 AND c.d_date = a.d_date
               LEFT JOIN (SELECT member_id
                               , special_id
                          FROM (SELECT m.special_xe_id                                                     AS special_id
                                     , m.member_id
                                     , ROW_NUMBER() OVER (PARTITION BY m.member_id ORDER BY m.addtime ASC) AS rnum
-                               FROM ods.ods_xiaoe_special_member_relation m -- 学员和专栏关系
-                                        LEFT JOIN ods.ods_xiaoe_special xs
+                               FROM ods.ods_xiaoe_special_member_relation m --  学员和专栏关系
+                                        LEFT JOIN dwd.dwd_xiaoe_special xs
                                                   ON m.special_xe_id = xs.xe_id
                                WHERE xs.goods_name LIKE '%训练营%'
                                  AND xs.goods_name NOT LIKE '%老学员%'
                                  AND xs.goods_name LIKE '%太极%'
---                                  AND xs.goods_name NOT LIKE '%测试%'
-                                 --  背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
+--                                   AND xs.goods_name NOT LIKE '%测试%'
+                                 --   背景：20250403 发现业务方有 期次包含“测试”二字 但是数据是需要的
                                  AND (xs.goods_name RLIKE '武当秘传太极养生功•5天训练营' OR (xs.goods_name NOT LIKE '%测试%'))
                                  AND m.member_sales_id NOT IN (0, 303)
                                  AND m.member_id IN (SELECT * FROM tmp1)) t
-                         WHERE rnum > 1) e -- 判断是否重复
+                         WHERE rnum > 1) e --  判断是否重复
                         ON e.member_id = a.member_id
                             AND e.special_id = a.special_id
               LEFT JOIN (SELECT a.ex_unionid
-                              , MIN(a.created_at) AS created_at -- 取用户微信的首次加微时间(旧逻辑)
+                              , MIN(a.created_at) AS created_at --  取用户微信的首次加微时间(旧逻辑)
                          FROM ods.ods_place_contact a
                                   LEFT JOIN ods.ods_place_sales b
                                             ON a.userid = b.corp_userid
@@ -256,11 +256,11 @@ WITH tmp1 AS (SELECT m.member_id
                                 , IF(age_level IN ('46-50岁', '56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'),
                                      1, 0)
                                 , IF(age_level IN ('56-60岁', '66-70岁', '71岁及以上', '51-55岁', '61-65岁'), 1, 0)
-                                , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)) g --问卷
+                                , IF(city_level IN ('一线城市', '新一线城市', '二线城市'), 1, 0)) g -- 问卷
                         ON a.member_id = g.member_id
                             AND a.goods_name = g.goods_name
      WHERE a.dt = TO_DATE(DATE_SUB(CURRENT_TIMESTAMP(), 1))
-       -- AND a.member_status = 1
+       --  AND a.member_status = 1
        AND a.trade_state IN ('SUCCESS', 'PREPARE')
        AND a.sales_id > 0
        AND SUBSTR(a.goods_name, 2, 6) >= DATE_FORMAT(DATE_SUB(CURRENT_TIMESTAMP(), 60), 'yyMMdd')
@@ -301,7 +301,7 @@ WITH tmp1 AS (SELECT m.member_id
                   WHERE timediff > 0
                   GROUP BY member_id, goods_name)
 
--- 按h5/cost_id统计头条直播付费流1元
+--  按h5/cost_id统计头条直播付费流1元
 
 INSERT
 OVERWRITE
@@ -398,8 +398,8 @@ FROM (SELECT cat
            , SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END)                  AS pay_sum
            , NVL(SUM(CASE WHEN member_status = 1 THEN pay_sum ELSE 0 END) /
                  SUM(CASE WHEN member_status = 1 THEN NVL(cac_real, 0) ELSE 0 END), 0) AS roi
-           , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)            AS wx_num            -- 老加微
-           , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)                AS wx_active         -- 老主动加微
+           , SUM(CASE WHEN member_status = 1 THEN wx_rel_status ELSE 0 END)            AS wx_num            --  老加微
+           , SUM(CASE WHEN member_status = 1 THEN wx_active ELSE 0 END)                AS wx_active         --  老主动加微
            , SUM(CASE WHEN member_status = 1 THEN ifcollect ELSE 0 END)                AS ifcollect
            , SUM(CASE WHEN member_status = 1 THEN collect_active ELSE 0 END)           AS collect_active
            , SUM(CASE WHEN member_status = 1 THEN interest ELSE 0 END)                 AS interest
@@ -408,9 +408,9 @@ FROM (SELECT cat
            , SUM(CASE WHEN member_status = 1 THEN age_45 ELSE 0 END)                   AS age_45
            , SUM(CASE WHEN member_status = 1 THEN age_50 ELSE 0 END)                   AS age_50
            , SUM(CASE WHEN member_status = 1 THEN city ELSE 0 END)                     AS city
-           , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END)        AS wx_rel_status_new -- 新加微
-           , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)            AS wx_active_new     -- 新主动加微
-           , SUM(exp_user_status)                                                      AS exp_user_num      -- 支付成功
+           , SUM(CASE WHEN member_status = 1 THEN wx_rel_status_new ELSE 0 END)        AS wx_rel_status_new --  新加微
+           , SUM(CASE WHEN member_status = 1 THEN wx_active_new ELSE 0 END)            AS wx_active_new     --  新主动加微
+           , SUM(exp_user_status)                                                      AS exp_user_num      --  支付成功
            , SUM(IF(b.oldid IS NOT NULL, 1, 0))                                        AS old_user
            , SUM(IF(c.oldid IS NOT NULL, 1, 0))                                        AS old_user_30
            , SUM(CASE WHEN member_status = 1 THEN ifcome0 ELSE 0 END)                  AS ifcome0

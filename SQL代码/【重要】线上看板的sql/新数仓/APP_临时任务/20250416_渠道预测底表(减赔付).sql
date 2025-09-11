@@ -72,8 +72,8 @@ SET mapreduce.reduce.memory.mb=8192;
 
 CREATE TEMPORARY TABLE tmp1 AS (SELECT m.member_id
                                 FROM ods.ods_xiaoe_special_member_relation m
-                                         LEFT JOIN ods.ods_xiaoe_special xs
-                                                   ON m.special_xe_id = xs.xe_id
+                                         LEFT JOIN dwd.dwd_xiaoe_special xs
+                                                   ON m.special_xe_id = xs.special_id
                                 WHERE xs.goods_name LIKE '%训练营%'
                                   AND xs.goods_name NOT LIKE '%老学员%'
                                   AND xs.goods_name LIKE '%太极%'
@@ -256,8 +256,8 @@ CREATE TEMPORARY TABLE mid AS
                                     , m.member_id
                                     , ROW_NUMBER() OVER (PARTITION BY m.member_id ORDER BY m.addtime ASC) AS rnum
                                FROM ods.ods_xiaoe_special_member_relation m -- 学员和专栏关系
-                                        LEFT JOIN ods.ods_xiaoe_special xs
-                                                  ON m.special_xe_id = xs.xe_id
+                                        LEFT JOIN dwd.dwd_xiaoe_special xs
+                                                  ON m.special_xe_id = xs.special_id
                                WHERE xs.goods_name LIKE '%训练营%'
                                  AND xs.goods_name NOT LIKE '%老学员%'
                                  AND xs.goods_name LIKE '%太极%'

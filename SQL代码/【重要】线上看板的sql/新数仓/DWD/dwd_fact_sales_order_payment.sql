@@ -93,7 +93,7 @@ where   substr(pay_time,1,10) between '2025-06-25'  and '2025-07-30'
 
 
 
---销售维表
+-- 销售维表
 drop TABLE IF EXISTS goal_data;
 CREATE TEMPORARY TABLE goal_data as
 select goods_name
@@ -103,9 +103,9 @@ select goods_name
      , department
      , sales_name
      , start_date
-     , d4_time       --D4 23:30
-     , end_time      --D90点
-     , operator_name --运营
+     , d4_time       -- D4 23:30
+     , end_time      -- D90点
+     , operator_name -- 运营
      , alter_sop_type
 from (select *
            , row_number() over (partition by period_sales order by case when ai_type_flag = 'AI' then 1 when ai_type_flag = '人工' then 2 end asc) as rn
@@ -116,12 +116,12 @@ from (select *
                           , department
                           , sales_name
                           , start_date
-                          , d4_time       --D4 23:30
-                          , end_time      --D90点
-                          , operator_name --运营
+                          , d4_time       -- D4 23:30
+                          , end_time      -- D90点
+                          , operator_name -- 运营
                           , alter_sop_type
-            from dim.dim_sales_performance_analysis --销售维表
-            where date_month = '2025-07' --每个月需调整
+            from dim.dim_sales_performance_analysis -- 销售维表
+            where date_month = '2025-07' -- 每个月需调整
            ) a) aa
 where rn =1
 ;
@@ -162,10 +162,10 @@ SELECT DISTINCT t1.order_period_name
               , t1.owner_department
               , t1.operator_name
               , t1.goods_jiedian
-              , IF(t3.goods_name IS NOT NULL AND t3.member_id IS NOT NULL, 1, 0) AS if_overdue_time --是否超时转人工
+              , IF(t3.goods_name IS NOT NULL AND t3.member_id IS NOT NULL, 1, 0) AS if_overdue_time -- 是否超时转人工
               , 1                                                                AS user_num
               , CASE
-                  --额外处理逻辑
+                  -- 额外处理逻辑
                    WHEN t1.goods_name RLIKE '21天' AND t1.goods_name RLIKE '筑基'  and (t1.price2/1980)>= 0.8 then 1
                    when (t1.price2/1980) = 1 then 1
                     when (t1.price2/999) = 1 then 0.5
@@ -174,7 +174,7 @@ SELECT DISTINCT t1.order_period_name
 
                     END                AS order_cnt
               , t1.price2                                                            AS order_amount
-              , platform_section as pos --版位
+              , platform_section as pos -- 版位
 FROM (
          SELECT DISTINCT a.order_period_name
                        , a.member_id
@@ -208,10 +208,10 @@ FROM (
                        , a.pay_time as pay_date
                        , nvl(b.alter_sop_type,0) as alter_sop_type
                        , if(b.period_sales is null,'关联不上',if(b.alter_sop_type = '无','人工','AI')) as ai_type
---                        , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
+--                         , IF(b.period_sales IS NOT NULL, b.ai_type_flag, NULL) AS ai_type
                        , IF(b.period_sales IS NOT NULL, CONCAT(b.ai_type_flag, '-', b.department),
                             NULL)                                          AS owner_department
-                       , nvl(b.operator_name,'无') as operator_name --运营操作人
+                       , nvl(b.operator_name,'无') as operator_name -- 运营操作人
                        , IF(pay_time < IF(c.goods_period IS NOT NULL, c.d4_time, '0000-01-01'), 'D4前',
                             IF(pay_time < IF(c.goods_period IS NOT NULL, c.end_time, '0000-01-01'), 'D4后',
                                IF(pay_time >= IF(c.goods_period IS NOT NULL, c.end_time, '9999-01-01'), 'D8后',
@@ -219,15 +219,15 @@ FROM (
                        , IF(c.goods_period IS NOT NULL, c.d4_time, NULL)   AS d4_time
                        , IF(c.goods_period IS NOT NULL, c.end_time, NULL)  AS d8_time
          FROM base_data a
-                  LEFT JOIN goal_data b --匹配期次销售
+                  LEFT JOIN goal_data b -- 匹配期次销售
                             ON a.period_sales_name = b.period_sales
-                  LEFT JOIN goal_data c --只匹配期次
+                  LEFT JOIN goal_data c -- 只匹配期次
                             ON a.order_period = c.goods_period
      ) t1
 
          LEFT JOIN
      (
-         --判断是否超时转人工
+         -- 判断是否超时转人工
          SELECT TRIM(b.goods_name) AS goods_name
               , a.member_id
          FROM (
@@ -238,14 +238,14 @@ FROM (
                   GROUP BY special_id
                          , member_id
               ) a
-                  LEFT JOIN ods.ods_xiaoe_special b --成单期次
-                            ON a.special_id = b.xe_id
+                  LEFT JOIN dwd.dwd_xiaoe_special b -- 成单期次
+                            ON a.special_id = b.special_id
      ) t3
      ON t1.order_period_name = t3.goods_name
          AND t1.member_id = t3.member_id
 left join dim.place_h5 h5
 on t1.h5_id = h5.id
--- where t1.owner_department <> ''
+--  where t1.owner_department <> ''
 ;
 
 

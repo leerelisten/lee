@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_edu_service_payment_orders
 
 CREATE TEMPORARY TABLE order_data_all as
 WITH department_cte AS (
-         -- 获取部门信息、组别、主题信息
+         --  获取部门信息、组别、主题信息
          SELECT ps.id,
                 dept.name AS dept_name,
                 grp.name  AS grp_name,
@@ -53,11 +53,11 @@ SELECT
      , a.user_id
      , d.contact_ex_nickname
      , md5(d.mobile)                                                          as mobile
-     , a.created_at                                                                                                                                                --下单时间
-     , a.pay_time                                                                                                                                                  --支付时间
-     , a.resource_id                                                                                                                                               --商品id
-     , IF(a.resource_id RLIKE '^course', '糖豆舞蹈私教课-月卡', b.goods_name) as goods_name                                                                        --商品
-     , ''                                                                    as link_adress                                                                       --专属链接  新增
+     , a.created_at                                                                                                                                                -- 下单时间
+     , a.pay_time                                                                                                                                                  -- 支付时间
+     , a.resource_id                                                                                                                                               -- 商品id
+     , IF(a.resource_id RLIKE '^course', '糖豆舞蹈私教课-月卡', b.goods_name) as goods_name                                                                        -- 商品
+     , ''                                                                    as link_adress                                                                       -- 专属链接  新增
      , CASE
            WHEN a.pay_way = 0 THEN '微信支付'
            WHEN a.pay_way = 1 THEN '支付宝支付'
@@ -79,17 +79,17 @@ SELECT
            WHEN a.pay_way = 208 THEN '虚拟币支付'
            WHEN a.pay_way = 1000 THEN '空中云汇支付'
            ELSE a.pay_way
-    END                                                                       AS pay_way                                                                           --支付方式
-     , ROUND(a.unit_price / 100, 2) as should_pay_price                                                                                                            --应付金额 新增
-     , a.price                                                                                                                                                     --实收金额
-     , h5.platform                                                                                                                                                 --渠道  新增
-     , a.transaction_id                                                                                                                                            --交易id
-     , a.out_order_id                                                                                                                                              --支付商单号
-     , a.xe_order_id                                                                                                                                               --订单id
+    END                                                                       AS pay_way                                                                           -- 支付方式
+     , ROUND(a.unit_price / 100, 2) as should_pay_price                                                                                                            -- 应付金额 新增
+     , a.price                                                                                                                                                     -- 实收金额
+     , h5.platform                                                                                                                                                 -- 渠道  新增
+     , a.transaction_id                                                                                                                                            -- 交易id
+     , a.out_order_id                                                                                                                                              -- 支付商单号
+     , a.xe_order_id                                                                                                                                               -- 订单id
      , NVL(CONCAT(NVL(department_cte.dept_name,''), NVL(department_cte.grp_name,''), '_', NVL(department_cte.sales_name,''), '(',
                      a.owner_id, ')', '_',
-                     REPLACE(NVL(department_cte.corp_name,''), '小糖乐学', '')), '未分配')  as sales_name                                                           --订单归属人
-     , '' as assistant_order_type                                                                                                                                  --助手订单类型 新增
+                     REPLACE(NVL(department_cte.corp_name,''), '小糖乐学', '')), '未分配')  as sales_name                                                           -- 订单归属人
+     , '' as assistant_order_type                                                                                                                                  -- 助手订单类型 新增
      , department_cte.dept_name as department
      , department_cte.grp_name  as user_group
      , (a.refund_money/100) as refund_money
@@ -109,8 +109,8 @@ SELECT
             WHEN 11 THEN '发起过部分退款'
             when 100 THEN '交易关闭'
             ELSE '未知状态'
-    END AS order_status_description                                                                                                                        --订单状态
-     ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type --订单类型
+    END AS order_status_description                                                                                                                        -- 订单状态
+     ,case when a.order_type = '1' then '系统订单'  when  a.order_type = '2' then '录入订单' when a.order_type = '3' then '创建订单' else '未知' end as order_type -- 订单类型
      ,  REGEXP_REPLACE(department_cte.sales_name, '[a-zA-Z0-9]', '') as sales_name_2
 
 FROM (
@@ -134,10 +134,10 @@ FROM (
               , a.user_group
               , a.parent_orderno
               , a.parent_price
---               , a.department
+--                , a.department
               , a.h5_id
               ,a.order_type
---               , a.user_group
+--                , a.user_group
               , a.owner_class
               , owner_id
          FROM (
@@ -160,32 +160,32 @@ FROM (
                        , user_group
                        , parent_orderno
                        , parent_price
---                        , department
+--                         , department
                        , h5_id
                        ,order_type
---                        , user_group
+--                         , user_group
                        , owner_class
                        , owner_id
                   FROM ods.ods_xiaoe_order
-                  WHERE order_state IN (1, 10, 11) --订单成功的
+                  WHERE order_state IN (1, 10, 11) -- 订单成功的
                     AND xiaoe_order_type != '开放API导入订单'
                     AND price > 0
-                    -- AND pay_time >= '2025-03-17 00:00:00'
-                    -- AND pay_time <= '2025-04-30 23:59:59'
-                    and xe_app_id = 'appcafhwq5q8671' --太极
+                    --  AND pay_time >= '2025-03-17 00:00:00'
+                    --  AND pay_time <= '2025-04-30 23:59:59'
+                    and xe_app_id = 'appcafhwq5q8671' -- 太极
                     AND  resource_type in ('6', '100006', '8', '100008')
               ) a
      ) a
-         LEFT JOIN ods.ods_xiaoe_special b --购买商品
-                   ON a.resource_id = b.xe_id
-         left join ods.ods_xiaoe_special c --成单期次
-                   on a.owner_class = c.xe_id
-         left join ods.ods_xiaoe_member d --获取member_id、mobile、sales_id
+         LEFT JOIN dwd.dwd_xiaoe_special b -- 购买商品
+                   ON a.resource_id = b.special_id
+         left join dwd.dwd_xiaoe_special c -- 成单期次
+                   on a.owner_class = c.special_id
+         left join ods.ods_xiaoe_member d -- 获取member_id、mobile、sales_id
                    on a.user_id = d.xe_id
---          left join  ods.ods_xiaoe_vip_member f
---                     on d.id = f.xiaoe_member_id
---                         and a.owner_class = f.xiaoe_order_resource_id
-         LEFT JOIN department_cte -- 销售部门信息
+--           left join  ods.ods_xiaoe_vip_member f
+--                      on d.id = f.xiaoe_member_id
+--                          and a.owner_class = f.xiaoe_order_resource_id
+         LEFT JOIN department_cte --  销售部门信息
                    ON department_cte.id = a.owner_id
          LEFT JOIN (select id,platform from ods.ods_place_h5) h5
                    on a.h5_id = h5.id

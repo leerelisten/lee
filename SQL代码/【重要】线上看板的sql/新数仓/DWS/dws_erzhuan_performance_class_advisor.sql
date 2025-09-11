@@ -10,14 +10,14 @@ CREATE TABLE IF NOT EXISTS dws.dws_erzhuan_performance_class_advisor
     delay_cnt       bigint COMMENT '延期学员数',
     vaild_cnt       bigint COMMENT '有效学员数'
 ) COMMENT '教服二转业绩班主任信息'
-    PARTITIONED BY (date_month STRING COMMENT '分区') -- 假设有日期分区
+    PARTITIONED BY (date_month STRING COMMENT '分区') --  假设有日期分区
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\t'
     STORED AS TEXTFILE;
 
 
 
---二转太极
+-- 二转太极
 CREATE TEMPORARY TABLE student_info1 AS
 SELECT a.xiaoe_member_id
      , a.xiaoe_order_resource_id
@@ -32,20 +32,20 @@ SELECT a.xiaoe_member_id
            WHEN a.class_wx_relation_status = '3' THEN '用户单删'
            WHEN a.class_wx_relation_status = '4' THEN '内部单删'
            ELSE '未知' END                                                    AS class_wx_relation_raltion
-     , order_state  --订单状态
-     , delay_status --延期状态
+     , order_state  -- 订单状态
+     , delay_status -- 延期状态
      , IF(f.xiaoe_member_id IS NOT NULL, 1, 0)                              AS if_change_id
 FROM ods.ods_xiaoe_vip_member a
          JOIN ods.ods_xiaoe_class b
               ON a.class_id = b.id
          LEFT JOIN ods.ods_xiaoe_member c
                    ON a.xiaoe_member_id = c.id
-         LEFT JOIN ods.ods_xiaoe_special d
-                   ON a.xiaoe_order_resource_id = d.xe_id
+         LEFT JOIN dwd.dwd_xiaoe_special d
+                   ON a.xiaoe_order_resource_id = d.special_id
          LEFT JOIN ods.ods_place_sales e
                    ON a.class_sales_id = e.id
          LEFT JOIN (
-    --换号学员信息
+    -- 换号学员信息
     SELECT xiaoe_member_id
          , relate_member_id
     FROM ods.ods_crm_vip_change_account_record
@@ -56,13 +56,13 @@ FROM ods.ods_xiaoe_vip_member a
            , relate_member_id
 ) f
                    ON a.xiaoe_member_id = f.xiaoe_member_id
-WHERE b.title RLIKE '250713|250727' --每个月需调整
+WHERE b.title RLIKE '250713|250727' -- 每个月需调整
   AND b.title LIKE '%筑基%'
---   AND b.title NOT RLIKE '国际版|精修|同修'
+--    AND b.title NOT RLIKE '国际版|精修|同修'
 ;
 
 
---二转八段锦
+-- 二转八段锦
 CREATE TEMPORARY TABLE student_info2 AS
 SELECT a.xiaoe_member_id
      , a.xiaoe_order_resource_id
@@ -77,20 +77,20 @@ SELECT a.xiaoe_member_id
            WHEN a.class_wx_relation_status = '3' THEN '用户单删'
            WHEN a.class_wx_relation_status = '4' THEN '内部单删'
            ELSE '未知' END                                                    AS class_wx_relation_raltion
-     , order_state  --订单状态
-     , delay_status --延期状态
+     , order_state  -- 订单状态
+     , delay_status -- 延期状态
      , IF(f.xiaoe_member_id IS NOT NULL, 1, 0)                              AS if_change_id
 FROM ods.ods_xiaoe_vip_member a
          JOIN ods.ods_xiaoe_class b
               ON a.class_id = b.id
          LEFT JOIN ods.ods_xiaoe_member c
                    ON a.xiaoe_member_id = c.id
-         LEFT JOIN ods.ods_xiaoe_special d
-                   ON a.xiaoe_order_resource_id = d.xe_id
+         LEFT JOIN dwd.dwd_xiaoe_special d
+                   ON a.xiaoe_order_resource_id = d.special_id
          LEFT JOIN ods.ods_place_sales e
                    ON a.class_sales_id = e.id
          LEFT JOIN (
-    --换号学员信息
+    -- 换号学员信息
     SELECT xiaoe_member_id
          , relate_member_id
     FROM ods.ods_crm_vip_change_account_record
@@ -101,15 +101,15 @@ FROM ods.ods_xiaoe_vip_member a
            , relate_member_id
 ) f
                    ON a.xiaoe_member_id = f.xiaoe_member_id
-WHERE b.title RLIKE '250713|250728' --每个月需调整
+WHERE b.title RLIKE '250713|250728' -- 每个月需调整
   AND b.title LIKE '%道门八段锦%'
---   AND b.title NOT RLIKE '国际版|精修|同修'
+--    AND b.title NOT RLIKE '国际版|精修|同修'
 ;
 
 
 
 
---合并学员信息
+-- 合并学员信息
 create temporary table student_info AS
 
 select *
@@ -119,7 +119,7 @@ select *
 from student_info2
 ;
 
---计算聚合数据
+-- 计算聚合数据
 
 CREATE TEMPORARY TABLE erzhuan_result AS
 SELECT title                                                                         AS goods_name
@@ -144,7 +144,7 @@ GROUP BY title
 
 
 
---插入表
+-- 插入表
 INSERT  OVERWRITE TABLE dws.dws_erzhuan_performance_class_advisor PARTITION (date_month = '2025-08')
 SELECT
     distinct

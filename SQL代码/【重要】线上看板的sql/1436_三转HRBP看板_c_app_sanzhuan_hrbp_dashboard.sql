@@ -140,8 +140,8 @@ SELECT a.*, b.id AS member_id, c.goods_name
 FROM ods.ods_xiaoe_order_dt a
          LEFT JOIN ods.ods_xiaoe_member b
                    ON a.user_id = b.xe_id
-         LEFT JOIN ods.ods_xiaoe_special c
-                   ON a.resource_id = c.xe_id
+         LEFT JOIN dwd.dwd_xiaoe_special c
+                   ON a.resource_id = c.special_id
 WHERE a.dt = '${datebuf}'
   AND a.resource_type IN ('6', '100006', '8', '41', '100008')
   AND a.xiaoe_order_type <> '开放API导入订单'
