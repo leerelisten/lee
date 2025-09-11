@@ -100,7 +100,7 @@ SELECT h5_id
      , age_show
      , mobile_show
      , gender_show
-     , if(platform='lexuebaduanjing','taijixuetang',platform) as platform --250730将八段锦APP强转为太极APP
+     , if(platform='lexuebaduanjin','taijixuetang',platform) as platform --250730将八段锦APP强转为太极APP
      , remark
      , link_type
      , platform_section
