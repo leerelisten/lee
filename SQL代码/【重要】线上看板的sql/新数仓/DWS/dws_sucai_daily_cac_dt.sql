@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS dws.dws_sucai_daily_cac_dt
     COMMENT '素材纬度日空耗数据'
     PARTITIONED BY (dt string COMMENT '日期分区')
     STORED AS ORC;
-
+show CREATE TABLE dws.dws_sucai_daily_cac_dt;
 --  api抓取的消耗数据
 DROP TABLE IF EXISTS tmp_cost;
 CREATE TEMPORARY TABLE tmp_cost AS
