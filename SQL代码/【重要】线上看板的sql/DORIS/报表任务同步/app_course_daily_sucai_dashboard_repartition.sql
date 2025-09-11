@@ -1,6 +1,6 @@
 -- 1422_抖音投放素材_期次/日看板
 
-CREATE TABLE internal.app.app_course_daily_sucai_dashboard_repartition
+CREATE TABLE IF NOT EXISTS internal.app.app_course_daily_sucai_dashboard_repartition
 (
     `d_date`                     date COMMENT '投放日期',
     `period_date`                date NULL COMMENT '期次日期',
