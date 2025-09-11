@@ -108,7 +108,7 @@ where dt = '${datebuf}'
   and member_status = 1
   and sales_id > 0
   and trade_state in ('SUCCESS', 'PREPARE')
-  and goods_name rlike '武当秘传太极|道门八段锦|舞蹈训练营'
+  and goods_name rlike '武当秘传太极|道门八段锦|舞蹈训练营|Wudang Wellness Tai Chi'
   and pay_num >0 -- 有发生筑基营 订单的人
 ;
 
@@ -145,7 +145,7 @@ where a.dt = '${datebuf}'
   and a.member_status = 1
   and a.sales_id > 0
   and a.trade_state in ('SUCCESS', 'PREPARE')
-  and a.goods_name rlike '武当秘传太极|道门八段锦|舞蹈训练营'
+  and a.goods_name rlike '武当秘传太极|道门八段锦|舞蹈训练营|Wudang Wellness Tai Chi'
 ;
 
 -- 给有效例子打上单数标签

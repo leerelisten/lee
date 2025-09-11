@@ -79,7 +79,7 @@ WITH base AS
              , mobile
              , special_id                               goods_id --关联xiaoe_relation的goods_id(大课) 获取resource_id(子课)
              , goods_name
-             , SPLIT(SPLIT(goods_name, '】')[0], '【')[1] goods_name_period
+             , substr(goods_name,2,7) goods_name_period
              , ifcollect
         FROM dw.dwd_xt_user
         WHERE dt = '${datebuf}')
