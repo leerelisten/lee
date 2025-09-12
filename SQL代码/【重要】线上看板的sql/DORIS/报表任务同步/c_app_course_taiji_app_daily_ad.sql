@@ -6,15 +6,15 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_taiji_app_daily_ad
 
       d_date   date NULL COMMENT '日期',
     cost_cat varchar(200) NULL COMMENT '投放_品类',
-    cost_ad_department varchar(19) NULL COMMENT '投放_投放部门',
-    cost_platform_name varchar(21) NULL COMMENT '投放_渠道',
-    cost_pos varchar(45) NULL COMMENT '投放_版位',
+    cost_ad_department varchar(50) NULL COMMENT '投放_投放部门',
+    cost_platform_name varchar(50) NULL COMMENT '投放_渠道',
+    cost_pos varchar(50) NULL COMMENT '投放_版位',
     h5_id VARCHAR(100) NULL COMMENT 'h5id',
-    h5_owner_name varchar(9) NULL COMMENT 'h5归属人',
+    h5_owner_name varchar(20) NULL COMMENT 'h5归属人',
     h5_cat varchar(200) NULL COMMENT 'h5_品类',
-    h5_ad_department varchar(19) NULL COMMENT 'h5_投放部门',
-    h5_platform_name varchar(21) NULL COMMENT 'h5_渠道',
-    h5_pos varchar(45) NULL COMMENT 'h5_版位',
+    h5_ad_department varchar(50) NULL COMMENT 'h5_投放部门',
+    h5_platform_name varchar(50) NULL COMMENT 'h5_渠道',
+    h5_pos varchar(50) NULL COMMENT 'h5_版位',
     cost_id varchar(100) NULL COMMENT '账户',
     ad_id varchar(100) NULL COMMENT '计划'
 
