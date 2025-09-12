@@ -158,7 +158,7 @@ create temporary table result_v1 as
 select a.period
      , a.ad_department
      , a.cost_id
-     ,IF(a.ad_department IN ('直播一部', '信息流四部'), IF(c.account_type = '深转', '深转', '非深转'), 'all') AS if_sz
+     ,IF(a.ad_department IN ('直播一部', '信息流四部(已下线)','信息流三部'), IF(c.account_type = '深转', '深转', '非深转'), 'all') AS if_sz
      , a.cost_real
      , nvl(b.user_num,0) as user_num
      ,if(cost_real>0 and nvl(b.user_num,0)=0,1,0) as is_waste
