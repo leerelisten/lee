@@ -76,7 +76,7 @@ SELECT b.id
      , material_agent
      , ad_method
      , d_cat
-     , if(d_platform='八段锦APP','太极APP',d_platform) as d_platform --250730将八段锦APP强转为太极APP
+     , d_platform --250730将八段锦APP强转为太极APP
      , d_pos
      , age
      , price
