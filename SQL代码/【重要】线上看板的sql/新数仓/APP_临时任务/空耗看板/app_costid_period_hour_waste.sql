@@ -204,7 +204,7 @@ insert overwrite table app.app_costid_period_hour_waste partition (dt = '${dateb
 select
  period
  ,cat
- ,ad_department
+ ,if(ad_department ='信息流四部(已下线)','信息流三部',ad_department) as ad_department
  ,platform_name
  ,pos
  ,agent
