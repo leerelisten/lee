@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_app_taiji_click_dt
     parse_callback STRING COMMENT '解析回传',
     promotionid    STRING COMMENT '解析计划ID',
     material_id    STRING COMMENT '解析素材ID',
-    created_at     STRING COMMENT '点击时间'
+    created_at     STRING COMMENT '点击时间',
+    app_flag       STRING COMMENT '太极APP、八段景APP、舞蹈APP'
 )
     COMMENT '太极APP点击解析表'
     PARTITIONED BY (
@@ -64,8 +65,55 @@ SELECT
            WHEN  platform LIKE '%gdt%'THEN   regexp_extract( get_json_object(contents, '$.element_info'),'"id":"([^"]*)","type":"VIDEO"', 1) 
        ELSE get_json_object(contents, '$.material_id') END  AS material_id
      ,created_at
+     ,'太极APP' AS app_flag
      ,dt
 FROM ods.ods_ocpc_taiji_feedback
 where oaid_md5 <> ''
 and dt ='${datebuf}'
+
+
+UNION ALL
+SELECT
+       oaid_md5
+     , idfa_md5
+     , platform AS from_platform
+     , contents
+     , CASE
+           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.callback')
+           WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.callback')
+           WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.callback')
+           WHEN platform  RLIKE 'vivo'     THEN get_json_object(contents, '$.request_id')
+           WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.callback')
+           WHEN platform  RLIKE 'baidu'    THEN regexp_extract(get_json_object(contents, '$.callback_url'), '(&s=[^&]+.*?&ext_info=[^&]+)', 1)
+           ELSE COALESCE(
+                   CAST(get_json_object(contents, '$.callback') AS STRING),'无回传'
+                        )
+        END  AS parse_callback
+      , CASE WHEN platform  RLIKE 'gdt'      THEN get_json_object(contents, '$.adgroup_id')
+           WHEN platform  RLIKE 'toutiao'  THEN get_json_object(contents, '$.promotionid')
+           WHEN platform  = 'huawei_ads'   THEN get_json_object(contents, '$.campaign_id')
+           WHEN platform  = 'huawei_ocpx'  THEN get_json_object(contents, '$.adid')
+           WHEN platform  = 'kuaishou'     THEN get_json_object(contents, '$.campaignid')
+           WHEN platform  RLIKE 'vivo'     THEN get_json_object(contents, '$.plan_id')
+           WHEN platform  RLIKE 'oppo'     THEN get_json_object(contents, '$.plan_id')
+           WHEN platform  RLIKE 'baidu'    THEN get_json_object(contents, '$.pid')
+           ELSE COALESCE(
+                    CAST(get_json_object(contents, '$.promotionid') AS STRING),
+                    CAST(get_json_object(contents, '$.ad_id') AS STRING),
+                    CAST(get_json_object(contents, '$.campaign_id') AS STRING),
+                    CAST(get_json_object(contents, '$.campaignid') AS STRING),
+                    CAST(get_json_object(contents, '$.plan_id') AS STRING),
+                    CAST(get_json_object(contents, '$.pid') AS STRING)
+                        )
+        END  AS promotionid
+    --  ,`if`(platform like '%baidu%',get_json_object(contents, '$.aid'),get_json_object(contents, '$.material_id')) AS material_id
+     ,CASE WHEN platform like '%baidu%' THEN get_json_object(contents, '$.aid')
+           WHEN  platform LIKE '%gdt%'THEN   regexp_extract( get_json_object(contents, '$.element_info'),'"id":"([^"]*)","type":"VIDEO"', 1)
+       ELSE get_json_object(contents, '$.material_id') END  AS material_id
+     ,created_at
+     ,'八段锦APP' AS app_flag
+     ,dt
+FROM ods.ods_ocpc_lexuebaduanjin_feedback
+where oaid_md5 <> ''
+ and dt ='${datebuf}'
 ;
