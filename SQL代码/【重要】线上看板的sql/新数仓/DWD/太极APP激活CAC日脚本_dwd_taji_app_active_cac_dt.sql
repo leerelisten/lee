@@ -493,7 +493,7 @@ SELECT platform
      , updated_at
      , 0 AS is_used -- 重新计算的激活CAC数据,更新为未被领用
      , CASE WHEN app_flag = '太极APP' THEN '太极'
-            WHEN app_flag = '八段锦APP' THEN '八段锦'
+            WHEN app_flag = '八段锦APP' THEN '道门八段锦'
             WHEN app_flag = '舞蹈APP' THEN '中国舞'
        END AS app_flag
 FROM temp.taiji_app_active_click_final_result a

@@ -87,7 +87,7 @@ DROP TABLE IF EXISTS temp.taiji_app_leads;
 CREATE TABLE IF NOT EXISTS temp.taiji_app_leads AS
 select *
 FROM dw.dwd_xt_user
-where platform_name = '太极APP'
+where platform_name IN ('太极APP','八段锦APP')
   and dt = '${datebuf}'
 ;
 
@@ -174,6 +174,7 @@ FROM temp.taiji_app_device_oaid a
     where dt in (select max_dt from max_dt)
     ) b
 on MD5(a.oaid) = b.oaid_md5
+and  a.cat = b.app_flag
 -- 卡成为例子最新的记录
 ;
 
