@@ -99,13 +99,15 @@ SELECT taiji_app_leads.*
      , device.oaid                                         AS oaid
 FROM temp.taiji_app_leads
          LEFT JOIN (SELECT device_id
+                         ,  `if`(app ='lexuebaduanjin','道门八段锦','太极') as app_flag
                          , max(oaid) AS oaid
                     FROM ods.ods_taiji_device device
-                    WHERE app = 'taijixuetang'
+                    WHERE app In ( 'taijixuetang','lexuebaduanjin')
                       and oaid is not null
                       and trim(oaid) <> ''
-                    GROUP BY device_id) device
+                    GROUP BY device_id,app) device
                    on REGEXP_EXTRACT(report_link, 'device_id=([^&]+)', 1) = device.device_id
+                   and taiji_app_leads.cat = device.app_flag
 ;
 
 
