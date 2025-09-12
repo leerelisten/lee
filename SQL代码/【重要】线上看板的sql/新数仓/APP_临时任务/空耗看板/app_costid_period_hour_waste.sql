@@ -51,7 +51,7 @@ select d_date
      , hour
      , CONCAT(d_date, ' ', LPAD(CAST(hour AS STRING), 2, '0')) AS ctime
      , split(ad_department, '-')[0]                            as ad_department
-     , if(platform = '太极APP',row_cost_id,cost_id) as cost_id
+     , if(platform in('太极APP','八段锦APP'),row_cost_id,cost_id) as cost_id
      , sum(cost_real)                                          as cost_real
 from da.da_course_hour_cost_by_adid
 where dt = '${datebuf}'
@@ -60,7 +60,7 @@ group by d_date
        , hour
        , CONCAT(d_date, ' ', LPAD(CAST(hour AS STRING), 2, '0'))
        , split(ad_department, '-')[0]
-       , if(platform = '太极APP',row_cost_id,cost_id)
+       , if(platform in('太极APP','八段锦APP'),row_cost_id,cost_id)
 ;
 
 drop table if exists users_hours;
@@ -76,7 +76,7 @@ where dt = '${datebuf}'
   AND member_status = 1
   AND trade_state IN ('SUCCESS', 'PREPARE')
   AND sales_id > 0
-  AND cost_id2 not rlike '太极APP|舞蹈APP|视频号直播'
+  AND cost_id2 not rlike '太极APP|舞蹈APP|视频号直播|八段锦APP'
 group by substr(created_at, 1, 13), split(ad_department, '-')[0], cost_id
 
 union all
