@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS app.c_app_course_period_sale_deliver_dashboard
     ifok5_rate          float COMMENT 'D5完课率(%)',
     ai_user_num         int COMMENT 'AI接管例子数(个)',
     assign_order_num    int COMMENT '派单例子数(个)',
+    over_time_order_num int  COMMENT '超时订单数(个)',    --0913新增
     assign_sucess_num   float COMMENT '派单成功转化订单数(单)',
     ifcome0             int COMMENT '导学课到课例子数(个)',
     ifok0               int COMMENT '导学课完课例子数(个)',
@@ -241,6 +242,7 @@ CREATE TEMPORARY TABLE users AS -- 20240914 本地推直播:直播一组,腾讯�
            ,a.group_sales_user_group
            ,a.group_sales_account
            ,a.sales_account
+           ,a.is_over_time --是否超时
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -376,6 +378,7 @@ CREATE TEMPORARY TABLE user_info AS
              , a.group_sales_user_group
              , a.group_sales_account
              , a.sales_account
+             , a.is_over_time
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -431,6 +434,13 @@ CREATE TEMPORARY TABLE user_info AS
                 member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND process_type = 1
                     and is_sales_assign_order = 1, member_id,
                 NULL))                                                                            AS assign_order_num -- 销售派单例子数
+
+
+              , COUNT(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND process_type = 1
+                    and is_over_time = 1, member_id,
+                NULL))                                                                            AS over_time_order_num -- 超时订单数
+
 
 
               , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0
@@ -589,6 +599,8 @@ CREATE TEMPORARY TABLE r1 AS
           , SUM(age_num)                                          AS age_num            --太极50岁以上例子数
           , SUM(ai_user_num)                                     AS ai_user_num         --AI接管例子数
           , SUM(assign_order_num)                                AS assign_order_num    -- 派单例子数
+          , SUM(over_time_order_num)                             AS over_time_order_num    -- 超时订单数
+
           , SUM(assign_sucess_num)                               AS assign_sucess_num   --派单成功转化单数
 
           , SUM(pay_num_D4)                                       AS pay_num_D4
@@ -621,8 +633,9 @@ CREATE TEMPORARY TABLE r1 AS
           , NVL(SUM(wx_active_num) / SUM(payment_num) * 100, 0)   AS wx_active_rate
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
-          , NVL(SUM(assign_order_num) / SUM(ai_user_num) * 100, 0)       AS assign_order_rate
-          , NVL(SUM(assign_sucess_num) / SUM(assign_order_num) * 100, 0) AS assign_sucess_rate
+
+          , NVL((nvl(SUM(assign_order_num),0)+nvl(SUM(over_time_order_num),0)) / SUM(ai_user_num) * 100, 0)      AS assign_order_rate  --派单率 20250805添加
+          , NVL(SUM(assign_sucess_num) / (nvl(SUM(assign_order_num),0)+nvl(SUM(over_time_order_num),0)) * 100, 0) AS assign_sucess_rate   --派单成功率 20250905添加
           , NVL(SUM(ifcome0) / SUM(user_num) * 100, 0)            AS ifcome0_rate
           , NVL(SUM(ifok0) / SUM(user_num) * 100, 0)              AS ifok0_rate
           , NVL(SUM(ifcome1) / SUM(user_num) * 100, 0)            AS ifcome1_rate
@@ -765,6 +778,7 @@ SELECT a.d_date
      , a.ifok5_rate
      , a.ai_user_num
      , a.assign_order_num
+     , a.over_time_order_num
      , a.assign_sucess_num
      , a.ifcome0
      , a.ifok0
@@ -880,6 +894,7 @@ GROUP BY a.d_date
        , a.ifok5_rate
        , a.ai_user_num
        , a.assign_order_num
+       ,a.over_time_order_num
        , a.assign_sucess_num
        , a.ifcome0
        , a.ifok0

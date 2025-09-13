@@ -16,95 +16,96 @@
 SET mapred.job.name="c_app_course_period_sales_dashboard#${datebuf}";
 USE app;
 CREATE TABLE IF NOT EXISTS app.c_app_course_period_sales_dashboard
-                                                           (
-                                                               d_date              STRING COMMENT '日期',
-                                                               is_abroad           STRING COMMENT '海外/国内',
-                                                               cat                 STRING COMMENT '品类',
-                                                               goods_name          STRING COMMENT '期次',
-                                                               grouptype           STRING COMMENT '分组类型',
-                                                               group_sales_department string COMMENT '集团账号部门',
-                                                               group_sales_user_group string COMMENT '集团账号组',
-                                                               group_sales_account     string COMMENT '集团账号',
-                                                               department          STRING COMMENT '部门',
-                                                               user_group          STRING COMMENT '组',
-                                                               sales_name          STRING COMMENT '销售',
-                                                               sales_account       STRING COMMENT '销售账号',
-                                                               sales_sop_type      STRING COMMENT 'AI销售SOP类型',
-                                                               user_num            int COMMENT '例子数(个)',
-                                                               wx_num              int COMMENT '加微例子数(个)',
-                                                               collect_num         int COMMENT '填问卷例子数(个)',
-                                                               pay_user_num_D4     int COMMENT 'D4正价课购买例子数（个）',
-                                                               pay_num_D4          float COMMENT 'D4正价课订单数(单)',
-                                                               pay_sum_D4          float COMMENT 'D4正价课GMV(元)',
-                                                               pay_num_D4_24h      float COMMENT 'D4正价课订单数(单)(24H)',
-                                                               pay_sum_D4_24h      float COMMENT 'D4正价课GMV(24H)',
-                                                               pay_num_D5          float COMMENT 'D5正价课订单数(单)',
-                                                               pay_sum_D5          float COMMENT 'D5正价课GMV(元)',
-                                                               pay_num_D6          float COMMENT 'D6正价课订单数(单)',
-                                                               pay_sum_D6          float COMMENT 'D6正价课GMV(元)',
-                                                               roi_D4              float COMMENT 'D4ROI',
-                                                               roi_D5              float COMMENT 'D5ROI',
-                                                               roi_D6              float COMMENT 'D6ROI',
-                                                               pay_num_D7          float COMMENT 'D7正价课订单数(单)',
-                                                               pay_sum_D7          float COMMENT 'D7正价课GMV(元)',
-                                                               pay_user_num_D8     int COMMENT 'D8正价课购买例子数（个）',
-                                                               pay_num_D8          float COMMENT 'D8正价课订单数(单)',
-                                                               pay_sum_D8          float COMMENT 'D8正价课GMV(元)',
-                                                               pay_num_D14         float COMMENT 'D14正价课订单数(单)',
-                                                               pay_sum_D14         float COMMENT 'D14正价课GMV(元)',
-                                                               pay_user_num        int COMMENT '购买正价课例子数(个)',
-                                                               pay999_user_num     int COMMENT '购买999正价课例子数(个)',
-                                                               pay1980_user_num    int COMMENT '购买1980正价课例子数(个)',
-                                                               pay_num             float COMMENT '正价课订单数(单)',
-                                                               pay_sum             float COMMENT '正价课GMV(元)',
-                                                               roi_D7              float COMMENT 'D7ROI',
-                                                               roi_D8              float COMMENT 'D8ROI',
-                                                               roi_D14             float COMMENT 'D14ROI',
-                                                               roi                 float COMMENT 'ROI',
-                                                               conv_rate           float COMMENT '转化率(%)',
-                                                               --cac                 float COMMENT 'CAC(元/个)',
-                                                               wx_rate             float COMMENT '加微率(%)',
-                                                               wx_active_rate      float COMMENT '主动加微率(%)',
-                                                               collect_rate        float COMMENT '问卷率(%)',
-                                                               collect_active_rate float COMMENT '主动问卷率(%)',
+(
+    d_date                 STRING COMMENT '日期',
+    is_abroad              STRING COMMENT '海外/国内',
+    cat                    STRING COMMENT '品类',
+    goods_name             STRING COMMENT '期次',
+    grouptype              STRING COMMENT '分组类型',
+    group_sales_department string COMMENT '集团账号部门',
+    group_sales_user_group string COMMENT '集团账号组',
+    group_sales_account    string COMMENT '集团账号',
+    department             STRING COMMENT '部门',
+    user_group             STRING COMMENT '组',
+    sales_name             STRING COMMENT '销售',
+    sales_account          STRING COMMENT '销售账号',
+    sales_sop_type         STRING COMMENT 'AI销售SOP类型',
+    user_num               int COMMENT '例子数(个)',
+    wx_num                 int COMMENT '加微例子数(个)',
+    collect_num            int COMMENT '填问卷例子数(个)',
+    pay_user_num_D4        int COMMENT 'D4正价课购买例子数（个）',
+    pay_num_D4             float COMMENT 'D4正价课订单数(单)',
+    pay_sum_D4             float COMMENT 'D4正价课GMV(元)',
+    pay_num_D4_24h         float COMMENT 'D4正价课订单数(单)(24H)',
+    pay_sum_D4_24h         float COMMENT 'D4正价课GMV(24H)',
+    pay_num_D5             float COMMENT 'D5正价课订单数(单)',
+    pay_sum_D5             float COMMENT 'D5正价课GMV(元)',
+    pay_num_D6             float COMMENT 'D6正价课订单数(单)',
+    pay_sum_D6             float COMMENT 'D6正价课GMV(元)',
+    roi_D4                 float COMMENT 'D4ROI',
+    roi_D5                 float COMMENT 'D5ROI',
+    roi_D6                 float COMMENT 'D6ROI',
+    pay_num_D7             float COMMENT 'D7正价课订单数(单)',
+    pay_sum_D7             float COMMENT 'D7正价课GMV(元)',
+    pay_user_num_D8        int COMMENT 'D8正价课购买例子数（个）',
+    pay_num_D8             float COMMENT 'D8正价课订单数(单)',
+    pay_sum_D8             float COMMENT 'D8正价课GMV(元)',
+    pay_num_D14            float COMMENT 'D14正价课订单数(单)',
+    pay_sum_D14            float COMMENT 'D14正价课GMV(元)',
+    pay_user_num           int COMMENT '购买正价课例子数(个)',
+    pay999_user_num        int COMMENT '购买999正价课例子数(个)',
+    pay1980_user_num       int COMMENT '购买1980正价课例子数(个)',
+    pay_num                float COMMENT '正价课订单数(单)',
+    pay_sum                float COMMENT '正价课GMV(元)',
+    roi_D7                 float COMMENT 'D7ROI',
+    roi_D8                 float COMMENT 'D8ROI',
+    roi_D14                float COMMENT 'D14ROI',
+    roi                    float COMMENT 'ROI',
+    conv_rate              float COMMENT '转化率(%)',
+    --cac                 float COMMENT 'CAC(元/个)',
+    wx_rate                float COMMENT '加微率(%)',
+    wx_active_rate         float COMMENT '主动加微率(%)',
+    collect_rate           float COMMENT '问卷率(%)',
+    collect_active_rate    float COMMENT '主动问卷率(%)',
 
-                                                               assign_order_rate   float COMMENT '派单率(%)',
-                                                               assign_sucess_rate float COMMENT '派单成功率(%)',
-                                                               ifcome0_rate        float COMMENT '导学课到课率(%)',
-                                                               ifok0_rate          float COMMENT '导学课完课率(%)',
-                                                               ifcome1_rate        float COMMENT 'D1到课率(%)',
-                                                               ifok1_rate          float COMMENT 'D1完课率(%)',
-                                                               ifcome2_rate        float COMMENT 'D2到课率(%)',
-                                                               ifok2_rate          float COMMENT 'D2完课率(%)',
-                                                               ifcome3_rate        float COMMENT 'D3到课率(%)',
-                                                               ifok3_rate          float COMMENT 'D3完课率(%)',
-                                                               ifcome4_rate        float COMMENT 'D4到课率(%)',
-                                                               ifok4_rate          float COMMENT 'D4完课率(%)',
-                                                               ifcome5_rate        float COMMENT 'D5到课率(%)',
-                                                               ifok5_rate          float COMMENT 'D5完课率(%)',
-                                                               wx_active_num       int COMMENT '主动加微例子数(个)',
-                                                               collect_active_num  int COMMENT '主动填问卷例子数(个)',
+    assign_order_rate      float COMMENT '派单率(%)',
+    assign_sucess_rate     float COMMENT '派单成功率(%)',
+    ifcome0_rate           float COMMENT '导学课到课率(%)',
+    ifok0_rate             float COMMENT '导学课完课率(%)',
+    ifcome1_rate           float COMMENT 'D1到课率(%)',
+    ifok1_rate             float COMMENT 'D1完课率(%)',
+    ifcome2_rate           float COMMENT 'D2到课率(%)',
+    ifok2_rate             float COMMENT 'D2完课率(%)',
+    ifcome3_rate           float COMMENT 'D3到课率(%)',
+    ifok3_rate             float COMMENT 'D3完课率(%)',
+    ifcome4_rate           float COMMENT 'D4到课率(%)',
+    ifok4_rate             float COMMENT 'D4完课率(%)',
+    ifcome5_rate           float COMMENT 'D5到课率(%)',
+    ifok5_rate             float COMMENT 'D5完课率(%)',
+    wx_active_num          int COMMENT '主动加微例子数(个)',
+    collect_active_num     int COMMENT '主动填问卷例子数(个)',
 
-                                                               ai_user_num         int COMMENT 'AI接管例子数(个)',
-                                                               assign_order_num    int COMMENT '派单例子数(个)',
-                                                               assign_sucess_num  float COMMENT '派单成功转化订单数(单)',
+    ai_user_num            int COMMENT 'AI接管例子数(个)',
+    assign_order_num       int COMMENT '派单例子数(个)',
+    over_time_order_num    int  COMMENT '超时订单数(个)',    --0913新增
+    assign_sucess_num      float COMMENT '派单成功转化订单数(单)',
 
-                                                               ifcome0             int COMMENT '导学课到课例子数(个)',
-                                                               ifok0               int COMMENT '导学课完课例子数(个)',
-                                                               ifcome1             int COMMENT 'D1到课例子数(个)',
-                                                               ifok1               int COMMENT 'D1完课例子数(个)',
-                                                               ifcome2             int COMMENT 'D2到课例子数(个)',
-                                                               ifok2               int COMMENT 'D2完课例子数(个)',
-                                                               ifcome3             int COMMENT 'D3到课例子数(个)',
-                                                               ifok3               int COMMENT 'D3完课例子数(个)',
-                                                               ifcome4             int COMMENT 'D4到课例子数(个)',
-                                                               ifok4               int COMMENT 'D4完课例子数(个)',
-                                                               ifcome5             int COMMENT 'D5到课例子数(个)',
-                                                               ifok5               int COMMENT 'D5完课例子数(个)',
-                                                               m_olduv_rate         float COMMENT '重复例子占比(%)',
-                                                               m_olduv_rate30       float COMMENT '重复例子占比(30天)(%)',
-                                                               permission          STRING COMMENT '权限用户'
-                                                           )
+    ifcome0                int COMMENT '导学课到课例子数(个)',
+    ifok0                  int COMMENT '导学课完课例子数(个)',
+    ifcome1                int COMMENT 'D1到课例子数(个)',
+    ifok1                  int COMMENT 'D1完课例子数(个)',
+    ifcome2                int COMMENT 'D2到课例子数(个)',
+    ifok2                  int COMMENT 'D2完课例子数(个)',
+    ifcome3                int COMMENT 'D3到课例子数(个)',
+    ifok3                  int COMMENT 'D3完课例子数(个)',
+    ifcome4                int COMMENT 'D4到课例子数(个)',
+    ifok4                  int COMMENT 'D4完课例子数(个)',
+    ifcome5                int COMMENT 'D5到课例子数(个)',
+    ifok5                  int COMMENT 'D5完课例子数(个)',
+    m_olduv_rate           float COMMENT '重复例子占比(%)',
+    m_olduv_rate30         float COMMENT '重复例子占比(30天)(%)',
+    permission             STRING COMMENT '权限用户'
+)
     COMMENT '培训主题数仓-销售数据期次报表'
     PARTITIONED BY (dt STRING)
     ROW FORMAT DELIMITED
@@ -203,6 +204,7 @@ WITH cost AS
           , a.group_sales_user_group
           , a.group_sales_account
           , a.sales_account
+          , a.is_over_time --是否超时订单
      FROM dws.dws_sale_camping_user_day a
      WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
@@ -334,6 +336,7 @@ WITH cost AS
              , a.group_sales_user_group
              , a.group_sales_account
              , a.sales_account
+             , a.is_over_time --是否超时订单
         FROM users a
                  LEFT JOIN cac d -- 消耗数据
                            ON d.cost_id = a.cost_id2
@@ -382,6 +385,12 @@ WITH cost AS
                 member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND process_type = 1
                     and is_sales_assign_order = 1, member_id,
                 NULL))                                                                            AS assign_order_num -- 销售派单例子数
+
+
+             , COUNT(IF(
+                member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0 AND process_type = 1
+                    and is_over_time = 1, member_id,
+                NULL))                                                                            AS over_time_order_num -- 超时订单数
 
 
               , SUM(IF(member_status = 1 AND trade_state IN ('SUCCESS', 'PREPARE') AND sales_id > 0
@@ -556,8 +565,8 @@ WITH cost AS
           , NVL(SUM(collect_num) / SUM(user_num) * 100, 0)        AS collect_rate
           , NVL(SUM(collect_active_num) / SUM(user_num) * 100, 0) AS collect_active_rate
 
-          , NVL(SUM(assign_order_num) / SUM(ai_user_num) * 100, 0) AS assign_order_rate
-          , NVL(SUM(assign_sucess_num) / SUM(assign_order_num) * 100, 0) AS assign_sucess_rate
+          , NVL((nvl(SUM(assign_order_num),0)+nvl(SUM(over_time_order_num),0)) / SUM(ai_user_num) * 100, 0)      AS assign_order_rate  --派单率 20250805添加
+          , NVL(SUM(assign_sucess_num) / (nvl(SUM(assign_order_num),0)+nvl(SUM(over_time_order_num),0)) * 100, 0) AS assign_sucess_rate --派单成功率 20250805添加
 
 
 
@@ -577,6 +586,7 @@ WITH cost AS
           , SUM(collect_active_num)                               AS collect_active_num
           , SUM(ai_user_num)                                     AS ai_user_num
           , SUM(assign_order_num)                                AS assign_order_num
+          , SUM(over_time_order_num)                              AS over_time_order_num
           , SUM(assign_sucess_num)                               AS assign_sucess_num
 
           , SUM(ifcome0)                                          AS ifcome0
@@ -692,6 +702,7 @@ SELECT a.d_date
      , a.collect_active_num
      , a.ai_user_num
      , a.assign_order_num
+     , a.over_time_order_num
      , a.assign_sucess_num
      , a.ifcome0
      , a.ifok0
@@ -791,6 +802,7 @@ GROUP BY a.d_date
        , a.collect_active_num
        , a.ai_user_num
        , a.assign_order_num
+       , a.over_time_order_num
        , a.assign_sucess_num
        , a.ifcome0
        , a.ifok0
