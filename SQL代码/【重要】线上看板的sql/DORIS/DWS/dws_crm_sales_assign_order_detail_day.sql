@@ -38,7 +38,7 @@ select
         AND trade_state IN ('SUCCESS', 'PREPARE')
         AND sales_id > 0
         AND process_type = 1
-        and is_sales_assign_order = 1 then 1
+        and (is_sales_assign_order = 1 or is_over_time =1) then 1
         else 0
     end as is_assign_order -- 是否派单
     ,from_unixtime(unix_timestamp(date(created_at),"yyyy-MM-dd"),'yyyy-MM-dd HH:mm:ss') as etl_time 
