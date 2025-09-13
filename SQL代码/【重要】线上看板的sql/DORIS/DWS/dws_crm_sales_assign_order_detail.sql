@@ -133,8 +133,12 @@ LEFT JOIN
         SELECT special_id
             , member_id
         FROM mysql_tdlive.tdlive.crm_ai_notifications 
-        WHERE notify_type = 'sale_takeover'
-        AND deleted_at = 0
+       WHERE notify_type in( 'pending_order', 'sale_takeover')
+       AND deleted_at = 0
+        -- 2025-09-13 添加 'pending_order'
+        -- 以下BI派单率口径已调整为：
+        -- a.派单率：（销售派单用户数+超时订单数）/ai接管总例子数（ps:必须是全流程）
+        -- b.派单成功率：销售派单成功转化订单数/（销售派单用户数+超时订单数）
         GROUP BY special_id, member_id
         ) pd
     ON a.special_id = pd.special_id
