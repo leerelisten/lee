@@ -184,7 +184,8 @@ CREATE TABLE IF NOT EXISTS dws.dws_sale_camping_user_day
     group_sales_department string COMMENT '归属集团账号销售部门',
     group_sales_user_group string COMMENT '归属集团账号销售用户组',
     group_sales_account string COMMENT '归属集团账号销售账号',
-    sales_account       string COMMENT '接量销售账号'
+    sales_account       string COMMENT '接量销售账号',
+    is_over_time        INT COMMENT '是否超时 1：是（超时），0：否（未超时）'
     ) COMMENT '训练营学员上课、购买正价课情况'
     PARTITIONED BY (dt STRING)
     STORED AS orcfile;
@@ -740,6 +741,7 @@ SELECT a.place_order_id
      , a.group_sales_user_group
      , a.group_sales_account
      , a.sales_account
+     , if(d.member_id is not null and d.special_id is not null,1,0) as is_over_time
 FROM (SELECT aa.*
            , b.conversion_stage
            , xs.is_abroad
