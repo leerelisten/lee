@@ -135,6 +135,7 @@ WHERE xo.dt = '${datebuf}'
 DROP TABLE IF EXISTS delay;
 CREATE TEMPORARY TABLE delay AS
 SELECT v.class_sales_id
+     , b.special_id
      , v.member_id
      , b.goods_name
 FROM dwd.dwd_xiaoe_vip_member v
@@ -208,11 +209,11 @@ GROUP BY gd.goods_name
        , x.special_id;
 
 
-
 -- 续费数据统计
 DROP TABLE IF EXISTS repay_statistics;
 CREATE TEMPORARY TABLE repay_statistics AS
 SELECT aa.goods_name
+     , aa.special_id
      , aa.goods_start_date
      , aa.goods_type
      , aa.class_sales_id
@@ -228,6 +229,7 @@ SELECT aa.goods_name
      , aa.order_num
      , aa.repay_num
 FROM (SELECT vip.goods_name
+           , vip.special_id
            , vip.goods_start_date
            , vip.goods_type
            , vip.class_sales_id
@@ -255,16 +257,16 @@ FROM (SELECT vip.goods_name
                          ON rep_orders.right_owner_member_id = vip.member_id AND rep_orders.goods_name = vip.goods_name
                LEFT JOIN ods.ods_xiaoe_class gc ON gc.resource_id = rep_orders.special_id
                LEFT JOIN ods.ods_crm_product_types pt ON pt.id = gc.type AND pt.deleted_at = 0
-      GROUP BY vip.goods_name, vip.goods_start_date, vip.goods_type, vip.class_sales_id, dep.id, ps.name, dep.name
+      GROUP BY vip.goods_name, vip.special_id, vip.goods_start_date, vip.goods_type, vip.class_sales_id, dep.id, ps.name
+             , dep.name
              , gp.name
       ORDER BY vip.class_sales_id) aa
          LEFT JOIN
-     (SELECT goods_name, class_sales_id, COUNT(DISTINCT member_id) AS delay_num
+     (SELECT goods_name, special_id, class_sales_id, COUNT(DISTINCT member_id) AS delay_num
       FROM delay
-      GROUP BY goods_name, class_sales_id) bb
+      GROUP BY goods_name, special_id, class_sales_id) bb
      ON aa.class_sales_id = bb.class_sales_id
          AND aa.goods_name = bb.goods_name;
-
 
 
 -- 填表-正价课订单
@@ -416,10 +418,10 @@ SELECT special_id
      , goods_type
      , class_sales_id
      , SUM(IF(DATE(refund_created_at) > 0 AND DATE(class_wx_created_at) > 0 AND
-              UNIX_TIMESTAMP(refund_created_at) >= UNIX_TIMESTAMP(class_wx_created_at), 1, 0))                     AS refund_user_num
+              UNIX_TIMESTAMP(refund_created_at) >= UNIX_TIMESTAMP(class_wx_created_at), 1, 0)) AS refund_user_num
      , SUM(IF(DATE(refund_created_at) > 0 AND DATE(class_wx_created_at) > 0 AND
               UNIX_TIMESTAMP(refund_created_at) >= UNIX_TIMESTAMP(class_wx_created_at), 1, 0) *
-           order_coefficient)                                                                                      AS refund_num
+           order_coefficient)                                                                  AS refund_num
 FROM (SELECT vip.class_sales_id
            , a.special_id
            , vip.goods_type
@@ -447,7 +449,6 @@ FROM (SELECT vip.class_sales_id
                LEFT JOIN ods.ods_xiaoe_class gc ON gc.resource_id = a.special_id
                LEFT JOIN ods.ods_crm_product_types pt ON pt.id = gc.type AND pt.deleted_at = 0) a
 GROUP BY special_id, goods_type, class_sales_id;
-
 
 
 
@@ -483,6 +484,7 @@ FROM repay_statistics rs
      ON a.class_sales_id = rs.class_sales_id
          AND a.goods_name = rs.goods_name
          AND a.goods_type = rs.goods_type
+         AND a.special_id = rs.special_id
          -- 退费
          LEFT JOIN
      refund_nums rnm
