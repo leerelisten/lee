@@ -7,7 +7,7 @@
 SET mapred.job.name = "app_erzhuan_period_sale_dashboard#${datebuf}";
 USE app;
 
-CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
+CREATE TABLE IF NOT EXISTS app.c_app_erzhuan_period_sale_dashboard
 (
     d_date              date COMMENT '数据刷新日期',
     cat                 string COMMENT '品类',
