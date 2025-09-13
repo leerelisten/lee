@@ -492,7 +492,7 @@ FROM repay_statistics rs
 
 
 
-INSERT OVERWRITE TABLE app.app_erzhuan_period_sale_dashboard PARTITION (dt = '${datebuf}')
+INSERT OVERWRITE TABLE app.c_app_erzhuan_period_sale_dashboard PARTITION (dt = '${datebuf}')
 SELECT '${datebuf}'
      , aaa.cat
      , aaa.goods_start_date
