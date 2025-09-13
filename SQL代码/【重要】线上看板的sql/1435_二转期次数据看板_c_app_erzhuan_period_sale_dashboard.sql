@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS app.app_erzhuan_period_sale_dashboard
     goods_start_date    date COMMENT '期次日期',
     sale_end_date       date COMMENT '期次结束日期',
     department_name     string COMMENT '部门名称',
+    `vip1980_num`       decimal(6, 2) COMMENT '购买1980总学员数',
+    `vip999_num`        decimal(6, 2) COMMENT '购买999总学员数',
     1980_efficient_num  decimal(6, 2) COMMENT '1980有效学员数',
     999_efficient_num   decimal(6, 2) COMMENT '999有效学员数',
     1980_change_acc_num decimal(6, 2) COMMENT '1980换号人数',
@@ -206,6 +208,7 @@ GROUP BY gd.goods_name
        , x.special_id;
 
 
+
 -- 续费数据统计
 DROP TABLE IF EXISTS repay_statistics;
 CREATE TEMPORARY TABLE repay_statistics AS
@@ -261,6 +264,7 @@ FROM (SELECT vip.goods_name
       GROUP BY goods_name, class_sales_id) bb
      ON aa.class_sales_id = bb.class_sales_id
          AND aa.goods_name = bb.goods_name;
+
 
 
 -- 填表-正价课订单
@@ -412,9 +416,10 @@ SELECT special_id
      , goods_type
      , class_sales_id
      , SUM(IF(DATE(refund_created_at) > 0 AND DATE(class_wx_created_at) > 0 AND
-              DATE(refund_created_at) > DATE(class_wx_created_at), 1, 0))                     AS refund_user_num
+              UNIX_TIMESTAMP(refund_created_at) >= UNIX_TIMESTAMP(class_wx_created_at), 1, 0))                     AS refund_user_num
      , SUM(IF(DATE(refund_created_at) > 0 AND DATE(class_wx_created_at) > 0 AND
-              DATE(refund_created_at) > DATE(class_wx_created_at), 1, 0) * order_coefficient) AS refund_num
+              UNIX_TIMESTAMP(refund_created_at) >= UNIX_TIMESTAMP(class_wx_created_at), 1, 0) *
+           order_coefficient)                                                                                      AS refund_num
 FROM (SELECT vip.class_sales_id
            , a.special_id
            , vip.goods_type
@@ -444,7 +449,8 @@ FROM (SELECT vip.class_sales_id
 GROUP BY special_id, goods_type, class_sales_id;
 
 
--- select * From result;
+
+
 DROP TABLE IF EXISTS result;
 CREATE TEMPORARY TABLE result AS
 SELECT a.goods_name                                   -- 期次
@@ -465,7 +471,15 @@ SELECT a.goods_name                                   -- 期次
 FROM repay_statistics rs
          LEFT JOIN
      -- 有效学员数
-         buy_user a
+         (SELECT goods_name
+               , goods_type
+               , special_id
+               , class_sales_id
+               , sales_name
+               , SUM(pay_num)      AS pay_num
+               , SUM(pay_user_num) AS pay_user_num
+          FROM buy_user
+          GROUP BY goods_name, goods_type, special_id, class_sales_id, sales_name) a
      ON a.class_sales_id = rs.class_sales_id
          AND a.goods_name = rs.goods_name
          AND a.goods_type = rs.goods_type
@@ -484,6 +498,8 @@ SELECT '${datebuf}'
      , aaa.goods_start_date
      , aaa.sale_end_date
      , aaa.department_name
+     , aaa.1980_vip_num
+     , aaa.999_vip_num
      , aaa.1980_efficient_num
      , aaa.999_efficient_num
      , aaa.1980_change_acc_num
@@ -502,6 +518,8 @@ FROM (SELECT aa.cat
            , aa.goods_start_date
            , aa.sale_end_date
            , aa.department_name
+           , aa.1980_vip_num
+           , aa.999_vip_num
            , aa.1980_efficient_num
            , aa.999_efficient_num
            , aa.1980_change_acc_num
@@ -520,6 +538,8 @@ FROM (SELECT aa.cat
                  , a.sale_end_date
                  , dpt.department_id
                  , dpt.department_name
+                 , SUM(IF(a.goods_type IN (12, 113), b.vip_num, 0))        AS 1980_vip_num
+                 , SUM(IF(a.goods_type IN (18, 112), b.vip_num, 0))        AS 999_vip_num
                  , SUM(IF(a.goods_type IN (12, 113), b.efficient_num, 0))  AS 1980_efficient_num
                  , SUM(IF(a.goods_type IN (18, 112), b.efficient_num, 0))  AS 999_efficient_num
                  , SUM(IF(a.goods_type IN (12, 113), b.change_acc_num, 0)) AS 1980_change_acc_num
@@ -539,6 +559,7 @@ FROM (SELECT aa.cat
                  (SELECT special_id
                        , department_id
                        , department_name
+                       , SUM(vip_num)                AS vip_num
                        , SUM(NVL(efficient_num, 0))  AS efficient_num
                        , SUM(NVL(change_acc_num, 0)) AS change_acc_num
                        , SUM(NVL(pay_num, 0))        AS pay_num
@@ -599,6 +620,8 @@ GROUP BY aaa.cat
        , aaa.goods_start_date
        , aaa.sale_end_date
        , aaa.department_name
+       , aaa.1980_vip_num
+       , aaa.999_vip_num
        , aaa.1980_efficient_num
        , aaa.999_efficient_num
        , aaa.1980_change_acc_num

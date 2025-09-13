@@ -105,7 +105,7 @@ CREATE TEMPORARY TABLE cost_api AS
 --     and dt >= '2024-07-06'
        AND d_date <= '${datebuf}'
        AND d_date >= '2025-03-18'  -- 点击只有到3月18号的 历史的解析不出来 暂时不需要
-       AND platform = '太极APP'
+       AND platform RLIKE 'APP'  -- 只抓APP
      GROUP BY d_date
             , cost_id
             , ad_id
