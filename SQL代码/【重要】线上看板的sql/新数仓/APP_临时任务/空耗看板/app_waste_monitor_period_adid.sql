@@ -123,6 +123,7 @@ from (
 
          FROM r1
          GROUP BY d_date
+                ,ad_department
                 , cost_id
                 ,ad_id
      )a
