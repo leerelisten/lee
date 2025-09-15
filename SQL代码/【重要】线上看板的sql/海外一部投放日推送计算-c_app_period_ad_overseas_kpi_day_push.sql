@@ -1,6 +1,5 @@
--- Active: 1756290415847@@uhadoop-1f0p8vqgrqzv-master2@10000@app
 
--- drop table  app.c_period_ad_overseas_kpi_day_push;
+-- drop table  app.c_app_period_ad_overseas_kpi_day_push;
 
 create table if not exists app.c_app_period_ad_overseas_kpi_day_push(
      d_date string comment '日期'
@@ -16,11 +15,11 @@ create table if not exists app.c_app_period_ad_overseas_kpi_day_push(
     ,group_type string comment '组别'
     
 )
-comment '企微推送-海外投放分国家日报关键指标'
+comment '企微推送-海外投放一部日报关键指标'
     ROW FORMAT DELIMITED
         FIELDS TERMINATED BY '\001'
     STORED AS TEXTFILE
-    LOCATION '/dw/app/c_app_period_ad_country_kpi_day_pushwx';
+    LOCATION '/dw/app/c_app_period_ad_overseas_kpi_day_push';
 ;
 
 
@@ -32,7 +31,7 @@ with cost AS
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
      FROM  da.da_course_daily_cost_by_adid
-     WHERE dt =  '${datebuf}'
+     WHERE dt =  '2025-09-14'
      GROUP BY cost_id
             , d_date
 
@@ -58,7 +57,8 @@ with cost AS
           , a.sucai_id
           , a.created_at
           , a.wx_rel_status
-          , a.goods_name
+        --   , a.goods_name
+          , case when length(a.goods_name)<2 or a.goods_name is null or upper(a.goods_name) = 'NULL' then 'Unknown' else  a.goods_name end as goods_name
           , a.xe_id
           , a.ifcollect
           , a.trade_state
@@ -121,18 +121,19 @@ with cost AS
           , a.is_sales_assign_order --是否销售派单
           , case when length(a.country_code)<2 or a.country_code is null or upper(a.country_code) = 'NULL' then 'Unknown' else  a.country_code end as country_code
      FROM  dws.dws_sale_camping_user_day a
-     WHERE a.dt = '${datebuf}'
+     WHERE a.dt = '2025-09-14'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
     --    AND to_date(a.created_at) >= '2024-05-01'
-       AND to_date(a.created_at) = '${datebuf}'
+       AND to_date(a.created_at) = '2025-09-14'
+       and a.ad_department='海外投放一部'
     )
 ,    user_num AS
     (SELECT cost_id2
           , d_date
           , COUNT(*) num
      FROM users
-     WHERE dt = '${datebuf}'
+     WHERE dt = '2025-09-14'
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
@@ -279,8 +280,8 @@ with cost AS
                , CONCAT('id_', cost_id)
 )
 , t_stat as (
-    SELECT  d_date
-          , goods_name    
+    SELECT  d_date            
+          , nvl(goods_name,'ALL')   as goods_name
           , nvl(cat,'ALL')   as cat
           , nvl(country_code,'ALL') as country_code
           , nvl(platform_name,'ALL') as platform_name
@@ -303,8 +304,9 @@ with cost AS
           when 5 then '3_期次×国家地区'
           when 6 then '2_期次×渠道'
           when 7 then '1_期次'
+          when 15 then '0_总体'
           end as group_type     
-        -- ,GROUPING__ID as group_type
+        ,GROUPING__ID as gid
      FROM mid
      where is_abroad = '海外'
      GROUP BY  
@@ -314,7 +316,8 @@ with cost AS
             , country_code
             , platform_name
          GROUPING SETS (
-              (d_date, goods_name)
+            (d_date)
+            , (d_date, goods_name)
             , (d_date, goods_name, cat) 
             , (d_date, goods_name, country_code) 
             , (d_date, goods_name, platform_name) 
