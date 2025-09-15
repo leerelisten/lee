@@ -1,8 +1,8 @@
 -- Active: 1756290415847@@uhadoop-1f0p8vqgrqzv-master2@10000@app
 
--- drop table  app.c_app_period_ad_country_kpi_day_pushwx;
+-- drop table  app.c_period_ad_overseas_kpi_day_push;
 
-create table if not exists app.c_period_ad_overseas_kpi_day_push(
+create table if not exists app.c_app_period_ad_overseas_kpi_day_push(
      d_date string comment '日期'
     ,goods_name string comment '期次'
     ,cat string comment '品类'
@@ -324,7 +324,7 @@ with cost AS
             , (d_date, goods_name, cat, country_code, platform_name) 
          )
 )
-insert overwrite table  app.c_period_ad_overseas_kpi_day_push
+insert overwrite table  app.c_app_period_ad_overseas_kpi_day_push
 select d_date
 ,goods_name
 ,case when t1.cat = 'ALL' then '总计' else cat end as cat
