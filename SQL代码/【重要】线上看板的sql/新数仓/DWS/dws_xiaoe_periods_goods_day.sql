@@ -67,7 +67,7 @@ FROM (SELECT *
                LEFT JOIN
            ods.ods_xiaoe_class b
            ON a.special_id = b.resource_id
-      WHERE b.type IN (112, 113)
+      WHERE b.type IN (112, 113, 183)
       UNION
 -- 20250423添加女儿情 中国舞
       SELECT a.*
