@@ -329,7 +329,7 @@ with cost AS
 )
 insert overwrite table  app.c_app_period_ad_overseas_kpi_day_push
 select d_date
-,goods_name
+,case when t1.goods_name = 'ALL' then '总计' else goods_name end as goods_name
 ,case when t1.cat = 'ALL' then '总计' else cat end as cat
 ,case when t1.platform_name = 'ALL' then '总计' else platform_name end as platform_name
 ,case when t1.country_code = 'ALL' then '总计'
