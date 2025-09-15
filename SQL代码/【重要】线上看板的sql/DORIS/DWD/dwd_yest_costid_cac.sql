@@ -206,8 +206,8 @@ SELECT d_date
      , MAX(price)         AS price         --  账号链路价格
 FROM (SELECT d_date                              --  投放日期
            , row_cost_id                         --  原始账户id
-           , MAX(cost)          AS cost          --  账面消耗
-           , MAX(cost_real)     AS cost_real     --  实际消耗
+           , sum(cost)          AS cost          --  账面消耗
+           , sum(cost_real)     AS cost_real     --  实际消耗
            , MAX(ad_department) AS ad_department --  投放部门
            , MAX(price)         AS price         --  账号链路价格
       FROM da.da_course_daily_cost_by_adid
