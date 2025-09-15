@@ -2,7 +2,7 @@
 
 -- drop table  app.c_app_period_ad_country_kpi_day_pushwx;
 
-create table if not exists app.c_app_period_ad_country_kpi_day_pushwx(
+create table if not exists app.c_period_ad_overseas_kpi_day_push(
      d_date string comment '日期'
     ,goods_name string comment '期次'
     ,cat string comment '品类'
@@ -32,7 +32,7 @@ with cost AS
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
      FROM  da.da_course_daily_cost_by_adid
-     WHERE dt ='2025-09-14' -- = '${datebuf}'
+     WHERE dt =  '${datebuf}'
      GROUP BY cost_id
             , d_date
 
@@ -121,18 +121,18 @@ with cost AS
           , a.is_sales_assign_order --是否销售派单
           , case when length(a.country_code)<2 or a.country_code is null or upper(a.country_code) = 'NULL' then 'Unknown' else  a.country_code end as country_code
      FROM  dws.dws_sale_camping_user_day a
-     WHERE a.dt ='2025-09-14' -- = '${datebuf}'
+     WHERE a.dt = '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
     --    AND to_date(a.created_at) >= '2024-05-01'
-       AND to_date(a.created_at) ='2025-09-14' -- = '${datebuf}'
+       AND to_date(a.created_at) = '${datebuf}'
     )
 ,    user_num AS
     (SELECT cost_id2
           , d_date
           , COUNT(*) num
      FROM users
-     WHERE dt ='2025-09-14' -- = '${datebuf}'
+     WHERE dt = '${datebuf}'
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
@@ -324,7 +324,7 @@ with cost AS
             , (d_date, goods_name, cat, country_code, platform_name) 
          )
 )
-insert overwrite table  app.c_app_period_ad_country_kpi_day_pushwx
+insert overwrite table  app.c_period_ad_overseas_kpi_day_push
 select d_date
 ,goods_name
 ,case when t1.cat = 'ALL' then '总计' else cat end as cat
