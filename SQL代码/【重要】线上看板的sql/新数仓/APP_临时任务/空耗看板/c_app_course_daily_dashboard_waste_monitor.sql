@@ -51,7 +51,7 @@ CREATE TEMPORARY TABLE cost_api AS
        AND d_date <= '${datebuf}'
         AND (pos <> '千川直播（虚拟）' OR d_date >= '2025-07-14')
 
-       AND (ad_department <> '信息流三部' OR cost_id NOT RLIKE '^[0-9]+$')
+--        AND (ad_department <> '信息流三部' OR cost_id NOT RLIKE '^[0-9]+$')
 --       and (pos <> '千川直播（虚拟）' or cost_id NOT RLIKE '^[0-9]+$' )
 --        AND (pos <> '千川直播' OR cost_id NOT RLIKE '^[0-9]+$')
        AND (pos <> '千川直播' OR d_date >= '2025-07-14')
@@ -215,4 +215,5 @@ and  (d_date <> '2025-06-06' or cost_id not in (
 ,'id_609408502077497'
 
     ))
+ and cost_id not rlike '太极APP'
 ;
