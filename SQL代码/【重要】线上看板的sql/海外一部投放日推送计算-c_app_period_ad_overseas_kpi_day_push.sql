@@ -31,7 +31,7 @@ with cost AS
           , SUM(cost)      AS cost
           , SUM(cost_real) AS cost_real
      FROM  da.da_course_daily_cost_by_adid
-     WHERE dt =  '2025-09-14'
+     WHERE dt =   '${datebuf}'
      GROUP BY cost_id
             , d_date
 
@@ -121,11 +121,11 @@ with cost AS
           , a.is_sales_assign_order --是否销售派单
           , case when length(a.country_code)<2 or a.country_code is null or upper(a.country_code) = 'NULL' then 'Unknown' else  a.country_code end as country_code
      FROM  dws.dws_sale_camping_user_day a
-     WHERE a.dt = '2025-09-14'
+     WHERE a.dt =  '${datebuf}'
        AND TO_DATE(CONCAT('20', SUBSTR(a.goods_name, 2, 2), '-', SUBSTR(a.goods_name, 4, 2), '-',
                           SUBSTR(a.goods_name, 6, 2))) >= '2024-05-01'
     --    AND to_date(a.created_at) >= '2024-05-01'
-       AND to_date(a.created_at) = '2025-09-14'
+       AND to_date(a.created_at) =  '${datebuf}'
        and a.ad_department='海外投放一部'
     )
 ,    user_num AS
@@ -133,7 +133,7 @@ with cost AS
           , d_date
           , COUNT(*) num
      FROM users
-     WHERE dt = '2025-09-14'
+     WHERE dt =  '${datebuf}'
        AND member_status = 1
        AND trade_state IN ('SUCCESS', 'PREPARE')
        AND sales_id > 0
