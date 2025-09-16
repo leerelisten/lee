@@ -54,7 +54,12 @@ SELECT
                     CAST(regexp_replace(JSON_EXTRACT(json_parse_error_to_value(regexp_replace(contents, '[\r\n]+', '') ,'{}') ,'$.pid'),'"','') AS STRING)
                         )
         END  AS promotionid
-     ,regexp_replace(JSON_EXTRACT(json_parse_error_to_value(regexp_replace(contents, '[\r\n]+', '') ,'{}') ,'$.material_id'),'"','') AS material_id
+    -- ,regexp_replace(JSON_EXTRACT(json_parse_error_to_value(regexp_replace(contents, '[\r\n]+', '') ,'{}') ,'$.material_id'),'"','') AS material_id
+      , CASE
+            WHEN platform RLIKE 'baidu' THEN regexp_replace(JSON_EXTRACT(json_parse_error_to_value(regexp_replace(contents, '[\r\n]+', ''), '{}'), '$.aid'), '"', '')
+            WHEN platform RLIKE 'gdt' THEN regexp_replace(regexp_extract(regexp_replace(JSON_EXTRACT(json_parse_error_to_value(regexp_replace(contents, '[\r\n]+', ''), '{}'), '$.element_info'), '\\\\', ''), '"id":"([^"]*)","type":"VIDEO"', 1), '"', '')
+            ELSE regexp_replace(JSON_EXTRACT(json_parse_error_to_value(regexp_replace(contents, '[\r\n]+', ''), '{}'), '$.material_id'), '"', '')
+        END AS material_id
      ,created_at
     , to_date(created_at) as dt
 FROM mysql_cpa.cpa.ocpc_taiji_feedback
