@@ -1,5 +1,5 @@
 -- 初始化脚本过后 每天只解析今天的点击数据
-
+-- 25.09.12 新增八段锦APP的点击数据 点击解析步骤
 CREATE TABLE IF NOT EXISTS dwd.dwd_app_taiji_click_dt
 (
     oaid_md5       STRING COMMENT 'oaid_md5',
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS dwd.dwd_app_taiji_click_dt
     promotionid    STRING COMMENT '解析计划ID',
     material_id    STRING COMMENT '解析素材ID',
     created_at     STRING COMMENT '点击时间',
-    app_flag       STRING COMMENT '太极APP、八段景APP、舞蹈APP'
+    app_flag       STRING COMMENT '太极APP、八段锦APP、舞蹈APP'
 )
     COMMENT '太极APP点击解析表'
     PARTITIONED BY (
